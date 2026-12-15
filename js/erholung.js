@@ -1,13 +1,13 @@
 import { TAG, WT, dat, el, kurz, lang, mittel, monat, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
-import { faecher, in_ } from "./daten.js";
+import { faecher, imZeitraum } from "./daten.js";
 import { abschnitt, balken, leer, linie, plot, quer, tabelle } from "./diagramme.js";
 
 /* ---------- Erholung ---------- */
 export function erhol(z) {
-  const tg = in_(zu.daten.tage, z),
+  const tg = imZeitraum(zu.daten.tage, z),
     kz = z.n > 200 ? monat : kurz,
-    vt = z.vor ? in_(zu.daten.tage, z.vor) : null,
+    vt = z.vor ? imZeitraum(zu.daten.tage, z.vor) : null,
     W = {
       puls: ["Ruhepuls", (x) => zahl(x, x % 1 ? 1 : 0), "bpm", "var(--rosa)"],
       schlaf: ["Schlaf", (x) => zeit(x), "h", "var(--lila)"],
@@ -82,7 +82,7 @@ export function erhol(z) {
         s = abschnitt(t, u),
         ff = (x) => f(x) + (e ? " " + e : ""),
         pk = fa.r.map((b) => {
-          const v = in_(tg, b)
+          const v = imZeitraum(tg, b)
             .map((d) => d[k])
             .filter(Boolean);
           return { ...b, w: [mittel(v)], ex: fa.g === "tag" ? "" : `aus ${v.length} Tagen` };

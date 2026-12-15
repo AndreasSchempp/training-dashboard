@@ -1,246 +1,294 @@
 import { API, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 
-/* ---------- Daten ---------- */
-function art(a) {
-  const km = (a.distance || 0) / 1000,
-    t = a.type || "";
-  if (/Virtual/.test(t) || a.trainer) return "indoor";
-  if (/Ride/.test(t)) return km >= 15 || /rennrad/i.test(a.name || "") ? "rad" : "sonst";
-  if (t === "Hike" || (t === "Walk" && (a.total_elevation_gain || 0) >= 200)) return "wandern";
+/*
+ * Internes Datenformat (Ergebnis von schlank() bzw. beispieldaten(), so auch im Cache).
+ * Die kurzen Schlüssel werden überall benutzt; hier steht, was sie bedeuten.
+ *
+ * daten = { bis: "JJJJ-MM-TT" (letzter Tag der Daten), profil: {…} (Zonen, Diagnostik, Blut …),
+ *           akt: Aktivitaet[] (nach Zeit sortiert), tage: Tag[] (nach Datum sortiert) }
+ *
+ * Aktivitaet:
+ *   id     Kennung (Text)              t      Tag als ms (UTC-Mitternacht)
+ *   std    Startstunde (0–23)          uhr    Startzeit "HH:MM"
+ *   ort    Name ohne Sport-Endung      art    "rad" | "indoor" | "wandern" | "sonst"
+ *   q      Quelle ("GARMIN", "ZWIFT" …)
+ *   km     Distanz in km               h      Bewegungszeit in Stunden
+ *   ges    Gesamtzeit in Stunden       hm     Höhenmeter
+ *   hf     Ø Puls                      hfmax  max. Puls
+ *   last   Trainingslast (intervals.icu)
+ *   w      Ø Leistung (W)              np     normierte Leistung (W)
+ *   ftp    FTP zum Zeitpunkt (W)       kal    Kalorien
+ *   temp   Ø Temperatur
+ *   Aus details.json (sonst null bzw. []):
+ *   ho     Höhenverlauf (m)            pu     Pulsverlauf      wa   Leistungsverlauf
+ *   ph     Pulshistogramm { ab: Startpuls, s: Sekunden je bpm }
+ *   ku     Leistungskurve { Sekunden: Watt }
+ *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten }]
+ *
+ * Tag:
+ *   t Tag als ms · puls Ruhepuls · schlaf Stunden · score Schlafscore · schritte · vo2 VO2max
+ *
+ * Zeitraum (gewaehlterZeitraum): { a: von, b: bis (ms), n: Anzahl Tage,
+ *   mi: erster Tag der Daten, vor: gleich langer Zeitraum davor oder null }
+ * Fächer (faecher): { g: "tag"|"woche"|"monat", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
+ */
+
+function art(roh) {
+  const km = (roh.distance || 0) / 1000,
+    typ = roh.type || "";
+  if (/Virtual/.test(typ) || roh.trainer) return "indoor";
+  if (/Ride/.test(typ)) return km >= 15 || /rennrad/i.test(roh.name || "") ? "rad" : "sonst";
+  if (typ === "Hike" || (typ === "Walk" && (roh.total_elevation_gain || 0) >= 200))
+    return "wandern";
   return "sonst";
 }
-export function schlank(d, de) {
+export function schlank(rohdaten, details) {
   return {
-    bis: d.bis,
-    profil: d.profil || {},
-    akt: (d.aktivitaeten || [])
-      .filter((a) => !a.doppelt_zu && a.start_date_local)
-      .map((a) => {
-        const x = (de || {})[a.id] || {},
-          n = String(a.name || "Aktivität"),
-          o = n
+    bis: rohdaten.bis,
+    profil: rohdaten.profil || {},
+    akt: (rohdaten.aktivitaeten || [])
+      .filter((roh) => !roh.doppelt_zu && roh.start_date_local)
+      .map((roh) => {
+        const detail = (details || {})[roh.id] || {},
+          name = String(roh.name || "Aktivität"),
+          ort = name
             .replace(/\s+(Rennradfahren|Radfahren|Gehen|Laufen|Wandern|Gravel\S*|Indoor\S*)$/i, "")
             .trim();
         return {
-          id: String(a.id),
-          t: ms(a.start_date_local),
-          std: +a.start_date_local.slice(11, 13),
-          uhr: a.start_date_local.slice(11, 16),
-          ort: o || n,
-          art: art(a),
-          q: String(a.source || ""),
-          km: (a.distance || 0) / 1000,
-          h: (a.moving_time || 0) / 3600,
-          ges: (a.elapsed_time || 0) / 3600,
-          hm: a.total_elevation_gain || 0,
-          hf: a.average_heartrate || null,
-          hfmax: a.max_heartrate || null,
-          last: a.icu_training_load || 0,
-          w: a.icu_average_watts || null,
-          np: a.icu_weighted_avg_watts || null,
-          ftp: a.icu_ftp || null,
-          kal: a.calories || null,
-          temp: a.average_temp ?? null,
-          ho: x.h || null,
-          pu: x.p || null,
-          wa: x.w || null,
-          ph: x.puls || null,
-          ku: x.kurve || null,
-          an: x.anst || [],
+          id: String(roh.id),
+          t: ms(roh.start_date_local),
+          std: +roh.start_date_local.slice(11, 13),
+          uhr: roh.start_date_local.slice(11, 16),
+          ort: ort || name,
+          art: art(roh),
+          q: String(roh.source || ""),
+          km: (roh.distance || 0) / 1000,
+          h: (roh.moving_time || 0) / 3600,
+          ges: (roh.elapsed_time || 0) / 3600,
+          hm: roh.total_elevation_gain || 0,
+          hf: roh.average_heartrate || null,
+          hfmax: roh.max_heartrate || null,
+          last: roh.icu_training_load || 0,
+          w: roh.icu_average_watts || null,
+          np: roh.icu_weighted_avg_watts || null,
+          ftp: roh.icu_ftp || null,
+          kal: roh.calories || null,
+          temp: roh.average_temp ?? null,
+          ho: detail.h || null,
+          pu: detail.p || null,
+          wa: detail.w || null,
+          ph: detail.puls || null,
+          ku: detail.kurve || null,
+          an: detail.anst || [],
         };
       })
       .sort((a, b) => a.t - b.t || a.uhr.localeCompare(b.uhr)),
-    tage: (d.tage || [])
-      .map((w) => ({
-        t: ms(w.id),
-        puls: w.restingHR || null,
-        schlaf: w.sleepSecs ? w.sleepSecs / 3600 : null,
-        score: w.sleepScore || null,
-        schritte: w.steps || null,
-        vo2: w.vo2max || null,
+    tage: (rohdaten.tage || [])
+      .map((rohTag) => ({
+        t: ms(rohTag.id),
+        puls: rohTag.restingHR || null,
+        schlaf: rohTag.sleepSecs ? rohTag.sleepSecs / 3600 : null,
+        score: rohTag.sleepScore || null,
+        schritte: rohTag.steps || null,
+        vo2: rohTag.vo2max || null,
       }))
       .sort((a, b) => a.t - b.t),
   };
 }
-export function raum() {
-  const en = ms(zu.daten.bis),
-    mi = Math.min(zu.daten.tage[0]?.t ?? en, zu.daten.akt[0]?.t ?? en);
-  let b = en,
-    a;
+export function gewaehlterZeitraum() {
+  const ende = ms(zu.daten.bis),
+    erster = Math.min(zu.daten.tage[0]?.t ?? ende, zu.daten.akt[0]?.t ?? ende);
+  let bis = ende,
+    von;
   if (fi.zeit === "frei") {
-    a = fi.von ? ms(fi.von) : en - 89 * TAG;
-    b = fi.bis ? Math.min(en, ms(fi.bis)) : en;
-    if (a > b) [a, b] = [b, a];
-  } else if (fi.zeit === "jahr") a = Date.UTC(new Date(en).getUTCFullYear(), 0, 1);
-  else a = en - ({ "4w": 28, "3m": 91, "6m": 182, "12m": 365 }[fi.zeit] - 1) * TAG;
-  a = Math.max(a, mi);
-  const n = Math.round((b - a) / TAG) + 1;
-  return { a, b, n, mi, vor: a - n * TAG >= mi ? { a: a - n * TAG, b: a - TAG } : null };
+    von = fi.von ? ms(fi.von) : ende - 89 * TAG;
+    bis = fi.bis ? Math.min(ende, ms(fi.bis)) : ende;
+    if (von > bis) [von, bis] = [bis, von];
+  } else if (fi.zeit === "jahr") von = Date.UTC(new Date(ende).getUTCFullYear(), 0, 1);
+  else von = ende - ({ "4w": 28, "3m": 91, "6m": 182, "12m": 365 }[fi.zeit] - 1) * TAG;
+  von = Math.max(von, erster);
+  const anzahl = Math.round((bis - von) / TAG) + 1;
+  return {
+    a: von,
+    b: bis,
+    n: anzahl,
+    mi: erster,
+    vor: von - anzahl * TAG >= erster ? { a: von - anzahl * TAG, b: von - TAG } : null,
+  };
 }
-export const in_ = (l, z) => l.filter((x) => x.t >= z.a && x.t <= z.b),
-  alle = () => zu.daten.akt.filter((a) => SPORT[fi.sport].a.includes(a.art)),
-  meine = (z) => in_(alle(), z);
-export function faecher(z, g) {
-  if (g === "auto") g = z.n <= 35 ? "tag" : z.n <= 200 ? "woche" : "monat";
-  const r = [];
-  for (let t = z.a; t <= z.b; ) {
-    const d = new Date(t),
-      n =
-        g === "tag"
-          ? t + TAG
-          : g === "woche"
-            ? mo(t) + 7 * TAG
-            : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1),
-      e = Math.min(n - TAG, z.b);
-    r.push({
-      a: t,
-      b: e,
-      kurz: g === "monat" ? monat(t) : kurz(t),
+export const imZeitraum = (liste, zeitraum) =>
+    liste.filter((eintrag) => eintrag.t >= zeitraum.a && eintrag.t <= zeitraum.b),
+  derSportart = () =>
+    zu.daten.akt.filter((aktivitaet) => SPORT[fi.sport].a.includes(aktivitaet.art)),
+  derSportartImZeitraum = (zeitraum) => imZeitraum(derSportart(), zeitraum);
+export function faecher(zeitraum, gruppe) {
+  if (gruppe === "auto") gruppe = zeitraum.n <= 35 ? "tag" : zeitraum.n <= 200 ? "woche" : "monat";
+  const liste = [];
+  for (let von = zeitraum.a; von <= zeitraum.b; ) {
+    const datum = new Date(von),
+      naechster =
+        gruppe === "tag"
+          ? von + TAG
+          : gruppe === "woche"
+            ? mo(von) + 7 * TAG
+            : Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth() + 1, 1),
+      bis = Math.min(naechster - TAG, zeitraum.b);
+    liste.push({
+      a: von,
+      b: bis,
+      kurz: gruppe === "monat" ? monat(von) : kurz(von),
       lang:
-        g === "tag"
-          ? lang(t)
-          : g === "woche"
-            ? `${kurz(t)} bis ${kurz(e)}`
-            : dat(t, { month: "long", year: "numeric" }),
+        gruppe === "tag"
+          ? lang(von)
+          : gruppe === "woche"
+            ? `${kurz(von)} bis ${kurz(bis)}`
+            : dat(von, { month: "long", year: "numeric" }),
     });
-    t = n;
+    von = naechster;
   }
-  return { g, r, je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat" }[g] };
+  return {
+    g: gruppe,
+    r: liste,
+    je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat" }[gruppe],
+  };
 }
 // Fitness/Ermüdung: exponentiell geglättete Last über 42 und 7 Tage
-export function fitness(l) {
-  const je = new Map();
-  for (const a of l) je.set(a.t, (je.get(a.t) || 0) + a.last);
-  let f = 0,
-    e = 0;
-  const k1 = Math.exp(-1 / 42),
-    k2 = Math.exp(-1 / 7);
+export function fitness(aktivitaeten) {
+  const lastJeTag = new Map();
+  for (const aktivitaet of aktivitaeten)
+    lastJeTag.set(aktivitaet.t, (lastJeTag.get(aktivitaet.t) || 0) + aktivitaet.last);
+  let fit = 0,
+    muede = 0;
+  const abfall42 = Math.exp(-1 / 42),
+    abfall7 = Math.exp(-1 / 7);
   return zu.daten.tage.map(({ t }) => {
-    const v = je.get(t) || 0;
-    f = f * k1 + v * (1 - k1);
-    e = e * k2 + v * (1 - k2);
-    return { t, f, e };
+    const last = lastJeTag.get(t) || 0;
+    fit = fit * abfall42 + last * (1 - abfall42);
+    muede = muede * abfall7 + last * (1 - abfall7);
+    return { t, f: fit, e: muede };
   });
 }
-export async function hol(n, token) {
-  const r = await fetch(API + n, {
+export async function holeDatei(datei, token) {
+  const antwort = await fetch(API + datei, {
     headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github.raw+json" },
     cache: "no-store",
   });
-  if (r.ok) return r.json();
-  const e = new Error(
+  if (antwort.ok) return antwort.json();
+  const fehler = new Error(
     {
       401: "Der Token ist ungültig oder abgelaufen.",
       403: "GitHub verweigert den Zugriff. Prüfe die Rechte des Tokens.",
       404: "Daten nicht gefunden. Der Token braucht Leserecht („Contents“) für das Repo „training“.",
-    }[r.status] || `GitHub antwortet mit Fehler ${r.status}.`,
+    }[antwort.status] || `GitHub antwortet mit Fehler ${antwort.status}.`,
   );
-  e.status = r.status;
-  throw e;
+  fehler.status = antwort.status;
+  throw fehler;
 }
-export function beispiel() {
-  let s = 7;
-  const z = () => (s = (s * 16807) % 2147483647) / 2147483647,
-    h = new Date(),
-    en = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()),
+export function beispieldaten() {
+  let saat = 7;
+  const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647,
+    heute = new Date(),
+    ende = Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate()),
     akt = [],
     tage = [],
-    ORT = ["Musterstadt", "Beispielhausen", "Testtal", "Probeberg"];
-  for (let i = 364; i >= 0; i--) {
-    const t = en - i * TAG;
-    if (z() < 0.4) {
-      const u = z(),
-        a = u < 0.5 ? "rad" : u < 0.7 ? "indoor" : u < 0.9 ? "wandern" : "sonst",
-        w = a === "wandern" || a === "sonst",
+    ORTE = ["Musterstadt", "Beispielhausen", "Testtal", "Probeberg"];
+  for (let tageZurueck = 364; tageZurueck >= 0; tageZurueck--) {
+    const tag = ende - tageZurueck * TAG;
+    if (zufall() < 0.4) {
+      const wurf = zufall(),
+        sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",
+        zuFuss = sportart === "wandern" || sportart === "sonst",
         km =
-          a === "rad"
-            ? 35 + z() * 80
-            : a === "indoor"
-              ? 20 + z() * 25
-              : a === "wandern"
-                ? 8 + z() * 9
-                : 4 + z() * 4,
-        hh = km / (w ? 4 : 27),
-        p1 = z() * 6,
-        p2 = 2 + z() * 4,
-        ba = a === "wandern" ? 900 : 450,
-        am = a === "wandern" ? 900 : a === "sonst" ? 40 : 150 + z() * 500,
-        ho = Array.from({ length: 150 }, (_, k) =>
+          sportart === "rad"
+            ? 35 + zufall() * 80
+            : sportart === "indoor"
+              ? 20 + zufall() * 25
+              : sportart === "wandern"
+                ? 8 + zufall() * 9
+                : 4 + zufall() * 4,
+        stunden = km / (zuFuss ? 4 : 27),
+        phase = zufall() * 6,
+        wellen = 2 + zufall() * 4,
+        grundhoehe = sportart === "wandern" ? 900 : 450,
+        hub = sportart === "wandern" ? 900 : sportart === "sonst" ? 40 : 150 + zufall() * 500,
+        hoehen = Array.from({ length: 150 }, (_, punkt) =>
           Math.round(
-            ba +
-              am *
-                Math.sin((k / 149) * Math.PI) *
-                (0.75 + 0.25 * Math.sin((k / 149) * p2 * 6 + p1)),
+            grundhoehe +
+              hub *
+                Math.sin((punkt / 149) * Math.PI) *
+                (0.75 + 0.25 * Math.sin((punkt / 149) * wellen * 6 + phase)),
           ),
         ),
-        hf = Math.round((w ? 115 : 138) + z() * 20),
-        np = w ? null : Math.round(150 + z() * 45);
-      let hm = 0;
-      ho.forEach((q, k) => {
-        if (k && q > ho[k - 1]) hm += q - ho[k - 1];
+        puls = Math.round((zuFuss ? 115 : 138) + zufall() * 20),
+        leistung = zuFuss ? null : Math.round(150 + zufall() * 45);
+      let hoehenmeter = 0;
+      hoehen.forEach((hoehe, punkt) => {
+        if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
       });
       akt.push({
-        id: "d" + i,
-        t,
-        std: 8 + Math.floor(z() * 10),
+        id: "d" + tageZurueck,
+        t: tag,
+        std: 8 + Math.floor(zufall() * 10),
         uhr: "10:00",
-        ort: ORT[Math.floor(z() * 4)],
-        art: a,
-        q: a === "indoor" ? "ZWIFT" : "GARMIN",
+        ort: ORTE[Math.floor(zufall() * 4)],
+        art: sportart,
+        q: sportart === "indoor" ? "ZWIFT" : "GARMIN",
         km,
-        h: hh,
-        ges: hh * 1.15,
-        hm,
-        hf,
-        hfmax: hf + 28,
-        last: Math.round(hh * (w ? 18 : 45)),
-        w: np && np - 15,
-        np,
+        h: stunden,
+        ges: stunden * 1.15,
+        hm: hoehenmeter,
+        hf: puls,
+        hfmax: puls + 28,
+        last: Math.round(stunden * (zuFuss ? 18 : 45)),
+        w: leistung && leistung - 15,
+        np: leistung,
         ftp: null,
-        kal: Math.round(hh * 500),
+        kal: Math.round(stunden * 500),
         temp: null,
-        ho,
-        pu: ho.map((_, k) => Math.round(hf + 12 * Math.sin(k / 9))),
-        wa: np && ho.map((_, k) => Math.round(np - 15 + 40 * Math.sin(k / 5))),
-        ph: { ab: hf - 14, s: Array.from({ length: 29 }, () => Math.round(hh * 124)) },
-        ku: np && {
-          5: Math.round(np * 3.4),
-          15: Math.round(np * 2.9),
-          30: Math.round(np * 2.3),
-          60: Math.round(np * 1.8),
-          120: Math.round(np * 1.5),
-          300: Math.round(np * 1.3),
-          600: Math.round(np * 1.18),
-          1200: Math.round(np * 1.1),
-          1800: Math.round(np * 1.04),
-          3600: np,
+        ho: hoehen,
+        pu: hoehen.map((_, punkt) => Math.round(puls + 12 * Math.sin(punkt / 9))),
+        wa:
+          leistung &&
+          hoehen.map((_, punkt) => Math.round(leistung - 15 + 40 * Math.sin(punkt / 5))),
+        ph: { ab: puls - 14, s: Array.from({ length: 29 }, () => Math.round(stunden * 124)) },
+        ku: leistung && {
+          5: Math.round(leistung * 3.4),
+          15: Math.round(leistung * 2.9),
+          30: Math.round(leistung * 2.3),
+          60: Math.round(leistung * 1.8),
+          120: Math.round(leistung * 1.5),
+          300: Math.round(leistung * 1.3),
+          600: Math.round(leistung * 1.18),
+          1200: Math.round(leistung * 1.1),
+          1800: Math.round(leistung * 1.04),
+          3600: leistung,
         },
         an:
-          hm > 250
+          hoehenmeter > 250
             ? [
                 {
                   s: km * 0.1,
                   km: km * 0.2,
-                  hm: Math.round(hm * 0.6),
-                  p: (hm * 0.6) / (km * 2),
-                  min: hh * 18,
+                  hm: Math.round(hoehenmeter * 0.6),
+                  p: (hoehenmeter * 0.6) / (km * 2),
+                  min: stunden * 18,
                 },
               ]
             : [],
       });
     }
     tage.push({
-      t,
-      puls: Math.round(56 + z() * 7),
-      schlaf: z() < 0.9 ? 6 + z() * 2.5 : null,
-      score: Math.round(60 + z() * 35),
-      schritte: Math.round(5000 + z() * 9000),
-      vo2: i % 9 ? null : Math.round(45 + z() * 3),
+      t: tag,
+      puls: Math.round(56 + zufall() * 7),
+      schlaf: zufall() < 0.9 ? 6 + zufall() * 2.5 : null,
+      score: Math.round(60 + zufall() * 35),
+      schritte: Math.round(5000 + zufall() * 9000),
+      vo2: tageZurueck % 9 ? null : Math.round(45 + zufall() * 3),
     });
   }
   return {
-    bis: iso(en),
+    bis: iso(ende),
     profil: {
       zonen: [
         { n: "Regenerativ", puls: 130, watt: 140 },

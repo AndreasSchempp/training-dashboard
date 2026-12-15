@@ -15,7 +15,7 @@ import {
   zeit,
 } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { alle, fitness, in_, meine } from "./daten.js";
+import { derSportart, fitness, imZeitraum, derSportartImZeitraum } from "./daten.js";
 import {
   FB,
   abschnitt,
@@ -39,10 +39,10 @@ import { tour } from "./touren.js";
 /* ---------- Form ---------- */
 export function form(z) {
   const S = SPORT[fi.sport],
-    al = alle(),
-    l = meine(z),
+    al = derSportart(),
+    l = derSportartImZeitraum(z),
     kz = z.n > 200 ? monat : kurz,
-    tg = in_(fitness(al), z),
+    tg = imZeitraum(fitness(al), z),
     nur = fi.sport === "radzwift" ? "Rennrad und Zwift" : S.n,
     j = tg.at(-1);
   let s = abschnitt(
@@ -170,7 +170,7 @@ export function form(z) {
   const V = VERL[fi.verl],
     vo = Object.fromEntries(
       Object.entries(VERL)
-        .filter(([, q]) => alle().some((a) => q[3](a) != null))
+        .filter(([, q]) => derSportart().some((a) => q[3](a) != null))
         .map(([k, q]) => [k, q[0]]),
     ),
     VV = vo[fi.verl] ? V : VERL.tempo,
@@ -252,7 +252,7 @@ export function form(z) {
     );
   }
   if (S.a.includes("rad")) {
-    const vt = in_(zu.daten.tage, z);
+    const vt = imZeitraum(zu.daten.tage, z);
     let lz = null;
     const pk = vt.map((t) => ({ kurz: kz(t.t), lang: lang(t.t), w: [(lz = t.vo2 || lz)] }));
     if (vt.filter((t) => t.vo2).length > 3) {

@@ -1,6 +1,6 @@
 import { $, C, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { beispiel, hol, raum, schlank } from "./daten.js";
+import { beispieldaten, holeDatei, gewaehlterZeitraum, schlank } from "./daten.js";
 import { chips, setze, wurzel } from "./diagramme.js";
 import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
@@ -9,7 +9,7 @@ import { touren } from "./touren.js";
 
 /* ---------- Ablauf ---------- */
 export function zeichne() {
-  const z = raum(),
+  const z = gewaehlterZeitraum(),
     S = SPORT[fi.sport],
     w = document.documentElement.style,
     er = fi.tab === "erhol";
@@ -94,8 +94,8 @@ async function lade(token) {
   $("neu").disabled = true;
   try {
     const [d, de] = await Promise.all([
-      hol("training_daten.json", token),
-      hol("details.json", token).catch((e) => {
+      holeDatei("training_daten.json", token),
+      holeDatei("details.json", token).catch((e) => {
         if (e.status === 404) return {};
         throw e;
       }),
@@ -128,7 +128,7 @@ $("form").addEventListener("submit", (e) => {
 });
 $("demo").addEventListener("click", () => {
   zu.demo = true;
-  zu.daten = beispiel();
+  zu.daten = beispieldaten();
   melde("");
   zeigeApp();
 });

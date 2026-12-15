@@ -18,7 +18,7 @@ import {
   zeit,
 } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { alle, faecher, in_, meine } from "./daten.js";
+import { derSportart, faecher, imZeitraum, derSportartImZeitraum } from "./daten.js";
 import { abschnitt, balken, chips, leg, plot, quer, setze, tabelle } from "./diagramme.js";
 import { tour } from "./touren.js";
 
@@ -179,11 +179,11 @@ function panorama(z, l) {
 
 export function ueber(z) {
   const S = SPORT[fi.sport],
-    l = meine(z),
-    v = z.vor ? meine(z.vor) : null;
+    l = derSportartImZeitraum(z),
+    v = z.vor ? derSportartImZeitraum(z.vor) : null;
   panorama(z, l);
   const m = MASS[fi.mass] ? fi.mass : S.gross;
-  const le = alle().at(-1);
+  const le = derSportart().at(-1);
   if (fi.sport === "radzwift" && !zu.daten.akt.some((a) => /ZWIFT/i.test(a.q)))
     zu.ziel.append(
       el(
@@ -230,7 +230,7 @@ export function ueber(z) {
   );
   const re = S.a.map((k) => ({ n: ART[k].n, f: ART[k].f })),
     pk = f.r.map((b) => {
-      const x = in_(l, b);
+      const x = imZeitraum(l, b);
       return {
         ...b,
         w: S.a.map((k) => summe(x.filter((a) => a.art === k).map((a) => wert(a, m)))),
@@ -286,7 +286,7 @@ export function ueber(z) {
     add(zahl(sc.km / sc.h, 1), "km/h", "Schnellster Schnitt", `${sc.ort}, ${zahl(sc.km)} km`, sc);
   const wo = faecher(z, "woche").r.map((b) => ({
       b,
-      v: summe(in_(l, b).map((a) => wert(a, S.gross))),
+      v: summe(imZeitraum(l, b).map((a) => wert(a, S.gross))),
     })),
     wm = max(wo, (q) => q.v);
   if (wm?.v) add(zahl(wm.v), S.gross, "Stärkste Woche", wm.b.lang);

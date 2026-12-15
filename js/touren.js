@@ -1,11 +1,11 @@
 import { $, ART, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { meine } from "./daten.js";
+import { derSportartImZeitraum } from "./daten.js";
 import { abschnitt, band, bereiche, chips, umriss } from "./diagramme.js";
 
 /* ---------- Touren ---------- */
 export function touren(z) {
-  const l = meine(z),
+  const l = derSportartImZeitraum(z),
     S = SPORT[fi.sport],
     s = abschnitt(S.me.replace("Aktivitäten", "Touren")),
     su = el("input", {
