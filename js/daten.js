@@ -392,6 +392,7 @@ export function beispieldaten() {
           ["Hämoglobin", 15.1, 13.5, 17.5, "g/dl"],
           ["Ferritin", 28, 30, 400, "ng/ml"],
           ["Vitamin D", 34, 30, 100, "ng/ml"],
+          ["Cholesterin", 205, null, 200, "mg/dl"],
           ["LDL-Cholesterin", 128, null, 115, "mg/dl"],
           ["HDL-Cholesterin", 61, 40, null, "mg/dl"],
           ["TSH", 1.8, 0.4, 4, "mU/l"],

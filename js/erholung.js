@@ -1,6 +1,6 @@
 import { TAG, WT, dat, el, kurz, lang, mittel, monat, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
-import { RICHTUNG, blutInfo } from "./blutinfo.js";
+import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { faecher, imZeitraum } from "./daten.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
@@ -229,96 +229,129 @@ export function erhol(zeitraum) {
   zu.ziel = aussen;
   blutwerte();
 }
+const lage = (eintrag) =>
+    eintrag[2] != null && eintrag[1] < eintrag[2]
+      ? -1
+      : eintrag[3] != null && eintrag[1] > eintrag[3]
+        ? 1
+        : 0,
+  stellen = (zahlwert) => (zahlwert % 1 ? String(zahlwert).split(".")[1].length : 0);
+
+function referenzText(eintrag) {
+  const [, , untere, obere] = eintrag,
+    abweichung = lage(eintrag);
+  return (
+    (abweichung ? (abweichung > 0 ? "über " : "unter ") + "Referenz " : "Referenz ") +
+    (untere != null && obere != null
+      ? `${zahl(untere, stellen(untere))} bis ${zahl(obere, stellen(obere))}`
+      : untere != null
+        ? `über ${zahl(untere)}`
+        : obere != null
+          ? `bis ${zahl(obere, stellen(obere))}`
+          : "nicht angegeben")
+  );
+}
+
+/** Eine Zeile: Name mit Info-Knopf, Wert, Skala mit Referenzbereich und Beschriftung. */
+function blutZeile(eintrag, id, beschriftung) {
+  const [name, wert, untere, obere, einheit] = eintrag,
+    abweichung = lage(eintrag);
+  let skala = null;
+  if (untere != null || obere != null) {
+    const anfang = untere ?? 0,
+      ende = obere ?? untere * 2,
+      rand = (ende - anfang) * 0.25,
+      von = untere == null ? 0 : anfang - rand,
+      bis = Math.max(ende + rand, wert * 1.05),
+      prozent = (stelle) => Math.max(1, Math.min(99, ((stelle - von) / (bis - von)) * 100));
+    skala = el(
+      "span",
+      { class: "skala", "aria-hidden": "true" },
+      el("i", {
+        css: `left:${prozent(anfang)}%;right:${obere == null ? 0 : 100 - prozent(ende)}%`,
+      }),
+      el("u", {
+        css: `left:${prozent(wert)}%;${abweichung ? "background:var(--zwift)" : ""}`,
+      }),
+    );
+  }
+  const info = blutInfo(name),
+    erklaerung = info
+      ? el(
+          "div",
+          { class: "blutinfo", hidden: "", id },
+          el("p", {}, info.text),
+          el("p", {}, el("b", {}, RICHTUNG[info.richtung])),
+        )
+      : null,
+    knopf = info
+      ? el(
+          "button",
+          {
+            type: "button",
+            class: "infoknopf",
+            "aria-expanded": "false",
+            "aria-controls": id,
+            "aria-label": `Was ist ${name}?`,
+            auf: () => {
+              erklaerung.hidden = !erklaerung.hidden;
+              knopf.setAttribute("aria-expanded", String(!erklaerung.hidden));
+            },
+          },
+          "i",
+        )
+      : null;
+  return el(
+    "div",
+    {},
+    el("span", { class: "blutname" }, name, knopf),
+    el("b", {}, zahl(wert, stellen(wert)), einheit ? el("small", {}, " " + einheit) : null),
+    skala || el("span", { class: "skala leer" }),
+    el("small", {}, beschriftung),
+    erklaerung,
+  );
+}
+
 function blutwerte() {
   const blut = zu.daten.profil.blut;
   if (!blut) return;
-  const lage = (eintrag) =>
-      eintrag[2] != null && eintrag[1] < eintrag[2]
-        ? -1
-        : eintrag[3] != null && eintrag[1] > eintrag[3]
-          ? 1
-          : 0,
-    mitReferenz = blut.werte.filter((eintrag) => eintrag[2] != null || eintrag[3] != null),
+  const mitReferenz = blut.werte.filter((eintrag) => eintrag[2] != null || eintrag[3] != null),
     ausserhalb = mitReferenz.filter(lage),
+    verhaeltnisse = quotienten(blut.werte),
     sektion = abschnitt(
       "Blutwerte",
       `Labor vom ${dat(ms(blut.datum), { day: "numeric", month: "long", year: "numeric" })}. ${mitReferenz.length - ausserhalb.length} von ${mitReferenz.length} Werten liegen im Referenzbereich des Labors${ausserhalb.length ? `, außerhalb: ${ausserhalb.map((eintrag) => eintrag[0]).join(", ")}` : ""}.`,
-    ),
-    stellen = (zahlwert) => (zahlwert % 1 ? String(zahlwert).split(".")[1].length : 0);
+    );
   sektion.append(
     el(
       "div",
       { class: "blut" },
-      blut.werte.map((eintrag, index) => {
-        const [name, wert, untere, obere, einheit] = eintrag,
-          abweichung = lage(eintrag);
-        let skala = null;
-        if (untere != null || obere != null) {
-          const anfang = untere ?? 0,
-            ende = obere ?? untere * 2,
-            rand = (ende - anfang) * 0.25,
-            von = untere == null ? 0 : anfang - rand,
-            bis = Math.max(ende + rand, wert * 1.05),
-            prozent = (stelle) => Math.max(1, Math.min(99, ((stelle - von) / (bis - von)) * 100));
-          skala = el(
-            "span",
-            { class: "skala", "aria-hidden": "true" },
-            el("i", {
-              css: `left:${prozent(anfang)}%;right:${obere == null ? 0 : 100 - prozent(ende)}%`,
-            }),
-            el("u", {
-              css: `left:${prozent(wert)}%;${abweichung ? "background:var(--zwift)" : ""}`,
-            }),
-          );
-        }
-        const info = blutInfo(name),
-          erklaerung = info
-            ? el(
-                "div",
-                { class: "blutinfo", hidden: "", id: `blutinfo-${index}` },
-                el("p", {}, info.text),
-                el("p", {}, el("b", {}, RICHTUNG[info.richtung])),
-              )
-            : null,
-          knopf = info
-            ? el(
-                "button",
-                {
-                  type: "button",
-                  class: "infoknopf",
-                  "aria-expanded": "false",
-                  "aria-controls": `blutinfo-${index}`,
-                  "aria-label": `Was ist ${name}?`,
-                  auf: () => {
-                    erklaerung.hidden = !erklaerung.hidden;
-                    knopf.setAttribute("aria-expanded", String(!erklaerung.hidden));
-                  },
-                },
-                "i",
-              )
-            : null;
-        return el(
-          "div",
-          {},
-          el("span", { class: "blutname" }, name, knopf),
-          el("b", {}, zahl(wert, stellen(wert)), el("small", {}, " " + einheit)),
-          skala || el("span", { class: "skala leer" }),
-          el(
-            "small",
-            {},
-            (abweichung ? (abweichung > 0 ? "über " : "unter ") + "Referenz " : "Referenz ") +
-              (untere != null && obere != null
-                ? `${zahl(untere, stellen(untere))} bis ${zahl(obere, stellen(obere))}`
-                : untere != null
-                  ? `über ${zahl(untere)}`
-                  : obere != null
-                    ? `bis ${zahl(obere, stellen(obere))}`
-                    : "nicht angegeben"),
-          ),
-          erklaerung,
-        );
-      }),
+      blut.werte.map((eintrag, index) =>
+        blutZeile(eintrag, `blutinfo-${index}`, referenzText(eintrag)),
+      ),
     ),
+  );
+  if (verhaeltnisse.length)
+    sektion.append(
+      el("h3", {}, "Verhältnisse"),
+      el(
+        "p",
+        { class: "neben" },
+        "Aus deinen Werten berechnet. Die Grenzen sind allgemeine Faustregeln.",
+      ),
+      el(
+        "div",
+        { class: "blut" },
+        verhaeltnisse.map((quotient, index) =>
+          blutZeile(
+            [quotient.name, quotient.wert, null, quotient.grenze, ""],
+            `blutquotient-${index}`,
+            `${quotient.wert > quotient.grenze ? "über günstig " : "günstig "}bis ${zahl(quotient.grenze, stellen(quotient.grenze))}`,
+          ),
+        ),
+      ),
+    );
+  sektion.append(
     el(
       "p",
       { class: "neben", css: "margin-top:12px" },

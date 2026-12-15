@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.3.0] – 2026-12-15
+
+### Neu
+- Blutwerte: Abschnitt „Verhältnisse“ mit LDL zu HDL (günstig bis 3) und Gesamtcholesterin
+  zu HDL (günstig bis 4,5), aus den Laborwerten berechnet, mit Info-Knopf. Nur bei gleicher
+  Einheit und nur, wenn das Labor den Quotienten nicht schon selbst angibt.
+
+### Technisch
+- Demo-Modus mit erfundenem Gesamtcholesterin.
+
 ## [1.2.0] – 2026-12-15
 
 ### Neu

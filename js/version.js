@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.3.0",
+    datum: "2026-12-15",
+    punkte: [
+      "Blutwerte: Verhältnis von LDL zu HDL und von Gesamtcholesterin zu HDL, mit Einordnung und Erklärung.",
+    ],
+  },
   {
     version: "1.2.0",
     datum: "2026-12-15",
