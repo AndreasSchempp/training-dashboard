@@ -6,10 +6,9 @@
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
-const { pathToFileURL } = require("url");
+const { starteServer } = require("./server");
 
 const NEU = process.argv.includes("--neu");
-const SEITE = pathToFileURL(path.join(__dirname, "..", "index.html")).href;
 const REFERENZ = path.join(__dirname, "referenz");
 const AKTUELL = path.join(__dirname, "aktuell");
 // Feste Uhrzeit, weil die Beispieldaten vom heutigen Datum abhängen.
@@ -22,6 +21,7 @@ async function main() {
   fs.rmSync(ziel, { recursive: true, force: true });
   fs.mkdirSync(ziel, { recursive: true });
 
+  const server = await starteServer();
   const browser = await chromium.launch();
   const fehler = [];
   const bilder = [];
@@ -42,7 +42,7 @@ async function main() {
     });
     seite.on("pageerror", (e) => fehler.push(`${breite}px: ${e.message}`));
 
-    await seite.goto(SEITE);
+    await seite.goto(server.url);
     await seite.click("#demo");
 
     for (const [i, tab] of TABS.entries()) {
@@ -50,7 +50,11 @@ async function main() {
       await seite.evaluate(() => scrollTo(0, 0));
       const name = `${breite}-${i + 1}-${tab.toLowerCase().replace("ü", "ue")}.png`;
       // Die feste Navigation würde bei ganzseitigen Aufnahmen mitten im Bild kleben.
-      await seite.screenshot({ path: path.join(ziel, name), fullPage: true, style: "#nav{visibility:hidden}" });
+      await seite.screenshot({
+        path: path.join(ziel, name),
+        fullPage: true,
+        style: "#nav{visibility:hidden}",
+      });
       bilder.push(name);
     }
 
@@ -69,6 +73,7 @@ async function main() {
     await kontext.close();
   }
   await browser.close();
+  await server.schliessen();
 
   const gezaehlt = new Map();
   for (const f of fehler) gezaehlt.set(f, (gezaehlt.get(f) || 0) + 1);
@@ -81,11 +86,15 @@ async function main() {
 
   const abweichend = bilder.filter((name) => {
     const ref = path.join(REFERENZ, name);
-    return !fs.existsSync(ref) || !fs.readFileSync(ref).equals(fs.readFileSync(path.join(ziel, name)));
+    return (
+      !fs.existsSync(ref) || !fs.readFileSync(ref).equals(fs.readFileSync(path.join(ziel, name)))
+    );
   });
   for (const name of bilder) if (!abweichend.includes(name)) fs.rmSync(path.join(ziel, name));
   if (abweichend.length) {
-    console.error(`${abweichend.length} von ${bilder.length} Bildern weichen ab (siehe tests/aktuell/):`);
+    console.error(
+      `${abweichend.length} von ${bilder.length} Bildern weichen ab (siehe tests/aktuell/):`,
+    );
     for (const name of abweichend) console.error("  " + name);
   } else {
     console.log(`Alle ${bilder.length} Bilder gleich der Referenz.`);
@@ -93,4 +102,7 @@ async function main() {
   process.exit(abweichend.length || fehler.length ? 1 : 0);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

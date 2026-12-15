@@ -45,7 +45,13 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
-- Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder gleich bleiben.
+- `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
+  Umschaltern (401 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
+- Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder und der
+  Fingerabdruck gleich bleiben.
+- Beide Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module
+  nicht über `file://` laden.
 - Die Referenz hängt von den System-Schriften der Maschine ab. Sie wurde in der
   Claude-Code-Cloud-Umgebung erzeugt; auf einem anderen Rechner erst mit `--neu` eine
   lokale Referenz anlegen, nicht committen.
