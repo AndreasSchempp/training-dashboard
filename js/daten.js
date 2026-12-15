@@ -1,0 +1,340 @@
+import { API, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms } from "./basis.js";
+import { fi, zu } from "./zustand.js";
+
+/*
+ * Internes Datenformat (Ergebnis von schlank() bzw. beispieldaten(), so auch im Cache).
+ * Die kurzen Schlüssel werden überall benutzt; hier steht, was sie bedeuten.
+ *
+ * daten = { bis: "JJJJ-MM-TT" (letzter Tag der Daten), profil: {…} (Zonen, Diagnostik, Blut …),
+ *           akt: Aktivitaet[] (nach Zeit sortiert), tage: Tag[] (nach Datum sortiert) }
+ *
+ * Aktivitaet:
+ *   id     Kennung (Text)              t      Tag als ms (UTC-Mitternacht)
+ *   std    Startstunde (0–23)          uhr    Startzeit "HH:MM"
+ *   ort    Name ohne Sport-Endung      art    "rad" | "indoor" | "wandern" | "sonst"
+ *   q      Quelle ("GARMIN", "ZWIFT" …)
+ *   km     Distanz in km               h      Bewegungszeit in Stunden
+ *   ges    Gesamtzeit in Stunden       hm     Höhenmeter
+ *   hf     Ø Puls                      hfmax  max. Puls
+ *   last   Trainingslast (intervals.icu)
+ *   w      Ø Leistung (W)              np     normierte Leistung (W)
+ *   ftp    FTP zum Zeitpunkt (W)       kal    Kalorien
+ *   temp   Ø Temperatur
+ *   Aus details.json (sonst null bzw. []):
+ *   ho     Höhenverlauf (m)            pu     Pulsverlauf      wa   Leistungsverlauf
+ *   ph     Pulshistogramm { ab: Startpuls, s: Sekunden je bpm }
+ *   ku     Leistungskurve { Sekunden: Watt }
+ *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten }]
+ *
+ * Tag:
+ *   t Tag als ms · puls Ruhepuls · schlaf Stunden · score Schlafscore · schritte · vo2 VO2max
+ *
+ * Zeitraum (gewaehlterZeitraum): { a: von, b: bis (ms), n: Anzahl Tage,
+ *   mi: erster Tag der Daten, vor: gleich langer Zeitraum davor oder null }
+ * Fächer (faecher): { g: "tag"|"woche"|"monat", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
+ */
+
+function art(roh) {
+  const km = (roh.distance || 0) / 1000,
+    typ = roh.type || "";
+  if (/Virtual/.test(typ) || roh.trainer) return "indoor";
+  if (/Ride/.test(typ)) return km >= 15 || /rennrad/i.test(roh.name || "") ? "rad" : "sonst";
+  if (typ === "Hike" || (typ === "Walk" && (roh.total_elevation_gain || 0) >= 200))
+    return "wandern";
+  return "sonst";
+}
+export function schlank(rohdaten, details) {
+  return {
+    bis: rohdaten.bis,
+    profil: rohdaten.profil || {},
+    akt: (rohdaten.aktivitaeten || [])
+      .filter((roh) => !roh.doppelt_zu && roh.start_date_local)
+      .map((roh) => {
+        const detail = (details || {})[roh.id] || {},
+          name = String(roh.name || "Aktivität"),
+          ort = name
+            .replace(/\s+(Rennradfahren|Radfahren|Gehen|Laufen|Wandern|Gravel\S*|Indoor\S*)$/i, "")
+            .trim();
+        return {
+          id: String(roh.id),
+          t: ms(roh.start_date_local),
+          std: +roh.start_date_local.slice(11, 13),
+          uhr: roh.start_date_local.slice(11, 16),
+          ort: ort || name,
+          art: art(roh),
+          q: String(roh.source || ""),
+          km: (roh.distance || 0) / 1000,
+          h: (roh.moving_time || 0) / 3600,
+          ges: (roh.elapsed_time || 0) / 3600,
+          hm: roh.total_elevation_gain || 0,
+          hf: roh.average_heartrate || null,
+          hfmax: roh.max_heartrate || null,
+          last: roh.icu_training_load || 0,
+          w: roh.icu_average_watts || null,
+          np: roh.icu_weighted_avg_watts || null,
+          ftp: roh.icu_ftp || null,
+          kal: roh.calories || null,
+          temp: roh.average_temp ?? null,
+          ho: detail.h || null,
+          pu: detail.p || null,
+          wa: detail.w || null,
+          ph: detail.puls || null,
+          ku: detail.kurve || null,
+          an: detail.anst || [],
+        };
+      })
+      .sort((a, b) => a.t - b.t || a.uhr.localeCompare(b.uhr)),
+    tage: (rohdaten.tage || [])
+      .map((rohTag) => ({
+        t: ms(rohTag.id),
+        puls: rohTag.restingHR || null,
+        schlaf: rohTag.sleepSecs ? rohTag.sleepSecs / 3600 : null,
+        score: rohTag.sleepScore || null,
+        schritte: rohTag.steps || null,
+        vo2: rohTag.vo2max || null,
+      }))
+      .sort((a, b) => a.t - b.t),
+  };
+}
+export function gewaehlterZeitraum() {
+  const ende = ms(zu.daten.bis),
+    erster = Math.min(zu.daten.tage[0]?.t ?? ende, zu.daten.akt[0]?.t ?? ende);
+  let bis = ende,
+    von;
+  if (fi.zeit === "frei") {
+    von = fi.von ? ms(fi.von) : ende - 89 * TAG;
+    bis = fi.bis ? Math.min(ende, ms(fi.bis)) : ende;
+    if (von > bis) [von, bis] = [bis, von];
+  } else if (fi.zeit === "jahr") von = Date.UTC(new Date(ende).getUTCFullYear(), 0, 1);
+  else von = ende - ({ "4w": 28, "3m": 91, "6m": 182, "12m": 365 }[fi.zeit] - 1) * TAG;
+  von = Math.max(von, erster);
+  const anzahl = Math.round((bis - von) / TAG) + 1;
+  return {
+    a: von,
+    b: bis,
+    n: anzahl,
+    mi: erster,
+    vor: von - anzahl * TAG >= erster ? { a: von - anzahl * TAG, b: von - TAG } : null,
+  };
+}
+export const imZeitraum = (liste, zeitraum) =>
+    liste.filter((eintrag) => eintrag.t >= zeitraum.a && eintrag.t <= zeitraum.b),
+  derSportart = () =>
+    zu.daten.akt.filter((aktivitaet) => SPORT[fi.sport].a.includes(aktivitaet.art)),
+  derSportartImZeitraum = (zeitraum) => imZeitraum(derSportart(), zeitraum);
+export function faecher(zeitraum, gruppe) {
+  if (gruppe === "auto") gruppe = zeitraum.n <= 35 ? "tag" : zeitraum.n <= 200 ? "woche" : "monat";
+  const liste = [];
+  for (let von = zeitraum.a; von <= zeitraum.b; ) {
+    const datum = new Date(von),
+      naechster =
+        gruppe === "tag"
+          ? von + TAG
+          : gruppe === "woche"
+            ? mo(von) + 7 * TAG
+            : Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth() + 1, 1),
+      bis = Math.min(naechster - TAG, zeitraum.b);
+    liste.push({
+      a: von,
+      b: bis,
+      kurz: gruppe === "monat" ? monat(von) : kurz(von),
+      lang:
+        gruppe === "tag"
+          ? lang(von)
+          : gruppe === "woche"
+            ? `${kurz(von)} bis ${kurz(bis)}`
+            : dat(von, { month: "long", year: "numeric" }),
+    });
+    von = naechster;
+  }
+  return {
+    g: gruppe,
+    r: liste,
+    je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat" }[gruppe],
+  };
+}
+// Fitness/Ermüdung: exponentiell geglättete Last über 42 und 7 Tage
+export function fitness(aktivitaeten) {
+  const lastJeTag = new Map();
+  for (const aktivitaet of aktivitaeten)
+    lastJeTag.set(aktivitaet.t, (lastJeTag.get(aktivitaet.t) || 0) + aktivitaet.last);
+  let fit = 0,
+    muede = 0;
+  const abfall42 = Math.exp(-1 / 42),
+    abfall7 = Math.exp(-1 / 7);
+  return zu.daten.tage.map(({ t }) => {
+    const last = lastJeTag.get(t) || 0;
+    fit = fit * abfall42 + last * (1 - abfall42);
+    muede = muede * abfall7 + last * (1 - abfall7);
+    return { t, f: fit, e: muede };
+  });
+}
+export async function holeDatei(datei, token) {
+  const antwort = await fetch(API + datei, {
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github.raw+json" },
+    cache: "no-store",
+  });
+  if (antwort.ok) return antwort.json();
+  const fehler = new Error(
+    {
+      401: "Der Token ist ungültig oder abgelaufen.",
+      403: "GitHub verweigert den Zugriff. Prüfe die Rechte des Tokens.",
+      404: "Daten nicht gefunden. Der Token braucht Leserecht („Contents“) für das Repo „training“.",
+    }[antwort.status] || `GitHub antwortet mit Fehler ${antwort.status}.`,
+  );
+  fehler.status = antwort.status;
+  throw fehler;
+}
+export function beispieldaten() {
+  let saat = 7;
+  const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647,
+    heute = new Date(),
+    ende = Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate()),
+    akt = [],
+    tage = [],
+    ORTE = ["Musterstadt", "Beispielhausen", "Testtal", "Probeberg"];
+  for (let tageZurueck = 364; tageZurueck >= 0; tageZurueck--) {
+    const tag = ende - tageZurueck * TAG;
+    if (zufall() < 0.4) {
+      const wurf = zufall(),
+        sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",
+        zuFuss = sportart === "wandern" || sportart === "sonst",
+        km =
+          sportart === "rad"
+            ? 35 + zufall() * 80
+            : sportart === "indoor"
+              ? 20 + zufall() * 25
+              : sportart === "wandern"
+                ? 8 + zufall() * 9
+                : 4 + zufall() * 4,
+        stunden = km / (zuFuss ? 4 : 27),
+        phase = zufall() * 6,
+        wellen = 2 + zufall() * 4,
+        grundhoehe = sportart === "wandern" ? 900 : 450,
+        hub = sportart === "wandern" ? 900 : sportart === "sonst" ? 40 : 150 + zufall() * 500,
+        hoehen = Array.from({ length: 150 }, (_, punkt) =>
+          Math.round(
+            grundhoehe +
+              hub *
+                Math.sin((punkt / 149) * Math.PI) *
+                (0.75 + 0.25 * Math.sin((punkt / 149) * wellen * 6 + phase)),
+          ),
+        ),
+        puls = Math.round((zuFuss ? 115 : 138) + zufall() * 20),
+        leistung = zuFuss ? null : Math.round(150 + zufall() * 45);
+      let hoehenmeter = 0;
+      hoehen.forEach((hoehe, punkt) => {
+        if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
+      });
+      akt.push({
+        id: "d" + tageZurueck,
+        t: tag,
+        std: 8 + Math.floor(zufall() * 10),
+        uhr: "10:00",
+        ort: ORTE[Math.floor(zufall() * 4)],
+        art: sportart,
+        q: sportart === "indoor" ? "ZWIFT" : "GARMIN",
+        km,
+        h: stunden,
+        ges: stunden * 1.15,
+        hm: hoehenmeter,
+        hf: puls,
+        hfmax: puls + 28,
+        last: Math.round(stunden * (zuFuss ? 18 : 45)),
+        w: leistung && leistung - 15,
+        np: leistung,
+        ftp: null,
+        kal: Math.round(stunden * 500),
+        temp: null,
+        ho: hoehen,
+        pu: hoehen.map((_, punkt) => Math.round(puls + 12 * Math.sin(punkt / 9))),
+        wa:
+          leistung &&
+          hoehen.map((_, punkt) => Math.round(leistung - 15 + 40 * Math.sin(punkt / 5))),
+        ph: { ab: puls - 14, s: Array.from({ length: 29 }, () => Math.round(stunden * 124)) },
+        ku: leistung && {
+          5: Math.round(leistung * 3.4),
+          15: Math.round(leistung * 2.9),
+          30: Math.round(leistung * 2.3),
+          60: Math.round(leistung * 1.8),
+          120: Math.round(leistung * 1.5),
+          300: Math.round(leistung * 1.3),
+          600: Math.round(leistung * 1.18),
+          1200: Math.round(leistung * 1.1),
+          1800: Math.round(leistung * 1.04),
+          3600: leistung,
+        },
+        an:
+          hoehenmeter > 250
+            ? [
+                {
+                  s: km * 0.1,
+                  km: km * 0.2,
+                  hm: Math.round(hoehenmeter * 0.6),
+                  p: (hoehenmeter * 0.6) / (km * 2),
+                  min: stunden * 18,
+                },
+              ]
+            : [],
+      });
+    }
+    tage.push({
+      t: tag,
+      puls: Math.round(56 + zufall() * 7),
+      schlaf: zufall() < 0.9 ? 6 + zufall() * 2.5 : null,
+      score: Math.round(60 + zufall() * 35),
+      schritte: Math.round(5000 + zufall() * 9000),
+      vo2: tageZurueck % 9 ? null : Math.round(45 + zufall() * 3),
+    });
+  }
+  return {
+    bis: iso(ende),
+    profil: {
+      zonen: [
+        { n: "Regenerativ", puls: 130, watt: 140 },
+        { n: "GA1", puls: 145, watt: 170 },
+        { n: "GA2", puls: 152, watt: 185 },
+        { n: "Tempo", puls: 160, watt: 205 },
+        { n: "Anaerob", puls: null, watt: null },
+      ],
+      schwelle_watt: 200,
+      diagnostik: [
+        {
+          datum: "2020-01-01",
+          kg: 75,
+          max_w: 280,
+          max_hf: 190,
+          vo2: 50,
+          ians: [190, 158, 2.8],
+          stufen: [
+            [100, 1.2, 110],
+            [130, 1.4, 122],
+            [160, 1.9, 138],
+            [190, 2.8, 152],
+            [220, 4.4, 168],
+            [250, 7, 182],
+          ],
+        },
+        {
+          datum: "2025-01-01",
+          kg: 75,
+          max_w: 300,
+          max_hf: 190,
+          vo2: 53,
+          ians: [200, 158, 2.7],
+          stufen: [
+            [100, 1.1, 106],
+            [130, 1.3, 118],
+            [160, 1.7, 133],
+            [190, 2.4, 148],
+            [220, 3.8, 163],
+            [250, 6, 178],
+            [280, 8.5, 188],
+          ],
+        },
+      ],
+    },
+    akt,
+    tage,
+  };
+}

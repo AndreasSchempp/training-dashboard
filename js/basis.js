@@ -1,0 +1,174 @@
+export const API = "https://api.github.com/repos/AndreasSchempp/training/contents/training_export/",
+  $ = (id) => document.getElementById(id),
+  TAG = 864e5;
+export const speicher = {
+  get(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem(k, v);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  del(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch {}
+  },
+};
+export const T = "training.token",
+  C = "training.daten3",
+  F = "training.filter3";
+export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
+  iso = (t) => new Date(t).toISOString().slice(0, 10);
+export const zahl = (x, n = 0) =>
+  x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n });
+export const dat = (t, o) => new Date(t).toLocaleDateString("de-DE", { timeZone: "UTC", ...o }),
+  kurz = (t) => dat(t, { day: "numeric", month: "numeric" }),
+  lang = (t) => dat(t, { weekday: "short", day: "numeric", month: "short" }),
+  tag = (t) => dat(t, { day: "numeric", month: "long" }),
+  voll = (t) => dat(t, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+  monat = (t) => dat(t, { month: "short" });
+export const summe = (a) => a.reduce((x, y) => x + y, 0),
+  mittel = (a) => (a.length ? summe(a) / a.length : null),
+  max = (a, f) => a.reduce((m, x) => (m == null || f(x) > f(m) ? x : m), null);
+export const WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+  wtag = (t) => (new Date(t).getUTCDay() + 6) % 7,
+  mo = (t) => t - wtag(t) * TAG;
+export const zeit = (h) => {
+  const m = Math.round(h * 60);
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+};
+export const ART = {
+  rad: { n: "Rennrad", f: "var(--rad)" },
+  indoor: { n: "Zwift", f: "var(--zwift)" },
+  wandern: { n: "Wandern", f: "var(--berg)" },
+  sonst: { n: "Sonstiges", f: "var(--lila)" },
+};
+const IC = {
+  rad: '<circle cx="6" cy="20" r="5"/><circle cx="24" cy="20" r="5"/><path d="M6 20 11 11h10l3 9M11 11l5 9h-10M16 20l5-9M9 8h4M20 8l3-1"/>',
+  radzwift:
+    '<circle cx="7" cy="17" r="5"/><circle cx="23" cy="17" r="5"/><path d="M7 17 12 8h9l2 9M12 8l4 9H7M16 17l5-9M10 5h4M3 26h24M7 22v4M23 22v4"/>',
+  wandern: '<path d="M2 25 12 7l6 10 3-4 7 12zM8.500 13.500l3.500 2.500 3-3"/>',
+  sonst:
+    '<circle cx="17" cy="5" r="2.500"/><path d="M15 11l-3 8 5 3 1 6M12 19l-3 9M15 11l4 4 4 1M15 11l-5 2-1 5"/>',
+  ueber: '<path d="M2 19 8 8l4 6 3-4 7 9z"/>',
+  form: '<path d="M3 18l5-6 4 3 8-10M15 5h5v5"/>',
+  erhol: '<path d="M20 14.500A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10.500z"/>',
+  touren: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  neu: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
+  zu: '<path d="M6 6l12 12M18 6 6 18"/>',
+};
+export const SPORT = {
+  rad: {
+    n: "Rennrad",
+    f: "#2a78cf",
+    acc: "var(--rad)",
+    a: ["rad"],
+    ein: "Fahrt",
+    me: "Fahrten",
+    gross: "km",
+    himmel: "linear-gradient(180deg,#0e1621,#1b4a82 46%,#4b97e6 78%)",
+  },
+  radzwift: {
+    n: "Rennrad + Zwift",
+    f: "#2a78cf",
+    acc: "var(--rad)",
+    a: ["rad", "indoor"],
+    ein: "Fahrt",
+    me: "Fahrten",
+    gross: "km",
+    himmel: "linear-gradient(180deg,#0e1621,#244a80 34%,#9c5468 58%,#f08a45 80%)",
+  },
+  wandern: {
+    n: "Wandern",
+    f: "#117d45",
+    acc: "var(--berg)",
+    a: ["wandern"],
+    ein: "Wanderung",
+    me: "Wanderungen",
+    gross: "hm",
+    himmel: "linear-gradient(180deg,#0e1621,#15533f 46%,#3aa878 78%)",
+  },
+  sonst: {
+    n: "Sonstiges",
+    f: "#6a59c4",
+    acc: "var(--lila)",
+    a: ["sonst"],
+    ein: "Aktivität",
+    me: "Aktivitäten",
+    gross: "km",
+    himmel: "linear-gradient(180deg,#0e1621,#3b3578 46%,#8d7ce0 78%)",
+  },
+};
+export const MASS = {
+    km: { n: "Kilometer", e: "km" },
+    hm: { n: "Höhenmeter", e: "hm" },
+    h: { n: "Stunden", e: "h" },
+    n: { n: "Anzahl", e: "" },
+  },
+  wert = (a, m) => (m === "n" ? 1 : a[m]),
+  mit = (v, m) => (m === "h" ? zeit(v) + " h" : zahl(v) + (MASS[m].e ? " " + MASS[m].e : ""));
+export const VERL = {
+  tempo: ["Ø Tempo", "km/h", 1, (a) => (a.h && a.km > 3 ? a.km / a.h : null)],
+  hf: ["Ø Puls", "bpm", 0, (a) => a.hf],
+  np: ["Leistung (NP)", "W", 0, (a) => a.np],
+  eff: ["Watt pro Herzschlag", "W/bpm", 2, (a) => (a.np && a.hf ? a.np / a.hf : null)],
+  steil: ["Höhenmeter pro km", "hm/km", 1, (a) => (a.km > 3 ? a.hm / a.km : null)],
+  km: ["Distanz", "km", 0, (a) => a.km || null],
+};
+export const ZEIT = {
+    "4w": "4 Wo",
+    "3m": "3 Mon",
+    "6m": "6 Mon",
+    "12m": "1 Jahr",
+    jahr: "Seit Jan",
+    frei: "Datum",
+  },
+  TABS = { ueber: "Überblick", form: "Form", erhol: "Erholung", touren: "Touren" },
+  SORT = {
+    t: "Neueste",
+    km: "Längste",
+    hm: "Meiste Höhenmeter",
+    h: "Dauer",
+    tempo: "Schnellste",
+    last: "Härteste",
+  };
+const NS = new Set([
+  "svg",
+  "path",
+  "line",
+  "text",
+  "circle",
+  "rect",
+  "g",
+  "defs",
+  "linearGradient",
+  "stop",
+  "clipPath",
+]);
+export function el(t, at = {}, ...k) {
+  const e = NS.has(t)
+    ? document.createElementNS("http://www.w3.org/2000/svg", t)
+    : document.createElement(t);
+  for (const [a, v] of Object.entries(at)) {
+    if (v == null || v === false) continue;
+    if (a === "css") e.style.cssText = v;
+    else if (a === "auf") e.addEventListener("click", v);
+    else e.setAttribute(a, v);
+  }
+  e.append(...k.flat().filter((x) => x != null && x !== false));
+  return e;
+}
+export const icon = (n, v = 24) => {
+  const s = el("svg", { class: "ic", viewBox: `0 0 ${v} ${v}`, "aria-hidden": "true" });
+  s.innerHTML = IC[n];
+  return s;
+};

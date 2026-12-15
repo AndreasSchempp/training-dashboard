@@ -1,0 +1,73 @@
+# CLAUDE.md – training-dashboard
+
+## Was das ist
+Persönliches Trainings-Dashboard als statische Seite (PWA). Es enthält KEINE echten Daten.
+Echte Daten liegen im privaten Repo `AndreasSchempp/training` unter `training_export/`
+und werden zur Laufzeit per GitHub-Token über die API geladen.
+
+## Aufbau
+- `index.html`: Gerüst und Content-Security-Policy. `app.css`: alle Styles inkl. eingebetteter Schrift.
+- `js/` als ES-Module ohne Build, Einstieg `js/main.js`:
+  - `basis.js`: Konstanten (Sportarten, Icons, Maße), Formatierung, `el()`, `speicher`
+  - `zustand.js`: `fi` (Filter, gespeichert) und `zu` (veränderlicher Zustand: `daten`, `demo`,
+    `ziel` …). Module können importierte Variablen nicht neu zuweisen, daher immer `zu.x = …`.
+  - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
+  - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
+  - `ueberblick.js`, `form.js`, `erholung.js`, `touren.js`: je ein Tab
+  - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
+- Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
+  eines Moduls nichts aus einem anderen Modul *aufgerufen* wird.
+
+## Harte Regeln
+- Niemals echte Trainings-, Gesundheits- oder Blutwerte, Orte, Tokens oder Exportdateien
+  in dieses öffentliche Repo committen. Für Tests und Screenshots nur `beispiel()` bzw.
+  erfundene Fixtures mit Fantasieorten (Musterstadt, Testtal …) verwenden.
+- Kein Build-Schritt, kein Framework, keine Laufzeit-Abhängigkeiten und keine fremden
+  Skripte, Fonts oder CDNs. Die Seite muss als Datei-Sammlung direkt auslieferbar bleiben.
+  Werkzeuge nur für die Entwicklung (Playwright, Tests) sind erlaubt.
+- Die Content-Security-Policy nicht lockern. Wenn sie geändert werden muss: im Commit begründen.
+- `connect-src` bleibt auf `https://api.github.com` beschränkt.
+- `script-src` erlaubt noch `'unsafe-inline'`, weil Daten evtl. per Inline-Skript als
+  `window.EINGEBETTET` eingebettet werden. Erst entfernen, wenn klar ist, dass das nicht genutzt wird.
+- Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
+
+## Code-Stil
+- Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3 --write index.html app.css js tests`.
+  Prettier ist nur Werkzeug, keine Abhängigkeit der Seite.
+- Lesbarer Code, nicht von Hand minifiziert. Sprechende Namen, deutsch wie im Bestand.
+- Oberflächentexte auf Deutsch, in der Du-Form, kurz und ohne Fachjargon.
+- Zahlen und Datumsangaben immer über `zahl()` bzw. `dat()` (de-DE, UTC).
+- DOM nur über `el()` bauen. Kein `innerHTML` mit Daten (Ausnahme: die statischen Icons in `IC`).
+- Barrierefreiheit halten: Klickflächen ≥ 44 px, `aria-*` an Diagrammen, Tabelle als Alternative,
+  `prefers-reduced-motion` beachten.
+
+## Daten
+- Rohformat → internes Format nur in `schlank()`. Neue Felder dort ergänzen und
+  die Fixtures sowie die Tests anpassen.
+- Wenn sich das interne Format ändert, den Cache-Schlüssel (`training.datenN`) hochzählen.
+- Fachregeln (Sportart-Zuordnung, Fitness 42/7 Tage, Zonen) nur mit Begründung ändern
+  und in dieser Datei dokumentieren.
+
+## Referenz-Screenshots
+- `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
+  (4 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
+  Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
+- `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
+  Änderung der Oberfläche, und im selben Commit begründen.
+- `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
+  Umschaltern (401 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
+- Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder und der
+  Fingerabdruck gleich bleiben.
+- Beide Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module
+  nicht über `file://` laden.
+- Die Referenz hängt von den System-Schriften der Maschine ab. Sie wurde in der
+  Claude-Code-Cloud-Umgebung erzeugt; auf einem anderen Rechner erst mit `--neu` eine
+  lokale Referenz anlegen, nicht committen.
+
+## Arbeitsweise
+- Kleine Commits, ein Thema pro Commit. Reine Umformatierung nie mit Logikänderungen mischen.
+- Vor und nach Änderungen an der Oberfläche: Screenshot-Vergleich laufen lassen,
+  keine Konsolenfehler.
+- Tests: `node --test` (sobald vorhanden) muss grün sein.
+- Nicht auf `main` pushen ohne Rückfrage. Commit-Nachrichten auf Deutsch.

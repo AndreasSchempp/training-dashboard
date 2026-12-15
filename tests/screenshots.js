@@ -1,0 +1,108 @@
+// Referenz-Screenshots im Demo-Modus.
+//   node tests/screenshots.js        vergleicht mit tests/referenz/
+//   node tests/screenshots.js --neu  schreibt tests/referenz/ neu
+// Braucht nur Playwright mit Chromium; keine Daten, kein Netz.
+"use strict";
+const { chromium } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+const { starteServer } = require("./server");
+
+const NEU = process.argv.includes("--neu");
+const REFERENZ = path.join(__dirname, "referenz");
+const AKTUELL = path.join(__dirname, "aktuell");
+// Feste Uhrzeit, weil die Beispieldaten vom heutigen Datum abhängen.
+const JETZT = new Date("2026-12-15T12:00:00Z");
+const BREITEN = [390, 1080];
+const TABS = ["Überblick", "Form", "Erholung", "Touren"];
+
+async function main() {
+  const ziel = NEU ? REFERENZ : AKTUELL;
+  fs.rmSync(ziel, { recursive: true, force: true });
+  fs.mkdirSync(ziel, { recursive: true });
+
+  const server = await starteServer();
+  const browser = await chromium.launch();
+  const fehler = [];
+  const bilder = [];
+
+  for (const breite of BREITEN) {
+    const kontext = await browser.newContext({
+      viewport: { width: breite, height: 900 },
+      deviceScaleFactor: 1,
+      reducedMotion: "reduce",
+      locale: "de-DE",
+      timezoneId: "Europe/Berlin",
+    });
+    const seite = await kontext.newPage();
+    await seite.clock.setFixedTime(JETZT);
+    seite.on("console", (m) => {
+      // Zahlen wegkürzen, damit gleiche Fehler zusammengefasst werden
+      if (m.type() === "error") fehler.push(`${breite}px: ${m.text().replace(/"[^"]*"/g, '"…"')}`);
+    });
+    seite.on("pageerror", (e) => fehler.push(`${breite}px: ${e.message}`));
+
+    await seite.goto(server.url);
+    await seite.click("#demo");
+
+    for (const [i, tab] of TABS.entries()) {
+      await seite.locator("#nav button", { hasText: tab }).click();
+      await seite.evaluate(() => scrollTo(0, 0));
+      const name = `${breite}-${i + 1}-${tab.toLowerCase().replace("ü", "ue")}.png`;
+      // Die feste Navigation würde bei ganzseitigen Aufnahmen mitten im Bild kleben.
+      await seite.screenshot({
+        path: path.join(ziel, name),
+        fullPage: true,
+        style: "#nav{visibility:hidden}",
+      });
+      bilder.push(name);
+    }
+
+    // Sichtbarer Ausschnitt mit Navigation (zuletzt gewählter Tab: Touren)
+    const nav = `${breite}-0-ansicht.png`;
+    await seite.evaluate(() => scrollTo(0, 0));
+    await seite.screenshot({ path: path.join(ziel, nav) });
+    bilder.push(nav);
+
+    // Tour-Detail: erste Tour der Liste öffnen
+    await seite.locator(".liste button").first().click();
+    await seite.locator("#tour[open]").waitFor();
+    const name = `${breite}-5-tour.png`;
+    await seite.locator("#tour").screenshot({ path: path.join(ziel, name) });
+    bilder.push(name);
+    await kontext.close();
+  }
+  await browser.close();
+  await server.schliessen();
+
+  const gezaehlt = new Map();
+  for (const f of fehler) gezaehlt.set(f, (gezaehlt.get(f) || 0) + 1);
+  for (const [f, n] of gezaehlt) console.error(`Konsolenfehler${n > 1 ? ` (${n}×)` : ""}: ${f}`);
+
+  if (NEU) {
+    console.log(`${bilder.length} Referenzbilder in tests/referenz/ geschrieben.`);
+    process.exit(fehler.length ? 1 : 0);
+  }
+
+  const abweichend = bilder.filter((name) => {
+    const ref = path.join(REFERENZ, name);
+    return (
+      !fs.existsSync(ref) || !fs.readFileSync(ref).equals(fs.readFileSync(path.join(ziel, name)))
+    );
+  });
+  for (const name of bilder) if (!abweichend.includes(name)) fs.rmSync(path.join(ziel, name));
+  if (abweichend.length) {
+    console.error(
+      `${abweichend.length} von ${bilder.length} Bildern weichen ab (siehe tests/aktuell/):`,
+    );
+    for (const name of abweichend) console.error("  " + name);
+  } else {
+    console.log(`Alle ${bilder.length} Bilder gleich der Referenz.`);
+  }
+  process.exit(abweichend.length || fehler.length ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
