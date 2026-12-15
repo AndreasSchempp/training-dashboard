@@ -101,6 +101,35 @@ export function touren(zeitraum) {
   });
   zeigeListe();
 }
+// Kurze Erklärungen zu den Kennzahlen im Tour-Detail (Name muss am Anfang der Zeile stehen).
+const ERKLAERUNGEN = [
+  [
+    "Puls-Drift",
+    "Wie stark der Puls im Verhältnis zur Leistung (oder zum Tempo) in der zweiten Hälfte steigt. Unter 5 % gilt eine lange, gleichmäßige Fahrt als gut ausdauernd. Höhere Werte zeigen Ermüdung, Hitze oder zu wenig Trinken. Nur bei gleichmäßigen Fahrten aussagekräftig.",
+  ],
+  [
+    "Watt pro kg",
+    "Normierte Leistung geteilt durch dein Gewicht. Entscheidend am Berg: höher ist besser.",
+  ],
+  [
+    "Intensität",
+    "Normierte Leistung in Prozent deiner Schwelle (FTP), so wie intervals.icu sie rechnet. Unter 75 % ist locker, 75 bis 85 % zügig, darüber hart. Eine einstündige Fahrt am Limit liegt bei etwa 100 %.",
+  ],
+  [
+    "Variabilität",
+    "Normierte geteilt durch durchschnittliche Leistung. Nahe 1,0 heißt gleichmäßig gefahren, über 1,2 sehr wechselhaft, etwa durch Anstiege, Ampeln oder Gruppe.",
+  ],
+  [
+    "Arbeit",
+    "Mechanische Arbeit an den Pedalen. Sie entspricht ungefähr den verbrauchten Kilokalorien.",
+  ],
+  [
+    "Ø Trittfrequenz",
+    "Umdrehungen pro Minute, nur beim Treten gezählt. Viele Rennradfahrer liegen zwischen 80 und 95.",
+  ],
+  ["Temperatur", "Gemessen vom Sensor des Geräts. Sonne und Körperwärme können den Wert erhöhen."],
+];
+
 export function zeigeTour(aktivitaet) {
   const dialog = $("tour"),
     gleicheArt = zu.daten.akt.filter((andere) => andere.art === aktivitaet.art),
@@ -131,6 +160,7 @@ export function zeigeTour(aktivitaet) {
         { k: "ho", n: "Höhe", e: "m", f: "#fff" },
         ...(aktivitaet.pu ? [{ k: "pu", n: "Puls", e: "bpm", f: "var(--rosa)" }] : []),
         ...(aktivitaet.wa ? [{ k: "wa", n: "Leistung", e: "W", f: "var(--zwift)" }] : []),
+        ...(aktivitaet.kd ? [{ k: "kd", n: "Trittfrequenz", e: "rpm", f: "var(--tuerkis)" }] : []),
       ],
       fadenlinien = [],
       anzahl = aktivitaet.ho.length,
@@ -267,14 +297,28 @@ export function zeigeTour(aktivitaet) {
       "Ø Tempo",
       aktivitaet.h && aktivitaet.km ? zahl(aktivitaet.km / aktivitaet.h, 1) + " km/h" : null,
     ],
+    ["Ø Trittfrequenz", aktivitaet.tf ? zahl(aktivitaet.tf) + " rpm" : null],
     ["Ø Puls", aktivitaet.hf ? zahl(aktivitaet.hf) + " bpm" : null],
     ["Max. Puls", aktivitaet.hfmax ? zahl(aktivitaet.hfmax) + " bpm" : null],
+    ["Puls-Drift", aktivitaet.ent != null ? zahl(aktivitaet.ent, 1) + " %" : null],
     ["Ø Leistung", aktivitaet.w ? zahl(aktivitaet.w) + " W" : null],
     ["Leistung (NP)", aktivitaet.np ? zahl(aktivitaet.np) + " W" : null],
+    [
+      "Watt pro kg (NP)",
+      aktivitaet.np && aktivitaet.kg ? zahl(aktivitaet.np / aktivitaet.kg, 2) + " W/kg" : null,
+    ],
+    ["Intensität (IF)", aktivitaet.intens ? zahl(aktivitaet.intens) + " %" : null],
+    ["Variabilität (VI)", aktivitaet.vi ? zahl(aktivitaet.vi, 2) : null],
+    ["Arbeit", aktivitaet.kj ? zahl(aktivitaet.kj) + " kJ" : null],
     ["Trainingslast", zahl(aktivitaet.last)],
     ["Gesamtzeit", aktivitaet.ges ? zeit(aktivitaet.ges) + " h" : null],
     ["Kalorien", aktivitaet.kal ? zahl(aktivitaet.kal) : null],
-    ["Temperatur", aktivitaet.temp != null ? zahl(aktivitaet.temp) + " °C" : null],
+    [
+      aktivitaet.tmin != null && aktivitaet.tmax != null
+        ? `Temperatur, ${zahl(aktivitaet.tmin)} bis ${zahl(aktivitaet.tmax)} °C`
+        : "Temperatur",
+      aktivitaet.temp != null ? zahl(aktivitaet.temp) + " °C" : null,
+    ],
   ].filter((zeile) => zeile[1]);
   inhalt.append(
     el(
@@ -283,6 +327,22 @@ export function zeigeTour(aktivitaet) {
       kennzahlen.map(([name, wert]) => el("div", {}, el("b", {}, wert), el("span", {}, name))),
     ),
   );
+  const erklaerungen = ERKLAERUNGEN.filter(([name]) =>
+    kennzahlen.some((zeile) => zeile[0].startsWith(name)),
+  );
+  if (erklaerungen.length)
+    inhalt.append(
+      el(
+        "details",
+        {},
+        el("summary", {}, "Was bedeuten die Werte?"),
+        el(
+          "dl",
+          { class: "erklaerung" },
+          erklaerungen.flatMap(([name, text]) => [el("dt", {}, name), el("dd", {}, text)]),
+        ),
+      ),
+    );
   const plaetze = [
     ["Strecke", (andere) => andere.km],
     ["Höhenmeter", (andere) => andere.hm],

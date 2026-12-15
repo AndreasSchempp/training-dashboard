@@ -712,6 +712,18 @@ dialog::backdrop {
   color: var(--tinte2);
   font-size: 13px;
 }
+.erklaerung {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.erklaerung dt {
+  font-weight: 600;
+  margin-top: 10px;
+}
+.erklaerung dd {
+  margin: 2px 0 0;
+  color: var(--tinte2);
+}
 .ablesen {
   min-height: 24px;
   font-size: 14px;
