@@ -237,6 +237,18 @@ export function beispieldaten() {
         ),
         puls = Math.round((zuFuss ? 115 : 138) + zufall() * 20),
         leistung = zuFuss ? null : Math.round(150 + zufall() * 45);
+      // Zusätzliche Werte aus einem eigenen Zufallsgenerator, damit die übrigen
+      // Beispielwerte (und damit die bisherigen Ansichten) unverändert bleiben.
+      let saat2 = 99991 + tageZurueck * 131;
+      const zufall2 = () => (saat2 = (saat2 * 48271) % 2147483647) / 2147483647,
+        winkel = ((new Date(tag).getUTCMonth() + 0.5) / 12) * 2 * Math.PI,
+        temperatur =
+          sportart === "indoor"
+            ? 20 + zufall2() * 3
+            : 12 - 10 * Math.cos(winkel) + (zufall2() - 0.5) * 6,
+        mitTritt = !zuFuss,
+        trittfrequenz = mitTritt ? 80 + zufall2() * 12 : null,
+        schnitt = mitTritt ? leistung - 15 : null;
       let hoehenmeter = 0;
       hoehen.forEach((hoehe, punkt) => {
         if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
@@ -260,12 +272,37 @@ export function beispieldaten() {
         np: leistung,
         ftp: null,
         kal: Math.round(stunden * 500),
-        temp: null,
+        temp: Math.round(temperatur * 10) / 10,
+        tmin: Math.round(temperatur - 2 - zufall2() * 3),
+        tmax: Math.round(temperatur + 2 + zufall2() * 5),
+        tf: trittfrequenz && Math.round(trittfrequenz * 10) / 10,
+        intens: mitTritt ? Math.round((leistung / 205) * 1000) / 10 : null,
+        kj: mitTritt ? Math.round(schnitt * stunden * 3.6) : null,
+        ent: mitTritt && stunden >= 1 ? Math.round((-2 + zufall2() * 14) * 10) / 10 : null,
+        vi: mitTritt ? Math.round((leistung / schnitt) * 100) / 100 : null,
+        kg: 72,
         ho: hoehen,
         pu: hoehen.map((_, punkt) => Math.round(puls + 12 * Math.sin(punkt / 9))),
         wa:
           leistung &&
           hoehen.map((_, punkt) => Math.round(leistung - 15 + 40 * Math.sin(punkt / 5))),
+        pw: mitTritt
+          ? (() => {
+              const ab = Math.max(5, Math.round((schnitt - 100) / 5) * 5),
+                gewichte = Array.from({ length: 51 }, (_, klasse) =>
+                  Math.exp(-(((ab + klasse * 5 - schnitt) / 45) ** 2)),
+                ),
+                summeGewichte = gewichte.reduce((x, y) => x + y, 0);
+              return {
+                ab,
+                b: 5,
+                s: gewichte.map((g) => Math.round((g / summeGewichte) * stunden * 3600 * 0.9)),
+              };
+            })()
+          : null,
+        kd: mitTritt
+          ? hoehen.map((_, punkt) => Math.round(trittfrequenz + 6 * Math.sin(punkt / 7)))
+          : null,
         ph: { ab: puls - 14, s: Array.from({ length: 29 }, () => Math.round(stunden * 124)) },
         ku: leistung && {
           5: Math.round(leistung * 3.4),
