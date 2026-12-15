@@ -1,5 +1,6 @@
 import { TAG, WT, dat, el, kurz, lang, mittel, monat, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
+import { RICHTUNG, blutInfo } from "./blutinfo.js";
 import { faecher, imZeitraum } from "./daten.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
@@ -248,7 +249,7 @@ function blutwerte() {
     el(
       "div",
       { class: "blut" },
-      blut.werte.map((eintrag) => {
+      blut.werte.map((eintrag, index) => {
         const [name, wert, untere, obere, einheit] = eintrag,
           abweichung = lage(eintrag);
         let skala = null;
@@ -270,10 +271,36 @@ function blutwerte() {
             }),
           );
         }
+        const info = blutInfo(name),
+          erklaerung = info
+            ? el(
+                "div",
+                { class: "blutinfo", hidden: "", id: `blutinfo-${index}` },
+                el("p", {}, info.text),
+                el("p", {}, el("b", {}, RICHTUNG[info.richtung])),
+              )
+            : null,
+          knopf = info
+            ? el(
+                "button",
+                {
+                  type: "button",
+                  class: "infoknopf",
+                  "aria-expanded": "false",
+                  "aria-controls": `blutinfo-${index}`,
+                  "aria-label": `Was ist ${name}?`,
+                  auf: () => {
+                    erklaerung.hidden = !erklaerung.hidden;
+                    knopf.setAttribute("aria-expanded", String(!erklaerung.hidden));
+                  },
+                },
+                "i",
+              )
+            : null;
         return el(
           "div",
           {},
-          el("span", {}, name),
+          el("span", { class: "blutname" }, name, knopf),
           el("b", {}, zahl(wert, stellen(wert)), el("small", {}, " " + einheit)),
           skala || el("span", { class: "skala leer" }),
           el(
@@ -288,8 +315,14 @@ function blutwerte() {
                     ? `bis ${zahl(obere, stellen(obere))}`
                     : "nicht angegeben"),
           ),
+          erklaerung,
         );
       }),
+    ),
+    el(
+      "p",
+      { class: "neben", css: "margin-top:12px" },
+      "Tippe auf i für eine Erklärung. Die Erklärungen sind allgemein und ersetzen keine ärztliche Bewertung.",
     ),
   );
 }
