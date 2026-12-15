@@ -1,7 +1,7 @@
 import { $, ART, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { derSportartImZeitraum } from "./daten.js";
-import { abschnitt, band, bereiche, chips, umriss } from "./diagramme.js";
+import { abschnitt, bereichsBand, zeitInBereichen, chips, miniProfil } from "./diagramme.js";
 
 /* ---------- Touren ---------- */
 export function touren(z) {
@@ -50,7 +50,7 @@ export function touren(z) {
               el(
                 "button",
                 { type: "button", auf: () => tour(a) },
-                umriss(a, ART[a.art].f),
+                miniProfil(a, ART[a.art].f),
                 el(
                   "span",
                   {},
@@ -272,10 +272,10 @@ export function tour(a) {
         `Unter deinen ${ver.length} ${a.art === "wandern" ? "Wanderungen" : a.art === "sonst" ? "Aktivitäten" : "Fahrten"}: ${pl.map(([n, r]) => `Platz ${r} bei ${n}`).join(", ")}.`,
       ),
     );
-  const b = bereiche([a]);
+  const b = zeitInBereichen([a]);
   if (b) {
     le.append(el("h3", {}, "Intensität"));
-    band(le, b);
+    bereichsBand(le, b);
   }
   if (a.an.length) {
     le.append(

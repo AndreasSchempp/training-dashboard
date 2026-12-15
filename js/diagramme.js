@@ -5,52 +5,70 @@ import { zeichne } from "./main.js";
 
 /* ---------- Bausteine ---------- */
 
-export const wurzel = () => (zu.ziel = $("inhalt"));
-export const neu = () => {
-    const y = scrollY;
+export const inhaltAlsZiel = () => (zu.ziel = $("inhalt"));
+export const neuZeichnen = () => {
+    const scrollPos = scrollY;
     zeichne();
-    scrollTo(0, y);
+    scrollTo(0, scrollPos);
   },
-  setze = (k, v) => {
-    fi[k] = v;
+  setzeFilter = (schluessel, wert) => {
+    fi[schluessel] = wert;
     speicher.set(F, JSON.stringify(fi));
-    neu();
+    neuZeichnen();
   };
-export function abschnitt(t, u) {
-  const s = el("section", {}, el("h2", {}, t), u ? el("p", { class: "neben" }, u) : null);
-  zu.ziel.append(s);
-  return s;
+export function abschnitt(titel, untertitel) {
+  const sektion = el(
+    "section",
+    {},
+    el("h2", {}, titel),
+    untertitel ? el("p", { class: "neben" }, untertitel) : null,
+  );
+  zu.ziel.append(sektion);
+  return sektion;
 }
-export function chips(key, opt, wo, kl = "chips") {
-  const d = wo || el("div", { class: kl, role: "group" });
-  d.replaceChildren(
-    ...Object.entries(opt).map(([v, n]) =>
-      el("button", { type: "button", "aria-pressed": fi[key] === v, auf: () => setze(key, v) }, n),
+export function chips(schluessel, optionen, behaelter, klasse = "chips") {
+  const leiste = behaelter || el("div", { class: klasse, role: "group" });
+  leiste.replaceChildren(
+    ...Object.entries(optionen).map(([wert, text]) =>
+      el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": fi[schluessel] === wert,
+          auf: () => setzeFilter(schluessel, wert),
+        },
+        text,
+      ),
     ),
   );
   requestAnimationFrame(() => {
-    const b = d.querySelector("[aria-pressed=true]");
-    if (b && d.scrollWidth > d.clientWidth)
-      d.scrollLeft = b.offsetLeft - (d.clientWidth - b.offsetWidth) / 2;
+    const gewaehlt = leiste.querySelector("[aria-pressed=true]");
+    if (gewaehlt && leiste.scrollWidth > leiste.clientWidth)
+      leiste.scrollLeft = gewaehlt.offsetLeft - (leiste.clientWidth - gewaehlt.offsetWidth) / 2;
   });
-  return d;
+  return leiste;
 }
-export const leg = (r, l) =>
+export const legende = (reihen, alsLinie) =>
   el(
     "div",
     { class: "leg" },
-    r.map((x) =>
-      el("span", {}, el("i", { class: "k" + (l ? " l" : ""), css: `background:${x.f}` }), x.n),
+    reihen.map((reihe) =>
+      el(
+        "span",
+        {},
+        el("i", { class: "k" + (alsLinie ? " l" : ""), css: `background:${reihe.f}` }),
+        reihe.n,
+      ),
     ),
   );
-export const plot = (s) => {
-  const p = el("div", { class: "plot" });
-  s.append(p);
-  return p;
+export const plot = (sektion) => {
+  const flaeche = el("div", { class: "plot" });
+  sektion.append(flaeche);
+  return flaeche;
 };
-export function tabelle(s, k, z) {
-  if (z.length)
-    s.append(
+export function tabelle(sektion, kopf, zeilen) {
+  if (zeilen.length)
+    sektion.append(
       el(
         "details",
         {},
@@ -67,17 +85,17 @@ export function tabelle(s, k, z) {
               el(
                 "tr",
                 {},
-                k.map((x) => el("th", { scope: "col" }, x)),
+                kopf.map((titel) => el("th", { scope: "col" }, titel)),
               ),
             ),
             el(
               "tbody",
               {},
-              z.map((r) =>
+              zeilen.map((zeile) =>
                 el(
                   "tr",
                   {},
-                  r.map((x) => el("td", {}, String(x))),
+                  zeile.map((zelle) => el("td", {}, String(zelle))),
                 ),
               ),
             ),
@@ -86,178 +104,226 @@ export function tabelle(s, k, z) {
       ),
     );
 }
-export const leer = (p, t = "In diesem Zeitraum ist nichts erfasst.") =>
-  p.append(el("p", { class: "neben" }, t));
-export function ticks(a, b, n = 3) {
-  if (b - a < 1e-6) b = a + 1;
-  const r = (b - a) / n,
-    e = 10 ** Math.floor(Math.log10(r)),
-    s = [1, 2, 2.5, 5, 10].map((f) => f * e).find((x) => x >= r * 0.999),
-    o = [];
-  for (let v = Math.floor(a / s + 1e-9) * s; ; v += s) {
-    o.push(+v.toFixed(6));
-    if (v >= b - 1e-9) break;
+export const leer = (behaelter, text = "In diesem Zeitraum ist nichts erfasst.") =>
+  behaelter.append(el("p", { class: "neben" }, text));
+export function ticks(von, bis, anzahl = 3) {
+  if (bis - von < 1e-6) bis = von + 1;
+  const grob = (bis - von) / anzahl,
+    zehnerpotenz = 10 ** Math.floor(Math.log10(grob)),
+    schritt = [1, 2, 2.5, 5, 10]
+      .map((faktor) => faktor * zehnerpotenz)
+      .find((kandidat) => kandidat >= grob * 0.999),
+    werte = [];
+  for (let wert = Math.floor(von / schritt + 1e-9) * schritt; ; wert += schritt) {
+    werte.push(+wert.toFixed(6));
+    if (wert >= bis - 1e-9) break;
   }
-  return o;
+  return werte;
 }
-const nk = (t) =>
-  t.some((q) => Math.abs((q * 10) % 10) > 1e-6)
-    ? t.some((q) => Math.abs((q * 100) % 10) > 1e-6)
+const nachkommastellen = (werte) =>
+  werte.some((wert) => Math.abs((wert * 10) % 10) > 1e-6)
+    ? werte.some((wert) => Math.abs((wert * 100) % 10) > 1e-6)
       ? 2
       : 1
     : 0;
-export function rahmen(p, tk, label, H = 190, fmt) {
-  const W = Math.max(250, p.clientWidth),
-    n = nk(tk),
-    f = fmt || ((v) => zahl(v, n)),
-    L = Math.max(26, 9 + 7 * Math.max(...tk.map((v) => f(v).length))),
-    R = 6,
-    O = 20,
-    U = 24,
-    lo = tk[0],
-    hi = tk[tk.length - 1],
-    r = {
-      W,
-      H,
-      L,
-      R,
-      O,
-      iw: W - L - R,
-      ih: H - O - U,
-      lo,
-      hi,
-      y: (v) => O + (H - O - U) * (1 - (v - lo) / (hi - lo)),
+/*
+ * Zeichenfläche mit y-Achse. achse: Werte der Hilfslinien (z. B. aus ticks()).
+ * Liefert ein Diagramm-Objekt mit kurzen Schlüsseln (auch in form.js benutzt):
+ *   s   das <svg>-Element           W, H  Breite und Höhe in SVG-Einheiten
+ *   L, R, O  Rand links, rechts, oben   iw, ih  innere Breite und Höhe
+ *   lo, hi   unterster und oberster Achsenwert
+ *   y(wert)  y-Koordinate zu einem Wert
+ *   x(xPos, text)  Beschriftung unter der x-Achse
+ */
+export function rahmen(behaelter, achse, label, hoehe = 190, format) {
+  const breite = Math.max(250, behaelter.clientWidth),
+    stellen = nachkommastellen(achse),
+    beschrifte = format || ((wert) => zahl(wert, stellen)),
+    links = Math.max(26, 9 + 7 * Math.max(...achse.map((wert) => beschrifte(wert).length))),
+    rechts = 6,
+    oben = 20,
+    unten = 24,
+    unterster = achse[0],
+    oberster = achse[achse.length - 1],
+    diagramm = {
+      W: breite,
+      H: hoehe,
+      L: links,
+      R: rechts,
+      O: oben,
+      iw: breite - links - rechts,
+      ih: hoehe - oben - unten,
+      lo: unterster,
+      hi: oberster,
+      y: (wert) =>
+        oben + (hoehe - oben - unten) * (1 - (wert - unterster) / (oberster - unterster)),
     };
-  r.s = el("svg", {
-    viewBox: `0 0 ${W} ${H}`,
-    height: H,
+  diagramm.s = el("svg", {
+    viewBox: `0 0 ${breite} ${hoehe}`,
+    height: hoehe,
     tabindex: "0",
     role: "img",
     "aria-label": label,
   });
-  for (const v of tk)
-    r.s.append(
+  for (const wert of achse)
+    diagramm.s.append(
       el("line", {
-        x1: L,
-        x2: W - R,
-        y1: r.y(v),
-        y2: r.y(v),
-        stroke: v === 0 || (v === lo && lo > 0) ? "var(--achse)" : "var(--linie)",
+        x1: links,
+        x2: breite - rechts,
+        y1: diagramm.y(wert),
+        y2: diagramm.y(wert),
+        stroke:
+          wert === 0 || (wert === unterster && unterster > 0) ? "var(--achse)" : "var(--linie)",
       }),
-      el("text", { x: L - 7, y: r.y(v) + 4, "text-anchor": "end" }, f(v)),
+      el("text", { x: links - 7, y: diagramm.y(wert) + 4, "text-anchor": "end" }, beschrifte(wert)),
     );
-  r.x = (x, t) =>
-    r.s.append(
+  diagramm.x = (xPos, text) =>
+    diagramm.s.append(
       el(
         "text",
         {
-          x: x > W - R - 18 ? W - R : x < L + 14 ? L : x,
-          y: H - 6,
-          "text-anchor": x > W - R - 18 ? "end" : x < L + 14 ? "start" : "middle",
+          x: xPos > breite - rechts - 18 ? breite - rechts : xPos < links + 14 ? links : xPos,
+          y: hoehe - 6,
+          "text-anchor":
+            xPos > breite - rechts - 18 ? "end" : xPos < links + 14 ? "start" : "middle",
         },
-        t,
+        text,
       ),
     );
-  return r;
+  return diagramm;
 }
-export function zeiger(p, r, n, xa, idx, inh, ring, klick) {
-  const fa = el("line", {
-      y1: r.O,
-      y2: r.O + r.ih,
+/*
+ * Tooltip und Fadenkreuz für ein Diagramm, bedienbar per Zeiger und Pfeiltasten.
+ *   anzahl       Zahl der Punkte          xVon(index)  x-Position eines Punkts
+ *   indexBei(x, y)  Punkt an einer Position (oder -1)
+ *   tipInhalt(index)  Elemente für den Tooltip
+ *   markiere(index)  statt Fadenlinie eigene Markierung (-1 = ausblenden), optional
+ *   beiKlick(index)  bei Enter, optional
+ */
+export function zeiger(behaelter, diagramm, anzahl, xVon, indexBei, tipInhalt, markiere, beiKlick) {
+  const fadenlinie = el("line", {
+      y1: diagramm.O,
+      y2: diagramm.O + diagramm.ih,
       stroke: "var(--tinte)",
       visibility: "hidden",
     }),
-    ti = el("div", { class: "tip", hidden: "" });
-  r.s.append(fa);
-  p.append(r.s, ti);
-  let akt = -1;
-  const zeig = (i) => {
-      if (i < 0 || i >= n) return;
-      akt = i;
-      const x = xa(i);
-      if (ring) ring(i);
+    tip = el("div", { class: "tip", hidden: "" });
+  diagramm.s.append(fadenlinie);
+  behaelter.append(diagramm.s, tip);
+  let aktiv = -1;
+  const zeige = (index) => {
+      if (index < 0 || index >= anzahl) return;
+      aktiv = index;
+      const xPos = xVon(index);
+      if (markiere) markiere(index);
       else {
-        fa.setAttribute("x1", x);
-        fa.setAttribute("x2", x);
-        fa.setAttribute("visibility", "visible");
+        fadenlinie.setAttribute("x1", xPos);
+        fadenlinie.setAttribute("x2", xPos);
+        fadenlinie.setAttribute("visibility", "visible");
       }
-      ti.replaceChildren(...inh(i));
-      ti.hidden = false;
-      const w = ti.offsetWidth,
-        b = p.clientWidth,
-        px = (x * b) / r.W;
-      ti.style.left = Math.max(0, Math.min(b - w, px > b / 2 ? px - w - 12 : px + 12)) + "px";
+      tip.replaceChildren(...tipInhalt(index));
+      tip.hidden = false;
+      const tipBreite = tip.offsetWidth,
+        breite = behaelter.clientWidth,
+        pixelX = (xPos * breite) / diagramm.W;
+      tip.style.left =
+        Math.max(
+          0,
+          Math.min(breite - tipBreite, pixelX > breite / 2 ? pixelX - tipBreite - 12 : pixelX + 12),
+        ) + "px";
     },
-    weg = () => {
-      ti.hidden = true;
-      fa.setAttribute("visibility", "hidden");
-      if (ring) ring(-1);
-      akt = -1;
+    verstecke = () => {
+      tip.hidden = true;
+      fadenlinie.setAttribute("visibility", "hidden");
+      if (markiere) markiere(-1);
+      aktiv = -1;
     },
-    po = (e) => {
-      const b = r.s.getBoundingClientRect();
-      zeig(idx(((e.clientX - b.left) * r.W) / b.width, ((e.clientY - b.top) * r.H) / b.height));
+    beiZeiger = (ereignis) => {
+      const box = diagramm.s.getBoundingClientRect();
+      zeige(
+        indexBei(
+          ((ereignis.clientX - box.left) * diagramm.W) / box.width,
+          ((ereignis.clientY - box.top) * diagramm.H) / box.height,
+        ),
+      );
     };
-  r.s.addEventListener("mousedown", (e) => e.preventDefault());
-  r.s.addEventListener("pointermove", po);
-  r.s.addEventListener("pointerdown", po);
-  r.s.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") weg();
+  diagramm.s.addEventListener("mousedown", (ereignis) => ereignis.preventDefault());
+  diagramm.s.addEventListener("pointermove", beiZeiger);
+  diagramm.s.addEventListener("pointerdown", beiZeiger);
+  diagramm.s.addEventListener("pointerleave", (ereignis) => {
+    if (ereignis.pointerType === "mouse") verstecke();
   });
-  r.s.addEventListener("blur", weg);
-  r.s.addEventListener("keydown", (e) => {
-    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (d) {
-      e.preventDefault();
-      zeig(akt < 0 ? n - 1 : Math.max(0, Math.min(n - 1, akt + d)));
+  diagramm.s.addEventListener("blur", verstecke);
+  diagramm.s.addEventListener("keydown", (ereignis) => {
+    const richtung = { ArrowLeft: -1, ArrowRight: 1 }[ereignis.key];
+    if (richtung) {
+      ereignis.preventDefault();
+      zeige(aktiv < 0 ? anzahl - 1 : Math.max(0, Math.min(anzahl - 1, aktiv + richtung)));
     }
-    if (e.key === "Escape") weg();
-    if (e.key === "Enter" && klick && akt >= 0) klick(akt);
+    if (ereignis.key === "Escape") verstecke();
+    if (ereignis.key === "Enter" && beiKlick && aktiv >= 0) beiKlick(aktiv);
   });
 }
-export const ze = (r, t, m) =>
-  el("div", {}, m ? el("i", { class: "k", css: `background:${r.f}` }) : null, `${r.n}: ${t}`);
-export function balken(p, { pk, re, f, label, ref, alleL, yf }) {
-  const su = pk.map((q) => summe(q.w.map((v) => v || 0)));
-  if (!su.some((v) => v > 0)) return leer(p);
-  const n = pk.length,
-    r = rahmen(p, ticks(0, Math.max(...su, ref?.v || 0)), label, 190, yf),
-    x = (i) => r.L + (r.iw * (i + 0.5)) / n,
-    bw = Math.max(2, Math.min(24, r.iw / n - 3)),
-    sc = alleL ? 1 : Math.ceil(n / Math.max(2, Math.floor(r.iw / 52)));
-  for (let i = n - 1; i >= 0; i -= sc) r.x(x(i), pk[i].kurz);
-  let top = 0;
-  su.forEach((v, i) => {
-    if (v > su[top]) top = i;
+export const tipZeile = (reihe, text, mitFarbe) =>
+  el(
+    "div",
+    {},
+    mitFarbe ? el("i", { class: "k", css: `background:${reihe.f}` }) : null,
+    `${reihe.n}: ${text}`,
+  );
+export function balken(
+  behaelter,
+  { pk: punkte, re: reihen, f: format, label, ref: referenz, alleL: alleBeschriften, yf: yFormat },
+) {
+  const summen = punkte.map((punkt) => summe(punkt.w.map((wert) => wert || 0)));
+  if (!summen.some((wert) => wert > 0)) return leer(behaelter);
+  const anzahl = punkte.length,
+    diagramm = rahmen(
+      behaelter,
+      ticks(0, Math.max(...summen, referenz?.v || 0)),
+      label,
+      190,
+      yFormat,
+    ),
+    xMitte = (index) => diagramm.L + (diagramm.iw * (index + 0.5)) / anzahl,
+    balkenBreite = Math.max(2, Math.min(24, diagramm.iw / anzahl - 3)),
+    schrittweite = alleBeschriften
+      ? 1
+      : Math.ceil(anzahl / Math.max(2, Math.floor(diagramm.iw / 52)));
+  for (let index = anzahl - 1; index >= 0; index -= schrittweite)
+    diagramm.x(xMitte(index), punkte[index].kurz);
+  let hoechster = 0;
+  summen.forEach((wert, index) => {
+    if (wert > summen[hoechster]) hoechster = index;
   });
-  pk.forEach((q, i) => {
-    let u = 0;
-    const vi = q.w.map((v, k) => [v, k]).filter(([v]) => v > 0);
-    vis: for (let j = 0; j < vi.length; j++) {
-      const [v, k] = vi[j],
-        y0 = r.y(u),
-        letzt = j === vi.length - 1,
-        y1 = r.y(u + v) + (letzt ? 0 : 2);
-      u += v;
-      const h = y0 - y1;
-      if (h <= 0) continue vis;
-      const a = x(i) - bw / 2,
-        e = letzt ? Math.min(4, bw / 2, h) : 0;
-      r.s.append(
+  punkte.forEach((punkt, index) => {
+    let gestapelt = 0;
+    const sichtbar = punkt.w.map((wert, nr) => [wert, nr]).filter(([wert]) => wert > 0);
+    vis: for (let j = 0; j < sichtbar.length; j++) {
+      const [wert, nr] = sichtbar[j],
+        yUnten = diagramm.y(gestapelt),
+        oberstes = j === sichtbar.length - 1,
+        yOben = diagramm.y(gestapelt + wert) + (oberstes ? 0 : 2);
+      gestapelt += wert;
+      const hoehe = yUnten - yOben;
+      if (hoehe <= 0) continue vis;
+      const links = xMitte(index) - balkenBreite / 2,
+        rundung = oberstes ? Math.min(4, balkenBreite / 2, hoehe) : 0;
+      diagramm.s.append(
         el("path", {
-          d: `M${a} ${y0}V${y1 + e}Q${a} ${y1} ${a + e} ${y1}H${a + bw - e}Q${a + bw} ${y1} ${a + bw} ${y1 + e}V${y0}Z`,
-          fill: re[k].f,
+          d: `M${links} ${yUnten}V${yOben + rundung}Q${links} ${yOben} ${links + rundung} ${yOben}H${links + balkenBreite - rundung}Q${links + balkenBreite} ${yOben} ${links + balkenBreite} ${yOben + rundung}V${yUnten}Z`,
+          fill: reihen[nr].f,
         }),
       );
     }
   });
-  if (ref)
-    r.s.append(
+  if (referenz)
+    diagramm.s.append(
       el("line", {
-        x1: r.L,
-        x2: r.W - r.R,
-        y1: r.y(ref.v),
-        y2: r.y(ref.v),
+        x1: diagramm.L,
+        x2: diagramm.W - diagramm.R,
+        y1: diagramm.y(referenz.v),
+        y2: diagramm.y(referenz.v),
         stroke: "var(--tinte2)",
         "stroke-width": 1.5,
         "stroke-dasharray": "6 4",
@@ -265,181 +331,216 @@ export function balken(p, { pk, re, f, label, ref, alleL, yf }) {
       el(
         "text",
         {
-          x: r.W - r.R,
-          y: r.y(ref.v) - 6,
+          x: diagramm.W - diagramm.R,
+          y: diagramm.y(referenz.v) - 6,
           "text-anchor": "end",
           css: "paint-order:stroke;stroke:var(--nacht);stroke-width:5px;fill:var(--tinte)",
         },
-        ref.n,
+        referenz.n,
       ),
     );
   else
-    r.s.append(
+    diagramm.s.append(
       el(
         "text",
         {
-          x: Math.min(r.W - r.R - 22, Math.max(r.L + 22, x(top))),
-          y: r.y(su[top]) - 6,
+          x: Math.min(diagramm.W - diagramm.R - 22, Math.max(diagramm.L + 22, xMitte(hoechster))),
+          y: diagramm.y(summen[hoechster]) - 6,
           "text-anchor": "middle",
           css: "fill:var(--tinte);font-weight:600",
         },
-        f(su[top]),
+        format(summen[hoechster]),
       ),
     );
   zeiger(
-    p,
-    r,
-    n,
-    x,
-    (xx) => Math.max(0, Math.min(n - 1, Math.floor(((xx - r.L) / r.iw) * n))),
-    (i) => {
-      const q = pk[i],
-        d = re.map((s, k) => [s, q.w[k]]).filter(([, v]) => v);
+    behaelter,
+    diagramm,
+    anzahl,
+    xMitte,
+    (xPos) =>
+      Math.max(0, Math.min(anzahl - 1, Math.floor(((xPos - diagramm.L) / diagramm.iw) * anzahl))),
+    (index) => {
+      const punkt = punkte[index],
+        werte = reihen.map((reihe, nr) => [reihe, punkt.w[nr]]).filter(([, wert]) => wert);
       return [
-        el("b", {}, q.lang),
-        ...(d.length
-          ? d.map(([s, v]) => ze(s, f(v), re.length > 1))
+        el("b", {}, punkt.lang),
+        ...(werte.length
+          ? werte.map(([reihe, wert]) => tipZeile(reihe, format(wert), reihen.length > 1))
           : [el("div", {}, "nichts erfasst")]),
-        ...(q.ex ? [el("div", {}, q.ex)] : []),
+        ...(punkt.ex ? [el("div", {}, punkt.ex)] : []),
       ];
     },
   );
 }
 
-export function linie(p, { pk, re, f, label, null0 = true, ref, flaeche, H }) {
-  const al = pk.flatMap((q) => q.w).filter((v) => v != null);
-  if (!al.length) return leer(p);
-  const mi = Math.min(...al, ref?.v ?? 1e9),
-    ma = Math.max(...al, ref?.v ?? -1e9),
-    n = pk.length,
-    r = rahmen(p, ticks(null0 ? Math.min(0, mi) : mi, ma), label, H),
-    x = (i) => r.L + r.iw * (n < 2 ? 0.5 : i / (n - 1)),
-    sc = Math.ceil(n / Math.max(2, Math.floor(r.iw / 62)));
-  for (let i = n - 1; i >= 0; i -= sc) r.x(x(i), pk[i].kurz);
-  if (ref)
-    r.s.append(
+export function linie(
+  behaelter,
+  {
+    pk: punkte,
+    re: reihen,
+    f: format,
+    label,
+    null0: abNull = true,
+    ref: referenz,
+    flaeche: mitFlaeche,
+    H: hoehe,
+  },
+) {
+  const alleWerte = punkte.flatMap((punkt) => punkt.w).filter((wert) => wert != null);
+  if (!alleWerte.length) return leer(behaelter);
+  const kleinster = Math.min(...alleWerte, referenz?.v ?? 1e9),
+    groesster = Math.max(...alleWerte, referenz?.v ?? -1e9),
+    anzahl = punkte.length,
+    diagramm = rahmen(
+      behaelter,
+      ticks(abNull ? Math.min(0, kleinster) : kleinster, groesster),
+      label,
+      hoehe,
+    ),
+    xVon = (index) => diagramm.L + diagramm.iw * (anzahl < 2 ? 0.5 : index / (anzahl - 1)),
+    schrittweite = Math.ceil(anzahl / Math.max(2, Math.floor(diagramm.iw / 62)));
+  for (let index = anzahl - 1; index >= 0; index -= schrittweite)
+    diagramm.x(xVon(index), punkte[index].kurz);
+  if (referenz)
+    diagramm.s.append(
       el("line", {
-        x1: r.L,
-        x2: r.W - r.R,
-        y1: r.y(ref.v),
-        y2: r.y(ref.v),
+        x1: diagramm.L,
+        x2: diagramm.W - diagramm.R,
+        y1: diagramm.y(referenz.v),
+        y2: diagramm.y(referenz.v),
         stroke: "var(--tinte2)",
         "stroke-width": 1.5,
         "stroke-dasharray": "6 4",
       }),
     );
-  re.forEach((q, k) => {
-    const st = [];
-    let c = null,
-      l = -1;
-    pk.forEach((u, i) => {
-      const v = u.w[k];
-      if (v == null) {
-        c = null;
+  reihen.forEach((reihe, nr) => {
+    const stuecke = [];
+    let stueck = null,
+      letzter = -1;
+    punkte.forEach((punkt, index) => {
+      const wert = punkt.w[nr];
+      if (wert == null) {
+        stueck = null;
         return;
       }
-      if (!c) st.push((c = []));
-      c.push([x(i), r.y(v)]);
-      l = i;
+      if (!stueck) stuecke.push((stueck = []));
+      stueck.push([xVon(index), diagramm.y(wert)]);
+      letzter = index;
     });
-    if (l < 0) return;
-    const d = (a) =>
-      a.map(([a, b], i) => (i ? "L" : "M") + a.toFixed(1) + " " + b.toFixed(1)).join("");
-    if (flaeche && k === 0) {
-      const g = "g" + zu.gid++,
-        ba = r.y(Math.max(0, r.lo));
-      r.s.append(
+    if (letzter < 0) return;
+    const pfad = (koordinaten) =>
+      koordinaten
+        .map(([x, y], index) => (index ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1))
+        .join("");
+    if (mitFlaeche && nr === 0) {
+      const verlaufId = "g" + zu.gid++,
+        grundlinie = diagramm.y(Math.max(0, diagramm.lo));
+      diagramm.s.append(
         el(
           "defs",
           {},
           el(
             "linearGradient",
-            { id: g, x1: 0, x2: 0, y1: 0, y2: 1 },
-            el("stop", { offset: 0, "stop-color": q.f, "stop-opacity": 0.38 }),
-            el("stop", { offset: 1, "stop-color": q.f, "stop-opacity": 0.04 }),
+            { id: verlaufId, x1: 0, x2: 0, y1: 0, y2: 1 },
+            el("stop", { offset: 0, "stop-color": reihe.f, "stop-opacity": 0.38 }),
+            el("stop", { offset: 1, "stop-color": reihe.f, "stop-opacity": 0.04 }),
           ),
         ),
-        ...st.map((a) =>
+        ...stuecke.map((koordinaten) =>
           el("path", {
-            d: `${d(a)}L${a[a.length - 1][0]} ${ba}L${a[0][0]} ${ba}Z`,
-            fill: `url(#${g})`,
+            d: `${pfad(koordinaten)}L${koordinaten[koordinaten.length - 1][0]} ${grundlinie}L${koordinaten[0][0]} ${grundlinie}Z`,
+            fill: `url(#${verlaufId})`,
           }),
         ),
       );
     }
-    r.s.append(
-      ...st.map((a) =>
-        a.length > 1
+    diagramm.s.append(
+      ...stuecke.map((koordinaten) =>
+        koordinaten.length > 1
           ? el("path", {
-              d: d(a),
+              d: pfad(koordinaten),
               fill: "none",
-              stroke: q.f,
+              stroke: reihe.f,
               "stroke-width": 2,
               "stroke-linejoin": "round",
               "stroke-linecap": "round",
             })
-          : el("circle", { cx: a[0][0], cy: a[0][1], r: 2, fill: q.f }),
+          : el("circle", { cx: koordinaten[0][0], cy: koordinaten[0][1], r: 2, fill: reihe.f }),
       ),
       el("circle", {
-        cx: x(l),
-        cy: r.y(pk[l].w[k]),
+        cx: xVon(letzter),
+        cy: diagramm.y(punkte[letzter].w[nr]),
         r: 4.5,
-        fill: q.f,
+        fill: reihe.f,
         stroke: "var(--nacht)",
         "stroke-width": 2,
       }),
     );
   });
-  if (ref)
-    r.s.append(
+  if (referenz)
+    diagramm.s.append(
       el(
         "text",
         {
-          x: ref.r ? r.W - r.R : r.L + 4,
-          y: r.y(ref.v) + (ref.r ? 18 : -6),
-          "text-anchor": ref.r ? "end" : "start",
+          x: referenz.r ? diagramm.W - diagramm.R : diagramm.L + 4,
+          y: diagramm.y(referenz.v) + (referenz.r ? 18 : -6),
+          "text-anchor": referenz.r ? "end" : "start",
           css: "paint-order:stroke;stroke:var(--nacht);stroke-width:5px;fill:var(--tinte)",
         },
-        ref.n,
+        referenz.n,
       ),
     );
   zeiger(
-    p,
-    r,
-    n,
-    x,
-    (xx) => Math.max(0, Math.min(n - 1, Math.round(((xx - r.L) / r.iw) * (n - 1)))),
-    (i) => [
-      el("b", {}, pk[i].lang),
-      ...re.map((q, k) => ze(q, pk[i].w[k] == null ? "kein Wert" : f(pk[i].w[k]), re.length > 1)),
-      ...(pk[i].ex ? [el("div", {}, pk[i].ex)] : []),
+    behaelter,
+    diagramm,
+    anzahl,
+    xVon,
+    (xPos) =>
+      Math.max(
+        0,
+        Math.min(anzahl - 1, Math.round(((xPos - diagramm.L) / diagramm.iw) * (anzahl - 1))),
+      ),
+    (index) => [
+      el("b", {}, punkte[index].lang),
+      ...reihen.map((reihe, nr) =>
+        tipZeile(
+          reihe,
+          punkte[index].w[nr] == null ? "kein Wert" : format(punkte[index].w[nr]),
+          reihen.length > 1,
+        ),
+      ),
+      ...(punkte[index].ex ? [el("div", {}, punkte[index].ex)] : []),
     ],
   );
 }
-export function wolke(p, { pk, xt, yt, label, trend }) {
-  if (!pk.length) return leer(p, "Für diese Auswahl gibt es keine Werte.");
-  const r = rahmen(p, yt, label, 220),
-    a0 = xt[0].v,
-    a1 = xt[xt.length - 1].v,
-    x = (v) => r.L + 6 + (r.iw - 12) * (a1 > a0 ? (v - a0) / (a1 - a0) : 0.5);
-  let fr = -99;
-  xt.forEach((t, i) => {
-    const q = x(t.v);
-    if ((q - fr >= 52 || !i) && !(i < xt.length - 1 && x(a1) - q < 46)) {
-      r.x(q, t.t);
-      fr = q;
+export function wolke(behaelter, { pk: punkte, xt: xAchse, yt: yAchse, label, trend }) {
+  if (!punkte.length) return leer(behaelter, "Für diese Auswahl gibt es keine Werte.");
+  const diagramm = rahmen(behaelter, yAchse, label, 220),
+    xMin = xAchse[0].v,
+    xMax = xAchse[xAchse.length - 1].v,
+    xPos = (wert) =>
+      diagramm.L + 6 + (diagramm.iw - 12) * (xMax > xMin ? (wert - xMin) / (xMax - xMin) : 0.5);
+  let letzteBeschriftung = -99;
+  xAchse.forEach((markierung, index) => {
+    const pos = xPos(markierung.v);
+    if (
+      (pos - letzteBeschriftung >= 52 || !index) &&
+      !(index < xAchse.length - 1 && xPos(xMax) - pos < 46)
+    ) {
+      diagramm.x(pos, markierung.t);
+      letzteBeschriftung = pos;
     }
   });
-  if (trend && pk.length >= 6) {
-    const d = pk
-      .map((q, i) => {
-        const n = pk.slice(Math.max(0, i - 2), i + 3);
-        return `${i ? "L" : "M"}${x(q.x).toFixed(1)} ${r.y(mittel(n.map((o) => o.y))).toFixed(1)}`;
+  if (trend && punkte.length >= 6) {
+    const pfad = punkte
+      .map((punkt, index) => {
+        const nachbarn = punkte.slice(Math.max(0, index - 2), index + 3);
+        return `${index ? "L" : "M"}${xPos(punkt.x).toFixed(1)} ${diagramm.y(mittel(nachbarn.map((nachbar) => nachbar.y))).toFixed(1)}`;
       })
       .join("");
-    r.s.append(
+    diagramm.s.append(
       el("path", {
-        d,
+        d: pfad,
         fill: "none",
         stroke: "var(--tinte2)",
         "stroke-width": 2,
@@ -447,155 +548,176 @@ export function wolke(p, { pk, xt, yt, label, trend }) {
       }),
     );
   }
-  for (const q of pk)
-    r.s.append(
+  for (const punkt of punkte)
+    diagramm.s.append(
       el("circle", {
-        cx: x(q.x),
-        cy: r.y(q.y),
+        cx: xPos(punkt.x),
+        cy: diagramm.y(punkt.y),
         r: 5.5,
-        fill: q.f,
+        fill: punkt.f,
         stroke: "var(--nacht)",
         "stroke-width": 2,
       }),
     );
-  const ri = el("circle", {
+  const ring = el("circle", {
     r: 9,
     fill: "none",
     stroke: "var(--tinte)",
     "stroke-width": 2,
     visibility: "hidden",
   });
-  r.s.append(ri);
+  diagramm.s.append(ring);
   zeiger(
-    p,
-    r,
-    pk.length,
-    (i) => x(pk[i].x),
-    (a, b) => {
-      let m = -1,
-        d = 1e9;
-      pk.forEach((q, i) => {
-        const e = (x(q.x) - a) ** 2 + (r.y(q.y) - b) ** 2;
-        if (e < d) {
-          d = e;
-          m = i;
+    behaelter,
+    diagramm,
+    punkte.length,
+    (index) => xPos(punkte[index].x),
+    (px, py) => {
+      let naechster = -1,
+        abstand = 1e9;
+      punkte.forEach((punkt, index) => {
+        const quadrat = (xPos(punkt.x) - px) ** 2 + (diagramm.y(punkt.y) - py) ** 2;
+        if (quadrat < abstand) {
+          abstand = quadrat;
+          naechster = index;
         }
       });
-      return m;
+      return naechster;
     },
-    (i) => [el("b", {}, pk[i].a.ort), ...pk[i].z.map((z) => el("div", {}, z))],
-    (i) => {
-      if (i < 0) return ri.setAttribute("visibility", "hidden");
-      ri.setAttribute("cx", x(pk[i].x));
-      ri.setAttribute("cy", r.y(pk[i].y));
-      ri.setAttribute("visibility", "visible");
+    (index) => [
+      el("b", {}, punkte[index].a.ort),
+      ...punkte[index].z.map((zeile) => el("div", {}, zeile)),
+    ],
+    (index) => {
+      if (index < 0) return ring.setAttribute("visibility", "hidden");
+      ring.setAttribute("cx", xPos(punkte[index].x));
+      ring.setAttribute("cy", diagramm.y(punkte[index].y));
+      ring.setAttribute("visibility", "visible");
     },
-    (i) => tour(pk[i].a),
+    (index) => tour(punkte[index].a),
   );
 }
-export const quer = (s, z) => {
-  const m = Math.max(...z.map((q) => q.v || 0), 1e-9);
-  s.append(
+export const querbalken = (sektion, zeilen) => {
+  const groesster = Math.max(...zeilen.map((zeile) => zeile.v || 0), 1e-9);
+  sektion.append(
     el(
       "div",
       { class: "quer" },
-      z.flatMap((q) => [
-        el("span", {}, q.n, q.u ? el("small", {}, " " + q.u) : null),
+      zeilen.flatMap((zeile) => [
+        el("span", {}, zeile.n, zeile.u ? el("small", {}, " " + zeile.u) : null),
         el(
           "span",
           {},
           el("i", {
-            css: `width:${((q.v || 0) / m) * 100}%;${q.f ? `background:${q.f}` : ""}`,
+            css: `width:${((zeile.v || 0) / groesster) * 100}%;${zeile.f ? `background:${zeile.f}` : ""}`,
           }),
         ),
-        el("span", {}, q.t),
+        el("span", {}, zeile.t),
       ]),
     ),
   );
 };
-export const FB = ["#5f7d9c", "#17a65b", "#3c94f2", "#f0702a", "#b8327a"];
-function grenzen() {
-  const p = zu.daten.profil;
+export const BEREICHSFARBEN = ["#5f7d9c", "#17a65b", "#3c94f2", "#f0702a", "#b8327a"];
+function pulsGrenzen() {
+  const profil = zu.daten.profil;
   return (
-    p.zonen ||
-    (p.ga1
+    profil.zonen ||
+    (profil.ga1
       ? [
-          { n: "Locker", puls: p.ga1[0] },
-          { n: "GA1", puls: p.ga1[1] },
+          { n: "Locker", puls: profil.ga1[0] },
+          { n: "GA1", puls: profil.ga1[1] },
           { n: "Intensiver", puls: null },
         ]
       : null)
   );
 }
-export const spanne = (g, i, k) =>
-  g[i][k] == null
-    ? `über ${g[i - 1][k]}`
-    : i
-      ? `${g[i - 1][k]} bis ${g[i][k]}`
-      : `unter ${g[i][k]}`;
-export function bereiche(l) {
-  const g = grenzen();
-  if (!g) return null;
-  const r = g.map(() => 0);
-  for (const a of l)
-    if (a.ph)
-      a.ph.s.forEach((s, i) => {
-        const p = a.ph.ab + i,
-          k = g.findIndex((z, j) => z.puls == null || (j ? p <= z.puls : p < z.puls));
-        r[k] += s / 3600;
+export const spannenText = (liste, index, feld) =>
+  liste[index][feld] == null
+    ? `über ${liste[index - 1][feld]}`
+    : index
+      ? `${liste[index - 1][feld]} bis ${liste[index][feld]}`
+      : `unter ${liste[index][feld]}`;
+export function zeitInBereichen(aktivitaeten) {
+  const grenzen = pulsGrenzen();
+  if (!grenzen) return null;
+  const stunden = grenzen.map(() => 0);
+  for (const aktivitaet of aktivitaeten)
+    if (aktivitaet.ph)
+      aktivitaet.ph.s.forEach((sekunden, index) => {
+        const puls = aktivitaet.ph.ab + index,
+          bereich = grenzen.findIndex(
+            (grenze, nr) => grenze.puls == null || (nr ? puls <= grenze.puls : puls < grenze.puls),
+          );
+        stunden[bereich] += sekunden / 3600;
       });
-  const s = summe(r);
-  return s ? { r, s, n: g.map((z, i) => `${z.n}, ${spanne(g, i, "puls")}`) } : null;
+  const gesamt = summe(stunden);
+  return gesamt
+    ? {
+        r: stunden,
+        s: gesamt,
+        n: grenzen.map((grenze, index) => `${grenze.n}, ${spannenText(grenzen, index, "puls")}`),
+      }
+    : null;
 }
-export const band = (s, b) =>
-  s.append(
+export const bereichsBand = (sektion, verteilung) =>
+  sektion.append(
     el(
       "div",
       {
         class: "band",
         role: "img",
-        "aria-label": b.n.map((n, i) => `${n}: ${zahl((b.r[i] / b.s) * 100)} %`).join(", "),
+        "aria-label": verteilung.n
+          .map((name, index) => `${name}: ${zahl((verteilung.r[index] / verteilung.s) * 100)} %`)
+          .join(", "),
       },
-      b.r.map((v, i) => (v ? el("i", { css: `flex:${v} 1 0;background:${FB[i]}` }) : null)),
+      verteilung.r.map((stunden, index) =>
+        stunden
+          ? el("i", { css: `flex:${stunden} 1 0;background:${BEREICHSFARBEN[index]}` })
+          : null,
+      ),
     ),
     el(
       "div",
       { class: "baender" },
-      b.n.map((n, i) =>
+      verteilung.n.map((name, index) =>
         el(
           "div",
           {},
-          el("i", { class: "k", css: `background:${FB[i]}` }),
-          el("span", {}, n),
-          el("span", {}, `${zahl((b.r[i] / b.s) * 100)} %, ${zeit(b.r[i])} h`),
+          el("i", { class: "k", css: `background:${BEREICHSFARBEN[index]}` }),
+          el("span", {}, name),
+          el(
+            "span",
+            {},
+            `${zahl((verteilung.r[index] / verteilung.s) * 100)} %, ${zeit(verteilung.r[index])} h`,
+          ),
         ),
       ),
     ),
   );
-export function umriss(a, f) {
-  const s = el("svg", { viewBox: "0 0 76 42", "aria-hidden": "true" });
-  if (!a.ho) {
-    s.append(el("line", { x1: 0, x2: 76, y1: 38, y2: 38, stroke: f, "stroke-width": 2 }));
-    return s;
+export function miniProfil(aktivitaet, farbe) {
+  const svg = el("svg", { viewBox: "0 0 76 42", "aria-hidden": "true" });
+  if (!aktivitaet.ho) {
+    svg.append(el("line", { x1: 0, x2: 76, y1: 38, y2: 38, stroke: farbe, "stroke-width": 2 }));
+    return svg;
   }
-  const lo = Math.min(...a.ho),
-    sp = Math.max(150, Math.max(...a.ho) - lo),
-    n = a.ho.length,
-    d = a.ho
+  const tiefster = Math.min(...aktivitaet.ho),
+    spanne = Math.max(150, Math.max(...aktivitaet.ho) - tiefster),
+    anzahl = aktivitaet.ho.length,
+    pfad = aktivitaet.ho
       .map(
-        (h, i) =>
-          `${i ? "L" : "M"}${((i / (n - 1)) * 76).toFixed(1)} ${(36 - ((h - lo) / sp) * 32).toFixed(1)}`,
+        (hoehe, index) =>
+          `${index ? "L" : "M"}${((index / (anzahl - 1)) * 76).toFixed(1)} ${(36 - ((hoehe - tiefster) / spanne) * 32).toFixed(1)}`,
       )
       .join("");
-  s.append(
-    el("path", { d: d + "L76 42L0 42Z", fill: f, opacity: 0.28 }),
+  svg.append(
+    el("path", { d: pfad + "L76 42L0 42Z", fill: farbe, opacity: 0.28 }),
     el("path", {
-      d,
+      d: pfad,
       fill: "none",
-      stroke: f,
+      stroke: farbe,
       "stroke-width": 1.6,
       "stroke-linejoin": "round",
     }),
   );
-  return s;
+  return svg;
 }

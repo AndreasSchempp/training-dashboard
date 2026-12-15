@@ -1,7 +1,7 @@
 import { TAG, WT, dat, el, kurz, lang, mittel, monat, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { faecher, imZeitraum } from "./daten.js";
-import { abschnitt, balken, leer, linie, plot, quer, tabelle } from "./diagramme.js";
+import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Erholung ---------- */
 export function erhol(z) {
@@ -125,7 +125,7 @@ export function erhol(z) {
       f: "var(--lila)",
     };
   });
-  ws.some((w) => w.v) ? quer(s, ws) : leer(s);
+  ws.some((w) => w.v) ? querbalken(s, ws) : leer(s);
   s = abschnitt(
     "Am Tag nach dem Training",
     "Ruhepuls und Schlaf nach der Belastung des Vortags, über alle Sportarten. Das zeigt nur, was zusammen auftritt, keine Ursache.",

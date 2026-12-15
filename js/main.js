@@ -1,7 +1,7 @@
 import { $, C, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { beispieldaten, holeDatei, gewaehlterZeitraum, schlank } from "./daten.js";
-import { chips, setze, wurzel } from "./diagramme.js";
+import { chips, setzeFilter, inhaltAlsZiel } from "./diagramme.js";
 import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
 import { erhol } from "./erholung.js";
@@ -37,7 +37,7 @@ export function zeichne() {
           auf: () => {
             zu.mehr = 15;
             fi.mass = "";
-            setze("sport", k);
+            setzeFilter("sport", k);
           },
         },
         icon(k, 30),
@@ -62,7 +62,7 @@ export function zeichne() {
           type: "button",
           "aria-current": k === fi.tab ? "page" : null,
           auf: () => {
-            setze("tab", k);
+            setzeFilter("tab", k);
             scrollTo(0, 0);
           },
         },
@@ -72,7 +72,7 @@ export function zeichne() {
     ),
   );
   $("inhalt").replaceChildren();
-  wurzel();
+  inhaltAlsZiel();
   ({ ueber, form, erhol, touren })[fi.tab](z);
 }
 function zeigeApp() {
@@ -152,7 +152,7 @@ for (const i of ["von", "bis"])
     if (e.target.value) {
       if (!fi.von) fi.von = $("von").value;
       if (!fi.bis) fi.bis = $("bis").value;
-      setze(i, e.target.value);
+      setzeFilter(i, e.target.value);
     }
   });
 let br = innerWidth;

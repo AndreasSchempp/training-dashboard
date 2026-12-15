@@ -17,21 +17,21 @@ import {
 import { fi, zu } from "./zustand.js";
 import { derSportart, fitness, imZeitraum, derSportartImZeitraum } from "./daten.js";
 import {
-  FB,
+  BEREICHSFARBEN,
   abschnitt,
-  band,
-  bereiche,
+  bereichsBand,
+  zeitInBereichen,
   chips,
-  leg,
+  legende,
   linie,
   plot,
   rahmen,
-  spanne,
+  spannenText,
   tabelle,
   ticks,
-  umriss,
+  miniProfil,
   wolke,
-  ze,
+  tipZeile,
   zeiger,
 } from "./diagramme.js";
 import { tour } from "./touren.js";
@@ -78,7 +78,7 @@ export function form(z) {
       w: [t.f, t.e],
       ex: `Form: ${zahl(t.f - t.e)}`,
     }));
-  s.append(leg(re, 1));
+  s.append(legende(re, 1));
   linie(plot(s), {
     pk: pf,
     re,
@@ -105,13 +105,13 @@ export function form(z) {
       .reverse()
       .map((q) => [q.lang, zahl(q.w[0]), zahl(q.w[1]), zahl(q.w[0] - q.w[1])]),
   );
-  const b = bereiche(l);
+  const b = zeitInBereichen(l);
   if (b) {
     s = abschnitt(
       "Intensität",
       `Zeit nach Pulsbereich, ausgewertet aus ${l.filter((a) => a.ph).length} Aufzeichnungen`,
     );
-    band(s, b);
+    bereichsBand(s, b);
   }
   if (S.a.includes("rad")) diagnostik();
   const ks = l.filter((a) => a.ku);
@@ -137,7 +137,7 @@ export function form(z) {
         { n: gl ? "Bestwert" : "Dieser Zeitraum", f: S.acc },
         ...(gl ? [] : [{ n: "Gesamte Daten", f: "var(--tinte2)" }]),
       ];
-    if (!gl) s.append(leg(rk, 1));
+    if (!gl) s.append(legende(rk, 1));
     linie(plot(s), {
       pk: D.map((d, i) => ({
         kurz: dn(d),
@@ -231,7 +231,7 @@ export function form(z) {
             el(
               "button",
               { type: "button", auf: () => tour(a) },
-              umriss(t, S.acc),
+              miniProfil(t, S.acc),
               el(
                 "span",
                 {},
@@ -317,7 +317,7 @@ function diagnostik() {
     einh = laktat ? "mmol/l" : "bpm";
   s.append(
     el("div", {}, chips("diag", { laktat: "Laktat", puls: "Puls" }, null, "seg")),
-    leg(re, 1),
+    legende(re, 1),
   );
   const p = plot(s),
     r = rahmen(
@@ -378,7 +378,7 @@ function diagnostik() {
       el("b", {}, st[i] + " Watt"),
       ...re.map((q) => {
         const t = q.d.stufen.find((t) => t[0] === st[i]);
-        return ze(q, t ? `${zahl(t[ix], laktat ? 2 : 0)} ${einh}` : "nicht gemessen", 1);
+        return tipZeile(q, t ? `${zahl(t[ix], laktat ? 2 : 0)} ${einh}` : "nicht gemessen", 1);
       }),
     ],
   );
@@ -408,9 +408,9 @@ function diagnostik() {
               el(
                 "tr",
                 {},
-                el("td", {}, el("i", { class: "k", css: `background:${FB[i]}` }), z.n),
-                el("td", {}, spanne(g, i, "puls")),
-                el("td", {}, spanne(g, i, "watt")),
+                el("td", {}, el("i", { class: "k", css: `background:${BEREICHSFARBEN[i]}` }), z.n),
+                el("td", {}, spannenText(g, i, "puls")),
+                el("td", {}, spannenText(g, i, "watt")),
               ),
             ),
           ),

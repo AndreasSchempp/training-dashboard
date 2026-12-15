@@ -19,7 +19,16 @@ import {
 } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { derSportart, faecher, imZeitraum, derSportartImZeitraum } from "./daten.js";
-import { abschnitt, balken, chips, leg, plot, quer, setze, tabelle } from "./diagramme.js";
+import {
+  abschnitt,
+  balken,
+  chips,
+  legende,
+  plot,
+  querbalken,
+  setzeFilter,
+  tabelle,
+} from "./diagramme.js";
 import { tour } from "./touren.js";
 
 /* ---------- Überblick ---------- */
@@ -212,7 +221,7 @@ export function ueber(z) {
           d = vo == null ? null : su - vo;
         return el(
           "button",
-          { type: "button", "aria-pressed": k === m, auf: () => setze("mass", k) },
+          { type: "button", "aria-pressed": k === m, auf: () => setzeFilter("mass", k) },
           el("span", {}, k === "n" ? (fi.sport === "wandern" ? "Touren" : S.me) : MASS[k].n),
           el("b", {}, zahl(su)),
           d == null
@@ -237,7 +246,7 @@ export function ueber(z) {
         ex: x.length && m !== "n" ? `${x.length} ${x.length === 1 ? S.ein : S.me}` : "",
       };
     });
-  if (re.length > 1) s.append(leg(re));
+  if (re.length > 1) s.append(legende(re));
   balken(plot(s), {
     pk,
     re: re.length > 1 ? re : [{ n: m === "n" ? S.me : MASS[m].n, f: S.acc }],
@@ -339,7 +348,7 @@ export function ueber(z) {
   const ol = Object.entries(or).sort((a, b) => b[1].v - a[1].v),
     top = ol.slice(0, 7),
     rest = ol.slice(7);
-  quer(o, [
+  querbalken(o, [
     ...top.map(([n, q]) => ({ n, u: q.n + "×", v: q.v, t: mit(q.v, S.gross) })),
     ...(rest.length
       ? [
