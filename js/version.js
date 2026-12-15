@@ -30,6 +30,11 @@ export const NEUIGKEITEN = [
     ],
   },
   {
+    version: "1.0.1",
+    datum: "2026-12-15",
+    punkte: ["Abmelden erst nach Rückfrage. Dein Passwort-Manager kann den Token jetzt speichern."],
+  },
+  {
     version: "1.0.0",
     datum: "2026-12-15",
     punkte: [

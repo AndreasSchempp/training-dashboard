@@ -61,11 +61,19 @@
           Repo „training“. Der Token bleibt in diesem Browser.
         </p>
         <form id="form">
+          <input
+            type="text"
+            name="username"
+            autocomplete="username"
+            value="Training Dashboard"
+            hidden
+          />
           <label for="token">GitHub-Token</label
           ><input
             id="token"
+            name="password"
             type="password"
-            autocomplete="off"
+            autocomplete="current-password"
             autocapitalize="off"
             spellcheck="false"
             placeholder="github_pat_…"
@@ -86,11 +94,20 @@
         </div>
         <div id="inhalt"></div>
         <section id="fuss">
-          <button class="knopf" id="trennen">Token und Daten löschen</button>
+          <button class="knopf leise" id="trennen">Von diesem Handy abmelden</button>
         </section>
       </div>
     </main>
     <nav id="nav" hidden aria-label="Bereiche"><div></div></nav>
+    <dialog id="sicher" class="frage" aria-labelledby="stitel">
+      <h2 id="stitel">Wirklich abmelden?</h2>
+      <p>
+        Der Token und die geladenen Werte werden aus diesem Browser gelöscht. Zum erneuten Anmelden
+        brauchst du den Token wieder. Deine Daten auf GitHub bleiben erhalten.
+      </p>
+      <button class="knopf haupt" id="bleiben" autofocus>Angemeldet bleiben</button
+      ><button class="knopf gefahr" id="loeschen">Abmelden und löschen</button>
+    </dialog>
     <dialog id="tour" aria-labelledby="ttitel"></dialog>
     <script type="module" src="js/main.js"></script>
   </body>

@@ -30,6 +30,11 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 - CLAUDE.md mit Projektregeln, Referenz-Screenshots und Zustands-Fingerabdruck als Tests.
 - Prettier, Styles in `app.css`, Skript in ES-Module unter `js/` geteilt, sprechende Namen.
 
+## [1.0.1] – 2026-12-15
+
+- Abmelden („Von diesem Handy abmelden“) erst nach Rückfrage im Dialog.
+- Anmeldeformular mit Feldern für den Passwort-Manager.
+
 ## [1.0.0] – 2026-12-15
 
 - Erste Version: Überblick, Form, Erholung und Touren, Leistungsdiagnostik,

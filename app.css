@@ -951,3 +951,30 @@ tr.diese td {
   font-weight: 400;
   color: var(--tinte2);
 }
+.leise {
+  background: none;
+  color: var(--tinte2);
+  font-weight: 400;
+  font-size: 14px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--achse);
+}
+.frage {
+  padding: 24px 18px 26px;
+  background: var(--flaeche);
+}
+.frage p {
+  margin: 10px 0 20px;
+}
+.frage .knopf {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+.gefahr {
+  color: #ff9d7a;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--achse);
+}

@@ -24,7 +24,7 @@ export function zeichne() {
     `Stand ${tag(ms(zu.daten.bis))}`,
     ...($("neu").disabled ? [] : [icon("neu")]),
   );
-  $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Token und Daten löschen";
+  $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
   $("sport").hidden = er;
   $("sport").replaceChildren(
     ...Object.entries(SPORT).map(([k, s]) =>
@@ -139,6 +139,15 @@ $("neu").addEventListener("click", () => {
   t ? lade(t) : zeigeSetup();
 });
 $("trennen").addEventListener("click", () => {
+  if (zu.demo) return trenne();
+  $("sicher").showModal();
+});
+$("bleiben").addEventListener("click", () => $("sicher").close());
+$("loeschen").addEventListener("click", () => {
+  $("sicher").close();
+  trenne();
+});
+function trenne() {
   if (!zu.demo) {
     speicher.del(T);
     speicher.del(C);
@@ -148,7 +157,7 @@ $("trennen").addEventListener("click", () => {
   melde("");
   zeigeSetup();
   scrollTo(0, 0);
-});
+}
 for (const i of ["von", "bis"])
   $(i).addEventListener("change", (e) => {
     if (e.target.value) {
