@@ -19,10 +19,15 @@ import { fi, zu } from "./zustand.js";
  *   last   Trainingslast (intervals.icu)
  *   w      Ø Leistung (W)              np     normierte Leistung (W)
  *   ftp    FTP zum Zeitpunkt (W)       kal    Kalorien
- *   temp   Ø Temperatur
+ *   temp   Ø Temperatur (°C, Sensor des Geräts)   tmin, tmax  niedrigste/höchste Temperatur
+ *   tf     Ø Trittfrequenz (rpm)       intens Intensität (IF in % der FTP, intervals.icu)
+ *   kj     Arbeit in kJ                ent    Entkopplung/Puls-Drift in % (intervals.icu)
+ *   vi     Variabilitätsindex (NP/Ø)   kg     Gewicht zum Zeitpunkt (kg)
  *   Aus details.json (sonst null bzw. []):
  *   ho     Höhenverlauf (m)            pu     Pulsverlauf      wa   Leistungsverlauf
  *   ph     Pulshistogramm { ab: Startpuls, s: Sekunden je bpm }
+ *   pw     Leistungsverteilung { ab: W der ersten Klasse, b: Klassenbreite in W, s: Sekunden je
+ *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
  *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten }]
  *
@@ -75,10 +80,20 @@ export function schlank(rohdaten, details) {
           ftp: roh.icu_ftp || null,
           kal: roh.calories || null,
           temp: roh.average_temp ?? null,
+          tmin: roh.min_temp ?? null,
+          tmax: roh.max_temp ?? null,
+          tf: roh.average_cadence || null,
+          intens: roh.icu_intensity || null,
+          kj: roh.icu_joules ? roh.icu_joules / 1000 : null,
+          ent: roh.decoupling ?? null,
+          vi: roh.icu_variability_index || null,
+          kg: roh.icu_weight || null,
           ho: detail.h || null,
           pu: detail.p || null,
           wa: detail.w || null,
           ph: detail.puls || null,
+          pw: detail.leistung || null,
+          kd: detail.k || null,
           ku: detail.kurve || null,
           an: detail.anst || [],
         };
