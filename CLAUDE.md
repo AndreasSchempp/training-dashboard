@@ -5,6 +5,10 @@ Persönliches Trainings-Dashboard als statische Seite (PWA). Es enthält KEINE e
 Echte Daten liegen im privaten Repo `AndreasSchempp/training` unter `training_export/`
 und werden zur Laufzeit per GitHub-Token über die API geladen.
 
+## Aufbau
+- `index.html`: Gerüst und Content-Security-Policy. `app.css`: alle Styles inkl. eingebetteter
+  Schrift. `app.js`: die ganze Logik (klassisches Skript, kein Modul).
+
 ## Harte Regeln
 - Niemals echte Trainings-, Gesundheits- oder Blutwerte, Orte, Tokens oder Exportdateien
   in dieses öffentliche Repo committen. Für Tests und Screenshots nur `beispiel()` bzw.
@@ -14,10 +18,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Werkzeuge nur für die Entwicklung (Playwright, Tests) sind erlaubt.
 - Die Content-Security-Policy nicht lockern. Wenn sie geändert werden muss: im Commit begründen.
 - `connect-src` bleibt auf `https://api.github.com` beschränkt.
+- `script-src` erlaubt noch `'unsafe-inline'`, weil Daten evtl. per Inline-Skript als
+  `window.EINGEBETTET` eingebettet werden. Erst entfernen, wenn klar ist, dass das nicht genutzt wird.
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
 
 ## Code-Stil
-- Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3 --write index.html`.
+- Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3 --write index.html app.css app.js`.
   Prettier ist nur Werkzeug, keine Abhängigkeit der Seite.
 - Lesbarer Code, nicht von Hand minifiziert. Sprechende Namen, deutsch wie im Bestand.
 - Oberflächentexte auf Deutsch, in der Du-Form, kurz und ohne Fachjargon.
