@@ -185,7 +185,7 @@ const leg=(r,l)=>el("div",{class:"leg"},r.map(x=>el("span",{},el("i",{class:"k"+
 const plot=s=>{const p=el("div",{class:"plot"});s.append(p);return p};
 function tabelle(s,k,z){if(z.length)s.append(el("details",{},el("summary",{},"Als Tabelle"),el("div",{class:"roll",tabindex:"0"},el("table",{},el("thead",{},el("tr",{},k.map(x=>el("th",{scope:"col"},x)))),el("tbody",{},z.map(r=>el("tr",{},r.map(x=>el("td",{},String(x))))))))))}
 const leer=(p,t="In diesem Zeitraum ist nichts erfasst.")=>p.append(el("p",{class:"neben"},t));
-function ticks(a,b,n=3){if(b<=a)b=a+1;const r=(b-a)/n,e=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(f=>f*e).find(x=>x>=r*.999),o=[];for(let v=Math.floor(a/s+1e-9)*s;;v+=s){o.push(+v.toFixed(6));if(v>=b-1e-9)break}return o}
+function ticks(a,b,n=3){if(b-a<1e-6)b=a+1;const r=(b-a)/n,e=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(f=>f*e).find(x=>x>=r*.999),o=[];for(let v=Math.floor(a/s+1e-9)*s;;v+=s){o.push(+v.toFixed(6));if(v>=b-1e-9)break}return o}
 const nk=t=>t.some(q=>Math.abs(q*10%10)>1e-6)?t.some(q=>Math.abs(q*100%10)>1e-6)?2:1:0;
 function rahmen(p,tk,label,H=190,fmt){const W=Math.max(250,p.clientWidth),n=nk(tk),f=fmt||(v=>zahl(v,n)),L=Math.max(26,9+7*Math.max(...tk.map(v=>f(v).length))),R=6,O=20,U=24,lo=tk[0],hi=tk[tk.length-1],r={W,H,L,R,O,iw:W-L-R,ih:H-O-U,lo,hi,y:v=>O+(H-O-U)*(1-(v-lo)/(hi-lo))};
   r.s=el("svg",{viewBox:`0 0 ${W} ${H}`,height:H,tabindex:"0",role:"img","aria-label":label});for(const v of tk)r.s.append(el("line",{x1:L,x2:W-R,y1:r.y(v),y2:r.y(v),stroke:v===0||(v===lo&&lo>0)?"var(--achse)":"var(--linie)"}),el("text",{x:L-7,y:r.y(v)+4,"text-anchor":"end"},f(v)));

@@ -41,9 +41,6 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Die Referenz hängt von den System-Schriften der Maschine ab. Sie wurde in der
   Claude-Code-Cloud-Umgebung erzeugt; auf einem anderen Rechner erst mit `--neu` eine
   lokale Referenz anlegen, nicht committen.
-- Bekannter Fehler (noch offen): Im Demo-Modus hat jede Radfahrt exakt 27 km/h. `ticks()`
-  liefert dann nur einen Achsenwert, `rahmen()` teilt durch null, und „Entwicklung“ (Tab Form)
-  zeichnet NaN-Koordinaten. Das Skript meldet diese Konsolenfehler und endet mit Code 1.
 
 ## Arbeitsweise
 - Kleine Commits, ein Thema pro Commit. Reine Umformatierung nie mit Logikänderungen mischen.
