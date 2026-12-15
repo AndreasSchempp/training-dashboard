@@ -37,116 +37,127 @@ import {
 import { zeigeTour } from "./touren.js";
 
 /* ---------- Form ---------- */
-export function form(z) {
-  const S = SPORT[fi.sport],
-    al = derSportart(),
-    l = derSportartImZeitraum(z),
-    kz = z.n > 200 ? monat : kurz,
-    tg = imZeitraum(fitness(al), z),
-    nur = fi.sport === "radzwift" ? "Rennrad und Zwift" : S.n,
-    j = tg.at(-1);
-  let s = abschnitt(
+export function form(zeitraum) {
+  const sport = SPORT[fi.sport],
+    alleDerSportart = derSportart(),
+    aktivitaeten = derSportartImZeitraum(zeitraum),
+    kurzDatum = zeitraum.n > 200 ? monat : kurz,
+    fitnessTage = imZeitraum(fitness(alleDerSportart), zeitraum),
+    quelle = fi.sport === "radzwift" ? "Rennrad und Zwift" : sport.n,
+    letzter = fitnessTage.at(-1);
+  let sektion = abschnitt(
     "Fitness",
-    `Deine Trainingslast aus ${nur}, geglättet über 42 Tage (Fitness) und 7 Tage (Ermüdung)`,
+    `Deine Trainingslast aus ${quelle}, geglättet über 42 Tage (Fitness) und 7 Tage (Ermüdung)`,
   );
-  if (j)
-    s.append(
+  if (letzter)
+    sektion.append(
       el(
         "div",
         { class: "werte", css: "grid-template-columns:repeat(3,1fr);margin-top:8px" },
         [
-          ["Fitness", j.f],
-          ["Ermüdung", j.e],
-          ["Form", j.f - j.e],
-        ].map(([n, v]) =>
+          ["Fitness", letzter.f],
+          ["Ermüdung", letzter.e],
+          ["Form", letzter.f - letzter.e],
+        ].map(([name, wert]) =>
           el(
             "div",
             {},
-            el("span", {}, n),
-            el("b", {}, (n === "Form" && v >= 0.5 ? "+" : "") + zahl(v).replace("-", "−")),
+            el("span", {}, name),
+            el("b", {}, (name === "Form" && wert >= 0.5 ? "+" : "") + zahl(wert).replace("-", "−")),
           ),
         ),
       ),
     );
-  const re = [
-      { n: "Fitness", f: S.acc },
+  const reihen = [
+      { n: "Fitness", f: sport.acc },
       { n: "Ermüdung", f: "#c3d0dc" },
     ],
-    pf = tg.map((t) => ({
-      kurz: kz(t.t),
-      lang: lang(t.t),
-      w: [t.f, t.e],
-      ex: `Form: ${zahl(t.f - t.e)}`,
+    punkte = fitnessTage.map((eintrag) => ({
+      kurz: kurzDatum(eintrag.t),
+      lang: lang(eintrag.t),
+      w: [eintrag.f, eintrag.e],
+      ex: `Form: ${zahl(eintrag.f - eintrag.e)}`,
     }));
-  s.append(legende(re, 1));
-  linie(plot(s), {
-    pk: pf,
-    re,
-    f: (v) => zahl(v),
+  sektion.append(legende(reihen, 1));
+  linie(plot(sektion), {
+    pk: punkte,
+    re: reihen,
+    f: (wert) => zahl(wert),
     label: "Fitness und Ermüdung",
     flaeche: 1,
     H: 220,
   });
-  const hw = [];
-  if (z.a - z.mi < 42 * TAG)
-    hw.push("Die ersten Wochen sind zu niedrig, weil ältere Daten fehlen.");
-  const fp = al.filter((a) => a.ftp).at(-1)?.ftp,
-    sw = zu.daten.profil.schwelle_watt;
-  if (sw && fp && Math.abs(fp - sw) > 8 && S.a.includes("rad"))
-    hw.push(`Die Last rechnet noch mit ${fp} W Schwelle, deine Diagnostik ergab ${sw} W.`);
-  if (S.a.includes("rad") && !zu.daten.akt.some((a) => /ZWIFT/i.test(a.q)))
-    hw.push("Zwift fehlt noch.");
-  if (hw.length) s.append(el("p", { class: "neben", css: "margin-top:10px" }, hw.join(" ")));
+  const hinweise = [];
+  if (zeitraum.a - zeitraum.mi < 42 * TAG)
+    hinweise.push("Die ersten Wochen sind zu niedrig, weil ältere Daten fehlen.");
+  const ftp = alleDerSportart.filter((aktivitaet) => aktivitaet.ftp).at(-1)?.ftp,
+    schwelle = zu.daten.profil.schwelle_watt;
+  if (schwelle && ftp && Math.abs(ftp - schwelle) > 8 && sport.a.includes("rad"))
+    hinweise.push(
+      `Die Last rechnet noch mit ${ftp} W Schwelle, deine Diagnostik ergab ${schwelle} W.`,
+    );
+  if (sport.a.includes("rad") && !zu.daten.akt.some((aktivitaet) => /ZWIFT/i.test(aktivitaet.q)))
+    hinweise.push("Zwift fehlt noch.");
+  if (hinweise.length)
+    sektion.append(el("p", { class: "neben", css: "margin-top:10px" }, hinweise.join(" ")));
   tabelle(
-    s,
+    sektion,
     ["Tag", "Fitness", "Ermüdung", "Form"],
-    pf
+    punkte
       .slice()
       .reverse()
-      .map((q) => [q.lang, zahl(q.w[0]), zahl(q.w[1]), zahl(q.w[0] - q.w[1])]),
+      .map((punkt) => [
+        punkt.lang,
+        zahl(punkt.w[0]),
+        zahl(punkt.w[1]),
+        zahl(punkt.w[0] - punkt.w[1]),
+      ]),
   );
-  const b = zeitInBereichen(l);
-  if (b) {
-    s = abschnitt(
+  const bereiche = zeitInBereichen(aktivitaeten);
+  if (bereiche) {
+    sektion = abschnitt(
       "Intensität",
-      `Zeit nach Pulsbereich, ausgewertet aus ${l.filter((a) => a.ph).length} Aufzeichnungen`,
+      `Zeit nach Pulsbereich, ausgewertet aus ${aktivitaeten.filter((aktivitaet) => aktivitaet.ph).length} Aufzeichnungen`,
     );
-    bereichsBand(s, b);
+    bereichsBand(sektion, bereiche);
   }
-  if (S.a.includes("rad")) diagnostik();
-  const ks = l.filter((a) => a.ku);
-  if (ks.length) {
-    s = abschnitt(
+  if (sport.a.includes("rad")) diagnostik();
+  const mitKurve = aktivitaeten.filter((aktivitaet) => aktivitaet.ku);
+  if (mitKurve.length) {
+    sektion = abschnitt(
       "Leistungskurve",
       "Deine beste Durchschnittsleistung über die jeweilige Dauer. Tippe für die Fahrt dazu.",
     );
-    const D = [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600],
-      dn = (d) => (d < 60 ? d + " s" : d < 3600 ? d / 60 + " min" : "1 h"),
-      be = (li) =>
-        D.map((d) => {
-          const a = max(
-            li.filter((x) => x.ku[d]),
-            (x) => x.ku[d],
+    const DAUERN = [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600],
+      dauerText = (sekunden) =>
+        sekunden < 60 ? sekunden + " s" : sekunden < 3600 ? sekunden / 60 + " min" : "1 h",
+      bestwerte = (liste) =>
+        DAUERN.map((sekunden) => {
+          const beste = max(
+            liste.filter((aktivitaet) => aktivitaet.ku[sekunden]),
+            (aktivitaet) => aktivitaet.ku[sekunden],
           );
-          return a && { a, v: a.ku[d] };
+          return beste && { a: beste, v: beste.ku[sekunden] };
         }),
-      ze_ = be(ks),
-      ga = be(al.filter((a) => a.ku)),
-      gl = ze_.every((q, i) => q?.v === ga[i]?.v),
-      rk = [
-        { n: gl ? "Bestwert" : "Dieser Zeitraum", f: S.acc },
-        ...(gl ? [] : [{ n: "Gesamte Daten", f: "var(--tinte2)" }]),
+      besteImZeitraum = bestwerte(mitKurve),
+      besteGesamt = bestwerte(alleDerSportart.filter((aktivitaet) => aktivitaet.ku)),
+      gleich = besteImZeitraum.every((eintrag, index) => eintrag?.v === besteGesamt[index]?.v),
+      kurvenReihen = [
+        { n: gleich ? "Bestwert" : "Dieser Zeitraum", f: sport.acc },
+        ...(gleich ? [] : [{ n: "Gesamte Daten", f: "var(--tinte2)" }]),
       ];
-    if (!gl) s.append(legende(rk, 1));
-    linie(plot(s), {
-      pk: D.map((d, i) => ({
-        kurz: dn(d),
-        lang: dn(d),
-        w: [ze_[i]?.v ?? null, ...(gl ? [] : [ga[i]?.v ?? null])],
-        ex: ze_[i] ? `${ze_[i].a.ort}, ${tag(ze_[i].a.t)}` : "",
+    if (!gleich) sektion.append(legende(kurvenReihen, 1));
+    linie(plot(sektion), {
+      pk: DAUERN.map((sekunden, index) => ({
+        kurz: dauerText(sekunden),
+        lang: dauerText(sekunden),
+        w: [besteImZeitraum[index]?.v ?? null, ...(gleich ? [] : [besteGesamt[index]?.v ?? null])],
+        ex: besteImZeitraum[index]
+          ? `${besteImZeitraum[index].a.ort}, ${tag(besteImZeitraum[index].a.t)}`
+          : "",
       })),
-      re: rk,
-      f: (v) => zahl(v) + " W",
+      re: kurvenReihen,
+      f: (wert) => zahl(wert) + " W",
       label: "Leistungskurve",
       flaeche: 1,
       ref: zu.daten.profil.schwelle_watt
@@ -158,92 +169,96 @@ export function form(z) {
         : null,
     });
     tabelle(
-      s,
-      ["Dauer", ...rk.map((r) => r.n)],
-      D.map((d, i) => [
-        dn(d),
-        ze_[i] ? ze_[i].v + " W" : "–",
-        ...(gl ? [] : [ga[i] ? ga[i].v + " W" : "–"]),
+      sektion,
+      ["Dauer", ...kurvenReihen.map((reihe) => reihe.n)],
+      DAUERN.map((sekunden, index) => [
+        dauerText(sekunden),
+        besteImZeitraum[index] ? besteImZeitraum[index].v + " W" : "–",
+        ...(gleich ? [] : [besteGesamt[index] ? besteGesamt[index].v + " W" : "–"]),
       ]),
     );
   }
-  const V = VERL[fi.verl],
-    vo = Object.fromEntries(
+  const gewaehlt = VERL[fi.verl],
+    optionen = Object.fromEntries(
       Object.entries(VERL)
-        .filter(([, q]) => derSportart().some((a) => q[3](a) != null))
-        .map(([k, q]) => [k, q[0]]),
+        .filter(([, definition]) =>
+          derSportart().some((aktivitaet) => definition[3](aktivitaet) != null),
+        )
+        .map(([schluessel, definition]) => [schluessel, definition[0]]),
     ),
-    VV = vo[fi.verl] ? V : VERL.tempo,
-    pv = l.map((a) => ({ a, y: VV[3](a) })).filter((q) => q.y != null && isFinite(q.y)),
-    fm = (v) => `${zahl(v, VV[2])} ${VV[1]}`,
-    xt = Array.from({ length: 6 }, (_, i) => {
-      const t = z.a + Math.round(((z.n - 1) * i) / 5) * TAG;
-      return { v: t, t: kz(t) };
+    verlauf = optionen[fi.verl] ? gewaehlt : VERL.tempo,
+    werte = aktivitaeten
+      .map((aktivitaet) => ({ a: aktivitaet, y: verlauf[3](aktivitaet) }))
+      .filter((eintrag) => eintrag.y != null && isFinite(eintrag.y)),
+    mitEinheit = (wert) => `${zahl(wert, verlauf[2])} ${verlauf[1]}`,
+    xAchse = Array.from({ length: 6 }, (_, index) => {
+      const datum = zeitraum.a + Math.round(((zeitraum.n - 1) * index) / 5) * TAG;
+      return { v: datum, t: kurzDatum(datum) };
     }),
-    ys = pv.map((q) => q.y);
-  s = abschnitt(
+    yWerte = werte.map((eintrag) => eintrag.y);
+  sektion = abschnitt(
     "Entwicklung",
-    `${VV[0]} in ${VV[1]}. Jeder Punkt ist eine ${S.ein}, die Linie zeigt den Trend.`,
+    `${verlauf[0]} in ${verlauf[1]}. Jeder Punkt ist eine ${sport.ein}, die Linie zeigt den Trend.`,
   );
-  s.append(el("div", { css: "margin-top:12px" }, chips("verl", vo)));
-  wolke(plot(s), {
-    pk: pv.map((q) => ({
-      x: q.a.t,
-      y: q.y,
-      a: q.a,
-      f: ART[q.a.art].f,
-      z: [lang(q.a.t), fm(q.y)],
+  sektion.append(el("div", { css: "margin-top:12px" }, chips("verl", optionen)));
+  wolke(plot(sektion), {
+    pk: werte.map((eintrag) => ({
+      x: eintrag.a.t,
+      y: eintrag.y,
+      a: eintrag.a,
+      f: ART[eintrag.a.art].f,
+      z: [lang(eintrag.a.t), mitEinheit(eintrag.y)],
     })),
-    xt,
-    yt: ys.length ? ticks(Math.min(...ys), Math.max(...ys)) : [0, 1],
-    label: VV[0],
+    xt: xAchse,
+    yt: yWerte.length ? ticks(Math.min(...yWerte), Math.max(...yWerte)) : [0, 1],
+    label: verlauf[0],
     trend: 1,
   });
   tabelle(
-    s,
-    ["Tag", "Ort", VV[0]],
-    pv
+    sektion,
+    ["Tag", "Ort", verlauf[0]],
+    werte
       .slice()
       .reverse()
-      .map((q) => [lang(q.a.t), q.a.ort, fm(q.y)]),
+      .map((eintrag) => [lang(eintrag.a.t), eintrag.a.ort, mitEinheit(eintrag.y)]),
   );
-  const an = l
-    .flatMap((a) => a.an.map((c) => ({ a, c })))
+  const anstiege = aktivitaeten
+    .flatMap((aktivitaet) => aktivitaet.an.map((anstieg) => ({ a: aktivitaet, c: anstieg })))
     .sort((p, q) => q.c.km * q.c.p - p.c.km * p.c.p)
     .slice(0, 8);
-  if (an.length) {
-    s = abschnitt(
+  if (anstiege.length) {
+    sektion = abschnitt(
       "Schwerste Anstiege",
       "Sortiert nach Länge mal Steigung. Die Zeit enthält Pausen.",
     );
-    s.append(
+    sektion.append(
       el(
         "ul",
         { class: "liste" },
-        an.map(({ a, c }) => {
-          const n = a.ho.length,
-            i = Math.floor((c.s / a.km) * n),
-            e = Math.max(i + 3, Math.ceil(((c.s + c.km) / a.km) * n)),
-            t = { ho: a.ho.slice(i, e + 1) };
+        anstiege.map(({ a: aktivitaet, c: anstieg }) => {
+          const anzahl = aktivitaet.ho.length,
+            von = Math.floor((anstieg.s / aktivitaet.km) * anzahl),
+            bis = Math.max(von + 3, Math.ceil(((anstieg.s + anstieg.km) / aktivitaet.km) * anzahl)),
+            ausschnitt = { ho: aktivitaet.ho.slice(von, bis + 1) };
           return el(
             "li",
             {},
             el(
               "button",
-              { type: "button", auf: () => zeigeTour(a) },
-              miniProfil(t, S.acc),
+              { type: "button", auf: () => zeigeTour(aktivitaet) },
+              miniProfil(ausschnitt, sport.acc),
               el(
                 "span",
                 {},
-                el("b", {}, a.ort),
-                el("small", {}, `${zahl(c.km, 1)} km mit ${zahl(c.p, 1)} %`),
-                el("small", {}, `${tag(a.t)}, ${zeit(c.min / 60)} h`),
+                el("b", {}, aktivitaet.ort),
+                el("small", {}, `${zahl(anstieg.km, 1)} km mit ${zahl(anstieg.p, 1)} %`),
+                el("small", {}, `${tag(aktivitaet.t)}, ${zeit(anstieg.min / 60)} h`),
               ),
               el(
                 "span",
                 { class: "r" },
-                el("b", {}, zahl(c.hm) + " hm"),
-                el("small", {}, `${zahl((c.hm / c.min) * 60)} hm/h`),
+                el("b", {}, zahl(anstieg.hm) + " hm"),
+                el("small", {}, `${zahl((anstieg.hm / anstieg.min) * 60)} hm/h`),
               ),
             ),
           );
@@ -251,17 +266,21 @@ export function form(z) {
       ),
     );
   }
-  if (S.a.includes("rad")) {
-    const vt = imZeitraum(zu.daten.tage, z);
-    let lz = null;
-    const pk = vt.map((t) => ({ kurz: kz(t.t), lang: lang(t.t), w: [(lz = t.vo2 || lz)] }));
-    if (vt.filter((t) => t.vo2).length > 3) {
-      s = abschnitt(
+  if (sport.a.includes("rad")) {
+    const tage = imZeitraum(zu.daten.tage, zeitraum);
+    let letzterWert = null;
+    const punkte = tage.map((eintrag) => ({
+      kurz: kurzDatum(eintrag.t),
+      lang: lang(eintrag.t),
+      w: [(letzterWert = eintrag.vo2 || letzterWert)],
+    }));
+    if (tage.filter((eintrag) => eintrag.vo2).length > 3) {
+      sektion = abschnitt(
         "VO2max",
         "Schätzung deiner Garmin-Uhr in ml/kg/min, unabhängig von der Sportart",
       );
-      linie(plot(s), {
-        pk,
+      linie(plot(sektion), {
+        pk: punkte,
         re: [{ n: "VO2max", f: "var(--tuerkis)" }],
         f: (v) => zahl(v),
         label: "VO2max",
@@ -272,119 +291,148 @@ export function form(z) {
 }
 
 function diagnostik() {
-  const D = (zu.daten.profil.diagnostik || [])
+  const tests = (zu.daten.profil.diagnostik || [])
     .slice()
     .sort((a, b) => a.datum.localeCompare(b.datum));
-  if (!D.length) return;
-  const n = D.at(-1),
-    v = D.at(-2),
-    s = abschnitt(
+  if (!tests.length) return;
+  const neuester = tests.at(-1),
+    vorheriger = tests.at(-2),
+    sektion = abschnitt(
       "Leistungsdiagnostik",
-      `Laktattest vom ${dat(ms(n.datum), { day: "numeric", month: "long", year: "numeric" })}${v ? `, verglichen mit ${v.datum.slice(0, 4)}` : ""}`,
+      `Laktattest vom ${dat(ms(neuester.datum), { day: "numeric", month: "long", year: "numeric" })}${vorheriger ? `, verglichen mit ${vorheriger.datum.slice(0, 4)}` : ""}`,
     ),
-    jahr = (d) => d.datum.slice(0, 4);
-  const w = [
-    ["Schwelle (IANS)", (d) => d.ians[0], " W", 1],
-    ["Schwellenpuls", (d) => d.ians[1], " bpm", 0],
-    ["Watt pro kg", (d) => d.ians[0] / d.kg, "", 2],
-    ["Max. Leistung", (d) => d.max_w, " W", 0],
-    ["Max. Puls", (d) => d.max_hf, " bpm", 0],
-    ["VO2max", (d) => d.vo2, "", 1],
+    jahr = (test) => test.datum.slice(0, 4);
+  const kennzahlen = [
+    ["Schwelle (IANS)", (test) => test.ians[0], " W", 1],
+    ["Schwellenpuls", (test) => test.ians[1], " bpm", 0],
+    ["Watt pro kg", (test) => test.ians[0] / test.kg, "", 2],
+    ["Max. Leistung", (test) => test.max_w, " W", 0],
+    ["Max. Puls", (test) => test.max_hf, " bpm", 0],
+    ["VO2max", (test) => test.vo2, "", 1],
   ];
-  s.append(
+  sektion.append(
     el(
       "div",
       { class: "tw" },
-      w.map(([t, f, e, k]) =>
+      kennzahlen.map(([titel, wertVon, einheit, stellen]) =>
         el(
           "div",
           {},
-          el("b", {}, zahl(f(n), k) + e),
-          el("span", {}, t),
-          v ? el("span", { css: "display:block" }, `${jahr(v)}: ${zahl(f(v), k)}`) : null,
+          el("b", {}, zahl(wertVon(neuester), stellen) + einheit),
+          el("span", {}, titel),
+          vorheriger
+            ? el(
+                "span",
+                { css: "display:block" },
+                `${jahr(vorheriger)}: ${zahl(wertVon(vorheriger), stellen)}`,
+              )
+            : null,
         ),
       ),
     ),
   );
   const laktat = fi.diag !== "puls",
-    ix = laktat ? 1 : 2,
-    re = [
-      { n: jahr(n), f: "var(--acc)", d: n },
-      ...(v ? [{ n: jahr(v), f: "#c3d0dc", d: v }] : []),
+    spalte = laktat ? 1 : 2,
+    reihen = [
+      { n: jahr(neuester), f: "var(--acc)", d: neuester },
+      ...(vorheriger ? [{ n: jahr(vorheriger), f: "#c3d0dc", d: vorheriger }] : []),
     ],
-    al = re.flatMap((r) => r.d.stufen),
-    xs = ticks(Math.min(...al.map((q) => q[0])), Math.max(...al.map((q) => q[0]), 280), 4),
-    einh = laktat ? "mmol/l" : "bpm";
-  s.append(
+    alleStufen = reihen.flatMap((reihe) => reihe.d.stufen),
+    xWerte = ticks(
+      Math.min(...alleStufen.map((stufe) => stufe[0])),
+      Math.max(...alleStufen.map((stufe) => stufe[0]), 280),
+      4,
+    ),
+    einheit = laktat ? "mmol/l" : "bpm";
+  sektion.append(
     el("div", {}, chips("diag", { laktat: "Laktat", puls: "Puls" }, null, "seg")),
-    legende(re, 1),
+    legende(reihen, 1),
   );
-  const p = plot(s),
-    r = rahmen(
-      p,
-      ticks(laktat ? 0 : Math.min(...al.map((q) => q[2])), Math.max(...al.map((q) => q[ix]))),
+  const behaelter = plot(sektion),
+    diagramm = rahmen(
+      behaelter,
+      ticks(
+        laktat ? 0 : Math.min(...alleStufen.map((stufe) => stufe[2])),
+        Math.max(...alleStufen.map((stufe) => stufe[spalte])),
+      ),
       `${laktat ? "Laktat" : "Puls"} je Leistungsstufe`,
       230,
     ),
-    x = (q) => r.L + 6 + ((r.iw - 12) * (q - xs[0])) / (xs.at(-1) - xs[0]);
-  for (const q of xs) r.x(x(q), zahl(q) + (q === xs.at(-1) ? " W" : ""));
-  const sx = x(n.ians[0]);
-  r.s.append(
+    xVon = (watt) =>
+      diagramm.L + 6 + ((diagramm.iw - 12) * (watt - xWerte[0])) / (xWerte.at(-1) - xWerte[0]);
+  for (const watt of xWerte)
+    diagramm.x(xVon(watt), zahl(watt) + (watt === xWerte.at(-1) ? " W" : ""));
+  const schwelleX = xVon(neuester.ians[0]);
+  diagramm.s.append(
     el("line", {
-      x1: sx,
-      x2: sx,
-      y1: r.O,
-      y2: r.O + r.ih,
+      x1: schwelleX,
+      x2: schwelleX,
+      y1: diagramm.O,
+      y2: diagramm.O + diagramm.ih,
       stroke: "var(--acc)",
       "stroke-width": 1.5,
       "stroke-dasharray": "5 4",
     }),
     el(
       "text",
-      { x: sx - 6, y: r.O + 4, "text-anchor": "end", css: "fill:var(--tinte)" },
-      `Schwelle ${jahr(n)}`,
+      { x: schwelleX - 6, y: diagramm.O + 4, "text-anchor": "end", css: "fill:var(--tinte)" },
+      `Schwelle ${jahr(neuester)}`,
     ),
   );
-  for (const q of re.slice().reverse())
-    r.s.append(
+  for (const reihe of reihen.slice().reverse())
+    diagramm.s.append(
       el("path", {
-        d: q.d.stufen
-          .map((t, i) => `${i ? "L" : "M"}${x(t[0]).toFixed(1)} ${r.y(t[ix]).toFixed(1)}`)
+        d: reihe.d.stufen
+          .map(
+            (stufe, index) =>
+              `${index ? "L" : "M"}${xVon(stufe[0]).toFixed(1)} ${diagramm.y(stufe[spalte]).toFixed(1)}`,
+          )
           .join(""),
         fill: "none",
-        stroke: q.f,
+        stroke: reihe.f,
         "stroke-width": 2.2,
         "stroke-linejoin": "round",
       }),
-      ...q.d.stufen.map((t) =>
+      ...reihe.d.stufen.map((stufe) =>
         el("circle", {
-          cx: x(t[0]),
-          cy: r.y(t[ix]),
+          cx: xVon(stufe[0]),
+          cy: diagramm.y(stufe[spalte]),
           r: 4.5,
-          fill: q.f,
+          fill: reihe.f,
           stroke: "var(--nacht)",
           "stroke-width": 2,
         }),
       ),
     );
-  const st = [...new Set(al.map((q) => q[0]))].sort((a, b) => a - b);
+  const wattStufen = [...new Set(alleStufen.map((stufe) => stufe[0]))].sort((a, b) => a - b);
   zeiger(
-    p,
-    r,
-    st.length,
-    (i) => x(st[i]),
-    (xx) => st.reduce((m, q, i) => (Math.abs(x(q) - xx) < Math.abs(x(st[m]) - xx) ? i : m), 0),
-    (i) => [
-      el("b", {}, st[i] + " Watt"),
-      ...re.map((q) => {
-        const t = q.d.stufen.find((t) => t[0] === st[i]);
-        return tipZeile(q, t ? `${zahl(t[ix], laktat ? 2 : 0)} ${einh}` : "nicht gemessen", 1);
+    behaelter,
+    diagramm,
+    wattStufen.length,
+    (index) => xVon(wattStufen[index]),
+    (xPos) =>
+      wattStufen.reduce(
+        (naechster, watt, index) =>
+          Math.abs(xVon(watt) - xPos) < Math.abs(xVon(wattStufen[naechster]) - xPos)
+            ? index
+            : naechster,
+        0,
+      ),
+    (index) => [
+      el("b", {}, wattStufen[index] + " Watt"),
+      ...reihen.map((reihe) => {
+        const stufe = reihe.d.stufen.find((kandidat) => kandidat[0] === wattStufen[index]);
+        return tipZeile(
+          reihe,
+          stufe ? `${zahl(stufe[spalte], laktat ? 2 : 0)} ${einheit}` : "nicht gemessen",
+          1,
+        );
       }),
     ],
   );
-  const g = zu.daten.profil.zonen;
-  if (g)
-    s.append(
+  const zonen = zu.daten.profil.zonen;
+  if (zonen)
+    sektion.append(
       el("h3", {}, "Deine Trainingsbereiche"),
       el(
         "div",
@@ -398,19 +446,24 @@ function diagnostik() {
             el(
               "tr",
               {},
-              ["Bereich", "Puls", "Watt"].map((t) => el("th", { scope: "col" }, t)),
+              ["Bereich", "Puls", "Watt"].map((titel) => el("th", { scope: "col" }, titel)),
             ),
           ),
           el(
             "tbody",
             {},
-            g.map((z, i) =>
+            zonen.map((zone, index) =>
               el(
                 "tr",
                 {},
-                el("td", {}, el("i", { class: "k", css: `background:${BEREICHSFARBEN[i]}` }), z.n),
-                el("td", {}, spannenText(g, i, "puls")),
-                el("td", {}, spannenText(g, i, "watt")),
+                el(
+                  "td",
+                  {},
+                  el("i", { class: "k", css: `background:${BEREICHSFARBEN[index]}` }),
+                  zone.n,
+                ),
+                el("td", {}, spannenText(zonen, index, "puls")),
+                el("td", {}, spannenText(zonen, index, "watt")),
               ),
             ),
           ),
