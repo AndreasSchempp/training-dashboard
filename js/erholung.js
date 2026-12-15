@@ -1,6 +1,6 @@
 import { TAG, WT, dat, el, kurz, lang, mittel, monat, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
-import { RICHTUNG, blutInfo } from "./blutinfo.js";
+import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { faecher, imZeitraum } from "./daten.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
@@ -317,6 +317,7 @@ function blutwerte() {
   if (!blut) return;
   const mitReferenz = blut.werte.filter((eintrag) => eintrag[2] != null || eintrag[3] != null),
     ausserhalb = mitReferenz.filter(lage),
+    verhaeltnisse = quotienten(blut.werte),
     sektion = abschnitt(
       "Blutwerte",
       `Labor vom ${dat(ms(blut.datum), { day: "numeric", month: "long", year: "numeric" })}. ${mitReferenz.length - ausserhalb.length} von ${mitReferenz.length} Werten liegen im Referenzbereich des Labors${ausserhalb.length ? `, außerhalb: ${ausserhalb.map((eintrag) => eintrag[0]).join(", ")}` : ""}.`,
@@ -330,6 +331,26 @@ function blutwerte() {
       ),
     ),
   );
+  if (verhaeltnisse.length)
+    sektion.append(
+      el("h3", {}, "Verhältnisse"),
+      el(
+        "p",
+        { class: "neben" },
+        "Aus deinen Werten berechnet. Die Grenzen sind allgemeine Faustregeln.",
+      ),
+      el(
+        "div",
+        { class: "blut" },
+        verhaeltnisse.map((quotient, index) =>
+          blutZeile(
+            [quotient.name, quotient.wert, null, quotient.grenze, ""],
+            `blutquotient-${index}`,
+            `${quotient.wert > quotient.grenze ? "über günstig " : "günstig "}bis ${zahl(quotient.grenze, stellen(quotient.grenze))}`,
+          ),
+        ),
+      ),
+    );
   sektion.append(
     el(
       "p",

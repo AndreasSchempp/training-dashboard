@@ -198,6 +198,16 @@ const INFOS = [
     text: "Steuerhormon der Schilddrüse. Ein hoher Wert kann auf eine Unterfunktion hinweisen, ein niedriger auf eine Überfunktion. Beides wirkt sich auf Energie und Leistung aus.",
   },
   {
+    namen: ["LDL zu HDL", "LDL/HDL", "LDL/HDL-Quotient"],
+    richtung: "niedrig",
+    text: "Wie viel „schlechtes“ auf ein Teil „gutes“ Cholesterin kommt. Sagt mehr über das Gefäßrisiko als jeder Wert allein. Unter 3 gilt als günstig, unter 2 als sehr günstig, über 4 als ungünstig.",
+  },
+  {
+    namen: ["Gesamtcholesterin zu HDL", "Cholesterin/HDL", "Cholesterin/HDL-Quotient"],
+    richtung: "niedrig",
+    text: "Gesamtcholesterin geteilt durch HDL. Ein hohes Gesamtcholesterin ist weniger bedenklich, wenn viel davon HDL ist. Unter 4,5 gilt als günstig, über 5 als ungünstig.",
+  },
+  {
     namen: ["fT4", "freies T4"],
     richtung: "bereich",
     text: "Schilddrüsenhormon, das zusammen mit dem TSH die Funktion der Schilddrüse zeigt.",
@@ -212,3 +222,28 @@ const NACH_NAME = new Map(INFOS.flatMap((info) => info.namen.map((name) => [norm
 
 // Erklärung zu einem Laborwert oder null.
 export const blutInfo = (name) => NACH_NAME.get(normal(name)) || null;
+
+/**
+ * Verhältnisse, die aus zwei Laborwerten berechnet werden. `grenze`: bis hierhin günstig.
+ * Die Grenzen sind allgemeine Faustregeln, das persönliche Risiko kann strengere verlangen.
+ */
+const QUOTIENTEN = [
+  { name: "LDL zu HDL", zaehler: "LDL", nenner: "HDL", grenze: 3 },
+  { name: "Gesamtcholesterin zu HDL", zaehler: "Cholesterin", nenner: "HDL", grenze: 4.5 },
+];
+
+/**
+ * Berechnet die Verhältnisse aus den Laborwerten [name, wert, untere, obere, einheit].
+ * Nur wenn beide Werte da sind, die gleiche Einheit haben und das Labor das Verhältnis
+ * nicht schon selbst angibt.
+ */
+export function quotienten(werte) {
+  const finde = (name) => werte.find((eintrag) => blutInfo(eintrag[0]) === blutInfo(name));
+  return QUOTIENTEN.flatMap((quotient) => {
+    const zaehler = finde(quotient.zaehler),
+      nenner = finde(quotient.nenner);
+    if (finde(quotient.name) || !zaehler || !nenner || !(nenner[1] > 0)) return [];
+    if ((zaehler[4] || "") !== (nenner[4] || "")) return [];
+    return [{ ...quotient, wert: Math.round((zaehler[1] / nenner[1]) * 10) / 10 }];
+  });
+}
