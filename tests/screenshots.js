@@ -18,8 +18,10 @@ const TABS = ["Überblick", "Form", "Erholung", "Touren"];
 
 async function main() {
   const ziel = NEU ? REFERENZ : AKTUELL;
-  fs.rmSync(ziel, { recursive: true, force: true });
+  // Nur Bilder löschen: im Referenzordner liegt auch der Fingerabdruck von zustaende.js
   fs.mkdirSync(ziel, { recursive: true });
+  for (const datei of fs.readdirSync(ziel))
+    if (datei.endsWith(".png")) fs.rmSync(path.join(ziel, datei));
 
   const server = await starteServer();
   const browser = await chromium.launch();
