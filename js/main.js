@@ -6,6 +6,7 @@ import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
 import { erhol } from "./erholung.js";
 import { touren } from "./touren.js";
+import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
 export function zeichne() {
@@ -78,6 +79,7 @@ export function zeichne() {
 function zeigeApp() {
   $("setup").hidden = true;
   $("app").hidden = false;
+  zeigeNeuigkeiten();
   if (window.EINGEBETTET) $("trennen").parentElement.hidden = true;
   zeichne();
 }
@@ -162,6 +164,7 @@ addEventListener("resize", () => {
     if (zu.daten) zeichne();
   }
 });
+$("fuss").append(versionsListe());
 if (window.EINGEBETTET) {
   zu.daten = window.EINGEBETTET;
   zeigeApp();

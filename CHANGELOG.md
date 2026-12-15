@@ -1,0 +1,36 @@
+# Änderungen
+
+Versionsnummern nach dem Schema Haupt.Neben.Patch: Hauptversion bei inkompatiblem
+Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
+Die Liste in der App steht in `js/version.js` und muss hierzu passen
+(`node --test` prüft Nummern und Reihenfolge).
+
+## [1.2.0] – 2026-12-15
+
+### Neu
+- Tour-Detail: Trittfrequenz als Kurve und Mittelwert, Intensität (IF), Variabilität (VI),
+  Watt pro kg, Puls-Drift, Arbeit in kJ und Temperatur (min. bis max.), mit Erklärungen.
+- Tour-Detail: ähnliche Fahrten (gleiche Runde, ±10 % Strecke, ähnliche Höhenmeter) im Vergleich.
+- Tab Form und Tour-Detail: Zeit in den Leistungsbereichen aus `profil.zonen`.
+  Braucht die Leistungsverteilung aus dem Export (`details.json`, Detailversion 2).
+- Blutwerte: Info-Knopf mit Erklärung und Richtung (hoch, niedrig oder Referenzbereich günstig).
+- Versionsnummer, Liste „Was ist neu?“ und einmaliger Hinweis nach einem Update.
+
+### Technisch
+- Internes Datenformat erweitert (`tf`, `intens`, `kj`, `ent`, `vi`, `kg`, `tmin`, `tmax`,
+  `pw`, `kd`), Cache-Schlüssel `training.daten4`.
+- Demo-Modus mit erfundenen Rennrad-Kennzahlen und Laborwerten.
+
+## [1.1.0] – 2026-12-15
+
+### Behoben
+- Achsen-Teilung ergab `NaN`, wenn alle Werte gleich waren.
+
+### Technisch
+- CLAUDE.md mit Projektregeln, Referenz-Screenshots und Zustands-Fingerabdruck als Tests.
+- Prettier, Styles in `app.css`, Skript in ES-Module unter `js/` geteilt, sprechende Namen.
+
+## [1.0.0] – 2026-12-15
+
+- Erste Version: Überblick, Form, Erholung und Touren, Leistungsdiagnostik,
+  Trainingsbereiche und Blutwerte (Werte nur im privaten Repo).

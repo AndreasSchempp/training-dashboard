@@ -923,3 +923,31 @@ tr.diese td {
   color: var(--tinte);
   font-weight: 600;
 }
+.neuheit ul,
+.version ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--tinte2);
+}
+.neuheit li + li,
+.version li + li {
+  margin-top: 4px;
+}
+.neuheit .knopf {
+  margin-top: 12px;
+}
+.version {
+  margin-top: 24px;
+  font-size: 15px;
+}
+.version summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--tinte2);
+}
+.version h3 small {
+  font-weight: 400;
+  color: var(--tinte2);
+}
