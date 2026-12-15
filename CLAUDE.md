@@ -17,6 +17,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
 
 ## Code-Stil
+- Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3 --write index.html`.
+  Prettier ist nur Werkzeug, keine Abhängigkeit der Seite.
 - Lesbarer Code, nicht von Hand minifiziert. Sprechende Namen, deutsch wie im Bestand.
 - Oberflächentexte auf Deutsch, in der Du-Form, kurz und ohne Fachjargon.
 - Zahlen und Datumsangaben immer über `zahl()` bzw. `dat()` (de-DE, UTC).
