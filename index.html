@@ -111,6 +111,9 @@ section h3{font-size:16px;font-weight:600;margin:26px 0 8px}
 .skala{position:relative;height:8px;border-radius:4px;background:var(--linie);max-width:190px;align-self:center}.skala.leer{background:none}.skala i{position:absolute;top:0;bottom:0;border-radius:4px;background:#2f6f5c}.skala u{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:var(--tinte);border:2px solid var(--nacht)}
 @media(min-width:760px){.blut{grid-template-columns:1fr 1fr}}
 
+.leise{background:none;color:var(--tinte2);font-weight:400;font-size:14px;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--achse)}
+.frage{padding:24px 18px 26px;background:var(--flaeche)}.frage p{margin:10px 0 20px}.frage .knopf{display:block;width:100%;margin-top:10px}.gefahr{color:#ff9d7a;background:none;box-shadow:inset 0 0 0 1px var(--achse)}
+
 </style></head>
 <body><main>
 <header><div class="marke"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="lh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#123a6e"/><stop offset=".42" stop-color="#3c7fd0"/><stop offset=".72" stop-color="#f0853f"/></linearGradient></defs>
@@ -121,7 +124,7 @@ section h3{font-size:16px;font-weight:600;margin:26px 0 8px}
 <p class="meldung" id="meldung" role="status" hidden></p>
 <section id="setup" hidden><h2>Mit deinen Daten verbinden</h2>
 <p class="neben">Diese Seite enthält keine Daten. Sie lädt sie mit einem Lese-Token aus deinem privaten Repo „training“. Der Token bleibt in diesem Browser.</p>
-<form id="form"><label for="token">GitHub-Token</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+<form id="form"><input type="text" name="username" autocomplete="username" value="Training Dashboard" hidden><label for="token">GitHub-Token</label><input id="token" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
 <button class="knopf haupt">Verbinden</button><button type="button" class="knopf" id="demo">Beispieldaten ansehen</button></form></section>
 <div id="app" hidden>
 <p class="meldung" id="demobanner" hidden>Das sind Beispieldaten. Alle Werte sind erfunden.</p>
@@ -129,9 +132,10 @@ section h3{font-size:16px;font-weight:600;margin:26px 0 8px}
 <div class="chips" id="zeit" role="group" aria-label="Zeitraum"></div>
 <div class="datum" id="datum" hidden><label>Von<input type="date" id="von"></label><label>Bis<input type="date" id="bis"></label></div>
 <div id="inhalt"></div>
-<section><button class="knopf" id="trennen">Token und Daten löschen</button></section>
+<section><button class="knopf leise" id="trennen">Von diesem Handy abmelden</button></section>
 </div></main>
 <nav id="nav" hidden aria-label="Bereiche"><div></div></nav>
+<dialog id="sicher" class="frage" aria-labelledby="stitel"><h2 id="stitel">Wirklich abmelden?</h2><p>Der Token und die geladenen Werte werden aus diesem Browser gelöscht. Zum erneuten Anmelden brauchst du den Token wieder. Deine Daten auf GitHub bleiben erhalten.</p><button class="knopf haupt" id="bleiben" autofocus>Angemeldet bleiben</button><button class="knopf gefahr" id="loeschen">Abmelden und löschen</button></dialog>
 <dialog id="tour" aria-labelledby="ttitel"></dialog>
 <script>
 "use strict";
@@ -321,7 +325,7 @@ $("tour").addEventListener("click",e=>{if(e.target===$("tour"))$("tour").close()
 
 /* ---------- Ablauf ---------- */
 function zeichne(){const z=raum(),S=SPORT[fi.sport],w=document.documentElement.style,er=fi.tab==="erhol";w.setProperty("--acc",S.acc);w.setProperty("--himmel",S.himmel);
-  $("titel").textContent=TABS[fi.tab]==="Überblick"?"Training":TABS[fi.tab];$("demobanner").hidden=!demo;$("neu").hidden=false;$("neu").disabled=demo||!!window.EINGEBETTET;$("neu").replaceChildren(`Stand ${tag(ms(daten.bis))}`,...($("neu").disabled?[]:[icon("neu")]));$("trennen").textContent=demo?"Beispiel schließen":"Token und Daten löschen";
+  $("titel").textContent=TABS[fi.tab]==="Überblick"?"Training":TABS[fi.tab];$("demobanner").hidden=!demo;$("neu").hidden=false;$("neu").disabled=demo||!!window.EINGEBETTET;$("neu").replaceChildren(`Stand ${tag(ms(daten.bis))}`,...($("neu").disabled?[]:[icon("neu")]));$("trennen").textContent=demo?"Beispiel schließen":"Von diesem Handy abmelden";
   $("sport").hidden=er;$("sport").replaceChildren(...Object.entries(SPORT).map(([k,s])=>el("button",{type:"button","data-s":k,"aria-pressed":k===fi.sport,css:`--f:${s.f}`,auf:()=>{mehr=15;fi.mass="";setze("sport",k)}},icon(k,30),k==="radzwift"?el("span",{},"Rennrad",el("br"),"+ Zwift"):s.n)));
   chips("zeit",ZEIT,$("zeit"));$("datum").hidden=fi.zeit!=="frei";for(const i of["von","bis"]){$(i).min=iso(z.mi);$(i).max=daten.bis}$("von").value=iso(z.a);$("bis").value=iso(z.b);
   $("nav").hidden=false;$("nav").firstElementChild.replaceChildren(...Object.entries(TABS).map(([k,n])=>el("button",{type:"button","aria-current":k===fi.tab?"page":null,auf:()=>{setze("tab",k);scrollTo(0,0)}},icon(k),n)));
@@ -338,7 +342,8 @@ function beispiel(){let s=7;const z=()=>(s=s*16807%2147483647)/2147483647,h=new 
     tage.push({t,puls:Math.round(56+z()*7),schlaf:z()<.9?6+z()*2.5:null,score:Math.round(60+z()*35),schritte:Math.round(5000+z()*9000),vo2:i%9?null:Math.round(45+z()*3)})}return{bis:iso(en),profil:{zonen:[{n:"Regenerativ",puls:130,watt:140},{n:"GA1",puls:145,watt:170},{n:"GA2",puls:152,watt:185},{n:"Tempo",puls:160,watt:205},{n:"Anaerob",puls:null,watt:null}],schwelle_watt:200,diagnostik:[{datum:"2020-01-01",kg:75,max_w:280,max_hf:190,vo2:50,ians:[190,158,2.8],stufen:[[100,1.2,110],[130,1.4,122],[160,1.9,138],[190,2.8,152],[220,4.4,168],[250,7,182]]},{datum:"2025-01-01",kg:75,max_w:300,max_hf:190,vo2:53,ians:[200,158,2.7],stufen:[[100,1.1,106],[130,1.3,118],[160,1.7,133],[190,2.4,148],[220,3.8,163],[250,6,178],[280,8.5,188]]}]},akt,tage}}
 $("form").addEventListener("submit",e=>{e.preventDefault();const t=$("token").value.trim();if(!t)return melde("Füge zuerst den Token ein.");$("token").value="";lade(t)});
 $("demo").addEventListener("click",()=>{demo=true;daten=beispiel();melde("");zeigeApp()});$("neu").addEventListener("click",()=>{const t=speicher.get(T);t?lade(t):zeigeSetup()});
-$("trennen").addEventListener("click",()=>{if(!demo){speicher.del(T);speicher.del(C)}demo=false;daten=null;melde("");zeigeSetup();scrollTo(0,0)});
+$("trennen").addEventListener("click",()=>{if(demo)return trenne();$("sicher").showModal()});$("bleiben").addEventListener("click",()=>$("sicher").close());$("loeschen").addEventListener("click",()=>{$("sicher").close();trenne()});
+function trenne(){if(!demo){speicher.del(T);speicher.del(C)}demo=false;daten=null;melde("");zeigeSetup();scrollTo(0,0)}
 for(const i of["von","bis"])$(i).addEventListener("change",e=>{if(e.target.value){if(!fi.von)fi.von=$("von").value;if(!fi.bis)fi.bis=$("bis").value;setze(i,e.target.value)}});
 let br=innerWidth;addEventListener("resize",()=>{if(innerWidth!==br){br=innerWidth;if(daten)zeichne()}});
 if(window.EINGEBETTET){daten=window.EINGEBETTET;zeigeApp()}else{const t=speicher.get(T);try{daten=JSON.parse(speicher.get(C))}catch{}if(t){if(daten)zeigeApp();lade(t)}else{daten=null;zeigeSetup()}}
