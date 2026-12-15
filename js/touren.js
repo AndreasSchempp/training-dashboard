@@ -130,6 +130,84 @@ const ERKLAERUNGEN = [
   ["Temperatur", "Gemessen vom Sensor des Geräts. Sonne und Körperwärme können den Wert erhöhen."],
 ];
 
+/*
+ * Ähnliche Fahrten: gleiche Sportart und gleicher Name (Startorte sind nicht im Export),
+ * Strecke höchstens 10 % und Höhenmeter höchstens 20 % (mindestens 50 hm) abweichend.
+ */
+export function aehnlich(aktivitaet, andere) {
+  return (
+    andere.art === aktivitaet.art &&
+    andere.ort === aktivitaet.ort &&
+    Math.abs(andere.km - aktivitaet.km) <= aktivitaet.km * 0.1 &&
+    Math.abs(andere.hm - aktivitaet.hm) <= Math.max(50, aktivitaet.hm * 0.2)
+  );
+}
+function aehnlicheFahrten(aktivitaet, inhalt) {
+  // auf 0,1 km/h gerundet, damit gleich angezeigte Werte auch gleich zählen
+  const tempo = (fahrt) => (fahrt.h ? Math.round((fahrt.km / fahrt.h) * 10) / 10 : 0),
+    gruppe = zu.daten.akt.filter((andere) => aehnlich(aktivitaet, andere));
+  if (gruppe.length < 2 || !aktivitaet.km) return;
+  const rang = 1 + gruppe.filter((andere) => tempo(andere) > tempo(aktivitaet)).length,
+    mitLeistung = gruppe.some((fahrt) => fahrt.np),
+    neueste = gruppe
+      .slice()
+      .sort((a, b) => b.t - a.t)
+      .slice(0, 10);
+  if (!neueste.includes(aktivitaet)) neueste[neueste.length - 1] = aktivitaet;
+  inhalt.append(
+    el("h3", {}, "Ähnliche Fahrten"),
+    el(
+      "p",
+      { class: "neben" },
+      `${gruppe.length - 1} weitere mit gleichem Namen, ähnlicher Strecke und ähnlichen Höhenmetern. Nach Tempo ist diese Platz ${rang} von ${gruppe.length}.`,
+    ),
+    el(
+      "div",
+      { class: "roll" },
+      el(
+        "table",
+        {},
+        el(
+          "thead",
+          {},
+          el(
+            "tr",
+            {},
+            ["Tag", "km", "Tempo", "Ø Puls", ...(mitLeistung ? ["NP"] : [])].map((titel) =>
+              el("th", { scope: "col" }, titel),
+            ),
+          ),
+        ),
+        el(
+          "tbody",
+          {},
+          neueste.map((fahrt) =>
+            el(
+              "tr",
+              { class: fahrt === aktivitaet ? "diese" : null },
+              el(
+                "td",
+                {},
+                fahrt === aktivitaet
+                  ? "Diese"
+                  : el(
+                      "button",
+                      { type: "button", class: "link", auf: () => zeigeTour(fahrt) },
+                      lang(fahrt.t),
+                    ),
+              ),
+              el("td", {}, zahl(fahrt.km, 1)),
+              el("td", {}, fahrt.h ? zahl(tempo(fahrt), 1) + " km/h" : "–"),
+              el("td", {}, fahrt.hf ? zahl(fahrt.hf) : "–"),
+              ...(mitLeistung ? [el("td", {}, fahrt.np ? zahl(fahrt.np) + " W" : "–")] : []),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 export function zeigeTour(aktivitaet) {
   const dialog = $("tour"),
     gleicheArt = zu.daten.akt.filter((andere) => andere.art === aktivitaet.art),
@@ -358,6 +436,7 @@ export function zeigeTour(aktivitaet) {
         `Unter deinen ${gleicheArt.length} ${aktivitaet.art === "wandern" ? "Wanderungen" : aktivitaet.art === "sonst" ? "Aktivitäten" : "Fahrten"}: ${plaetze.map(([name, rang]) => `Platz ${rang} bei ${name}`).join(", ")}.`,
       ),
     );
+  aehnlicheFahrten(aktivitaet, inhalt);
   const bereiche = zeitInBereichen([aktivitaet]);
   if (bereiche) {
     inhalt.append(el("h3", {}, "Intensität"));
