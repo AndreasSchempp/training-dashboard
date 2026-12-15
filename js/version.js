@@ -1,0 +1,110 @@
+import { $, dat, el, ms, speicher, T } from "./basis.js";
+
+/**
+ * Versionsnummer der Oberfläche und die Neuigkeiten für die Nutzer.
+ * Bei jeder sichtbaren Änderung: VERSION hochzählen, oben in NEUIGKEITEN einen Eintrag
+ * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
+ * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
+ */
+export const VERSION = "1.2.0";
+const GESEHEN = "training.version";
+
+export const NEUIGKEITEN = [
+  {
+    version: "1.2.0",
+    datum: "2026-12-15",
+    punkte: [
+      "Tour-Detail: Trittfrequenz, Intensität, Variabilität, Watt pro kg, Puls-Drift, Arbeit und Temperatur, jeweils mit kurzer Erklärung.",
+      "Tour-Detail: ähnliche Fahrten auf derselben Runde zum Vergleich.",
+      "Tab Form und Tour-Detail: Zeit in deinen Leistungsbereichen (sobald die neuen Daten abgerufen sind).",
+      "Blutwerte: Der i-Knopf erklärt jeden Wert und ob eher hoch oder eher niedrig günstig ist.",
+      "Versionsnummer und diese Liste mit Neuigkeiten.",
+    ],
+  },
+  {
+    version: "1.1.0",
+    datum: "2026-12-15",
+    punkte: [
+      "Diagramme bleiben lesbar, wenn alle Werte gleich sind (vorher fehlte die Achse).",
+      "Unter der Haube aufgeräumt und in Module geteilt. Automatische Bildvergleiche sichern die Oberfläche ab.",
+    ],
+  },
+  {
+    version: "1.0.1",
+    datum: "2026-12-15",
+    punkte: ["Abmelden erst nach Rückfrage. Dein Passwort-Manager kann den Token jetzt speichern."],
+  },
+  {
+    version: "1.0.0",
+    datum: "2026-12-15",
+    punkte: [
+      "Erste Version mit Überblick, Form, Erholung und Touren, Leistungsdiagnostik, Trainingsbereichen und Blutwerten.",
+    ],
+  },
+];
+
+const datum = (eintrag) =>
+  dat(ms(eintrag.datum), { day: "numeric", month: "long", year: "numeric" });
+
+/** Aufklappbare Liste aller Versionen für das Ende der Seite. */
+export function versionsListe() {
+  return el(
+    "details",
+    { class: "version" },
+    el("summary", {}, `Version ${VERSION} · Was ist neu?`),
+    NEUIGKEITEN.flatMap((eintrag) => [
+      el("h3", {}, `Version ${eintrag.version}`, el("small", {}, ` · ${datum(eintrag)}`)),
+      el(
+        "ul",
+        {},
+        eintrag.punkte.map((punkt) => el("li", {}, punkt)),
+      ),
+    ]),
+  );
+}
+
+/** Vergleicht zwei Versionsnummern wie "1.10.0" und "1.9.2". */
+export function neuer(a, b) {
+  const x = a.split(".").map(Number),
+    y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+
+/**
+ * Zeigt nach einem Update einmal, was neu ist. Wer die Seite zum ersten Mal öffnet,
+ * bekommt keinen Hinweis; die Version wird nur gemerkt.
+ */
+export function zeigeNeuigkeiten() {
+  const kasten = $("neuheit"),
+    gesehen = speicher.get(GESEHEN);
+  if (gesehen === VERSION || window.EINGEBETTET) return;
+  if (!gesehen && !speicher.get(T)) {
+    speicher.set(GESEHEN, VERSION);
+    return;
+  }
+  const neu = NEUIGKEITEN.filter((eintrag) => !gesehen || neuer(eintrag.version, gesehen));
+  kasten.replaceChildren(
+    el("b", {}, `Neu in Version ${VERSION}`),
+    el(
+      "ul",
+      {},
+      (gesehen ? neu : neu.slice(0, 1)).flatMap((eintrag) =>
+        eintrag.punkte.map((punkt) => el("li", {}, punkt)),
+      ),
+    ),
+    el(
+      "button",
+      {
+        type: "button",
+        class: "knopf",
+        auf: () => {
+          speicher.set(GESEHEN, VERSION);
+          kasten.hidden = true;
+        },
+      },
+      "Alles klar",
+    ),
+  );
+  kasten.hidden = false;
+}

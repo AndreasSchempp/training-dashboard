@@ -121,6 +121,14 @@ export function form(zeitraum) {
     );
     bereichsBand(sektion, bereiche);
   }
+  const leistungsBereiche = zeitInBereichen(aktivitaeten, "watt");
+  if (leistungsBereiche) {
+    sektion = abschnitt(
+      "Leistungsbereiche",
+      `Zeit nach deinen Wattzonen aus der Leistungsdiagnostik, nur Zeit mit Tritt, aus ${aktivitaeten.filter((aktivitaet) => aktivitaet.pw).length} Fahrten mit Leistungsmesser`,
+    );
+    bereichsBand(sektion, leistungsBereiche);
+  }
   if (sport.a.includes("rad")) diagnostik();
   const mitKurve = aktivitaeten.filter((aktivitaet) => aktivitaet.ku);
   if (mitKurve.length) {

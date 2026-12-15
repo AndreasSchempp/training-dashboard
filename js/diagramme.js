@@ -631,31 +631,48 @@ function pulsGrenzen() {
       : null)
   );
 }
+// Wattzonen aus der Leistungsdiagnostik; nur, wenn jede Zone außer der letzten eine Grenze hat.
+function wattGrenzen() {
+  const zonen = zu.daten.profil.zonen;
+  return zonen && zonen.slice(0, -1).every((zone) => zone.watt != null) ? zonen : null;
+}
 export const spannenText = (liste, index, feld) =>
   liste[index][feld] == null
     ? `über ${liste[index - 1][feld]}`
     : index
       ? `${liste[index - 1][feld]} bis ${liste[index][feld]}`
       : `unter ${liste[index][feld]}`;
-export function zeitInBereichen(aktivitaeten) {
-  const grenzen = pulsGrenzen();
+/*
+ * Stunden je Bereich. feld "puls": Pulshistogramm ph (1 bpm je Klasse),
+ * feld "watt": Leistungsverteilung pw (Klassen der Breite b, gewertet mit der Klassenmitte).
+ * Liefert { r: Stunden je Bereich, s: Summe, n: Beschriftungen } oder null.
+ */
+export function zeitInBereichen(aktivitaeten, feld = "puls") {
+  const grenzen = feld === "watt" ? wattGrenzen() : pulsGrenzen();
   if (!grenzen) return null;
   const stunden = grenzen.map(() => 0);
-  for (const aktivitaet of aktivitaeten)
-    if (aktivitaet.ph)
-      aktivitaet.ph.s.forEach((sekunden, index) => {
-        const puls = aktivitaet.ph.ab + index,
-          bereich = grenzen.findIndex(
-            (grenze, nr) => grenze.puls == null || (nr ? puls <= grenze.puls : puls < grenze.puls),
-          );
-        stunden[bereich] += sekunden / 3600;
-      });
+  for (const aktivitaet of aktivitaeten) {
+    const verteilung = feld === "watt" ? aktivitaet.pw : aktivitaet.ph;
+    if (!verteilung) continue;
+    const breite = verteilung.b || 1,
+      mitte = breite > 1 ? breite / 2 : 0;
+    verteilung.s.forEach((sekunden, index) => {
+      const wert = verteilung.ab + index * breite + mitte,
+        bereich = grenzen.findIndex(
+          (grenze, nr) => grenze[feld] == null || (nr ? wert <= grenze[feld] : wert < grenze[feld]),
+        );
+      stunden[bereich] += sekunden / 3600;
+    });
+  }
   const gesamt = summe(stunden);
   return gesamt
     ? {
         r: stunden,
         s: gesamt,
-        n: grenzen.map((grenze, index) => `${grenze.n}, ${spannenText(grenzen, index, "puls")}`),
+        n: grenzen.map(
+          (grenze, index) =>
+            `${grenze.n}, ${spannenText(grenzen, index, feld)}${feld === "watt" ? " W" : ""}`,
+        ),
       }
     : null;
 }

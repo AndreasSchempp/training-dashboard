@@ -19,10 +19,15 @@ import { fi, zu } from "./zustand.js";
  *   last   Trainingslast (intervals.icu)
  *   w      Ø Leistung (W)              np     normierte Leistung (W)
  *   ftp    FTP zum Zeitpunkt (W)       kal    Kalorien
- *   temp   Ø Temperatur
+ *   temp   Ø Temperatur (°C, Sensor des Geräts)   tmin, tmax  niedrigste/höchste Temperatur
+ *   tf     Ø Trittfrequenz (rpm)       intens Intensität (IF in % der FTP, intervals.icu)
+ *   kj     Arbeit in kJ                ent    Entkopplung/Puls-Drift in % (intervals.icu)
+ *   vi     Variabilitätsindex (NP/Ø)   kg     Gewicht zum Zeitpunkt (kg)
  *   Aus details.json (sonst null bzw. []):
  *   ho     Höhenverlauf (m)            pu     Pulsverlauf      wa   Leistungsverlauf
  *   ph     Pulshistogramm { ab: Startpuls, s: Sekunden je bpm }
+ *   pw     Leistungsverteilung { ab: W der ersten Klasse, b: Klassenbreite in W, s: Sekunden je
+ *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
  *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten }]
  *
@@ -75,10 +80,20 @@ export function schlank(rohdaten, details) {
           ftp: roh.icu_ftp || null,
           kal: roh.calories || null,
           temp: roh.average_temp ?? null,
+          tmin: roh.min_temp ?? null,
+          tmax: roh.max_temp ?? null,
+          tf: roh.average_cadence || null,
+          intens: roh.icu_intensity || null,
+          kj: roh.icu_joules ? roh.icu_joules / 1000 : null,
+          ent: roh.decoupling ?? null,
+          vi: roh.icu_variability_index || null,
+          kg: roh.icu_weight || null,
           ho: detail.h || null,
           pu: detail.p || null,
           wa: detail.w || null,
           ph: detail.puls || null,
+          pw: detail.leistung || null,
+          kd: detail.k || null,
           ku: detail.kurve || null,
           an: detail.anst || [],
         };
@@ -222,6 +237,18 @@ export function beispieldaten() {
         ),
         puls = Math.round((zuFuss ? 115 : 138) + zufall() * 20),
         leistung = zuFuss ? null : Math.round(150 + zufall() * 45);
+      // Zusätzliche Werte aus einem eigenen Zufallsgenerator, damit die übrigen
+      // Beispielwerte (und damit die bisherigen Ansichten) unverändert bleiben.
+      let saat2 = 99991 + tageZurueck * 131;
+      const zufall2 = () => (saat2 = (saat2 * 48271) % 2147483647) / 2147483647,
+        winkel = ((new Date(tag).getUTCMonth() + 0.5) / 12) * 2 * Math.PI,
+        temperatur =
+          sportart === "indoor"
+            ? 20 + zufall2() * 3
+            : 12 - 10 * Math.cos(winkel) + (zufall2() - 0.5) * 6,
+        mitTritt = !zuFuss,
+        trittfrequenz = mitTritt ? 80 + zufall2() * 12 : null,
+        schnitt = mitTritt ? leistung - 15 : null;
       let hoehenmeter = 0;
       hoehen.forEach((hoehe, punkt) => {
         if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
@@ -245,12 +272,37 @@ export function beispieldaten() {
         np: leistung,
         ftp: null,
         kal: Math.round(stunden * 500),
-        temp: null,
+        temp: Math.round(temperatur * 10) / 10,
+        tmin: Math.round(temperatur - 2 - zufall2() * 3),
+        tmax: Math.round(temperatur + 2 + zufall2() * 5),
+        tf: trittfrequenz && Math.round(trittfrequenz * 10) / 10,
+        intens: mitTritt ? Math.round((leistung / 205) * 1000) / 10 : null,
+        kj: mitTritt ? Math.round(schnitt * stunden * 3.6) : null,
+        ent: mitTritt && stunden >= 1 ? Math.round((-2 + zufall2() * 14) * 10) / 10 : null,
+        vi: mitTritt ? Math.round((leistung / schnitt) * 100) / 100 : null,
+        kg: 72,
         ho: hoehen,
         pu: hoehen.map((_, punkt) => Math.round(puls + 12 * Math.sin(punkt / 9))),
         wa:
           leistung &&
           hoehen.map((_, punkt) => Math.round(leistung - 15 + 40 * Math.sin(punkt / 5))),
+        pw: mitTritt
+          ? (() => {
+              const ab = Math.max(5, Math.round((schnitt - 100) / 5) * 5),
+                gewichte = Array.from({ length: 51 }, (_, klasse) =>
+                  Math.exp(-(((ab + klasse * 5 - schnitt) / 45) ** 2)),
+                ),
+                summeGewichte = gewichte.reduce((x, y) => x + y, 0);
+              return {
+                ab,
+                b: 5,
+                s: gewichte.map((g) => Math.round((g / summeGewichte) * stunden * 3600 * 0.9)),
+              };
+            })()
+          : null,
+        kd: mitTritt
+          ? hoehen.map((_, punkt) => Math.round(trittfrequenz + 6 * Math.sin(punkt / 7)))
+          : null,
         ph: { ab: puls - 14, s: Array.from({ length: 29 }, () => Math.round(stunden * 124)) },
         ku: leistung && {
           5: Math.round(leistung * 3.4),
@@ -333,6 +385,18 @@ export function beispieldaten() {
           ],
         },
       ],
+      // Erfundene Laborwerte, nur für den Demo-Modus
+      blut: {
+        datum: "2026-10-01",
+        werte: [
+          ["Hämoglobin", 15.1, 13.5, 17.5, "g/dl"],
+          ["Ferritin", 28, 30, 400, "ng/ml"],
+          ["Vitamin D", 34, 30, 100, "ng/ml"],
+          ["LDL-Cholesterin", 128, null, 115, "mg/dl"],
+          ["HDL-Cholesterin", 61, 40, null, "mg/dl"],
+          ["TSH", 1.8, 0.4, 4, "mU/l"],
+        ],
+      },
     },
     akt,
     tage,

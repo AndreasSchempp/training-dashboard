@@ -101,6 +101,113 @@ export function touren(zeitraum) {
   });
   zeigeListe();
 }
+// Kurze Erklärungen zu den Kennzahlen im Tour-Detail (Name muss am Anfang der Zeile stehen).
+const ERKLAERUNGEN = [
+  [
+    "Puls-Drift",
+    "Wie stark der Puls im Verhältnis zur Leistung (oder zum Tempo) in der zweiten Hälfte steigt. Unter 5 % gilt eine lange, gleichmäßige Fahrt als gut ausdauernd. Höhere Werte zeigen Ermüdung, Hitze oder zu wenig Trinken. Nur bei gleichmäßigen Fahrten aussagekräftig.",
+  ],
+  [
+    "Watt pro kg",
+    "Normierte Leistung geteilt durch dein Gewicht. Entscheidend am Berg: höher ist besser.",
+  ],
+  [
+    "Intensität",
+    "Normierte Leistung in Prozent deiner Schwelle (FTP), so wie intervals.icu sie rechnet. Unter 75 % ist locker, 75 bis 85 % zügig, darüber hart. Eine einstündige Fahrt am Limit liegt bei etwa 100 %.",
+  ],
+  [
+    "Variabilität",
+    "Normierte geteilt durch durchschnittliche Leistung. Nahe 1,0 heißt gleichmäßig gefahren, über 1,2 sehr wechselhaft, etwa durch Anstiege, Ampeln oder Gruppe.",
+  ],
+  [
+    "Arbeit",
+    "Mechanische Arbeit an den Pedalen. Sie entspricht ungefähr den verbrauchten Kilokalorien.",
+  ],
+  [
+    "Ø Trittfrequenz",
+    "Umdrehungen pro Minute, nur beim Treten gezählt. Viele Rennradfahrer liegen zwischen 80 und 95.",
+  ],
+  ["Temperatur", "Gemessen vom Sensor des Geräts. Sonne und Körperwärme können den Wert erhöhen."],
+];
+
+/*
+ * Ähnliche Fahrten: gleiche Sportart und gleicher Name (Startorte sind nicht im Export),
+ * Strecke höchstens 10 % und Höhenmeter höchstens 20 % (mindestens 50 hm) abweichend.
+ */
+export function aehnlich(aktivitaet, andere) {
+  return (
+    andere.art === aktivitaet.art &&
+    andere.ort === aktivitaet.ort &&
+    Math.abs(andere.km - aktivitaet.km) <= aktivitaet.km * 0.1 &&
+    Math.abs(andere.hm - aktivitaet.hm) <= Math.max(50, aktivitaet.hm * 0.2)
+  );
+}
+function aehnlicheFahrten(aktivitaet, inhalt) {
+  // auf 0,1 km/h gerundet, damit gleich angezeigte Werte auch gleich zählen
+  const tempo = (fahrt) => (fahrt.h ? Math.round((fahrt.km / fahrt.h) * 10) / 10 : 0),
+    gruppe = zu.daten.akt.filter((andere) => aehnlich(aktivitaet, andere));
+  if (gruppe.length < 2 || !aktivitaet.km) return;
+  const rang = 1 + gruppe.filter((andere) => tempo(andere) > tempo(aktivitaet)).length,
+    mitLeistung = gruppe.some((fahrt) => fahrt.np),
+    neueste = gruppe
+      .slice()
+      .sort((a, b) => b.t - a.t)
+      .slice(0, 10);
+  if (!neueste.includes(aktivitaet)) neueste[neueste.length - 1] = aktivitaet;
+  inhalt.append(
+    el("h3", {}, "Ähnliche Fahrten"),
+    el(
+      "p",
+      { class: "neben" },
+      `${gruppe.length - 1} weitere mit gleichem Namen, ähnlicher Strecke und ähnlichen Höhenmetern. Nach Tempo ist diese Platz ${rang} von ${gruppe.length}.`,
+    ),
+    el(
+      "div",
+      { class: "roll" },
+      el(
+        "table",
+        {},
+        el(
+          "thead",
+          {},
+          el(
+            "tr",
+            {},
+            ["Tag", "km", "Tempo", "Ø Puls", ...(mitLeistung ? ["NP"] : [])].map((titel) =>
+              el("th", { scope: "col" }, titel),
+            ),
+          ),
+        ),
+        el(
+          "tbody",
+          {},
+          neueste.map((fahrt) =>
+            el(
+              "tr",
+              { class: fahrt === aktivitaet ? "diese" : null },
+              el(
+                "td",
+                {},
+                fahrt === aktivitaet
+                  ? "Diese"
+                  : el(
+                      "button",
+                      { type: "button", class: "link", auf: () => zeigeTour(fahrt) },
+                      lang(fahrt.t),
+                    ),
+              ),
+              el("td", {}, zahl(fahrt.km, 1)),
+              el("td", {}, fahrt.h ? zahl(tempo(fahrt), 1) + " km/h" : "–"),
+              el("td", {}, fahrt.hf ? zahl(fahrt.hf) : "–"),
+              ...(mitLeistung ? [el("td", {}, fahrt.np ? zahl(fahrt.np) + " W" : "–")] : []),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 export function zeigeTour(aktivitaet) {
   const dialog = $("tour"),
     gleicheArt = zu.daten.akt.filter((andere) => andere.art === aktivitaet.art),
@@ -131,6 +238,7 @@ export function zeigeTour(aktivitaet) {
         { k: "ho", n: "Höhe", e: "m", f: "#fff" },
         ...(aktivitaet.pu ? [{ k: "pu", n: "Puls", e: "bpm", f: "var(--rosa)" }] : []),
         ...(aktivitaet.wa ? [{ k: "wa", n: "Leistung", e: "W", f: "var(--zwift)" }] : []),
+        ...(aktivitaet.kd ? [{ k: "kd", n: "Trittfrequenz", e: "rpm", f: "var(--tuerkis)" }] : []),
       ],
       fadenlinien = [],
       anzahl = aktivitaet.ho.length,
@@ -267,14 +375,28 @@ export function zeigeTour(aktivitaet) {
       "Ø Tempo",
       aktivitaet.h && aktivitaet.km ? zahl(aktivitaet.km / aktivitaet.h, 1) + " km/h" : null,
     ],
+    ["Ø Trittfrequenz", aktivitaet.tf ? zahl(aktivitaet.tf) + " rpm" : null],
     ["Ø Puls", aktivitaet.hf ? zahl(aktivitaet.hf) + " bpm" : null],
     ["Max. Puls", aktivitaet.hfmax ? zahl(aktivitaet.hfmax) + " bpm" : null],
+    ["Puls-Drift", aktivitaet.ent != null ? zahl(aktivitaet.ent, 1) + " %" : null],
     ["Ø Leistung", aktivitaet.w ? zahl(aktivitaet.w) + " W" : null],
     ["Leistung (NP)", aktivitaet.np ? zahl(aktivitaet.np) + " W" : null],
+    [
+      "Watt pro kg (NP)",
+      aktivitaet.np && aktivitaet.kg ? zahl(aktivitaet.np / aktivitaet.kg, 2) + " W/kg" : null,
+    ],
+    ["Intensität (IF)", aktivitaet.intens ? zahl(aktivitaet.intens) + " %" : null],
+    ["Variabilität (VI)", aktivitaet.vi ? zahl(aktivitaet.vi, 2) : null],
+    ["Arbeit", aktivitaet.kj ? zahl(aktivitaet.kj) + " kJ" : null],
     ["Trainingslast", zahl(aktivitaet.last)],
     ["Gesamtzeit", aktivitaet.ges ? zeit(aktivitaet.ges) + " h" : null],
     ["Kalorien", aktivitaet.kal ? zahl(aktivitaet.kal) : null],
-    ["Temperatur", aktivitaet.temp != null ? zahl(aktivitaet.temp) + " °C" : null],
+    [
+      aktivitaet.tmin != null && aktivitaet.tmax != null
+        ? `Temperatur, ${zahl(aktivitaet.tmin)} bis ${zahl(aktivitaet.tmax)} °C`
+        : "Temperatur",
+      aktivitaet.temp != null ? zahl(aktivitaet.temp) + " °C" : null,
+    ],
   ].filter((zeile) => zeile[1]);
   inhalt.append(
     el(
@@ -283,6 +405,22 @@ export function zeigeTour(aktivitaet) {
       kennzahlen.map(([name, wert]) => el("div", {}, el("b", {}, wert), el("span", {}, name))),
     ),
   );
+  const erklaerungen = ERKLAERUNGEN.filter(([name]) =>
+    kennzahlen.some((zeile) => zeile[0].startsWith(name)),
+  );
+  if (erklaerungen.length)
+    inhalt.append(
+      el(
+        "details",
+        {},
+        el("summary", {}, "Was bedeuten die Werte?"),
+        el(
+          "dl",
+          { class: "erklaerung" },
+          erklaerungen.flatMap(([name, text]) => [el("dt", {}, name), el("dd", {}, text)]),
+        ),
+      ),
+    );
   const plaetze = [
     ["Strecke", (andere) => andere.km],
     ["Höhenmeter", (andere) => andere.hm],
@@ -298,10 +436,16 @@ export function zeigeTour(aktivitaet) {
         `Unter deinen ${gleicheArt.length} ${aktivitaet.art === "wandern" ? "Wanderungen" : aktivitaet.art === "sonst" ? "Aktivitäten" : "Fahrten"}: ${plaetze.map(([name, rang]) => `Platz ${rang} bei ${name}`).join(", ")}.`,
       ),
     );
+  aehnlicheFahrten(aktivitaet, inhalt);
   const bereiche = zeitInBereichen([aktivitaet]);
   if (bereiche) {
     inhalt.append(el("h3", {}, "Intensität"));
     bereichsBand(inhalt, bereiche);
+  }
+  const leistungsBereiche = zeitInBereichen([aktivitaet], "watt");
+  if (leistungsBereiche) {
+    inhalt.append(el("h3", {}, "Leistungsbereiche"));
+    bereichsBand(inhalt, leistungsBereiche);
   }
   if (aktivitaet.an.length) {
     inhalt.append(

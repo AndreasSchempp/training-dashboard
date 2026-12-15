@@ -65,9 +65,17 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Claude-Code-Cloud-Umgebung erzeugt; auf einem anderen Rechner erst mit `--neu` eine
   lokale Referenz anlegen, nicht committen.
 
+## Versionierung
+- Versionsnummer `VERSION` in `js/version.js`, Schema Haupt.Neben.Patch
+  (Haupt: Datenformat inkompatibel, Neben: neue Funktion, Patch: Fehlerbehebung).
+- Jede sichtbare Änderung: `VERSION` hochzählen, oben in `NEUIGKEITEN` kurz und in Du-Form
+  beschreiben und `CHANGELOG.md` ergänzen. `node --test` prüft, dass beides zusammenpasst.
+- Die App zeigt nach einem Update einmal „Neu in Version …“ (gemerkt in `training.version`).
+- Nach dem Merge nach `main`: Tag `vX.Y.Z` und GitHub-Release mit dem Abschnitt aus `CHANGELOG.md`.
+
 ## Arbeitsweise
 - Kleine Commits, ein Thema pro Commit. Reine Umformatierung nie mit Logikänderungen mischen.
 - Vor und nach Änderungen an der Oberfläche: Screenshot-Vergleich laufen lassen,
   keine Konsolenfehler.
-- Tests: `node --test` (sobald vorhanden) muss grün sein.
+- Tests: `node --test` muss grün sein.
 - Nicht auf `main` pushen ohne Rückfrage. Commit-Nachrichten auf Deutsch.

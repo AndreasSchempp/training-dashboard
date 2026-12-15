@@ -24,7 +24,7 @@ export const speicher = {
   },
 };
 export const T = "training.token",
-  C = "training.daten3",
+  C = "training.daten4",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -123,6 +123,11 @@ export const VERL = {
   eff: ["Watt pro Herzschlag", "W/bpm", 2, (a) => (a.np && a.hf ? a.np / a.hf : null)],
   steil: ["Höhenmeter pro km", "hm/km", 1, (a) => (a.km > 3 ? a.hm / a.km : null)],
   km: ["Distanz", "km", 0, (a) => a.km || null],
+  tf: ["Ø Trittfrequenz", "rpm", 0, (a) => a.tf],
+  intens: ["Intensität (IF)", "%", 0, (a) => a.intens],
+  wkg: ["Watt pro kg (NP)", "W/kg", 2, (a) => (a.np && a.kg ? a.np / a.kg : null)],
+  ent: ["Puls-Drift", "%", 1, (a) => a.ent],
+  temp: ["Temperatur", "°C", 0, (a) => a.temp],
 };
 export const ZEIT = {
     "4w": "4 Wo",
