@@ -6,8 +6,17 @@ Echte Daten liegen im privaten Repo `AndreasSchempp/training` unter `training_ex
 und werden zur Laufzeit per GitHub-Token über die API geladen.
 
 ## Aufbau
-- `index.html`: Gerüst und Content-Security-Policy. `app.css`: alle Styles inkl. eingebetteter
-  Schrift. `app.js`: die ganze Logik (klassisches Skript, kein Modul).
+- `index.html`: Gerüst und Content-Security-Policy. `app.css`: alle Styles inkl. eingebetteter Schrift.
+- `js/` als ES-Module ohne Build, Einstieg `js/main.js`:
+  - `basis.js`: Konstanten (Sportarten, Icons, Maße), Formatierung, `el()`, `speicher`
+  - `zustand.js`: `fi` (Filter, gespeichert) und `zu` (veränderlicher Zustand: `daten`, `demo`,
+    `ziel` …). Module können importierte Variablen nicht neu zuweisen, daher immer `zu.x = …`.
+  - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
+  - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
+  - `ueberblick.js`, `form.js`, `erholung.js`, `touren.js`: je ein Tab
+  - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
+- Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
+  eines Moduls nichts aus einem anderen Modul *aufgerufen* wird.
 
 ## Harte Regeln
 - Niemals echte Trainings-, Gesundheits- oder Blutwerte, Orte, Tokens oder Exportdateien
@@ -23,7 +32,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
 
 ## Code-Stil
-- Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3 --write index.html app.css app.js`.
+- Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3 --write index.html app.css js tests`.
   Prettier ist nur Werkzeug, keine Abhängigkeit der Seite.
 - Lesbarer Code, nicht von Hand minifiziert. Sprechende Namen, deutsch wie im Bestand.
 - Oberflächentexte auf Deutsch, in der Du-Form, kurz und ohne Fachjargon.
