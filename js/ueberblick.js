@@ -29,7 +29,7 @@ import {
   setzeFilter,
   tabelle,
 } from "./diagramme.js";
-import { tour } from "./touren.js";
+import { zeigeTour } from "./touren.js";
 
 /* ---------- Überblick ---------- */
 function panorama(z, l) {
@@ -179,10 +179,10 @@ function panorama(z, l) {
       e.preventDefault();
       zeig(akt < 0 ? tl.length - 1 : Math.max(0, Math.min(tl.length - 1, akt + d)));
     }
-    if (e.key === "Enter" && akt >= 0) tour(tl[akt].a);
+    if (e.key === "Enter" && akt >= 0) zeigeTour(tl[akt].a);
   });
   kn.addEventListener("click", () => {
-    if (akt >= 0) tour(tl[akt].a);
+    if (akt >= 0) zeigeTour(tl[akt].a);
   });
 }
 
@@ -277,7 +277,7 @@ export function ueber(z) {
       k.push(
         el(
           a ? "button" : "div",
-          { type: a ? "button" : null, auf: a ? () => tour(a) : null },
+          { type: a ? "button" : null, auf: a ? () => zeigeTour(a) : null },
           el("b", {}, w, e ? el("small", {}, e) : null),
           el("strong", {}, t),
           u ? el("span", {}, u) : null,
@@ -414,7 +414,7 @@ function kalender(s, z, l, m) {
           x = ((e.clientX - b.left) * 105) / b.width,
           y = ((e.clientY - b.top) * 92) / b.height,
           p = max(pk, (q) => -((q.x - x) ** 2 + (q.y - y) ** 2));
-        if ((p.x - x) ** 2 + (p.y - y) ** 2 < 300) tour(p.a);
+        if ((p.x - x) ** 2 + (p.y - y) ** 2 < 300) zeigeTour(p.a);
       });
     g.append(el("div", {}, na, sv));
     t = n;

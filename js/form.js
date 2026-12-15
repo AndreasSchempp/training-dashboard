@@ -34,7 +34,7 @@ import {
   tipZeile,
   zeiger,
 } from "./diagramme.js";
-import { tour } from "./touren.js";
+import { zeigeTour } from "./touren.js";
 
 /* ---------- Form ---------- */
 export function form(z) {
@@ -230,7 +230,7 @@ export function form(z) {
             {},
             el(
               "button",
-              { type: "button", auf: () => tour(a) },
+              { type: "button", auf: () => zeigeTour(a) },
               miniProfil(t, S.acc),
               el(
                 "span",

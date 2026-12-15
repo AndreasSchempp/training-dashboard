@@ -1,6 +1,6 @@
 import { $, F, el, mittel, speicher, summe, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { tour } from "./touren.js";
+import { zeigeTour } from "./touren.js";
 import { zeichne } from "./main.js";
 
 /* ---------- Bausteine ---------- */
@@ -594,7 +594,7 @@ export function wolke(behaelter, { pk: punkte, xt: xAchse, yt: yAchse, label, tr
       ring.setAttribute("cy", diagramm.y(punkte[index].y));
       ring.setAttribute("visibility", "visible");
     },
-    (index) => tour(punkte[index].a),
+    (index) => zeigeTour(punkte[index].a),
   );
 }
 export const querbalken = (sektion, zeilen) => {
