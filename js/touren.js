@@ -303,6 +303,11 @@ export function zeigeTour(aktivitaet) {
     inhalt.append(el("h3", {}, "Intensität"));
     bereichsBand(inhalt, bereiche);
   }
+  const leistungsBereiche = zeitInBereichen([aktivitaet], "watt");
+  if (leistungsBereiche) {
+    inhalt.append(el("h3", {}, "Leistungsbereiche"));
+    bereichsBand(inhalt, leistungsBereiche);
+  }
   if (aktivitaet.an.length) {
     inhalt.append(
       el("h3", {}, "Anstiege"),
