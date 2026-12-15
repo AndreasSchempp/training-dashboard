@@ -4,135 +4,178 @@ import { faecher, imZeitraum } from "./daten.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Erholung ---------- */
-export function erhol(z) {
-  const tg = imZeitraum(zu.daten.tage, z),
-    kz = z.n > 200 ? monat : kurz,
-    vt = z.vor ? imZeitraum(zu.daten.tage, z.vor) : null,
-    W = {
-      puls: ["Ruhepuls", (x) => zahl(x, x % 1 ? 1 : 0), "bpm", "var(--rosa)"],
-      schlaf: ["Schlaf", (x) => zeit(x), "h", "var(--lila)"],
-      score: ["Schlafscore", (x) => zahl(x), "", "var(--lila)"],
-      schritte: ["Schritte", (x) => zahl(x), "", "var(--tuerkis)"],
+export function erhol(zeitraum) {
+  const tage = imZeitraum(zu.daten.tage, zeitraum),
+    kurzDatum = zeitraum.n > 200 ? monat : kurz,
+    tageDavor = zeitraum.vor ? imZeitraum(zu.daten.tage, zeitraum.vor) : null,
+    kennwerte = {
+      puls: ["Ruhepuls", (wert) => zahl(wert, wert % 1 ? 1 : 0), "bpm", "var(--rosa)"],
+      schlaf: ["Schlaf", (wert) => zeit(wert), "h", "var(--lila)"],
+      score: ["Schlafscore", (wert) => zahl(wert), "", "var(--lila)"],
+      schritte: ["Schritte", (wert) => zahl(wert), "", "var(--tuerkis)"],
     },
-    mw = (t, k) => {
-      const v = t.map((d) => d[k]).filter(Boolean);
-      return v.length > 2 ? mittel(v) : null;
+    mittelwert = (liste, feld) => {
+      const werte = liste.map((tag) => tag[feld]).filter(Boolean);
+      return werte.length > 2 ? mittel(werte) : null;
     };
-  let s = abschnitt("Im Schnitt");
-  s.append(
+  let sektion = abschnitt("Im Schnitt");
+  sektion.append(
     el(
       "div",
       { class: "werte", css: "margin-top:8px" },
-      Object.entries(W).map(([k, [n, f, , c]]) => {
-        const v = mw(tg, k),
-          u = vt && vt.filter((d) => d[k]).length >= vt.length / 2 ? mw(vt, k) : null,
-          d = u != null && v != null ? v - u : null,
-          g = d == null ? "" : f(Math.abs(d));
+      Object.entries(kennwerte).map(([feld, [name, format, , farbe]]) => {
+        const jetzt = mittelwert(tage, feld),
+          davor =
+            tageDavor && tageDavor.filter((tag) => tag[feld]).length >= tageDavor.length / 2
+              ? mittelwert(tageDavor, feld)
+              : null,
+          differenz = davor != null && jetzt != null ? jetzt - davor : null,
+          betrag = differenz == null ? "" : format(Math.abs(differenz));
         return el(
           "div",
-          { css: `border-color:${c}` },
-          el("span", {}, n),
-          el("b", {}, v == null ? "–" : f(k === "schritte" || k === "score" ? Math.round(v) : v)),
-          d == null ? null : el("span", {}, g === f(0) ? "wie zuvor" : `${d > 0 ? "+" : "−"}${g}`),
+          { css: `border-color:${farbe}` },
+          el("span", {}, name),
+          el(
+            "b",
+            {},
+            jetzt == null
+              ? "–"
+              : format(feld === "schritte" || feld === "score" ? Math.round(jetzt) : jetzt),
+          ),
+          differenz == null
+            ? null
+            : el(
+                "span",
+                {},
+                betrag === format(0) ? "wie zuvor" : `${differenz > 0 ? "+" : "−"}${betrag}`,
+              ),
         );
       }),
     ),
   );
-  if (vt)
-    s.append(el("p", { class: "neben", css: "margin-top:8px" }, "Veränderung zum Zeitraum davor"));
-  const aus = zu.ziel,
-    zw = el("div", { class: "zwei" });
-  aus.append(zw);
-  zu.ziel = zw;
-  const gl = (k, t) =>
-    mittel(zu.daten.tage.filter((d) => d.t <= t && d.t > t - 7 * TAG && d[k]).map((d) => d[k]));
-  const ver = (t, k, u) => {
-    const [n, f, e, c] = W[k],
-      nn = tg.filter((d) => d[k]).length,
-      s = abschnitt(t, `${u} ${nn} von ${tg.length} Tagen erfasst.`),
-      me = mw(tg, k),
-      ff = (x) => f(x) + (e ? " " + e : "");
-    const pk = tg.map((d) => ({
-      kurz: kz(d.t),
-      lang: lang(d.t),
-      w: [gl(k, d.t)],
-      tw: d[k],
-      ex: `An dem Tag: ${d[k] ? ff(d[k]) : "kein Wert"}`,
+  if (tageDavor)
+    sektion.append(
+      el("p", { class: "neben", css: "margin-top:8px" }, "Veränderung zum Zeitraum davor"),
+    );
+  const aussen = zu.ziel,
+    zweispaltig = el("div", { class: "zwei" });
+  aussen.append(zweispaltig);
+  zu.ziel = zweispaltig;
+  const schnitt7 = (feld, datum) =>
+    mittel(
+      zu.daten.tage
+        .filter((tag) => tag.t <= datum && tag.t > datum - 7 * TAG && tag[feld])
+        .map((tag) => tag[feld]),
+    );
+  const verlauf = (titel, feld, untertitel) => {
+    const [, format, einheit, farbe] = kennwerte[feld],
+      erfasst = tage.filter((tag) => tag[feld]).length,
+      sektion = abschnitt(titel, `${untertitel} ${erfasst} von ${tage.length} Tagen erfasst.`),
+      schnitt = mittelwert(tage, feld),
+      mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : "");
+    const punkte = tage.map((tag) => ({
+      kurz: kurzDatum(tag.t),
+      lang: lang(tag.t),
+      w: [schnitt7(feld, tag.t)],
+      tw: tag[feld],
+      ex: `An dem Tag: ${tag[feld] ? mitEinheit(tag[feld]) : "kein Wert"}`,
     }));
-    linie(plot(s), {
-      pk,
-      re: [{ n: "7-Tage-Schnitt", f: c }],
-      f: ff,
-      label: t,
+    linie(plot(sektion), {
+      pk: punkte,
+      re: [{ n: "7-Tage-Schnitt", f: farbe }],
+      f: mitEinheit,
+      label: titel,
       null0: false,
-      ref: me == null ? null : { v: me, n: `Schnitt ${ff(me)}` },
+      ref: schnitt == null ? null : { v: schnitt, n: `Schnitt ${mitEinheit(schnitt)}` },
     });
     tabelle(
-      s,
+      sektion,
       ["Tag", "Tageswert", "7-Tage-Schnitt"],
-      pk
+      punkte
         .slice()
         .reverse()
-        .map((q) => [q.lang, q.tw ? ff(q.tw) : "–", q.w[0] == null ? "–" : ff(q.w[0])]),
+        .map((punkt) => [
+          punkt.lang,
+          punkt.tw ? mitEinheit(punkt.tw) : "–",
+          punkt.w[0] == null ? "–" : mitEinheit(punkt.w[0]),
+        ]),
     );
   };
-  const fa = faecher(z, "auto"),
-    bal = (t, k, u, ref) => {
-      const [n, f, e, c] = W[k],
-        s = abschnitt(t, u),
-        ff = (x) => f(x) + (e ? " " + e : ""),
-        pk = fa.r.map((b) => {
-          const v = imZeitraum(tg, b)
-            .map((d) => d[k])
+  const einteilung = faecher(zeitraum, "auto"),
+    balkenJe = (titel, feld, untertitel, referenz) => {
+      const [name, format, einheit, farbe] = kennwerte[feld],
+        sektion = abschnitt(titel, untertitel),
+        mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : ""),
+        punkte = einteilung.r.map((fach) => {
+          const werte = imZeitraum(tage, fach)
+            .map((tag) => tag[feld])
             .filter(Boolean);
-          return { ...b, w: [mittel(v)], ex: fa.g === "tag" ? "" : `aus ${v.length} Tagen` };
+          return {
+            ...fach,
+            w: [mittel(werte)],
+            ex: einteilung.g === "tag" ? "" : `aus ${werte.length} Tagen`,
+          };
         });
-      balken(plot(s), { pk, re: [{ n, f: c }], f: ff, label: t, ref });
+      balken(plot(sektion), {
+        pk: punkte,
+        re: [{ n: name, f: farbe }],
+        f: mitEinheit,
+        label: titel,
+        ref: referenz,
+      });
       tabelle(
-        s,
-        ["Zeitraum", n],
-        pk
+        sektion,
+        ["Zeitraum", name],
+        punkte
           .slice()
           .reverse()
-          .map((q) => [q.lang, q.w[0] == null ? "–" : ff(q.w[0])]),
+          .map((punkt) => [punkt.lang, punkt.w[0] == null ? "–" : mitEinheit(punkt.w[0])]),
       );
     },
-    jeT = fa.g === "tag" ? "" : fa.g === "woche" ? " Wochenschnitt." : " Monatsschnitt.";
-  ver("Ruhepuls", "puls", "Schnitt über 7 Tage.");
-  bal(
+    schnittHinweis =
+      einteilung.g === "tag"
+        ? ""
+        : einteilung.g === "woche"
+          ? " Wochenschnitt."
+          : " Monatsschnitt.";
+  verlauf("Ruhepuls", "puls", "Schnitt über 7 Tage.");
+  balkenJe(
     "Schlafdauer",
     "schlaf",
-    `Stunden pro Nacht.${jeT} ${tg.filter((d) => d.schlaf).length} von ${tg.length} Nächten erfasst.`,
+    `Stunden pro Nacht.${schnittHinweis} ${tage.filter((tag) => tag.schlaf).length} von ${tage.length} Nächten erfasst.`,
   );
-  ver("Schlafscore", "score", "Bewertung von Garmin, 0 bis 100.");
-  const zs = zu.daten.profil.ziel_schritte || 10000,
-    ds = tg.filter((d) => d.schritte),
-    er = ds.filter((d) => d.schritte >= zs).length;
-  bal(
+  verlauf("Schlafscore", "score", "Bewertung von Garmin, 0 bis 100.");
+  const zielSchritte = zu.daten.profil.ziel_schritte || 10000,
+    mitSchritten = tage.filter((tag) => tag.schritte),
+    erreicht = mitSchritten.filter((tag) => tag.schritte >= zielSchritte).length;
+  balkenJe(
     "Schritte",
     "schritte",
-    `Pro Tag.${jeT} An ${er} von ${ds.length} Tagen hast du ${zahl(zs)} geschafft (${ds.length ? zahl((er / ds.length) * 100) : 0} %).`,
-    { v: zs, n: `Ziel ${zahl(zs)}` },
+    `Pro Tag.${schnittHinweis} An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(zielSchritte)} geschafft (${mitSchritten.length ? zahl((erreicht / mitSchritten.length) * 100) : 0} %).`,
+    { v: zielSchritte, n: `Ziel ${zahl(zielSchritte)}` },
   );
-  s = abschnitt("Schlaf nach Wochentag", "Nacht auf den jeweiligen Tag");
-  const ws = WT.map((n, i) => {
-    const v = tg.filter((d) => d.schlaf && wtag(d.t) === i).map((d) => d.schlaf);
+  sektion = abschnitt("Schlaf nach Wochentag", "Nacht auf den jeweiligen Tag");
+  const jeWochentag = WT.map((name, index) => {
+    const werte = tage
+      .filter((tag) => tag.schlaf && wtag(tag.t) === index)
+      .map((tag) => tag.schlaf);
     return {
-      n,
-      u: v.length + "×",
-      v: mittel(v),
-      t: v.length ? zeit(mittel(v)) + " h" : "–",
+      n: name,
+      u: werte.length + "×",
+      v: mittel(werte),
+      t: werte.length ? zeit(mittel(werte)) + " h" : "–",
       f: "var(--lila)",
     };
   });
-  ws.some((w) => w.v) ? querbalken(s, ws) : leer(s);
-  s = abschnitt(
+  jeWochentag.some((eintrag) => eintrag.v) ? querbalken(sektion, jeWochentag) : leer(sektion);
+  sektion = abschnitt(
     "Am Tag nach dem Training",
     "Ruhepuls und Schlaf nach der Belastung des Vortags, über alle Sportarten. Das zeigt nur, was zusammen auftritt, keine Ursache.",
   );
-  const la = new Map();
-  for (const a of zu.daten.akt) la.set(a.t, (la.get(a.t) || 0) + a.last);
-  s.append(
+  const lastJeTag = new Map();
+  for (const aktivitaet of zu.daten.akt)
+    lastJeTag.set(aktivitaet.t, (lastJeTag.get(aktivitaet.t) || 0) + aktivitaet.last);
+  sektion.append(
     el(
       "div",
       { class: "roll", css: "margin-top:10px" },
@@ -145,85 +188,104 @@ export function erhol(z) {
           el(
             "tr",
             {},
-            ["Vortag", "Ruhepuls", "Schlaf"].map((t) => el("th", { scope: "col" }, t)),
+            ["Vortag", "Ruhepuls", "Schlaf"].map((titel) => el("th", { scope: "col" }, titel)),
           ),
         ),
         el(
           "tbody",
           {},
           [
-            ["Ruhetag", (v) => !v],
-            ["Leicht (Last unter 80)", (v) => v > 0 && v < 80],
-            ["Mittel (80 bis 149)", (v) => v >= 80 && v < 150],
-            ["Hart (ab 150)", (v) => v >= 150],
-          ].map(([n, t]) => {
-            const d = tg.filter((d) => t(la.get(d.t - TAG) || 0)),
-              p = d.map((x) => x.puls).filter(Boolean),
-              q = d.map((x) => x.schlaf).filter(Boolean);
+            ["Ruhetag", (last) => !last],
+            ["Leicht (Last unter 80)", (last) => last > 0 && last < 80],
+            ["Mittel (80 bis 149)", (last) => last >= 80 && last < 150],
+            ["Hart (ab 150)", (last) => last >= 150],
+          ].map(([name, passt]) => {
+            const folgetage = tage.filter((tag) => passt(lastJeTag.get(tag.t - TAG) || 0)),
+              ruhepulse = folgetage.map((tag) => tag.puls).filter(Boolean),
+              schlafwerte = folgetage.map((tag) => tag.schlaf).filter(Boolean);
             return el(
               "tr",
               {},
-              el("td", {}, n),
-              el("td", {}, p.length ? `${zahl(mittel(p), 1)} (${p.length}×)` : "–"),
-              el("td", {}, q.length ? `${zeit(mittel(q))} h (${q.length}×)` : "–"),
+              el("td", {}, name),
+              el(
+                "td",
+                {},
+                ruhepulse.length ? `${zahl(mittel(ruhepulse), 1)} (${ruhepulse.length}×)` : "–",
+              ),
+              el(
+                "td",
+                {},
+                schlafwerte.length
+                  ? `${zeit(mittel(schlafwerte))} h (${schlafwerte.length}×)`
+                  : "–",
+              ),
             );
           }),
         ),
       ),
     ),
   );
-  zu.ziel = aus;
+  zu.ziel = aussen;
   blutwerte();
 }
 function blutwerte() {
-  const b = zu.daten.profil.blut;
-  if (!b) return;
-  const fl = (w) => (w[2] != null && w[1] < w[2] ? -1 : w[3] != null && w[1] > w[3] ? 1 : 0),
-    mr = b.werte.filter((w) => w[2] != null || w[3] != null),
-    au = mr.filter(fl),
-    s = abschnitt(
+  const blut = zu.daten.profil.blut;
+  if (!blut) return;
+  const lage = (eintrag) =>
+      eintrag[2] != null && eintrag[1] < eintrag[2]
+        ? -1
+        : eintrag[3] != null && eintrag[1] > eintrag[3]
+          ? 1
+          : 0,
+    mitReferenz = blut.werte.filter((eintrag) => eintrag[2] != null || eintrag[3] != null),
+    ausserhalb = mitReferenz.filter(lage),
+    sektion = abschnitt(
       "Blutwerte",
-      `Labor vom ${dat(ms(b.datum), { day: "numeric", month: "long", year: "numeric" })}. ${mr.length - au.length} von ${mr.length} Werten liegen im Referenzbereich des Labors${au.length ? `, außerhalb: ${au.map((w) => w[0]).join(", ")}` : ""}.`,
+      `Labor vom ${dat(ms(blut.datum), { day: "numeric", month: "long", year: "numeric" })}. ${mitReferenz.length - ausserhalb.length} von ${mitReferenz.length} Werten liegen im Referenzbereich des Labors${ausserhalb.length ? `, außerhalb: ${ausserhalb.map((eintrag) => eintrag[0]).join(", ")}` : ""}.`,
     ),
-    nk_ = (v) => (v % 1 ? String(v).split(".")[1].length : 0);
-  s.append(
+    stellen = (zahlwert) => (zahlwert % 1 ? String(zahlwert).split(".")[1].length : 0);
+  sektion.append(
     el(
       "div",
       { class: "blut" },
-      b.werte.map((w) => {
-        const [n, v, lo, hi, e] = w,
-          f = fl(w);
-        let sk = null;
-        if (lo != null || hi != null) {
-          const a = lo ?? 0,
-            o = hi ?? lo * 2,
-            sp = (o - a) * 0.25,
-            von = lo == null ? 0 : a - sp,
-            bis = Math.max(o + sp, v * 1.05),
-            q = (u) => Math.max(1, Math.min(99, ((u - von) / (bis - von)) * 100));
-          sk = el(
+      blut.werte.map((eintrag) => {
+        const [name, wert, untere, obere, einheit] = eintrag,
+          abweichung = lage(eintrag);
+        let skala = null;
+        if (untere != null || obere != null) {
+          const anfang = untere ?? 0,
+            ende = obere ?? untere * 2,
+            rand = (ende - anfang) * 0.25,
+            von = untere == null ? 0 : anfang - rand,
+            bis = Math.max(ende + rand, wert * 1.05),
+            prozent = (stelle) => Math.max(1, Math.min(99, ((stelle - von) / (bis - von)) * 100));
+          skala = el(
             "span",
             { class: "skala", "aria-hidden": "true" },
-            el("i", { css: `left:${q(a)}%;right:${hi == null ? 0 : 100 - q(o)}%` }),
-            el("u", { css: `left:${q(v)}%;${f ? "background:var(--zwift)" : ""}` }),
+            el("i", {
+              css: `left:${prozent(anfang)}%;right:${obere == null ? 0 : 100 - prozent(ende)}%`,
+            }),
+            el("u", {
+              css: `left:${prozent(wert)}%;${abweichung ? "background:var(--zwift)" : ""}`,
+            }),
           );
         }
         return el(
           "div",
           {},
-          el("span", {}, n),
-          el("b", {}, zahl(v, nk_(v)), el("small", {}, " " + e)),
-          sk || el("span", { class: "skala leer" }),
+          el("span", {}, name),
+          el("b", {}, zahl(wert, stellen(wert)), el("small", {}, " " + einheit)),
+          skala || el("span", { class: "skala leer" }),
           el(
             "small",
             {},
-            (f ? (f > 0 ? "über " : "unter ") + "Referenz " : "Referenz ") +
-              (lo != null && hi != null
-                ? `${zahl(lo, nk_(lo))} bis ${zahl(hi, nk_(hi))}`
-                : lo != null
-                  ? `über ${zahl(lo)}`
-                  : hi != null
-                    ? `bis ${zahl(hi, nk_(hi))}`
+            (abweichung ? (abweichung > 0 ? "über " : "unter ") + "Referenz " : "Referenz ") +
+              (untere != null && obere != null
+                ? `${zahl(untere, stellen(untere))} bis ${zahl(obere, stellen(obere))}`
+                : untere != null
+                  ? `über ${zahl(untere)}`
+                  : obere != null
+                    ? `bis ${zahl(obere, stellen(obere))}`
                     : "nicht angegeben"),
           ),
         );
