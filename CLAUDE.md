@@ -63,6 +63,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Maus und Tastatur, Panorama, Anstiege, Touren, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
+- `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
+  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal unter 0,1 s) und prüft, dass
+  der Zwischenspeicher in localStorage passt (sonst gekürzt, siehe `merkeDaten`).
+  Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der
   Fingerabdruck und das Protokoll gleich bleiben.
 - Beide Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module

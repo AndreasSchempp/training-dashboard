@@ -31,3 +31,5 @@ jobs:
         run: node tests/zustaende.js
       - name: Klickwege (Protokoll)
         run: node tests/ablaeufe.js
+      - name: Tempo mit 12 Jahren Testdaten
+        run: node tests/tempo.js
