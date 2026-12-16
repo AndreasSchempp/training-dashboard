@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.5.0] – 2026-12-16
+
+### Neu
+- Sportart „Zwift“ mit eigenem Symbol und Farbe: Überblick, Form und Touren nur für
+  Indoor-Fahrten (virtuelle Fahrten und Rolle). „Rennrad + Zwift“ bleibt für beides zusammen.
+
 ## [1.4.1] – 2026-12-16
 
 ### Behoben

@@ -113,7 +113,7 @@ p {
 /* Sportart */
 .sport {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   margin: 8px 0 12px;
 }

@@ -216,7 +216,10 @@ export function ueber(zeitraum) {
   panorama(aktivitaeten);
   const mass = MASS[fi.mass] ? fi.mass : sport.gross;
   const letzte = derSportart().at(-1);
-  if (fi.sport === "radzwift" && !zu.daten.akt.some((aktivitaet) => /ZWIFT/i.test(aktivitaet.q)))
+  if (
+    (fi.sport === "radzwift" || fi.sport === "zwift") &&
+    !zu.daten.akt.some((aktivitaet) => /ZWIFT/i.test(aktivitaet.q))
+  )
     zu.ziel.append(
       el(
         "p",
