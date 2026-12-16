@@ -47,6 +47,9 @@ async function main() {
         }
         await merke("#inhalt");
       }
+  // Plan hängt nicht von Sportart und Zeitraum ab
+  await seite.locator("#nav button", { hasText: "Plan" }).click();
+  await merke("#inhalt");
   await seite.locator("#nav button", { hasText: "Touren" }).click();
   await seite.locator(".liste button").first().click();
   await merke("#tour");

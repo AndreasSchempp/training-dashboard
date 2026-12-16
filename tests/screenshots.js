@@ -14,7 +14,7 @@ const AKTUELL = path.join(__dirname, "aktuell");
 // Feste Uhrzeit, weil die Beispieldaten vom heutigen Datum abhängen.
 const JETZT = new Date("2026-12-15T12:00:00Z");
 const BREITEN = [390, 1080];
-const TABS = ["Überblick", "Form", "Erholung", "Touren"];
+const TABS = ["Überblick", "Form", "Erholung", "Touren", "Plan"];
 
 async function main() {
   const ziel = NEU ? REFERENZ : AKTUELL;
@@ -60,7 +60,8 @@ async function main() {
       bilder.push(name);
     }
 
-    // Sichtbarer Ausschnitt mit Navigation (zuletzt gewählter Tab: Touren)
+    // Sichtbarer Ausschnitt mit Navigation im Tab Touren
+    await seite.locator("#nav button", { hasText: "Touren" }).click();
     const nav = `${breite}-0-ansicht.png`;
     await seite.evaluate(() => scrollTo(0, 0));
     await seite.screenshot({ path: path.join(ziel, nav) });
@@ -69,7 +70,7 @@ async function main() {
     // Tour-Detail: erste Tour der Liste öffnen
     await seite.locator(".liste button").first().click();
     await seite.locator("#tour[open]").waitFor();
-    const name = `${breite}-5-tour.png`;
+    const name = `${breite}-6-tour.png`;
     await seite.locator("#tour").screenshot({ path: path.join(ziel, name) });
     bilder.push(name);
     await kontext.close();

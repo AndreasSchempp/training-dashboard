@@ -6,6 +6,7 @@ import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
 import { erhol } from "./erholung.js";
 import { touren } from "./touren.js";
+import { plan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
@@ -13,7 +14,8 @@ export function zeichne() {
   const z = gewaehlterZeitraum(),
     S = SPORT[fi.sport],
     w = document.documentElement.style,
-    er = fi.tab === "erhol";
+    er = fi.tab === "erhol",
+    pl = fi.tab === "plan";
   w.setProperty("--acc", S.acc);
   w.setProperty("--himmel", S.himmel);
   $("titel").textContent = TABS[fi.tab] === "Überblick" ? "Training" : TABS[fi.tab];
@@ -25,7 +27,7 @@ export function zeichne() {
     ...($("neu").disabled ? [] : [icon("neu")]),
   );
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
-  $("sport").hidden = er;
+  $("sport").hidden = er || pl;
   $("sport").replaceChildren(
     ...Object.entries(SPORT).map(([k, s]) =>
       el(
@@ -47,7 +49,8 @@ export function zeichne() {
     ),
   );
   chips("zeit", ZEIT, $("zeit"));
-  $("datum").hidden = fi.zeit !== "frei";
+  $("zeit").hidden = pl;
+  $("datum").hidden = pl || fi.zeit !== "frei";
   for (const i of ["von", "bis"]) {
     $(i).min = iso(z.mi);
     $(i).max = zu.daten.bis;
@@ -74,7 +77,7 @@ export function zeichne() {
   );
   $("inhalt").replaceChildren();
   inhaltAlsZiel();
-  ({ ueber, form, erhol, touren })[fi.tab](z);
+  ({ ueber, form, erhol, touren, plan })[fi.tab](z);
 }
 function zeigeApp() {
   $("setup").hidden = true;

@@ -5,6 +5,17 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.4.0] – 2026-12-16
+
+### Neu
+- Tab „Plan“: Einheiten aus sechs Vorlagen einplanen (Locker, Grundlage, Sweet Spot 3 × 10,
+  Schwelle 2 × 15, VO2max 5 × 3, 30/30), mit Profil, Ablauf, Dauer, Belastung (ca. TSS) und
+  Watt aus der Schwelle. Download als Zwift-Training (.zwo) zum Ablegen im Zwift-Ordner.
+- Der Plan bleibt nur im Browser gespeichert (`training.plan`), im Demo-Modus nur im Speicher.
+
+### Technisch
+- `el()` kennt `polygon`. Tests decken den neuen Tab ab (Fingerabdruck, Screenshots).
+
 ## [1.3.0] – 2026-12-15
 
 ### Neu
