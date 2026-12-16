@@ -13,7 +13,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     `ziel` …). Module können importierte Variablen nicht neu zuweisen, daher immer `zu.x = …`.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
-  - `ueberblick.js`, `form.js`, `erholung.js`, `touren.js`: je ein Tab
+  - `ueberblick.js`, `form.js`, `erholung.js`, `touren.js`, `plan.js`: je ein Tab
+  - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
 - Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
   eines Moduls nichts aus einem anderen Modul *aufgerufen* wird.
@@ -51,12 +52,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
-  (4 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
+  (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
   Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern (401 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Plan und Tour-Detail (462 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder und der
   Fingerabdruck gleich bleiben.
