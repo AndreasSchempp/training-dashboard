@@ -1,0 +1,31 @@
+name: Tests
+
+# Prüft jeden Pull Request und jeden Push auf main. Die Screenshot-Tests laufen hier
+# nicht, weil sie von den Schriften der Maschine abhängen (siehe CLAUDE.md).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright installieren (nur für die Tests)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Formatierung
+        run: npx --yes prettier@3.8.1 --check index.html app.css js tests
+      - name: Einheitstests
+        run: node --test
+      - name: Zustände (Fingerabdruck)
+        run: node tests/zustaende.js
