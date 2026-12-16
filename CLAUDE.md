@@ -61,7 +61,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Plan und Tour-Detail (612 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Plan und Tour-Detail (734 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Tooltips mit
   Maus und Tastatur, Panorama, Anstiege, Touren, Blutwerte, Plan mit Download, Versionshinweis)
