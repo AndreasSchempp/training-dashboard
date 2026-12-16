@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.4.1] – 2026-12-16
+
+### Behoben
+- Enter im Panorama-Höhenprofil und in Diagrammen mit Klickziel öffnete die Tour und schloss
+  sie im selben Moment wieder: Derselbe Tastendruck löste im Dialog „Schließen“ aus. Jetzt wird
+  die Standardaktion von Enter unterdrückt. Gefunden mit den neuen Klickweg-Tests.
+
 ## [1.4.0] – 2026-12-16
 
 ### Neu

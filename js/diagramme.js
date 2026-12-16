@@ -261,7 +261,11 @@ export function zeiger(behaelter, diagramm, anzahl, xVon, indexBei, tipInhalt, m
       zeige(aktiv < 0 ? anzahl - 1 : Math.max(0, Math.min(anzahl - 1, aktiv + richtung)));
     }
     if (ereignis.key === "Escape") verstecke();
-    if (ereignis.key === "Enter" && beiKlick && aktiv >= 0) beiKlick(aktiv);
+    if (ereignis.key === "Enter" && beiKlick && aktiv >= 0) {
+      // Sonst löst derselbe Tastendruck im geöffneten Dialog „Schließen“ aus
+      ereignis.preventDefault();
+      beiKlick(aktiv);
+    }
   });
 }
 export const tipZeile = (reihe, text, mitFarbe) =>

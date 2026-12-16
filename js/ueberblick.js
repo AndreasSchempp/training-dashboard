@@ -198,7 +198,11 @@ function panorama(aktivitaeten) {
           : Math.max(0, Math.min(stuecke.length - 1, aktiv + richtung)),
       );
     }
-    if (ereignis.key === "Enter" && aktiv >= 0) zeigeTour(stuecke[aktiv].a);
+    if (ereignis.key === "Enter" && aktiv >= 0) {
+      // Sonst löst derselbe Tastendruck im geöffneten Dialog „Schließen“ aus
+      ereignis.preventDefault();
+      zeigeTour(stuecke[aktiv].a);
+    }
   });
   auswahl.addEventListener("click", () => {
     if (aktiv >= 0) zeigeTour(stuecke[aktiv].a);
