@@ -12,7 +12,7 @@ const { starteServer } = require("./server");
 
 const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz", "zustaende.txt");
-const SPORTARTEN = ["rad", "radzwift", "wandern", "sonst"];
+const SPORTARTEN = ["rad", "radzwift", "zwift", "wandern", "sonst"];
 const ZEITRAEUME = ["4 Wo", "3 Mon", "6 Mon", "1 Jahr", "Seit Jan"];
 const TABS = ["Überblick", "Form", "Erholung", "Touren"];
 

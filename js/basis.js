@@ -59,6 +59,8 @@ const IC = {
   rad: '<circle cx="6" cy="20" r="5"/><circle cx="24" cy="20" r="5"/><path d="M6 20 11 11h10l3 9M11 11l5 9h-10M16 20l5-9M9 8h4M20 8l3-1"/>',
   radzwift:
     '<circle cx="7" cy="17" r="5"/><circle cx="23" cy="17" r="5"/><path d="M7 17 12 8h9l2 9M12 8l4 9H7M16 17l5-9M10 5h4M3 26h24M7 22v4M23 22v4"/>',
+  zwift:
+    '<rect x="3" y="3" width="24" height="16" rx="2"/><path d="M10 7.500h10l-10 7h10M15 19v5M10 27h10"/>',
   wandern: '<path d="M2 25 12 7l6 10 3-4 7 12zM8.500 13.500l3.500 2.500 3-3"/>',
   sonst:
     '<circle cx="17" cy="5" r="2.500"/><path d="M15 11l-3 8 5 3 1 6M12 19l-3 9M15 11l4 4 4 1M15 11l-5 2-1 5"/>',
@@ -90,6 +92,16 @@ export const SPORT = {
     me: "Fahrten",
     gross: "km",
     himmel: "linear-gradient(180deg,#0e1621,#244a80 34%,#9c5468 58%,#f08a45 80%)",
+  },
+  zwift: {
+    n: "Zwift",
+    f: "#d65a1c",
+    acc: "var(--zwift)",
+    a: ["indoor"],
+    ein: "Fahrt",
+    me: "Fahrten",
+    gross: "km",
+    himmel: "linear-gradient(180deg,#0e1621,#5a2a1c 46%,#f0702a 78%)",
   },
   wandern: {
     n: "Wandern",
