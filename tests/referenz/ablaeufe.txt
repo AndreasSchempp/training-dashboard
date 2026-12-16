@@ -76,6 +76,12 @@ Nach „Mehr anzeigen“: 45 Einträge
 Suche „Muster“: 15 Einträge
 Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
+Profil Taste Home: Bei km 0,2: 450 m, 158 bpm, 156 W, 87 rpm
+Profil Taste ArrowRight: Bei km 0,6: 461 m, 159 bpm, 164 W, 88 rpm
+Profil Taste PageDown: Bei km 6,4: 552 m, 170 bpm, 154 W, 92 rpm
+Profil Taste End: Bei km 57,8: 450 m, 149 bpm, 116 W, 91 rpm
+Profil Taste ArrowRight: Bei km 57,8: 450 m, 149 bpm, 116 W, 91 rpm
+Profil Escape: Fahre mit dem Finger über das Profil., Tour offen true
 Ähnliche Fahrten: 4
 Ähnliche geöffnet: Probeberg, 18 Kennzahlen, 5 Tabellenzeilen
 Escape schließt: true
@@ -101,5 +107,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 18 Punkte
+Update von 1.0.0: Hinweis true, 19 Punkte
 „Alles klar“: Hinweis false
