@@ -49,6 +49,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Wenn sich das interne Format ändert, den Cache-Schlüssel (`training.datenN`) hochzählen.
 - Fachregeln (Sportart-Zuordnung, Fitness 42/7 Tage, Zonen) nur mit Begründung ändern
   und in dieser Datei dokumentieren.
+- Fitness läuft über jeden Kalendertag vom ersten Datenpunkt (`ersterTag()`) bis zum Stand,
+  nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
+- Zwischenspeicher nur über `merkeDaten()`: localStorage fasst etwa 5 MB, bei Bedarf
+  behalten nur die neuesten Aktivitäten ihre Kurven.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`

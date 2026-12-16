@@ -5,6 +5,27 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.6.0] – 2026-12-16
+
+### Neu
+- Zeitraum „Alles“ vom ersten Datenpunkt an; Balken lassen sich nach Jahr gruppieren,
+  „Auto“ nimmt ab etwa drei Jahren Jahre.
+- Überblick: „Jahre im Vergleich“ mit aufsummierten Kurven der letzten vier Jahre, Vergleich
+  mit dem Vorjahr bis zum selben Tag und Tabelle aller Jahre.
+- Lange Zeiträume: Fitness-Kurve mit einem Punkt pro Woche, Achsen mit Jahreszahl.
+- Beispieldaten reichen vier Jahre zurück.
+
+### Geändert
+- Auf dem Handy stehen die sieben Zeiträume in zwei Zeilen; „Automatisch“ heißt „Auto“.
+- Fitness wird über alle Kalendertage berechnet, auch über Tage ohne Erholungswerte.
+- Zahlen und Datum werden mit wiederverwendeten Formatierern erzeugt: Der Tab Form ist mit
+  12 Jahren Daten etwa 15-mal schneller.
+
+### Behoben
+- Das Panorama brach bei sehr vielen Touren ab („Maximum call stack size exceeded“).
+- War der Speicher im Browser voll, blieb der alte Datenstand liegen. Jetzt wird gekürzt
+  gespeichert (nur die neuesten Touren mit Kurven) oder gar nicht.
+
 ## [1.5.0] – 2026-12-16
 
 ### Neu

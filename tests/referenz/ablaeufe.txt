@@ -20,6 +20,10 @@ Kilometer pro Monat
 Taste rechts: Dezember 2026 Kilometer: 345 km 5 Fahrten
 Taste links: November 2026 Kilometer: 716 km 9 Fahrten
 Maus Mitte: Juni 2026 Kilometer: 670 km 8 Fahrten
+Kilometer pro Jahr aufsummiert
+Taste rechts: bis 31. Dezember 2026: kein Wert 2025: 4.363 km 2024: 3.602 km 2023: 4.950 km
+Taste links: bis 30. Dezember 2026: kein Wert 2025: 4.363 km 2024: 3.602 km 2023: 4.950 km
+Maus Mitte: bis 17. Juni 2026: 2.810 km 2025: 2.060 km 2024: 2.013 km 2023: 2.375 km
 ## Tooltips Form
 Fitness und Ermüdung
 Taste rechts: Di., 15. Dez. Fitness: 38 Ermüdung: 34 Form: 4
@@ -30,9 +34,9 @@ Taste rechts: 280 Watt 2025: 8,50 mmol/l 2020: nicht gemessen
 Taste links: 250 Watt 2025: 6,00 mmol/l 2020: 7,00 mmol/l
 Maus Mitte: 190 Watt 2025: 2,40 mmol/l 2020: 2,80 mmol/l
 Leistungskurve
-Taste rechts: 1 h Bestwert: 194 W Testtal, 13. März
-Taste links: 30 min Bestwert: 202 W Testtal, 13. März
-Maus Mitte: 2 min Bestwert: 291 W Testtal, 13. März
+Taste rechts: 1 h Dieser Zeitraum: 194 W Gesamte Daten: 195 W Testtal, 13. März
+Taste links: 30 min Dieser Zeitraum: 202 W Gesamte Daten: 203 W Testtal, 13. März
+Maus Mitte: 2 min Dieser Zeitraum: 291 W Gesamte Daten: 293 W Testtal, 13. März
 Ø Tempo
 Taste rechts: Probeberg Mo., 14. Dez. 27,0 km/h
 Taste links: Testtal Di., 8. Dez. 27,0 km/h
@@ -60,20 +64,20 @@ Taste links: November 2026 Schritte: 10.178 aus 30 Tagen
 Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
 ## Panorama
 Markiert: Testtal, 8. Dezember103 km und 547 hm in 3:49 hÖffnen
-Enter öffnet: Testtal, 18 Kennzahlen, 3 Tabellenzeilen
+Enter öffnet: Testtal, 18 Kennzahlen, 9 Tabellenzeilen
 ## Schwerste Anstiege
 Anzahl: 8
 Anstieg 1: Probeberg, 18 Kennzahlen, 1 Tabellenzeilen
-Anstieg 2: Testtal, 18 Kennzahlen, 1 Tabellenzeilen
-Anstieg 3: Probeberg, 18 Kennzahlen, 3 Tabellenzeilen
+Anstieg 2: Testtal, 18 Kennzahlen, 4 Tabellenzeilen
+Anstieg 3: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 ## Touren
 Liste: 15 Einträge
 Nach „Mehr anzeigen“: 45 Einträge
 Suche „Muster“: 15 Einträge
-Erste Tour: Probeberg, 18 Kennzahlen, 3 Tabellenzeilen
+Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
-Ähnliche Fahrten: 1
-Ähnliche geöffnet: Probeberg, 18 Kennzahlen, 3 Tabellenzeilen
+Ähnliche Fahrten: 4
+Ähnliche geöffnet: Probeberg, 18 Kennzahlen, 5 Tabellenzeilen
 Escape schließt: true
 ## Zeitraum Datum
 Juni 2026: 670km
@@ -89,5 +93,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 12 Punkte
+Update von 1.0.0: Hinweis true, 15 Punkte
 „Alles klar“: Hinweis false
