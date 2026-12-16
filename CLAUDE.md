@@ -59,8 +59,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
   Umschaltern, dazu Plan und Tour-Detail (462 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
-- Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder und der
-  Fingerabdruck gleich bleiben.
+- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Tooltips mit
+  Maus und Tastatur, Panorama, Anstiege, Touren, Blutwerte, Plan mit Download, Versionshinweis)
+  und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
+  neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
+- Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der
+  Fingerabdruck und das Protokoll gleich bleiben.
 - Beide Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module
   nicht über `file://` laden.
 - Die Referenz hängt von den System-Schriften der Maschine ab. Sie wurde in der

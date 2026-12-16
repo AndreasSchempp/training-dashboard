@@ -1,0 +1,93 @@
+## Anmeldung
+Start: Anmeldung sichtbar true
+Ohne Token: Füge zuerst den Token ein.
+Falscher Token: Der Token ist ungültig oder abgelaufen.
+Falscher Token gespeichert: false
+Richtiger Token: Stand 14. Dezember
+Überblick: 62km
+Rennrad + Zwift: 93km
+Nach Neuladen: Stand 14. Dezember
+Abmelden fragt nach: true
+Angemeldet bleiben: App sichtbar true
+Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
+Token nur an api.github.com, nie in Adressen: geprüft (6 Anfragen)
+## Tooltips Überblick
+Höhenprofil aller 81 Touren hintereinander, höchster Punkt 1.085 Meter
+Taste rechts: -
+Taste links: -
+Maus Mitte: -
+Kilometer pro Monat
+Taste rechts: Dezember 2026 Kilometer: 345 km 5 Fahrten
+Taste links: November 2026 Kilometer: 716 km 9 Fahrten
+Maus Mitte: Juni 2026 Kilometer: 670 km 8 Fahrten
+## Tooltips Form
+Fitness und Ermüdung
+Taste rechts: Di., 15. Dez. Fitness: 38 Ermüdung: 34 Form: 4
+Taste links: Mo., 14. Dez. Fitness: 39 Ermüdung: 40 Form: 0
+Maus Mitte: Fr., 5. Juni Fitness: 25 Ermüdung: 50 Form: -25
+Laktat je Leistungsstufe
+Taste rechts: 280 Watt 2025: 8,50 mmol/l 2020: nicht gemessen
+Taste links: 250 Watt 2025: 6,00 mmol/l 2020: 7,00 mmol/l
+Maus Mitte: 190 Watt 2025: 2,40 mmol/l 2020: 2,80 mmol/l
+Leistungskurve
+Taste rechts: 1 h Bestwert: 194 W Testtal, 13. März
+Taste links: 30 min Bestwert: 202 W Testtal, 13. März
+Maus Mitte: 2 min Bestwert: 291 W Testtal, 13. März
+Ø Tempo
+Taste rechts: Probeberg Mo., 14. Dez. 27,0 km/h
+Taste links: Testtal Di., 8. Dez. 27,0 km/h
+Maus Mitte: Beispielhausen Di., 26. Mai 27,0 km/h
+VO2max
+Taste rechts: Di., 15. Dez. VO2max: 46
+Taste links: Mo., 14. Dez. VO2max: 46
+Maus Mitte: Fr., 5. Juni VO2max: 46
+## Tooltips Erholung
+Ruhepuls
+Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 62 bpm
+Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 63 bpm
+Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 59,9 bpm An dem Tag: 60 bpm
+Schlafdauer
+Taste rechts: Dezember 2026 Schlaf: 7:20 h aus 14 Tagen
+Taste links: November 2026 Schlaf: 7:16 h aus 26 Tagen
+Maus Mitte: Juni 2026 Schlaf: 7:19 h aus 26 Tagen
+Schlafscore
+Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 75 An dem Tag: 73
+Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 76 An dem Tag: 88
+Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 78 An dem Tag: 61
+Schritte
+Taste rechts: Dezember 2026 Schritte: 9.646 aus 15 Tagen
+Taste links: November 2026 Schritte: 10.178 aus 30 Tagen
+Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
+## Panorama
+Markiert: Testtal, 8. Dezember103 km und 547 hm in 3:49 hÖffnen
+Enter öffnet: Testtal, 18 Kennzahlen, 3 Tabellenzeilen
+## Schwerste Anstiege
+Anzahl: 8
+Anstieg 1: Probeberg, 18 Kennzahlen, 1 Tabellenzeilen
+Anstieg 2: Testtal, 18 Kennzahlen, 1 Tabellenzeilen
+Anstieg 3: Probeberg, 18 Kennzahlen, 3 Tabellenzeilen
+## Touren
+Liste: 15 Einträge
+Nach „Mehr anzeigen“: 45 Einträge
+Suche „Muster“: 15 Einträge
+Erste Tour: Probeberg, 18 Kennzahlen, 3 Tabellenzeilen
+Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
+Ähnliche Fahrten: 1
+Ähnliche geöffnet: Probeberg, 18 Kennzahlen, 3 Tabellenzeilen
+Escape schließt: true
+## Zeitraum Datum
+Juni 2026: 670km
+## Blutwerte
+Info auf: true, Der rote Blutfarbstoff transportiert den Sauerstoff zu den M
+Info zu: false
+Verhältnis: LDL zu HDL i 2,1
+Verhältnis: Gesamtcholesterin zu HDL i 3,4
+## Plan
+Geplant: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
+Nach Einplanen: Sweet Spot 3 × 10, Grundlage, Kurz und knackig 30/30, VO2max 5 × 3
+Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
+Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
+## Versionshinweis
+Erster Besuch: Hinweis false
+Update von 1.0.0: Hinweis true, 11 Punkte
+„Alles klar“: Hinweis false

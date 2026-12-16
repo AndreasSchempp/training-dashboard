@@ -1,0 +1,379 @@
+// Klickwege durch die App als lesbares Protokoll. Jeder Schritt schreibt Zeilen, das
+// Protokoll wird mit tests/referenz/ablaeufe.txt verglichen. Abweichungen zeigen genau,
+// welcher Schritt sich geändert hat. Dazu harte Prüfungen zum Token (bricht sofort ab).
+//   node tests/ablaeufe.js        vergleicht mit der Referenz
+//   node tests/ablaeufe.js --neu  schreibt die Referenz neu
+// Nur Beispieldaten und erfundene Fixtures (Musterstadt, Testtal), keine echten Werte.
+"use strict";
+const { chromium } = require("playwright");
+const assert = require("assert");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const { starteServer } = require("./server");
+
+const NEU = process.argv.includes("--neu");
+const REFERENZ = path.join(__dirname, "referenz", "ablaeufe.txt");
+const JETZT = new Date("2026-12-15T12:00:00Z");
+const TOKEN = "github_pat_TESTTOKEN_nur_fuer_tests";
+
+// Erfundene Rohdaten im Format von training_daten.json
+const ROHDATEN = {
+  von: "2026-11-01",
+  bis: "2026-12-14",
+  profil: { schwelle_watt: 210 },
+  aktivitaeten: [
+    {
+      id: "a1",
+      name: "Musterstadt Rennradfahren",
+      type: "Ride",
+      start_date_local: "2026-12-01T10:00:00",
+      distance: 62000,
+      moving_time: 8100,
+      elapsed_time: 8700,
+      total_elevation_gain: 540,
+      average_heartrate: 138,
+      icu_average_watts: 168,
+    },
+    {
+      id: "a2",
+      name: "Zwift - Testtal",
+      type: "VirtualRide",
+      start_date_local: "2026-12-10T18:30:00",
+      distance: 31000,
+      moving_time: 3600,
+      elapsed_time: 3600,
+      total_elevation_gain: 210,
+      average_heartrate: 142,
+      icu_average_watts: 185,
+    },
+  ],
+  tage: [
+    { id: "2026-12-12", restingHR: 52, steps: 8400, sleepSecs: 26000 },
+    { id: "2026-12-13", restingHR: 53, steps: 10200, sleepSecs: 27500 },
+    { id: "2026-12-14", restingHR: 51, steps: 6100, sleepSecs: 25000 },
+  ],
+};
+
+const protokoll = [];
+const notiere = (...zeilen) =>
+  protokoll.push(...zeilen.map((z) => String(z).replace(/\s+/g, " ").trim()));
+
+async function neueSeite(browser, fehler, vorher = {}) {
+  const kontext = await browser.newContext({
+    viewport: { width: 390, height: 900 },
+    acceptDownloads: true,
+    reducedMotion: "reduce",
+  });
+  await kontext.addInitScript((werte) => {
+    if (sessionStorage.getItem("vorbelegt")) return;
+    sessionStorage.setItem("vorbelegt", "1");
+    for (const [k, v] of Object.entries(werte)) localStorage.setItem(k, v);
+  }, vorher);
+  const seite = await kontext.newPage();
+  await seite.clock.setFixedTime(JETZT);
+  seite.on("pageerror", (e) => fehler.push(e.message));
+  seite.on("console", (m) => {
+    if (m.type() === "error" && !/status of 40[14]/.test(m.text())) fehler.push(m.text());
+  });
+  return { kontext, seite };
+}
+
+const nav = (seite, tab) => seite.locator("#nav button", { hasText: tab }).click();
+const sichtbareTips = (seite) => seite.locator("#inhalt .tip:not([hidden])").allInnerTexts();
+
+/* ---------- Anmeldung, Token, Abmelden ---------- */
+async function anmeldung(browser, server, fehler) {
+  notiere("## Anmeldung");
+  const { kontext, seite } = await neueSeite(browser, fehler);
+  const anfragen = [];
+  kontext.on("request", (anfrage) => anfragen.push(anfrage));
+  await kontext.route("https://api.github.com/**", (route) => {
+    const auth = route.request().headers().authorization || "";
+    if (auth !== `Bearer ${TOKEN}`) return route.fulfill({ status: 401, body: "{}" });
+    if (route.request().url().endsWith("details.json"))
+      return route.fulfill({ status: 404, body: "{}" });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(ROHDATEN),
+    });
+  });
+  await seite.goto(server.url);
+  notiere(`Start: Anmeldung sichtbar ${await seite.isVisible("#setup")}`);
+
+  await seite.click("button.haupt");
+  notiere(`Ohne Token: ${await seite.textContent("#meldung")}`);
+  const vorher = await seite.textContent("#meldung");
+  await seite.fill("#token", "falsch");
+  await seite.click("button.haupt");
+  await seite.waitForFunction(
+    (alt) => document.getElementById("meldung").textContent !== alt,
+    vorher,
+  );
+  notiere(`Falscher Token: ${await seite.textContent("#meldung")}`);
+  notiere(
+    `Falscher Token gespeichert: ${(await seite.evaluate(() => localStorage.getItem("training.token"))) !== null}`,
+  );
+
+  await seite.fill("#token", TOKEN);
+  await seite.click("button.haupt");
+  await seite.locator("#app:not([hidden])").waitFor();
+  notiere(
+    `Richtiger Token: ${await seite.textContent("#neu")}`,
+    `Überblick: ${await seite.textContent("#inhalt .gross")}`,
+  );
+  await seite.locator("#sport button[data-s=radzwift]").click();
+  notiere(`Rennrad + Zwift: ${await seite.textContent("#inhalt .gross")}`);
+
+  await seite.reload();
+  await seite.locator("#app:not([hidden])").waitFor();
+  notiere(`Nach Neuladen: ${await seite.textContent("#neu")}`);
+
+  await seite.click("#trennen");
+  notiere(
+    `Abmelden fragt nach: ${await seite.evaluate(() => document.getElementById("sicher").open)}`,
+  );
+  await seite.click("#bleiben");
+  notiere(`Angemeldet bleiben: App sichtbar ${await seite.isVisible("#app")}`);
+  await seite.click("#trennen");
+  await seite.click("#loeschen");
+  const reste = await seite.evaluate(() =>
+    Object.keys(localStorage).filter((k) => /token|daten/.test(k)),
+  );
+  notiere(
+    `Abgemeldet: Anmeldung sichtbar ${await seite.isVisible("#setup")}, gespeichert: ${reste.join(", ") || "nichts"}`,
+  );
+
+  // Harte Regeln zum Token
+  for (const anfrage of anfragen) {
+    assert.ok(!anfrage.url().includes(TOKEN), "Token steht in einer Adresse");
+    const auth = anfrage.headers().authorization;
+    if (auth)
+      assert.ok(anfrage.url().startsWith("https://api.github.com/"), `Token an ${anfrage.url()}`);
+  }
+  notiere(
+    `Token nur an api.github.com, nie in Adressen: geprüft (${anfragen.filter((a) => a.headers().authorization).length} Anfragen)`,
+  );
+  await kontext.close();
+}
+
+/* ---------- Diagramme: Tooltips mit Maus und Tastatur ---------- */
+async function tooltips(seite) {
+  for (const tab of ["Überblick", "Form", "Erholung"]) {
+    notiere(`## Tooltips ${tab}`);
+    await nav(seite, tab);
+    const diagramme = seite.locator("#inhalt svg[tabindex='0']");
+    const anzahl = await diagramme.count();
+    for (let i = 0; i < anzahl; i++) {
+      const svg = diagramme.nth(i);
+      const name = (await svg.getAttribute("aria-label")) || "?";
+      await svg.scrollIntoViewIfNeeded();
+      await svg.focus();
+      await seite.keyboard.press("ArrowRight");
+      const rechts = await sichtbareTips(seite);
+      await seite.keyboard.press("ArrowLeft");
+      const links = await sichtbareTips(seite);
+      await seite.keyboard.press("Escape");
+      const box = await svg.boundingBox();
+      await seite.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      const maus = await sichtbareTips(seite);
+      await seite.mouse.move(0, 0);
+      notiere(
+        `${name.slice(0, 70)}`,
+        `  Taste rechts: ${rechts.join(" | ") || "-"}`,
+        `  Taste links: ${links.join(" | ") || "-"}`,
+        `  Maus Mitte: ${maus.join(" | ") || "-"}`,
+      );
+    }
+  }
+}
+
+/* ---------- Tour-Detail ---------- */
+async function tourDetail(seite) {
+  const dialog = seite.locator("#tour");
+  const beschreibe = async (wie) => {
+    await seite.locator("#tour[open]").waitFor();
+    notiere(
+      `${wie}: ${await seite.textContent("#ttitel")}, ${await dialog.locator(".tw > div").count()} Kennzahlen, ${await dialog.locator("tbody tr").count()} Tabellenzeilen`,
+    );
+  };
+
+  notiere("## Panorama");
+  await nav(seite, "Überblick");
+  const pano = seite.locator("#inhalt .pano svg[tabindex='0']");
+  await pano.focus();
+  await seite.keyboard.press("ArrowRight");
+  await seite.keyboard.press("ArrowLeft");
+  notiere(`Markiert: ${await seite.textContent("#inhalt .auswahl")}`);
+  await seite.keyboard.press("Enter");
+  await beschreibe("Enter öffnet");
+  await seite.keyboard.press("Escape");
+
+  notiere("## Schwerste Anstiege");
+  await nav(seite, "Form");
+  const anstiege = seite
+    .locator("#inhalt section", { hasText: "Schwerste Anstiege" })
+    .locator("li button");
+  notiere(`Anzahl: ${await anstiege.count()}`);
+  for (let i = 0; i < Math.min(3, await anstiege.count()); i++) {
+    await anstiege.nth(i).click();
+    await beschreibe(`Anstieg ${i + 1}`);
+    await seite.keyboard.press("Escape");
+  }
+
+  notiere("## Touren");
+  await nav(seite, "Touren");
+  const liste = seite.locator("#inhalt .liste > li");
+  notiere(`Liste: ${await liste.count()} Einträge`);
+  const mehr = seite.locator("#inhalt button", { hasText: "Mehr anzeigen" });
+  if (await mehr.count()) {
+    await mehr.click();
+    notiere(`Nach „Mehr anzeigen“: ${await liste.count()} Einträge`);
+  }
+  await seite.fill("#inhalt input[type=search]", "Muster");
+  notiere(`Suche „Muster“: ${await liste.count()} Einträge`);
+  await seite.fill("#inhalt input[type=search]", "");
+  await seite.locator(".liste button").first().click();
+  await beschreibe("Erste Tour");
+  // Das Profil im Tour-Detail ist nur mit Maus oder Finger bedienbar
+  const profil = dialog.locator("svg[role=img]").first();
+  const box = await profil.boundingBox();
+  await seite.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  notiere(`Profil Maus Mitte: ${await dialog.locator(".ablesen").textContent()}`);
+  const aehnlich = dialog.locator("button.link");
+  notiere(`Ähnliche Fahrten: ${await aehnlich.count()}`);
+  if (await aehnlich.count()) {
+    await aehnlich.first().click();
+    await beschreibe("Ähnliche geöffnet");
+  }
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Escape schließt: ${!(await seite.evaluate(() => document.getElementById("tour").open))}`,
+  );
+}
+
+/* ---------- Zeitraum, Blutwerte, Plan ---------- */
+async function weitere(seite) {
+  notiere("## Zeitraum Datum");
+  await nav(seite, "Überblick");
+  await seite.locator("#zeit button", { hasText: "Datum" }).click();
+  await seite.fill("#von", "2026-06-01");
+  await seite.dispatchEvent("#von", "change");
+  await seite.fill("#bis", "2026-06-30");
+  await seite.dispatchEvent("#bis", "change");
+  notiere(`Juni 2026: ${await seite.textContent("#inhalt .gross")}`);
+  await seite.locator("#zeit button", { hasText: "1 Jahr" }).click();
+
+  notiere("## Blutwerte");
+  await nav(seite, "Erholung");
+  const knopf = seite.locator(".infoknopf").first();
+  await knopf.click();
+  notiere(
+    `Info auf: ${await knopf.getAttribute("aria-expanded")}, ${(await seite.locator(".blutinfo:not([hidden])").innerText()).slice(0, 60)}`,
+  );
+  await knopf.click();
+  notiere(`Info zu: ${await knopf.getAttribute("aria-expanded")}`);
+  const verhaeltnisse = seite
+    .locator("#inhalt section", { hasText: "Verhältnisse" })
+    .locator(".blut")
+    .last()
+    .locator(":scope > div");
+  for (const zeile of await verhaeltnisse.all())
+    notiere(`Verhältnis: ${(await zeile.innerText()).split("\n").slice(0, 3).join(" ")}`);
+
+  notiere("## Plan");
+  await nav(seite, "Plan");
+  const eintraege = () => seite.locator(".planliste > li b").allInnerTexts();
+  notiere(`Geplant: ${(await eintraege()).join(", ")}`);
+  await seite.fill("#plantag", "2026-12-19");
+  await seite.selectOption("#planvorlage", "kurz");
+  await seite.click("#planform button");
+  notiere(`Nach Einplanen: ${(await eintraege()).join(", ")}`);
+  const [download] = await Promise.all([
+    seite.waitForEvent("download"),
+    seite
+      .locator(".planliste > li", { hasText: "Kurz und knackig" })
+      .locator("button", { hasText: "Für Zwift laden" })
+      .click(),
+  ]);
+  const inhalt = fs.readFileSync(await download.path(), "utf8");
+  notiere(
+    `Download: ${download.suggestedFilename()}, ${inhalt.split("\n").length} Zeilen, SHA-1 ${crypto.createHash("sha1").update(inhalt).digest("hex").slice(0, 12)}`,
+  );
+  await seite
+    .locator(".planliste > li", { hasText: "Kurz und knackig" })
+    .locator("button", { hasText: "Entfernen" })
+    .click();
+  notiere(`Nach Entfernen: ${(await eintraege()).join(", ")}`);
+}
+
+/* ---------- Hinweis nach einem Update ---------- */
+async function versionshinweis(browser, server, fehler) {
+  notiere("## Versionshinweis");
+  for (const [fall, vorher] of [
+    ["Erster Besuch", {}],
+    ["Update von 1.0.0", { "training.version": "1.0.0" }],
+  ]) {
+    const { kontext, seite } = await neueSeite(browser, fehler, vorher);
+    await seite.goto(server.url);
+    await seite.click("#demo");
+    const sichtbar = await seite.isVisible("#neuheit");
+    notiere(
+      `${fall}: Hinweis ${sichtbar}${sichtbar ? `, ${await seite.locator("#neuheit li").count()} Punkte` : ""}`,
+    );
+    if (sichtbar) {
+      await seite.click("#neuheit .knopf");
+      notiere(`  „Alles klar“: Hinweis ${await seite.isVisible("#neuheit")}`);
+    }
+    await kontext.close();
+  }
+}
+
+async function main() {
+  const server = await starteServer();
+  const browser = await chromium.launch();
+  const fehler = [];
+  try {
+    await anmeldung(browser, server, fehler);
+    const { kontext, seite } = await neueSeite(browser, fehler);
+    await seite.goto(server.url);
+    await seite.click("#demo");
+    await tooltips(seite);
+    await tourDetail(seite);
+    await weitere(seite);
+    await kontext.close();
+    await versionshinweis(browser, server, fehler);
+  } finally {
+    await browser.close();
+    await server.schliessen();
+  }
+
+  for (const f of new Set(fehler)) notiere(`Konsolenfehler: ${f}`);
+  const text = protokoll.join("\n") + "\n";
+  if (NEU) {
+    fs.writeFileSync(REFERENZ, text);
+    console.log(`Protokoll geschrieben: ${protokoll.length} Zeilen`);
+    return;
+  }
+  const alt = fs.existsSync(REFERENZ) ? fs.readFileSync(REFERENZ, "utf8").split("\n") : [];
+  const neu = text.split("\n");
+  const unterschiede = [];
+  for (let i = 0; i < Math.max(alt.length, neu.length); i++)
+    if (alt[i] !== neu[i])
+      unterschiede.push(
+        `Zeile ${i + 1}\n  erwartet: ${alt[i] ?? "-"}\n  jetzt:    ${neu[i] ?? "-"}`,
+      );
+  if (unterschiede.length) {
+    console.log(
+      `Protokoll weicht ab (${unterschiede.length} Zeilen):\n` +
+        unterschiede.slice(0, 20).join("\n"),
+    );
+    process.exitCode = 1;
+  } else console.log(`Protokoll gleich: ${protokoll.length} Zeilen`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
