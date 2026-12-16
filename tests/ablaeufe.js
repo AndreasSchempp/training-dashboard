@@ -265,8 +265,25 @@ async function weitere(seite) {
   notiere(`Juni 2026: ${await seite.textContent("#inhalt .gross")}`);
   await seite.locator("#zeit button", { hasText: "1 Jahr" }).click();
 
-  notiere("## Blutwerte");
+  notiere("## Tagesform");
   await nav(seite, "Erholung");
+  const tagesform = seite.locator("#inhalt section", { hasText: "Tagesform" }).first();
+  notiere(`Ampel: ${await tagesform.locator(".ampelkopf").innerText()}`);
+  for (const signal of await tagesform.locator(".ampel li").all())
+    notiere(
+      `Signal: ${await signal.innerText()} (${await signal.locator("i").getAttribute("style")})`,
+    );
+  notiere(`Verlauf: ${await tagesform.locator(".ampelreihe").getAttribute("aria-label")}`);
+  for (const titel of ["Am Tag nach dem Training", "Schlaf und Ruhepuls"])
+    notiere(
+      `${titel}: ${await seite
+        .locator("#inhalt section", { hasText: titel })
+        .locator("p:not(.neben)")
+        .first()
+        .innerText()}`,
+    );
+
+  notiere("## Blutwerte");
   const knopf = seite.locator(".infoknopf").first();
   await knopf.click();
   notiere(
