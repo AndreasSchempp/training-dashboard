@@ -242,6 +242,33 @@ export function zeigeTour(aktivitaet) {
       ],
       fadenlinien = [],
       anzahl = aktivitaet.ho.length,
+      hinweis = "Fahre mit dem Finger über das Profil.";
+    let aktiv = -1;
+    // Alle Kurven teilen sich eine Fadenlinie: ein Punkt, überall abgelesen
+    const zeigePunkt = (index) => {
+        aktiv = index;
+        fadenlinien.forEach((linie) => {
+          const svgBreite = linie.ownerSVGElement.viewBox.baseVal.width;
+          linie.setAttribute("x1", ((index + 0.5) / anzahl) * svgBreite);
+          linie.setAttribute("x2", ((index + 0.5) / anzahl) * svgBreite);
+          linie.setAttribute("visibility", "visible");
+        });
+        ablesen.textContent =
+          `Bei km ${zahl(((index + 0.5) / anzahl) * aktivitaet.km, 1)}: ` +
+          kurven
+            .map((kurve) =>
+              aktivitaet[kurve.k][index] == null
+                ? null
+                : `${zahl(aktivitaet[kurve.k][index])} ${kurve.e}`,
+            )
+            .filter(Boolean)
+            .join(", ");
+      },
+      versteckePunkt = () => {
+        aktiv = -1;
+        fadenlinien.forEach((linie) => linie.setAttribute("visibility", "hidden"));
+        ablesen.textContent = hinweis;
+      },
       xVon = (index) => ((index + 0.5) / anzahl) * breite;
     const zeichneKurve = (kurve, hoehe, behaelter, gross) => {
       const werte = aktivitaet[kurve.k],
@@ -321,36 +348,52 @@ export function zeigeTour(aktivitaet) {
       svg.append(fadenlinie);
       fadenlinien.push(fadenlinie);
       const beiZeiger = (ereignis) => {
-        const box = svg.getBoundingClientRect(),
-          index = Math.max(
+        const box = svg.getBoundingClientRect();
+        zeigePunkt(
+          Math.max(
             0,
             Math.min(anzahl - 1, Math.floor(((ereignis.clientX - box.left) / box.width) * anzahl)),
-          );
-        fadenlinien.forEach((linie) => {
-          const svgBreite = linie.ownerSVGElement.viewBox.baseVal.width;
-          linie.setAttribute("x1", ((index + 0.5) / anzahl) * svgBreite);
-          linie.setAttribute("x2", ((index + 0.5) / anzahl) * svgBreite);
-          linie.setAttribute("visibility", "visible");
-        });
-        ablesen.textContent =
-          `Bei km ${zahl(((index + 0.5) / anzahl) * aktivitaet.km, 1)}: ` +
-          kurven
-            .map((kurve) =>
-              aktivitaet[kurve.k][index] == null
-                ? null
-                : `${zahl(aktivitaet[kurve.k][index])} ${kurve.e}`,
-            )
-            .filter(Boolean)
-            .join(", ");
+          ),
+        );
       };
       svg.addEventListener("pointermove", beiZeiger);
       svg.addEventListener("pointerdown", beiZeiger);
+      if (gross) {
+        // Tastatur: Pfeile ein Punkt, Bild auf/ab ein Zehntel, Pos1/Ende Start und Ziel
+        svg.setAttribute("tabindex", "0");
+        svg.setAttribute(
+          "aria-label",
+          svg.getAttribute("aria-label") + ". Mit den Pfeiltasten entlang der Strecke ablesen.",
+        );
+        svg.addEventListener("mousedown", (ereignis) => ereignis.preventDefault());
+        svg.addEventListener("keydown", (ereignis) => {
+          const zehntel = Math.max(1, Math.round(anzahl / 10)),
+            ziel = {
+              ArrowLeft: aktiv - 1,
+              ArrowRight: aktiv < 0 ? 0 : aktiv + 1,
+              PageDown: aktiv + zehntel,
+              PageUp: aktiv - zehntel,
+              Home: 0,
+              End: anzahl - 1,
+            }[ereignis.key];
+          if (ziel != null) {
+            ereignis.preventDefault();
+            zeigePunkt(Math.max(0, Math.min(anzahl - 1, aktiv < 0 && ziel < 0 ? 0 : ziel)));
+          }
+          if (ereignis.key === "Escape" && aktiv >= 0) {
+            // Nur die Linie ausblenden, der Dialog bleibt offen
+            ereignis.preventDefault();
+            versteckePunkt();
+          }
+        });
+        svg.addEventListener("blur", versteckePunkt);
+      }
       behaelter.append(svg);
     };
     const profil = el("div", { css: "margin:0 -16px" });
     kopf.append(profil);
     zeichneKurve(kurven[0], 190, profil, 1);
-    ablesen.textContent = "Fahre mit dem Finger über das Profil.";
+    ablesen.textContent = hinweis;
     inhalt.append(ablesen);
     for (const kurve of kurven.slice(1)) {
       const vorhandene = aktivitaet[kurve.k].filter((wert) => wert != null),
