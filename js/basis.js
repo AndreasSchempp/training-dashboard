@@ -28,12 +28,26 @@ export const T = "training.token",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
+// toLocaleString legt bei jedem Aufruf einen neuen Formatierer an. Bei vielen Jahren mit
+// Tausenden Tooltips kostete das fast eine Sekunde pro Tab, daher einmal anlegen und merken.
+const formatierer = new Map(),
+  merke = (schluessel, anlegen) =>
+    formatierer.get(schluessel) ?? formatierer.set(schluessel, anlegen()).get(schluessel);
 export const zahl = (x, n = 0) => {
-  const text = x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n });
+  const text = merke("z" + n, () =>
+    Intl.NumberFormat("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }),
+  ).format(x);
   // Kleine negative Werte ergeben gerundet „-0“; das soll „0“ heißen
   return /^-0(,0+)?$/.test(text) ? text.slice(1) : text;
 };
-export const dat = (t, o) => new Date(t).toLocaleDateString("de-DE", { timeZone: "UTC", ...o }),
+export const dat = (t, o = {}) =>
+    merke("d" + JSON.stringify(o), () =>
+      Intl.DateTimeFormat("de-DE", {
+        timeZone: "UTC",
+        // Wie toLocaleDateString: ohne Angaben Tag, Monat und Jahr
+        ...(Object.keys(o).length ? o : { year: "numeric", month: "numeric", day: "numeric" }),
+      }),
+    ).format(new Date(t)),
   kurz = (t) => dat(t, { day: "numeric", month: "numeric" }),
   lang = (t) => dat(t, { weekday: "short", day: "numeric", month: "short" }),
   tag = (t) => dat(t, { day: "numeric", month: "long" }),
