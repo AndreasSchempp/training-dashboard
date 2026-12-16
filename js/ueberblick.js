@@ -18,12 +18,13 @@ import {
   zeit,
 } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { derSportart, faecher, imZeitraum, derSportartImZeitraum } from "./daten.js";
+import { derSportart, ersterTag, faecher, imZeitraum, derSportartImZeitraum } from "./daten.js";
 import {
   abschnitt,
   balken,
   chips,
   legende,
+  linie,
   plot,
   querbalken,
   setzeFilter,
@@ -317,6 +318,7 @@ export function ueber(zeitraum) {
       .reverse()
       .map((punkt) => [punkt.lang, mit(summe(punkt.w), mass)]),
   );
+  jahresvergleich(mass);
   if (!aktivitaeten.length) return;
 
   const bestmarken = abschnitt("Bestmarken"),
@@ -446,6 +448,89 @@ export function ueber(zeitraum) {
         ]
       : []),
   ]);
+}
+
+// Jahre übereinander: aufsummiert vom 1. Januar an, unabhängig vom gewählten Zeitraum.
+// Erscheint erst, wenn die Sportart Daten aus mindestens zwei Kalenderjahren hat.
+const JAHRESFARBEN = ["var(--acc)", "var(--tinte)", "var(--tinte2)", "#5d6f86"];
+function jahresvergleich(mass) {
+  const sport = SPORT[fi.sport],
+    alle = derSportart(),
+    stand = ms(zu.daten.bis),
+    diesesJahr = new Date(stand).getUTCFullYear(),
+    jahrVon = (t) => new Date(t).getUTCFullYear(),
+    jahre = [...new Set(alle.map((aktivitaet) => jahrVon(aktivitaet.t)))].sort((a, b) => b - a);
+  if (jahre.length < 2 || !alle.length) return;
+  const massName = mass === "n" ? sport.me : MASS[mass].n,
+    tagImJahr = (t) => Math.round((t - Date.UTC(jahrVon(t), 0, 1)) / TAG),
+    heuteImJahr = tagImJahr(stand),
+    jeJahr = new Map(jahre.map((jahr) => [jahr, new Float64Array(366)]));
+  for (const aktivitaet of alle)
+    jeJahr.get(jahrVon(aktivitaet.t))[tagImJahr(aktivitaet.t)] += wert(aktivitaet, mass) || 0;
+  // Aufsummieren: danach steht an jedem Tag die Summe seit dem 1. Januar
+  for (const tage of jeJahr.values()) for (let i = 1; i < 366; i++) tage[i] += tage[i - 1];
+  const bisTag = (jahr, tagNr) => jeJahr.get(jahr)?.[Math.min(tagNr, 365)] ?? 0,
+    gezeigt = [diesesJahr, ...jahre.filter((jahr) => jahr !== diesesJahr)].slice(0, 4),
+    // Das erste Jahr der Daten beginnt meist mitten im Jahr: davor gibt es keine Werte, nicht 0
+    erster = ersterTag(),
+    abTag = (jahr) => (jahr === jahrVon(erster) ? tagImJahr(erster) : 0),
+    jetzt = bisTag(diesesJahr, heuteImJahr),
+    vorjahr =
+      jahre.includes(diesesJahr - 1) && abTag(diesesJahr - 1) === 0
+        ? bisTag(diesesJahr - 1, heuteImJahr)
+        : null,
+    sektion = abschnitt(
+      "Jahre im Vergleich",
+      `${massName} vom 1. Januar an aufsummiert, über alle Daten, unabhängig vom Zeitraum oben.`,
+    );
+  if (vorjahr != null)
+    sektion.append(
+      el(
+        "p",
+        { class: "neben", css: "margin-top:6px" },
+        `Bis ${tag(stand)}: ${mit(jetzt, mass)} in ${diesesJahr}, ${mit(vorjahr, mass)} im Vorjahr bis zum selben Tag`,
+        Math.round(jetzt - vorjahr) === 0
+          ? "."
+          : ` (${jetzt > vorjahr ? "+" : "−"}${mit(Math.abs(jetzt - vorjahr), mass)}).`,
+      ),
+    );
+  const reihen = gezeigt.map((jahr, nr) => ({
+    n: abTag(jahr)
+      ? `${jahr} (ab ${dat(erster, { day: "numeric", month: "short" })})`
+      : String(jahr),
+    f: JAHRESFARBEN[nr],
+  }));
+  sektion.append(legende(reihen, 1));
+  // Ein Punkt pro Woche reicht für die Form der Kurven und hält das Diagramm leicht
+  const punkte = [];
+  for (let woche = 0; woche < 53; woche++) {
+    const tagNr = Math.min(woche * 7 + 6, 364),
+      datum = Date.UTC(2001, 0, 1) + tagNr * TAG;
+    punkte.push({
+      kurz: dat(datum, { month: "short" }),
+      lang: `bis ${tag(datum)}`,
+      w: gezeigt.map((jahr) =>
+        (jahr === diesesJahr && tagNr > heuteImJahr) || tagNr < abTag(jahr)
+          ? null
+          : bisTag(jahr, tagNr),
+      ),
+    });
+  }
+  linie(plot(sektion), {
+    pk: punkte,
+    re: reihen,
+    f: (betrag) => mit(betrag, mass),
+    label: `${massName} pro Jahr aufsummiert`,
+  });
+  tabelle(
+    sektion,
+    ["Jahr", massName, "Bis zum selben Tag"],
+    jahre.map((jahr) => [
+      reihen.find((reihe) => reihe.n.startsWith(String(jahr)))?.n ?? String(jahr),
+      mit(bisTag(jahr, 365), mass),
+      mit(bisTag(jahr, heuteImJahr), mass),
+    ]),
+  );
 }
 
 function kalender(sektion, zeitraum, aktivitaeten, mass) {
