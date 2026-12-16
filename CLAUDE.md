@@ -28,8 +28,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Werkzeuge nur für die Entwicklung (Playwright, Tests) sind erlaubt.
 - Die Content-Security-Policy nicht lockern. Wenn sie geändert werden muss: im Commit begründen.
 - `connect-src` bleibt auf `https://api.github.com` beschränkt.
-- `script-src` erlaubt noch `'unsafe-inline'`, weil Daten evtl. per Inline-Skript als
-  `window.EINGEBETTET` eingebettet werden. Erst entfernen, wenn klar ist, dass das nicht genutzt wird.
+- `script-src` ist nur `'self'`: keine Inline-Skripte, keine `on…`-Attribute, kein `eval`.
+  (Das frühere Einbetten von Daten per `window.EINGEBETTET` wurde nie genutzt und ist entfernt.)
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
 
 ## Code-Stil

@@ -21,7 +21,7 @@ export function zeichne() {
   $("titel").textContent = TABS[fi.tab] === "Überblick" ? "Training" : TABS[fi.tab];
   $("demobanner").hidden = !zu.demo;
   $("neu").hidden = false;
-  $("neu").disabled = zu.demo || !!window.EINGEBETTET;
+  $("neu").disabled = zu.demo;
   $("neu").replaceChildren(
     `Stand ${tag(ms(zu.daten.bis))}`,
     ...($("neu").disabled ? [] : [icon("neu")]),
@@ -83,7 +83,6 @@ function zeigeApp() {
   $("setup").hidden = true;
   $("app").hidden = false;
   zeigeNeuigkeiten();
-  if (window.EINGEBETTET) $("trennen").parentElement.hidden = true;
   zeichne();
 }
 function zeigeSetup() {
@@ -177,10 +176,7 @@ addEventListener("resize", () => {
   }
 });
 $("fuss").append(versionsListe());
-if (window.EINGEBETTET) {
-  zu.daten = window.EINGEBETTET;
-  zeigeApp();
-} else {
+{
   const t = speicher.get(T);
   try {
     zu.daten = JSON.parse(speicher.get(C));
