@@ -1,7 +1,8 @@
-import { TAG, WT, dat, el, mittel, ms, wtag, zahl, zeit } from "./basis.js";
+import { TAG, WT, dat, el, mittel, ms, tag, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { achse, faecher, imZeitraum } from "./daten.js";
+import { STUFEN, bewerte, nachschlagen, tagMitWert } from "./tagesform.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Erholung ---------- */
@@ -19,6 +20,7 @@ export function erhol(zeitraum) {
       const werte = liste.map((tag) => tag[feld]).filter(Boolean);
       return werte.length > 2 ? mittel(werte) : null;
     };
+  tagesformKarte();
   let sektion = abschnitt("Im Schnitt");
   sektion.append(
     el(
@@ -309,6 +311,90 @@ function blutZeile(eintrag, id, beschriftung) {
     skala || el("span", { class: "skala leer" }),
     el("small", {}, beschriftung),
     erklaerung,
+  );
+}
+
+function tagesformKarte() {
+  const stand = ms(zu.daten.bis);
+  // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen
+  const tagMitDaten = [stand, stand - TAG].find((t) => {
+      nachschlagen();
+      const eintrag = tagMitWert.get(t);
+      return eintrag && (eintrag.puls || eintrag.schlaf);
+    }),
+    ergebnis = tagMitDaten != null ? bewerte(tagMitDaten) : null;
+  if (!ergebnis) return;
+  const stufe = STUFEN[ergebnis.s],
+    sektion = abschnitt(
+      "Tagesform",
+      tagMitDaten === stand
+        ? `Heute, ${tag(stand)}`
+        : `Stand ${tag(tagMitDaten)}, für heute fehlen noch Werte`,
+    );
+  sektion.append(
+    el(
+      "div",
+      { class: "ampel", css: `border-color:${stufe.f}` },
+      el(
+        "div",
+        { class: "ampelkopf" },
+        el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
+        el("b", {}, stufe.n),
+      ),
+      el("p", {}, stufe.rat),
+      el(
+        "ul",
+        {},
+        ergebnis.signale.map((signal) =>
+          el(
+            "li",
+            {},
+            el("i", { css: `background:${STUFEN[signal.s].f}`, "aria-hidden": "true" }),
+            el("span", {}, el("b", {}, signal.n), signal.text),
+          ),
+        ),
+      ),
+    ),
+  );
+  // Die letzten 14 Tage als Punktreihe, damit Ausreißer von Trends zu unterscheiden sind
+  const verlauf = [];
+  for (let t = tagMitDaten - 13 * TAG; t <= tagMitDaten; t += TAG) verlauf.push([t, bewerte(t)]);
+  if (verlauf.filter(([, bewertung]) => bewertung).length >= 5)
+    sektion.append(
+      el("p", { class: "neben", css: "margin-top:14px" }, "Die letzten 14 Tage"),
+      el(
+        "div",
+        {
+          class: "ampelreihe",
+          role: "img",
+          "aria-label":
+            "Tagesform der letzten 14 Tage: " +
+            verlauf
+              .map(
+                ([t, bewertung]) =>
+                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}`,
+              )
+              .join(", "),
+        },
+        verlauf.map(([t, bewertung]) =>
+          el(
+            "span",
+            {},
+            el("i", {
+              css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
+              class: bewertung ? null : "leer",
+            }),
+            WT[wtag(t)],
+          ),
+        ),
+      ),
+    );
+  sektion.append(
+    el(
+      "p",
+      { class: "neben", css: "margin-top:12px" },
+      "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
+    ),
   );
 }
 

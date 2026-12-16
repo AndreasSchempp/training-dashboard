@@ -19,6 +19,9 @@
   --lila: #9887ef;
   --rosa: #e8608f;
   --tuerkis: #00a996;
+  --gut: #2fbf71;
+  --mittel: #f2c14e;
+  --schlecht: #ef5b5b;
   --acc: var(--rad);
   --himmel: linear-gradient(180deg, #0e1621, #173a66 62%, #2f6fb5);
 }
@@ -287,6 +290,73 @@ section {
 section > .neben {
   margin-top: 4px;
   max-width: 60ch;
+}
+/* Tagesform */
+.ampel {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--flaeche);
+  border-left: 5px solid;
+}
+.ampelkopf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+.ampelkopf i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.ampel > p {
+  margin-top: 6px;
+}
+.ampel ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--tinte2);
+}
+.ampel li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.ampel li i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.ampel li b {
+  color: var(--tinte);
+  font-weight: 600;
+  margin-right: 6px;
+}
+.ampelreihe {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 2px;
+  margin-top: 6px;
+  max-width: 460px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--tinte2);
+}
+.ampelreihe i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+}
+.ampelreihe i.leer {
+  box-shadow: inset 0 0 0 1.5px var(--achse);
 }
 .hinweis {
   margin-top: 14px;
