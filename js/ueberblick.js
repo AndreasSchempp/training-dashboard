@@ -65,8 +65,9 @@ function panorama(aktivitaeten) {
   const breite = Math.max(300, box.clientWidth),
     hoehe = breite > 700 ? 260 : 210,
     gesamtKm = summe(mitProfil.map((aktivitaet) => aktivitaet.km)),
-    hoechster = Math.max(...mitProfil.flatMap((aktivitaet) => aktivitaet.ho)),
-    tiefster = Math.min(...mitProfil.flatMap((aktivitaet) => aktivitaet.ho)),
+    // Nicht Math.max(...alle Punkte): Bei vielen Jahren sind das Hunderttausende Argumente
+    hoechster = mitProfil.reduce((m, aktivitaet) => Math.max(m, ...aktivitaet.ho), -Infinity),
+    tiefster = mitProfil.reduce((m, aktivitaet) => Math.min(m, ...aktivitaet.ho), Infinity),
     boden = tiefster - (hoechster - tiefster) * 0.14,
     yVon = (meter) => 44 + (hoehe - 66) * (1 - (meter - boden) / (hoechster - boden)),
     svg = el("svg", {
