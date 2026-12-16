@@ -1,4 +1,4 @@
-import { API, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms } from "./basis.js";
+import { API, C, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms, speicher } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 
 /*
@@ -193,6 +193,28 @@ export function fitness(aktivitaeten) {
     tage.push({ t, f: fit, e: muede });
   }
   return tage;
+}
+// Den geladenen Stand für den nächsten Start merken. localStorage fasst je nach Browser nur
+// etwa 5 MB, die Kurven der Touren machen den Großteil aus. Passt nicht alles hinein,
+// behalten nur die neuesten Aktivitäten ihre Kurven; nach dem Start wird ohnehin alles
+// frisch geladen. Passt gar nichts, lieber keinen Zwischenstand als einen veralteten.
+const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku"];
+export function merkeDaten(daten) {
+  if (speicher.set(C, JSON.stringify(daten))) return "ganz";
+  speicher.del(C);
+  for (const mitKurven of [400, 100, 0]) {
+    const ab = daten.akt.length - mitKurven,
+      knapp = {
+        ...daten,
+        akt: daten.akt.map((aktivitaet, index) =>
+          index < ab
+            ? { ...aktivitaet, ...Object.fromEntries(KURVEN.map((feld) => [feld, null])) }
+            : aktivitaet,
+        ),
+      };
+    if (speicher.set(C, JSON.stringify(knapp))) return "gekürzt";
+  }
+  return "nichts";
 }
 export async function holeDatei(datei, token) {
   const antwort = await fetch(API + datei, {
