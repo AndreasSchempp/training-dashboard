@@ -1,4 +1,4 @@
-import { API, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms } from "./basis.js";
+import { API, C, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms, speicher } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 
 /*
@@ -36,7 +36,7 @@ import { fi, zu } from "./zustand.js";
  *
  * Zeitraum (gewaehlterZeitraum): { a: von, b: bis (ms), n: Anzahl Tage,
  *   mi: erster Tag der Daten, vor: gleich langer Zeitraum davor oder null }
- * Fächer (faecher): { g: "tag"|"woche"|"monat", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
+ * Fächer (faecher): { g: "tag"|"woche"|"monat"|"jahr", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
  */
 
 function art(roh) {
@@ -111,9 +111,14 @@ export function schlank(rohdaten, details) {
       .sort((a, b) => a.t - b.t),
   };
 }
+// Erster Tag mit Daten, egal ob Aktivität oder Tageswert
+export function ersterTag() {
+  const ende = ms(zu.daten.bis);
+  return Math.min(zu.daten.tage[0]?.t ?? ende, zu.daten.akt[0]?.t ?? ende);
+}
 export function gewaehlterZeitraum() {
   const ende = ms(zu.daten.bis),
-    erster = Math.min(zu.daten.tage[0]?.t ?? ende, zu.daten.akt[0]?.t ?? ende);
+    erster = ersterTag();
   let bis = ende,
     von;
   if (fi.zeit === "frei") {
@@ -121,6 +126,7 @@ export function gewaehlterZeitraum() {
     bis = fi.bis ? Math.min(ende, ms(fi.bis)) : ende;
     if (von > bis) [von, bis] = [bis, von];
   } else if (fi.zeit === "jahr") von = Date.UTC(new Date(ende).getUTCFullYear(), 0, 1);
+  else if (fi.zeit === "alles") von = erster;
   else von = ende - ({ "4w": 28, "3m": 91, "6m": 182, "12m": 365 }[fi.zeit] - 1) * TAG;
   von = Math.max(von, erster);
   const anzahl = Math.round((bis - von) / TAG) + 1;
@@ -137,8 +143,26 @@ export const imZeitraum = (liste, zeitraum) =>
   derSportart = () =>
     zu.daten.akt.filter((aktivitaet) => SPORT[fi.sport].a.includes(aktivitaet.art)),
   derSportartImZeitraum = (zeitraum) => imZeitraum(derSportart(), zeitraum);
+// Datumsangaben an Diagrammachsen und in Tooltips. Ab gut einem Jahr mit Jahreszahl,
+// sonst wäre „Okt“ mehrdeutig.
+export function achse(zeitraum) {
+  if (zeitraum.n > 400)
+    return {
+      kurz: (t) => dat(t, { month: "2-digit", year: "2-digit" }),
+      lang: (t) => dat(t, { day: "numeric", month: "short", year: "numeric" }),
+    };
+  return { kurz: zeitraum.n > 200 ? monat : kurz, lang };
+}
 export function faecher(zeitraum, gruppe) {
-  if (gruppe === "auto") gruppe = zeitraum.n <= 35 ? "tag" : zeitraum.n <= 200 ? "woche" : "monat";
+  if (gruppe === "auto")
+    gruppe =
+      zeitraum.n <= 35
+        ? "tag"
+        : zeitraum.n <= 200
+          ? "woche"
+          : zeitraum.n <= 1100
+            ? "monat"
+            : "jahr";
   const liste = [];
   for (let von = zeitraum.a; von <= zeitraum.b; ) {
     const datum = new Date(von),
@@ -147,25 +171,34 @@ export function faecher(zeitraum, gruppe) {
           ? von + TAG
           : gruppe === "woche"
             ? mo(von) + 7 * TAG
-            : Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth() + 1, 1),
+            : gruppe === "monat"
+              ? Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth() + 1, 1)
+              : Date.UTC(datum.getUTCFullYear() + 1, 0, 1),
       bis = Math.min(naechster - TAG, zeitraum.b);
     liste.push({
       a: von,
       b: bis,
-      kurz: gruppe === "monat" ? monat(von) : kurz(von),
+      kurz:
+        gruppe === "monat"
+          ? monat(von)
+          : gruppe === "jahr"
+            ? String(datum.getUTCFullYear())
+            : kurz(von),
       lang:
         gruppe === "tag"
           ? lang(von)
           : gruppe === "woche"
             ? `${kurz(von)} bis ${kurz(bis)}`
-            : dat(von, { month: "long", year: "numeric" }),
+            : gruppe === "monat"
+              ? dat(von, { month: "long", year: "numeric" })
+              : String(datum.getUTCFullYear()),
     });
     von = naechster;
   }
   return {
     g: gruppe,
     r: liste,
-    je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat" }[gruppe],
+    je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat", jahr: "pro Jahr" }[gruppe],
   };
 }
 // Fitness/Ermüdung: exponentiell geglättete Last über 42 und 7 Tage
@@ -177,12 +210,39 @@ export function fitness(aktivitaeten) {
     muede = 0;
   const abfall42 = Math.exp(-1 / 42),
     abfall7 = Math.exp(-1 / 7);
-  return zu.daten.tage.map(({ t }) => {
+  // Jeden Tag durchgehen, auch ohne Erholungswerte: Sonst fehlt in Lücken das Abklingen
+  // und Jahre mit Aktivitäten, aber ohne Tageswerte, bekämen keine Fitness.
+  const ende = ms(zu.daten.bis),
+    tage = [];
+  for (let t = ersterTag(); t <= ende; t += TAG) {
     const last = lastJeTag.get(t) || 0;
     fit = fit * abfall42 + last * (1 - abfall42);
     muede = muede * abfall7 + last * (1 - abfall7);
-    return { t, f: fit, e: muede };
-  });
+    tage.push({ t, f: fit, e: muede });
+  }
+  return tage;
+}
+// Den geladenen Stand für den nächsten Start merken. localStorage fasst je nach Browser nur
+// etwa 5 MB, die Kurven der Touren machen den Großteil aus. Passt nicht alles hinein,
+// behalten nur die neuesten Aktivitäten ihre Kurven; nach dem Start wird ohnehin alles
+// frisch geladen. Passt gar nichts, lieber keinen Zwischenstand als einen veralteten.
+const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku"];
+export function merkeDaten(daten) {
+  if (speicher.set(C, JSON.stringify(daten))) return "ganz";
+  speicher.del(C);
+  for (const mitKurven of [400, 100, 0]) {
+    const ab = daten.akt.length - mitKurven,
+      knapp = {
+        ...daten,
+        akt: daten.akt.map((aktivitaet, index) =>
+          index < ab
+            ? { ...aktivitaet, ...Object.fromEntries(KURVEN.map((feld) => [feld, null])) }
+            : aktivitaet,
+        ),
+      };
+    if (speicher.set(C, JSON.stringify(knapp))) return "gekürzt";
+  }
+  return "nichts";
 }
 export async function holeDatei(datei, token) {
   const antwort = await fetch(API + datei, {
@@ -200,6 +260,126 @@ export async function holeDatei(datei, token) {
   fehler.status = antwort.status;
   throw fehler;
 }
+// Eine erfundene Aktivität. Die Reihenfolge der Zufallszahlen bestimmt die Beispielwerte:
+// nichts davor einfügen, sonst ändern sich alle bisherigen Ansichten.
+function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
+  const wurf = zufall(),
+    sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",
+    zuFuss = sportart === "wandern" || sportart === "sonst",
+    km =
+      sportart === "rad"
+        ? 35 + zufall() * 80
+        : sportart === "indoor"
+          ? 20 + zufall() * 25
+          : sportart === "wandern"
+            ? 8 + zufall() * 9
+            : 4 + zufall() * 4,
+    stunden = km / (zuFuss ? 4 : 27),
+    phase = zufall() * 6,
+    wellen = 2 + zufall() * 4,
+    grundhoehe = sportart === "wandern" ? 900 : 450,
+    hub = sportart === "wandern" ? 900 : sportart === "sonst" ? 40 : 150 + zufall() * 500,
+    hoehen = Array.from({ length: 150 }, (_, punkt) =>
+      Math.round(
+        grundhoehe +
+          hub *
+            Math.sin((punkt / 149) * Math.PI) *
+            (0.75 + 0.25 * Math.sin((punkt / 149) * wellen * 6 + phase)),
+      ),
+    ),
+    puls = Math.round((zuFuss ? 115 : 138) + zufall() * 20),
+    leistung = zuFuss ? null : Math.round(150 + zufall() * 45);
+  // Zusätzliche Werte aus einem eigenen Zufallsgenerator, damit die übrigen
+  // Beispielwerte (und damit die bisherigen Ansichten) unverändert bleiben.
+  let saat2 = 99991 + tageZurueck * 131;
+  const zufall2 = () => (saat2 = (saat2 * 48271) % 2147483647) / 2147483647,
+    winkel = ((new Date(tag).getUTCMonth() + 0.5) / 12) * 2 * Math.PI,
+    temperatur =
+      sportart === "indoor"
+        ? 20 + zufall2() * 3
+        : 12 - 10 * Math.cos(winkel) + (zufall2() - 0.5) * 6,
+    mitTritt = !zuFuss,
+    trittfrequenz = mitTritt ? 80 + zufall2() * 12 : null,
+    schnitt = mitTritt ? leistung - 15 : null;
+  let hoehenmeter = 0;
+  hoehen.forEach((hoehe, punkt) => {
+    if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
+  });
+  return {
+    id: "d" + tageZurueck,
+    t: tag,
+    std: 8 + Math.floor(zufall() * 10),
+    uhr: "10:00",
+    ort: ORTE[Math.floor(zufall() * 4)],
+    art: sportart,
+    q: sportart === "indoor" ? "ZWIFT" : "GARMIN",
+    km,
+    h: stunden,
+    ges: stunden * 1.15,
+    hm: hoehenmeter,
+    hf: puls,
+    hfmax: puls + 28,
+    last: Math.round(stunden * (zuFuss ? 18 : 45)),
+    w: leistung && leistung - 15,
+    np: leistung,
+    ftp: null,
+    kal: Math.round(stunden * 500),
+    temp: Math.round(temperatur * 10) / 10,
+    tmin: Math.round(temperatur - 2 - zufall2() * 3),
+    tmax: Math.round(temperatur + 2 + zufall2() * 5),
+    tf: trittfrequenz && Math.round(trittfrequenz * 10) / 10,
+    intens: mitTritt ? Math.round((leistung / 205) * 1000) / 10 : null,
+    kj: mitTritt ? Math.round(schnitt * stunden * 3.6) : null,
+    ent: mitTritt && stunden >= 1 ? Math.round((-2 + zufall2() * 14) * 10) / 10 : null,
+    vi: mitTritt ? Math.round((leistung / schnitt) * 100) / 100 : null,
+    kg: 72,
+    ho: hoehen,
+    pu: hoehen.map((_, punkt) => Math.round(puls + 12 * Math.sin(punkt / 9))),
+    wa: leistung && hoehen.map((_, punkt) => Math.round(leistung - 15 + 40 * Math.sin(punkt / 5))),
+    pw: mitTritt
+      ? (() => {
+          const ab = Math.max(5, Math.round((schnitt - 100) / 5) * 5),
+            gewichte = Array.from({ length: 51 }, (_, klasse) =>
+              Math.exp(-(((ab + klasse * 5 - schnitt) / 45) ** 2)),
+            ),
+            summeGewichte = gewichte.reduce((x, y) => x + y, 0);
+          return {
+            ab,
+            b: 5,
+            s: gewichte.map((g) => Math.round((g / summeGewichte) * stunden * 3600 * 0.9)),
+          };
+        })()
+      : null,
+    kd: mitTritt
+      ? hoehen.map((_, punkt) => Math.round(trittfrequenz + 6 * Math.sin(punkt / 7)))
+      : null,
+    ph: { ab: puls - 14, s: Array.from({ length: 29 }, () => Math.round(stunden * 124)) },
+    ku: leistung && {
+      5: Math.round(leistung * 3.4),
+      15: Math.round(leistung * 2.9),
+      30: Math.round(leistung * 2.3),
+      60: Math.round(leistung * 1.8),
+      120: Math.round(leistung * 1.5),
+      300: Math.round(leistung * 1.3),
+      600: Math.round(leistung * 1.18),
+      1200: Math.round(leistung * 1.1),
+      1800: Math.round(leistung * 1.04),
+      3600: leistung,
+    },
+    an:
+      hoehenmeter > 250
+        ? [
+            {
+              s: km * 0.1,
+              km: km * 0.2,
+              hm: Math.round(hoehenmeter * 0.6),
+              p: (hoehenmeter * 0.6) / (km * 2),
+              min: stunden * 18,
+            },
+          ]
+        : [],
+  };
+}
 export function beispieldaten() {
   let saat = 7;
   const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647,
@@ -208,127 +388,17 @@ export function beispieldaten() {
     akt = [],
     tage = [],
     ORTE = ["Musterstadt", "Beispielhausen", "Testtal", "Probeberg"];
+  // Drei ältere Jahre nur mit Aktivitäten, ohne Tageswerte (wie bei echten Daten oft der Fall).
+  // Eigener Zufallsgenerator, damit das letzte Jahr unverändert bleibt.
+  let saatAlt = 31337;
+  const zufallAlt = () => (saatAlt = (saatAlt * 16807) % 2147483647) / 2147483647;
+  for (let tageZurueck = 4 * 365 - 1; tageZurueck >= 365; tageZurueck--)
+    if (zufallAlt() < 0.33)
+      akt.push(beispielAktivitaet(ende - tageZurueck * TAG, tageZurueck, zufallAlt, ORTE));
   for (let tageZurueck = 364; tageZurueck >= 0; tageZurueck--) {
     const tag = ende - tageZurueck * TAG;
     if (zufall() < 0.4) {
-      const wurf = zufall(),
-        sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",
-        zuFuss = sportart === "wandern" || sportart === "sonst",
-        km =
-          sportart === "rad"
-            ? 35 + zufall() * 80
-            : sportart === "indoor"
-              ? 20 + zufall() * 25
-              : sportart === "wandern"
-                ? 8 + zufall() * 9
-                : 4 + zufall() * 4,
-        stunden = km / (zuFuss ? 4 : 27),
-        phase = zufall() * 6,
-        wellen = 2 + zufall() * 4,
-        grundhoehe = sportart === "wandern" ? 900 : 450,
-        hub = sportart === "wandern" ? 900 : sportart === "sonst" ? 40 : 150 + zufall() * 500,
-        hoehen = Array.from({ length: 150 }, (_, punkt) =>
-          Math.round(
-            grundhoehe +
-              hub *
-                Math.sin((punkt / 149) * Math.PI) *
-                (0.75 + 0.25 * Math.sin((punkt / 149) * wellen * 6 + phase)),
-          ),
-        ),
-        puls = Math.round((zuFuss ? 115 : 138) + zufall() * 20),
-        leistung = zuFuss ? null : Math.round(150 + zufall() * 45);
-      // Zusätzliche Werte aus einem eigenen Zufallsgenerator, damit die übrigen
-      // Beispielwerte (und damit die bisherigen Ansichten) unverändert bleiben.
-      let saat2 = 99991 + tageZurueck * 131;
-      const zufall2 = () => (saat2 = (saat2 * 48271) % 2147483647) / 2147483647,
-        winkel = ((new Date(tag).getUTCMonth() + 0.5) / 12) * 2 * Math.PI,
-        temperatur =
-          sportart === "indoor"
-            ? 20 + zufall2() * 3
-            : 12 - 10 * Math.cos(winkel) + (zufall2() - 0.5) * 6,
-        mitTritt = !zuFuss,
-        trittfrequenz = mitTritt ? 80 + zufall2() * 12 : null,
-        schnitt = mitTritt ? leistung - 15 : null;
-      let hoehenmeter = 0;
-      hoehen.forEach((hoehe, punkt) => {
-        if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
-      });
-      akt.push({
-        id: "d" + tageZurueck,
-        t: tag,
-        std: 8 + Math.floor(zufall() * 10),
-        uhr: "10:00",
-        ort: ORTE[Math.floor(zufall() * 4)],
-        art: sportart,
-        q: sportart === "indoor" ? "ZWIFT" : "GARMIN",
-        km,
-        h: stunden,
-        ges: stunden * 1.15,
-        hm: hoehenmeter,
-        hf: puls,
-        hfmax: puls + 28,
-        last: Math.round(stunden * (zuFuss ? 18 : 45)),
-        w: leistung && leistung - 15,
-        np: leistung,
-        ftp: null,
-        kal: Math.round(stunden * 500),
-        temp: Math.round(temperatur * 10) / 10,
-        tmin: Math.round(temperatur - 2 - zufall2() * 3),
-        tmax: Math.round(temperatur + 2 + zufall2() * 5),
-        tf: trittfrequenz && Math.round(trittfrequenz * 10) / 10,
-        intens: mitTritt ? Math.round((leistung / 205) * 1000) / 10 : null,
-        kj: mitTritt ? Math.round(schnitt * stunden * 3.6) : null,
-        ent: mitTritt && stunden >= 1 ? Math.round((-2 + zufall2() * 14) * 10) / 10 : null,
-        vi: mitTritt ? Math.round((leistung / schnitt) * 100) / 100 : null,
-        kg: 72,
-        ho: hoehen,
-        pu: hoehen.map((_, punkt) => Math.round(puls + 12 * Math.sin(punkt / 9))),
-        wa:
-          leistung &&
-          hoehen.map((_, punkt) => Math.round(leistung - 15 + 40 * Math.sin(punkt / 5))),
-        pw: mitTritt
-          ? (() => {
-              const ab = Math.max(5, Math.round((schnitt - 100) / 5) * 5),
-                gewichte = Array.from({ length: 51 }, (_, klasse) =>
-                  Math.exp(-(((ab + klasse * 5 - schnitt) / 45) ** 2)),
-                ),
-                summeGewichte = gewichte.reduce((x, y) => x + y, 0);
-              return {
-                ab,
-                b: 5,
-                s: gewichte.map((g) => Math.round((g / summeGewichte) * stunden * 3600 * 0.9)),
-              };
-            })()
-          : null,
-        kd: mitTritt
-          ? hoehen.map((_, punkt) => Math.round(trittfrequenz + 6 * Math.sin(punkt / 7)))
-          : null,
-        ph: { ab: puls - 14, s: Array.from({ length: 29 }, () => Math.round(stunden * 124)) },
-        ku: leistung && {
-          5: Math.round(leistung * 3.4),
-          15: Math.round(leistung * 2.9),
-          30: Math.round(leistung * 2.3),
-          60: Math.round(leistung * 1.8),
-          120: Math.round(leistung * 1.5),
-          300: Math.round(leistung * 1.3),
-          600: Math.round(leistung * 1.18),
-          1200: Math.round(leistung * 1.1),
-          1800: Math.round(leistung * 1.04),
-          3600: leistung,
-        },
-        an:
-          hoehenmeter > 250
-            ? [
-                {
-                  s: km * 0.1,
-                  km: km * 0.2,
-                  hm: Math.round(hoehenmeter * 0.6),
-                  p: (hoehenmeter * 0.6) / (km * 2),
-                  min: stunden * 18,
-                },
-              ]
-            : [],
-      });
+      akt.push(beispielAktivitaet(tag, tageZurueck, zufall, ORTE));
     }
     tage.push({
       t: tag,

@@ -49,6 +49,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Wenn sich das interne Format ändert, den Cache-Schlüssel (`training.datenN`) hochzählen.
 - Fachregeln (Sportart-Zuordnung, Fitness 42/7 Tage, Zonen) nur mit Begründung ändern
   und in dieser Datei dokumentieren.
+- Fitness läuft über jeden Kalendertag vom ersten Datenpunkt (`ersterTag()`) bis zum Stand,
+  nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
+- Zwischenspeicher nur über `merkeDaten()`: localStorage fasst etwa 5 MB, bei Bedarf
+  behalten nur die neuesten Aktivitäten ihre Kurven.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
@@ -57,12 +61,16 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Plan und Tour-Detail (587 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Plan und Tour-Detail (734 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Tooltips mit
   Maus und Tastatur, Panorama, Anstiege, Touren, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
+- `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
+  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal unter 0,1 s) und prüft, dass
+  der Zwischenspeicher in localStorage passt (sonst gekürzt, siehe `merkeDaten`).
+  Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der
   Fingerabdruck und das Protokoll gleich bleiben.
 - Beide Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module

@@ -193,7 +193,7 @@ input {
 }
 #zeit {
   display: grid;
-  grid-template-columns: repeat(6, auto);
+  grid-template-columns: repeat(7, auto);
   gap: 5px;
   margin: 0;
   padding: 0;
@@ -729,6 +729,19 @@ dialog::backdrop {
   font-size: 14px;
   color: var(--tinte2);
   margin-top: 8px;
+}
+/* Sieben Zeiträume passen auf dem Handy nicht in eine Zeile mit 44 px breiten Knöpfen */
+@media (max-width: 480px) {
+  #zeit {
+    grid-template-columns: repeat(12, 1fr);
+    row-gap: 6px;
+  }
+  #zeit button {
+    grid-column: span 3;
+  }
+  #zeit button:nth-child(n + 5) {
+    grid-column: span 4;
+  }
 }
 @media (min-width: 760px) {
   #zeit {

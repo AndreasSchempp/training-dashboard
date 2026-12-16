@@ -1,6 +1,6 @@
 import { $, C, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { beispieldaten, holeDatei, gewaehlterZeitraum, schlank } from "./daten.js";
+import { beispieldaten, holeDatei, gewaehlterZeitraum, merkeDaten, schlank } from "./daten.js";
 import { chips, setzeFilter, inhaltAlsZiel } from "./diagramme.js";
 import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
@@ -106,7 +106,7 @@ async function lade(token) {
     ]);
     zu.daten = schlank(d, de);
     zu.demo = false;
-    speicher.set(C, JSON.stringify(zu.daten));
+    merkeDaten(zu.daten);
     melde(
       speicher.set(T, token)
         ? ""

@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.5.0";
+export const VERSION = "1.6.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.6.0",
+    datum: "2026-12-16",
+    punkte: [
+      "Neuer Zeitraum Alles: alle Jahre auf einen Blick, Balken auf Wunsch pro Jahr.",
+      "Im Überblick: Jahre im Vergleich, aufsummiert vom 1. Januar an.",
+      "Schneller bei vielen Daten, und der Speicher auf dem Handy läuft nicht mehr über.",
+    ],
+  },
   {
     version: "1.5.0",
     datum: "2026-12-16",
