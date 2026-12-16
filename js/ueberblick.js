@@ -271,12 +271,16 @@ export function ueber(zeitraum) {
                 {},
                 Math.round(differenz) === 0
                   ? "wie zuvor"
-                  : `${differenz > 0 ? "+" : "−"}${zahl(Math.abs(differenz))} zu davor`,
+                  : `${differenz > 0 ? "+" : "−"}${zahl(Math.abs(differenz))}`,
               ),
         );
       }),
     ),
   );
+  if (davor)
+    sektion.append(
+      el("p", { class: "neben", css: "margin-top:8px" }, "Veränderung zum Zeitraum davor"),
+    );
   const reihen = sport.a.map((sportart) => ({ n: ART[sportart].n, f: ART[sportart].f })),
     punkte = einteilung.r.map((fach) => {
       const imFach = imZeitraum(aktivitaeten, fach);

@@ -1148,3 +1148,9 @@ tr.diese td {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* Sehr schmale Handys: „Höhenmeter“ passt sonst nicht in die Kachel */
+@media (max-width: 340px) {
+  .werte span {
+    font-size: 11px;
+  }
+}
