@@ -28,8 +28,11 @@ export const T = "training.token",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
-export const zahl = (x, n = 0) =>
-  x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n });
+export const zahl = (x, n = 0) => {
+  const text = x.toLocaleString("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n });
+  // Kleine negative Werte ergeben gerundet „-0“; das soll „0“ heißen
+  return /^-0(,0+)?$/.test(text) ? text.slice(1) : text;
+};
 export const dat = (t, o) => new Date(t).toLocaleDateString("de-DE", { timeZone: "UTC", ...o }),
   kurz = (t) => dat(t, { day: "numeric", month: "numeric" }),
   lang = (t) => dat(t, { weekday: "short", day: "numeric", month: "short" }),
