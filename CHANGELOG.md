@@ -11,6 +11,8 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 - Enter im Panorama-Höhenprofil und in Diagrammen mit Klickziel öffnete die Tour und schloss
   sie im selben Moment wieder: Derselbe Tastendruck löste im Dialog „Schließen“ aus. Jetzt wird
   die Standardaktion von Enter unterdrückt. Gefunden mit den neuen Klickweg-Tests.
+- Kleine negative Werte erschienen als „-0“ (z. B. Form im Tooltip), jetzt „0“.
+- Plan: Der Dateiname für 30/30 lautet jetzt „30-30“ statt „3030“.
 
 ## [1.4.0] – 2026-12-16
 
