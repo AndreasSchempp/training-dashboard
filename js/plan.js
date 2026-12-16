@@ -78,7 +78,10 @@ function herunterladen(eintrag) {
     url = URL.createObjectURL(new Blob([zwo(vorlage)], { type: "application/xml" })),
     link = el("a", {
       href: url,
-      download: `${eintrag.tag} ${vorlage.name.replace(/×/g, "x").replace(/[^\wäöüÄÖÜß -]/g, "")}.zwo`,
+      download: `${eintrag.tag} ${vorlage.name
+        .replace(/×/g, "x")
+        .replace(/\//g, "-")
+        .replace(/[^\wäöüÄÖÜß -]/g, "")}.zwo`,
     });
   document.body.append(link);
   link.click();
