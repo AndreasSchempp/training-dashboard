@@ -92,7 +92,7 @@ export function neuer(a, b) {
 export function zeigeNeuigkeiten() {
   const kasten = $("neuheit"),
     gesehen = speicher.get(GESEHEN);
-  if (gesehen === VERSION || window.EINGEBETTET) return;
+  if (gesehen === VERSION) return;
   if (!gesehen && !speicher.get(T)) {
     speicher.set(GESEHEN, VERSION);
     return;
