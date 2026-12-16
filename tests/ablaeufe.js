@@ -241,6 +241,15 @@ async function tourDetail(seite) {
   const box = await profil.boundingBox();
   await seite.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   notiere(`Profil Maus Mitte: ${await dialog.locator(".ablesen").textContent()}`);
+  await profil.focus();
+  for (const taste of ["Home", "ArrowRight", "PageDown", "End", "ArrowRight"]) {
+    await seite.keyboard.press(taste);
+    notiere(`Profil Taste ${taste}: ${await dialog.locator(".ablesen").textContent()}`);
+  }
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Profil Escape: ${await dialog.locator(".ablesen").textContent()}, Tour offen ${await dialog.evaluate((d) => d.open)}`,
+  );
   const aehnlich = dialog.locator("button.link");
   notiere(`Ähnliche Fahrten: ${await aehnlich.count()}`);
   if (await aehnlich.count()) {

@@ -5,6 +5,14 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.7.2] – 2026-12-16
+
+### Behoben
+- Das Höhenprofil im Tour-Detail war nur mit Maus oder Finger ablesbar. Jetzt ist es mit der
+  Tastatur erreichbar: Pfeile einen Punkt, Bild auf/ab ein Zehntel, Pos1/Ende Start und Ziel,
+  Escape blendet die Linie aus (erst ein zweites Escape schließt die Tour). Die Werte stehen
+  wie bisher in der Ablese-Zeile, die Screenreader ansagen.
+
 ## [1.7.1] – 2026-12-16
 
 ### Behoben
