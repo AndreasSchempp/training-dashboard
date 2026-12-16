@@ -111,9 +111,14 @@ export function schlank(rohdaten, details) {
       .sort((a, b) => a.t - b.t),
   };
 }
+// Erster Tag mit Daten, egal ob Aktivität oder Tageswert
+export function ersterTag() {
+  const ende = ms(zu.daten.bis);
+  return Math.min(zu.daten.tage[0]?.t ?? ende, zu.daten.akt[0]?.t ?? ende);
+}
 export function gewaehlterZeitraum() {
   const ende = ms(zu.daten.bis),
-    erster = Math.min(zu.daten.tage[0]?.t ?? ende, zu.daten.akt[0]?.t ?? ende);
+    erster = ersterTag();
   let bis = ende,
     von;
   if (fi.zeit === "frei") {
@@ -177,12 +182,17 @@ export function fitness(aktivitaeten) {
     muede = 0;
   const abfall42 = Math.exp(-1 / 42),
     abfall7 = Math.exp(-1 / 7);
-  return zu.daten.tage.map(({ t }) => {
+  // Jeden Tag durchgehen, auch ohne Erholungswerte: Sonst fehlt in Lücken das Abklingen
+  // und Jahre mit Aktivitäten, aber ohne Tageswerte, bekämen keine Fitness.
+  const ende = ms(zu.daten.bis),
+    tage = [];
+  for (let t = ersterTag(); t <= ende; t += TAG) {
     const last = lastJeTag.get(t) || 0;
     fit = fit * abfall42 + last * (1 - abfall42);
     muede = muede * abfall7 + last * (1 - abfall7);
-    return { t, f: fit, e: muede };
-  });
+    tage.push({ t, f: fit, e: muede });
+  }
+  return tage;
 }
 export async function holeDatei(datei, token) {
   const antwort = await fetch(API + datei, {
