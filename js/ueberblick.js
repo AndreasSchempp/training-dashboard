@@ -410,11 +410,20 @@ export function ueber(zeitraum) {
   );
   bestmarken.append(el("div", { class: "rek" }, kacheln));
 
+  // Über Jahre würde der Kalender endlos lang: dann nur die letzten 12 Monate des Zeitraums
+  const kalenderEnde = new Date(zeitraum.b),
+    kalenderZeitraum =
+      zeitraum.n > 400
+        ? {
+            ...zeitraum,
+            a: Date.UTC(kalenderEnde.getUTCFullYear(), kalenderEnde.getUTCMonth() - 11, 1),
+          }
+        : zeitraum;
   const kalenderSektion = abschnitt(
     "Kalender",
-    `Je größer der Punkt, desto mehr ${mass === "n" ? sport.me : MASS[mass].n}. Tippe auf einen Punkt für die Tour.`,
+    `${zeitraum.n > 400 ? "Die letzten 12 Monate. " : ""}Je größer der Punkt, desto mehr ${mass === "n" ? sport.me : MASS[mass].n}. Tippe auf einen Punkt für die Tour.`,
   );
-  kalender(kalenderSektion, zeitraum, aktivitaeten, mass);
+  kalender(kalenderSektion, kalenderZeitraum, imZeitraum(aktivitaeten, kalenderZeitraum), mass);
   const zweispaltig = el("div", { class: "zwei" });
   zu.ziel.append(zweispaltig);
   zu.ziel = zweispaltig;
