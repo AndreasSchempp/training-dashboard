@@ -388,6 +388,13 @@ export function beispieldaten() {
     akt = [],
     tage = [],
     ORTE = ["Musterstadt", "Beispielhausen", "Testtal", "Probeberg"];
+  // Drei ältere Jahre nur mit Aktivitäten, ohne Tageswerte (wie bei echten Daten oft der Fall).
+  // Eigener Zufallsgenerator, damit das letzte Jahr unverändert bleibt.
+  let saatAlt = 31337;
+  const zufallAlt = () => (saatAlt = (saatAlt * 16807) % 2147483647) / 2147483647;
+  for (let tageZurueck = 4 * 365 - 1; tageZurueck >= 365; tageZurueck--)
+    if (zufallAlt() < 0.33)
+      akt.push(beispielAktivitaet(ende - tageZurueck * TAG, tageZurueck, zufallAlt, ORTE));
   for (let tageZurueck = 364; tageZurueck >= 0; tageZurueck--) {
     const tag = ende - tageZurueck * TAG;
     if (zufall() < 0.4) {
