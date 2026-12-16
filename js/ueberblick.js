@@ -303,7 +303,7 @@ export function ueber(zeitraum) {
   sektion.append(
     chips(
       "gruppe",
-      { auto: "Automatisch", tag: "Tag", woche: "Woche", monat: "Monat" },
+      { auto: "Auto", tag: "Tag", woche: "Woche", monat: "Monat", jahr: "Jahr" },
       null,
       "seg",
     ),

@@ -151,6 +151,7 @@ export const ZEIT = {
     "6m": "6 Mon",
     "12m": "1 Jahr",
     jahr: "Seit Jan",
+    alles: "Alles",
     frei: "Datum",
   },
   TABS = { ueber: "Überblick", form: "Form", erhol: "Erholung", touren: "Touren", plan: "Plan" },

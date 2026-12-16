@@ -36,7 +36,7 @@ import { fi, zu } from "./zustand.js";
  *
  * Zeitraum (gewaehlterZeitraum): { a: von, b: bis (ms), n: Anzahl Tage,
  *   mi: erster Tag der Daten, vor: gleich langer Zeitraum davor oder null }
- * Fächer (faecher): { g: "tag"|"woche"|"monat", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
+ * Fächer (faecher): { g: "tag"|"woche"|"monat"|"jahr", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
  */
 
 function art(roh) {
@@ -126,6 +126,7 @@ export function gewaehlterZeitraum() {
     bis = fi.bis ? Math.min(ende, ms(fi.bis)) : ende;
     if (von > bis) [von, bis] = [bis, von];
   } else if (fi.zeit === "jahr") von = Date.UTC(new Date(ende).getUTCFullYear(), 0, 1);
+  else if (fi.zeit === "alles") von = erster;
   else von = ende - ({ "4w": 28, "3m": 91, "6m": 182, "12m": 365 }[fi.zeit] - 1) * TAG;
   von = Math.max(von, erster);
   const anzahl = Math.round((bis - von) / TAG) + 1;
@@ -143,7 +144,15 @@ export const imZeitraum = (liste, zeitraum) =>
     zu.daten.akt.filter((aktivitaet) => SPORT[fi.sport].a.includes(aktivitaet.art)),
   derSportartImZeitraum = (zeitraum) => imZeitraum(derSportart(), zeitraum);
 export function faecher(zeitraum, gruppe) {
-  if (gruppe === "auto") gruppe = zeitraum.n <= 35 ? "tag" : zeitraum.n <= 200 ? "woche" : "monat";
+  if (gruppe === "auto")
+    gruppe =
+      zeitraum.n <= 35
+        ? "tag"
+        : zeitraum.n <= 200
+          ? "woche"
+          : zeitraum.n <= 1100
+            ? "monat"
+            : "jahr";
   const liste = [];
   for (let von = zeitraum.a; von <= zeitraum.b; ) {
     const datum = new Date(von),
@@ -152,25 +161,34 @@ export function faecher(zeitraum, gruppe) {
           ? von + TAG
           : gruppe === "woche"
             ? mo(von) + 7 * TAG
-            : Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth() + 1, 1),
+            : gruppe === "monat"
+              ? Date.UTC(datum.getUTCFullYear(), datum.getUTCMonth() + 1, 1)
+              : Date.UTC(datum.getUTCFullYear() + 1, 0, 1),
       bis = Math.min(naechster - TAG, zeitraum.b);
     liste.push({
       a: von,
       b: bis,
-      kurz: gruppe === "monat" ? monat(von) : kurz(von),
+      kurz:
+        gruppe === "monat"
+          ? monat(von)
+          : gruppe === "jahr"
+            ? String(datum.getUTCFullYear())
+            : kurz(von),
       lang:
         gruppe === "tag"
           ? lang(von)
           : gruppe === "woche"
             ? `${kurz(von)} bis ${kurz(bis)}`
-            : dat(von, { month: "long", year: "numeric" }),
+            : gruppe === "monat"
+              ? dat(von, { month: "long", year: "numeric" })
+              : String(datum.getUTCFullYear()),
     });
     von = naechster;
   }
   return {
     g: gruppe,
     r: liste,
-    je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat" }[gruppe],
+    je: { tag: "pro Tag", woche: "pro Woche", monat: "pro Monat", jahr: "pro Jahr" }[gruppe],
   };
 }
 // Fitness/Ermüdung: exponentiell geglättete Last über 42 und 7 Tage
