@@ -1,13 +1,13 @@
-import { TAG, WT, dat, el, kurz, lang, mittel, monat, ms, wtag, zahl, zeit } from "./basis.js";
+import { TAG, WT, dat, el, mittel, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
-import { faecher, imZeitraum } from "./daten.js";
+import { achse, faecher, imZeitraum } from "./daten.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Erholung ---------- */
 export function erhol(zeitraum) {
   const tage = imZeitraum(zu.daten.tage, zeitraum),
-    kurzDatum = zeitraum.n > 200 ? monat : kurz,
+    { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
     tageDavor = zeitraum.vor ? imZeitraum(zu.daten.tage, zeitraum.vor) : null,
     kennwerte = {
       puls: ["Ruhepuls", (wert) => zahl(wert, wert % 1 ? 1 : 0), "bpm", "var(--rosa)"],
@@ -76,7 +76,7 @@ export function erhol(zeitraum) {
       mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : "");
     const punkte = tage.map((tag) => ({
       kurz: kurzDatum(tag.t),
-      lang: lang(tag.t),
+      lang: langDatum(tag.t),
       w: [schnitt7(feld, tag.t)],
       tw: tag[feld],
       ex: `An dem Tag: ${tag[feld] ? mitEinheit(tag[feld]) : "kein Wert"}`,

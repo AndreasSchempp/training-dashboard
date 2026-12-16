@@ -1,21 +1,6 @@
-import {
-  ART,
-  SPORT,
-  TAG,
-  VERL,
-  dat,
-  el,
-  kurz,
-  lang,
-  max,
-  monat,
-  ms,
-  tag,
-  zahl,
-  zeit,
-} from "./basis.js";
+import { ART, SPORT, TAG, VERL, dat, el, lang, max, ms, tag, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { derSportart, fitness, imZeitraum, derSportartImZeitraum } from "./daten.js";
+import { achse, derSportart, fitness, imZeitraum, derSportartImZeitraum } from "./daten.js";
 import {
   BEREICHSFARBEN,
   abschnitt,
@@ -41,7 +26,7 @@ export function form(zeitraum) {
   const sport = SPORT[fi.sport],
     alleDerSportart = derSportart(),
     aktivitaeten = derSportartImZeitraum(zeitraum),
-    kurzDatum = zeitraum.n > 200 ? monat : kurz,
+    { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
     fitnessTage = imZeitraum(fitness(alleDerSportart), zeitraum),
     quelle = fi.sport === "radzwift" ? "Rennrad und Zwift" : sport.n,
     letzter = fitnessTage.at(-1);
@@ -72,9 +57,14 @@ export function form(zeitraum) {
       { n: "Fitness", f: sport.acc },
       { n: "Ermüdung", f: "#c3d0dc" },
     ],
-    punkte = fitnessTage.map((eintrag) => ({
+    // Über Jahre ist ein Punkt pro Tag nur Rauschen: dann ein Punkt pro Woche, der letzte ist heute
+    punkte = (
+      zeitraum.n > 400
+        ? fitnessTage.filter((_, index) => (fitnessTage.length - 1 - index) % 7 === 0)
+        : fitnessTage
+    ).map((eintrag) => ({
       kurz: kurzDatum(eintrag.t),
-      lang: lang(eintrag.t),
+      lang: langDatum(eintrag.t),
       w: [eintrag.f, eintrag.e],
       ex: `Form: ${zahl(eintrag.f - eintrag.e)}`,
     }));
@@ -279,7 +269,7 @@ export function form(zeitraum) {
     let letzterWert = null;
     const punkte = tage.map((eintrag) => ({
       kurz: kurzDatum(eintrag.t),
-      lang: lang(eintrag.t),
+      lang: langDatum(eintrag.t),
       w: [(letzterWert = eintrag.vo2 || letzterWert)],
     }));
     if (tage.filter((eintrag) => eintrag.vo2).length > 3) {

@@ -143,6 +143,16 @@ export const imZeitraum = (liste, zeitraum) =>
   derSportart = () =>
     zu.daten.akt.filter((aktivitaet) => SPORT[fi.sport].a.includes(aktivitaet.art)),
   derSportartImZeitraum = (zeitraum) => imZeitraum(derSportart(), zeitraum);
+// Datumsangaben an Diagrammachsen und in Tooltips. Ab gut einem Jahr mit Jahreszahl,
+// sonst wäre „Okt“ mehrdeutig.
+export function achse(zeitraum) {
+  if (zeitraum.n > 400)
+    return {
+      kurz: (t) => dat(t, { month: "2-digit", year: "2-digit" }),
+      lang: (t) => dat(t, { day: "numeric", month: "short", year: "numeric" }),
+    };
+  return { kurz: zeitraum.n > 200 ? monat : kurz, lang };
+}
 export function faecher(zeitraum, gruppe) {
   if (gruppe === "auto")
     gruppe =
