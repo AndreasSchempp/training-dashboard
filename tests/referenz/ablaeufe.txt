@@ -81,6 +81,14 @@ Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
 Escape schließt: true
 ## Zeitraum Datum
 Juni 2026: 670km
+## Tagesform
+Ampel: Gut erholt
+Signal: Ruhepuls62 bpm, 2 über deinem Schnitt von 60 (background: var(--gut);)
+Signal: Schlaf8:20 h, 1:03 h mehr als sonst (background: var(--gut);)
+Signal: BelastungForm +5: im Rahmen (background: var(--gut);)
+Verlauf: Tagesform der letzten 14 Tage: 2.12. Etwas angeschlagen, 3.12. Etwas angeschlagen, 4.12. Gut erholt, 5.12. Gut erholt, 6.12. Gut erholt, 7.12. Etwas angeschlagen, 8.12. Gut erholt, 9.12. Gut erholt, 10.12. Gut erholt, 11.12. Etwas angeschlagen, 12.12. Etwas angeschlagen, 13.12. Gut erholt, 14.12. Etwas angeschlagen, 15.12. Gut erholt
+Am Tag nach dem Training: Nach harten Tagen ist dein Ruhepuls kaum anders als nach Ruhetagen. Nach harten Tagen schläfst du im Schnitt 0:19 h kürzer als nach Ruhetagen.
+Schlaf und Ruhepuls: Nach kurzen Nächten ist dein Ruhepuls kaum anders als nach langen.
 ## Blutwerte
 Info auf: true, Der rote Blutfarbstoff transportiert den Sauerstoff zu den M
 Info zu: false
@@ -93,5 +101,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 15 Punkte
+Update von 1.0.0: Hinweis true, 17 Punkte
 „Alles klar“: Hinweis false

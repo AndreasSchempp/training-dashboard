@@ -14,6 +14,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
   - `ueberblick.js`, `form.js`, `erholung.js`, `touren.js`, `plan.js`: je ein Tab
+  - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
 - Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
@@ -51,6 +52,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   und in dieser Datei dokumentieren.
 - Fitness läuft über jeden Kalendertag vom ersten Datenpunkt (`ersterTag()`) bis zum Stand,
   nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
+- Tagesform: Ruhepuls gegen Schnitt der 28 Tage davor (+3 gelb, +5 rot), Schlaf (unter 6 h oder
+  über 1 h unter Schnitt gelb, unter 5 h rot), Form am Vortag über alle Sportarten (unter −15
+  gelb, unter −30 rot); gesamt das schlechteste Signal. Regeln stehen in `js/tagesform.js`.
 - Zwischenspeicher nur über `merkeDaten()`: localStorage fasst etwa 5 MB, bei Bedarf
   behalten nur die neuesten Aktivitäten ihre Kurven.
 
@@ -64,7 +68,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Umschaltern, dazu Plan und Tour-Detail (734 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Tooltips mit
-  Maus und Tastatur, Panorama, Anstiege, Touren, Blutwerte, Plan mit Download, Versionshinweis)
+  Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die

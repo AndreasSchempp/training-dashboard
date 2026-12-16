@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.7.0] – 2026-12-16
+
+### Neu
+- Erholung: „Tagesform“ als Ampel (gut erholt, etwas angeschlagen, Erholung hat Vorrang)
+  aus Ruhepuls gegen den eigenen Schnitt, Schlaf der letzten Nacht und Form aus der
+  Trainingsbelastung, mit Empfehlung und den letzten 14 Tagen.
+- „Am Tag nach dem Training“ fasst harte Tage gegen Ruhetage in einem Satz zusammen.
+- Neuer Abschnitt „Schlaf und Ruhepuls“: Ruhepuls nach kurzen, mittleren und langen Nächten.
+
 ## [1.6.0] – 2026-12-16
 
 ### Neu
