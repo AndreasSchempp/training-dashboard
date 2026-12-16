@@ -24,7 +24,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Formatierung
-        run: npx --yes prettier@3 --check index.html app.css js tests
+        run: npx --yes prettier@3.8.1 --check index.html app.css js tests
       - name: Einheitstests
         run: node --test
       - name: Zustände (Fingerabdruck)
