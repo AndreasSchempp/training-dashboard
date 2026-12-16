@@ -5,6 +5,14 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.7.1] – 2026-12-16
+
+### Behoben
+- Überblick, Umfang: Die Veränderung zum Zeitraum davor wurde auf dem Handy abgeschnitten
+  („+2.345 zu …“). Jetzt steht nur die Zahl in der Kachel und einmal darunter
+  „Veränderung zum Zeitraum davor“ (wie bei Erholung). Auf sehr schmalen Handys (≤ 340 px)
+  ist die Beschriftung etwas kleiner, damit „Höhenmeter“ passt.
+
 ## [1.7.0] – 2026-12-16
 
 ### Neu
