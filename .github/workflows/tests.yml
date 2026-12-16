@@ -29,3 +29,5 @@ jobs:
         run: node --test
       - name: Zustände (Fingerabdruck)
         run: node tests/zustaende.js
+      - name: Klickwege (Protokoll)
+        run: node tests/ablaeufe.js
