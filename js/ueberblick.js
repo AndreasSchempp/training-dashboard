@@ -40,7 +40,8 @@ import {
 import { zeigeTour } from "./touren.js";
 
 /* ---------- Überblick ---------- */
-function panorama(aktivitaeten) {
+// Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
+function panorama(aktivitaeten, zeitraum) {
   const sport = SPORT[fi.sport],
     hauptmass = sport.gross,
     box = el("div", { class: "pano" + (zu.erst ? " neu" : "") });
@@ -65,119 +66,120 @@ function panorama(aktivitaeten) {
     ),
   );
   zu.ziel.append(box);
-  const mitProfil = aktivitaeten.filter((aktivitaet) => aktivitaet.ho && aktivitaet.km > 0);
-  if (!mitProfil.length) {
+  const mitWert = aktivitaeten.filter((aktivitaet) => wert(aktivitaet, hauptmass) > 0);
+  if (!mitWert.length) {
     box.append(el("div", { css: "height:28px" }));
     return;
   }
   const breite = Math.max(300, box.clientWidth),
-    hoehe = breite > 700 ? 260 : 210,
-    gesamtKm = summe(mitProfil.map((aktivitaet) => aktivitaet.km)),
-    // Nicht Math.max(...alle Punkte): Bei vielen Jahren sind das Hunderttausende Argumente
-    hoechster = mitProfil.reduce((m, aktivitaet) => Math.max(m, ...aktivitaet.ho), -Infinity),
-    tiefster = mitProfil.reduce((m, aktivitaet) => Math.min(m, ...aktivitaet.ho), Infinity),
-    boden = tiefster - (hoechster - tiefster) * 0.14,
-    yVon = (meter) => 44 + (hoehe - 66) * (1 - (meter - boden) / (hoechster - boden)),
+    hoehe = breite > 700 ? 220 : 180,
+    rand = 12,
+    unten = hoehe - 26,
+    oben = 34,
+    von = Math.min(zeitraum.a, mitWert[0].t),
+    bis = Math.max(zeitraum.b + TAG, mitWert.at(-1).t + TAG),
+    xVon = (t) => rand + ((t - von) / (bis - von)) * (breite - 2 * rand),
+    groesste = max(mitWert, (aktivitaet) => wert(aktivitaet, hauptmass)),
+    hoechstwert = wert(groesste, hauptmass),
+    yVon = (betrag) => unten - (betrag / hoechstwert) * (unten - oben),
+    // Breite je Balken: ein Tag, mindestens 2 bis 3 und höchstens 10 Pixel. Nachbarn dürfen
+    // sich überlappen; bei vielen Balken sind sie durchscheinender, damit Dichte sichtbar bleibt
+    dicht = (mitWert.length * 4) / breite > 1,
+    balkenBreite = Math.max(dicht ? 2 : 3, Math.min(10, (xVon(von + TAG) - xVon(von)) * 0.7)),
+    mehrereArten = sport.a.length > 1,
     svg = el("svg", {
       viewBox: `0 0 ${breite} ${hoehe}`,
       height: hoehe,
       tabindex: "0",
       role: "img",
-      "aria-label": `Höhenprofil aller ${mitProfil.length} Touren hintereinander, höchster Punkt ${zahl(hoechster)} Meter`,
+      "aria-label": `${mitWert.length} ${sport.me} als Balken über die Zeit, die größte mit ${mit(hoechstwert, hauptmass)}`,
     }),
-    verlaufId = "g" + zu.gid++;
-  let strecke = 0;
-  const stuecke = mitProfil.map((aktivitaet) => {
-      const links = (strecke / gesamtKm) * breite;
-      strecke += aktivitaet.km;
-      return { a: aktivitaet, x0: links, x1: (strecke / gesamtKm) * breite };
-    }),
-    pfad = (stueck) => {
-      const anzahl = stueck.a.ho.length,
-        stueckBreite = stueck.x1 - stueck.x0,
-        saeulen = Math.max(3, Math.min(anzahl, Math.round(stueckBreite * 1.5))),
-        befehle = [];
-      for (let index = 0; index < saeulen; index++) {
-        const von = Math.floor((index * anzahl) / saeulen),
-          ausschnitt = stueck.a.ho.slice(
-            von,
-            Math.max(von + 1, Math.floor(((index + 1) * anzahl) / saeulen)),
-          );
-        befehle.push(
-          `L${(stueck.x0 + (stueckBreite * (index + 0.5)) / saeulen).toFixed(1)} ${yVon(Math.max(...ausschnitt)).toFixed(1)}`,
-        );
-      }
-      return befehle.join("");
-    };
-  const flaeche = `M0 ${hoehe}` + stuecke.map(pfad).join("") + `L${breite} ${hoehe}Z`;
+    lauf = el("g", { class: "lauf" }),
+    stuecke = mitWert.map((aktivitaet) => {
+      const mitte = xVon(aktivitaet.t + TAG / 2),
+        y = yVon(wert(aktivitaet, hauptmass));
+      lauf.append(
+        el("rect", {
+          x: (mitte - balkenBreite / 2).toFixed(1),
+          y: y.toFixed(1),
+          width: balkenBreite.toFixed(1),
+          height: Math.max(1, unten - y).toFixed(1),
+          rx: balkenBreite / 2,
+          fill: "#fff",
+          // Zwift-Fahrten blasser, wenn sie neben Fahrten draußen stehen
+          "fill-opacity":
+            (mehrereArten && aktivitaet.art === "indoor" ? 0.45 : 0.9) * (dicht ? 0.6 : 1),
+        }),
+      );
+      return { a: aktivitaet, x: mitte, y };
+    });
   svg.append(
+    el("line", {
+      x1: rand,
+      x2: breite - rand,
+      y1: unten + 0.5,
+      y2: unten + 0.5,
+      stroke: "#fff",
+      "stroke-opacity": 0.35,
+    }),
+    lauf,
     el(
-      "defs",
-      {},
-      el(
-        "linearGradient",
-        { id: verlaufId, x1: 0, x2: 0, y1: 0, y2: 1 },
-        el("stop", { offset: 0, "stop-color": "#22374f" }),
-        el("stop", { offset: 1, "stop-color": "#0e1621" }),
-      ),
+      "text",
+      { x: rand, y: hoehe - 7, class: "achse" },
+      dat(von, { month: "short", year: "numeric" }),
     ),
     el(
-      "g",
-      { class: "lauf" },
-      el("path", { d: flaeche, fill: `url(#${verlaufId})` }),
-      el("path", {
-        d: "M" + stuecke.map(pfad).join("").slice(1),
-        fill: "none",
-        stroke: "#fff",
-        "stroke-opacity": 0.75,
-        "stroke-width": 1.2,
-        "stroke-linejoin": "round",
-      }),
+      "text",
+      { x: breite - rand, y: hoehe - 7, "text-anchor": "end", class: "achse" },
+      dat(bis - TAG, { month: "short", year: "numeric" }),
     ),
   );
-  const gipfelStueck = max(stuecke, (stueck) => Math.max(...stueck.a.ho)),
-    gipfelIndex = gipfelStueck.a.ho.indexOf(Math.max(...gipfelStueck.a.ho)),
-    gipfelX =
-      gipfelStueck.x0 +
-      ((gipfelStueck.x1 - gipfelStueck.x0) * gipfelIndex) / gipfelStueck.a.ho.length,
-    ausrichtung = gipfelX < 70 ? "start" : gipfelX > breite - 70 ? "end" : "middle";
+  const spitze = stuecke.find((stueck) => stueck.a === groesste),
+    ausrichtung = spitze.x < 90 ? "start" : spitze.x > breite - 90 ? "end" : "middle";
   svg.append(
-    el("circle", { cx: gipfelX, cy: yVon(hoechster), r: 3.5, fill: "#fff" }),
     el(
       "text",
       {
         x:
           ausrichtung === "start"
-            ? Math.max(12, gipfelX - 4)
+            ? Math.max(rand, spitze.x - 4)
             : ausrichtung === "end"
-              ? Math.min(breite - 12, gipfelX + 4)
-              : gipfelX,
-        y: yVon(hoechster) - 11,
+              ? Math.min(breite - rand, spitze.x + 4)
+              : spitze.x,
+        y: spitze.y - 10,
         "text-anchor": ausrichtung,
         css: "font-weight:600",
       },
-      `${zahl(hoechster)} m, ${gipfelStueck.a.ort}`,
+      `${mit(hoechstwert, hauptmass)}, ${groesste.ort}`,
     ),
   );
-  const hervorhebung = el("path", { fill: "#fff", "fill-opacity": 0.9, visibility: "hidden" });
-  svg.append(hervorhebung);
+  const markierung = el("rect", {
+    y: oben - 8,
+    height: unten - oben + 8,
+    width: Math.max(10, balkenBreite + 6),
+    rx: 4,
+    fill: "#fff",
+    "fill-opacity": 0.18,
+    visibility: "hidden",
+  });
+  svg.prepend(markierung);
   box.append(svg);
   const auswahl = el(
     "button",
     { class: "auswahl", type: "button" },
-    el("span", {}, "Alle Touren hintereinander als Höhenprofil. Tippe auf einen Berg."),
+    el(
+      "span",
+      {},
+      `Jede ${sport.ein} ist ein Balken, so hoch wie ihre ${MASS[hauptmass].n}. Tippe darauf.`,
+    ),
   );
   zu.ziel.append(auswahl);
   let aktiv = -1;
   const zeige = (index) => {
     aktiv = index;
-    const stueck = stuecke[index],
-      zugabe = Math.max(0, 3 - (stueck.x1 - stueck.x0)) / 2;
-    hervorhebung.setAttribute(
-      "d",
-      `M${stueck.x0 - zugabe} ${hoehe}${pfad(stueck)}L${stueck.x1 + zugabe} ${hoehe}Z`,
-    );
-    hervorhebung.setAttribute("visibility", "visible");
+    const stueck = stuecke[index];
+    markierung.setAttribute("x", (stueck.x - Math.max(10, balkenBreite + 6) / 2).toFixed(1));
+    markierung.setAttribute("visibility", "visible");
     auswahl.replaceChildren(
       el(
         "span",
@@ -190,9 +192,16 @@ function panorama(aktivitaeten) {
   };
   const beiZeiger = (ereignis) => {
     const rechteck = svg.getBoundingClientRect(),
-      xPos = ((ereignis.clientX - rechteck.left) * breite) / rechteck.width,
-      index = stuecke.findIndex((stueck) => xPos <= stueck.x1);
-    zeige(index < 0 ? stuecke.length - 1 : index);
+      xPos = ((ereignis.clientX - rechteck.left) * breite) / rechteck.width;
+    // Nächster Balken; bei gleichem Abstand der höhere
+    let bester = 0;
+    stuecke.forEach((stueck, index) => {
+      const abstand = Math.abs(stueck.x - xPos),
+        bisher = Math.abs(stuecke[bester].x - xPos);
+      if (abstand < bisher - 0.5 || (abstand <= bisher + 0.5 && stueck.y < stuecke[bester].y))
+        bester = index;
+    });
+    zeige(bester);
   };
   svg.addEventListener("mousedown", (ereignis) => ereignis.preventDefault());
   svg.addEventListener("pointerdown", beiZeiger);
@@ -222,7 +231,7 @@ export function ueber(zeitraum) {
   const sport = SPORT[fi.sport],
     aktivitaeten = derSportartImZeitraum(zeitraum),
     davor = zeitraum.vor ? derSportartImZeitraum(zeitraum.vor) : null;
-  panorama(aktivitaeten);
+  panorama(aktivitaeten, zeitraum);
   const mass = MASS[fi.mass] ? fi.mass : sport.gross;
   const letzte = derSportart().at(-1);
   if ((fi.sport === "radzwift" || fi.sport === "zwift") && !hatZwift())
