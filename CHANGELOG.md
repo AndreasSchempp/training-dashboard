@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.7.3] – 2026-12-17
+
+### Behoben
+- Der Hinweis „Deine Zwift-Fahrten fehlen noch“ prüfte die Quelle „ZWIFT“. Per Datei in
+  intervals.icu hochgeladene Zwift-Fahrten haben aber die Quelle „UPLOAD“. Jetzt zählt, ob es
+  Indoor-Fahrten gibt.
+
 ## [1.7.2] – 2026-12-16
 
 ### Behoben
