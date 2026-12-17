@@ -1,5 +1,5 @@
 /*
- * Allgemeine Erklärungen zu gängigen Blutwerten für die Info-Knöpfe im Tab Erholung.
+ * Allgemeine Erklärungen zu gängigen Blutwerten für die Info-Knöpfe im Tab Gesundheit.
  * Bewusst ein allgemeines Nachschlagewerk (nicht nur die eigenen Werte), keine Diagnose.
  *   richtung: "bereich" = im Referenzbereich am besten, "hoch" = höher ist besser,
  *             "niedrig" = niedriger ist besser

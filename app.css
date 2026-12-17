@@ -674,8 +674,8 @@ nav {
 }
 nav div {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  max-width: 560px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 600px;
   margin: 0 auto;
 }
 nav button {
@@ -685,6 +685,19 @@ nav button {
   padding: 9px 0 8px;
   color: var(--tinte2);
   font-size: 12px;
+}
+/* Sechs Reiter: auf schmalen Handys etwas kleinere Schrift, damit „Gesundheit“ passt */
+@media (max-width: 400px) {
+  nav button {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 350px) {
+  nav button {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
 }
 nav svg {
   width: 24px;

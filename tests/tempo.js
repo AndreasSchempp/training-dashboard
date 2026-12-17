@@ -148,7 +148,7 @@ function rohdaten() {
   await miss({ liste: "#zeit button", text: "Alles" });
   for (const sport of ["Rennrad", "Rennrad+ Zwift", "Zwift", "Wandern"]) {
     await miss({ liste: "#sport button", text: sport });
-    for (const tab of ["Überblick", "Form", "Erholung", "Touren"]) {
+    for (const tab of ["Überblick", "Form", "Erholung", "Gesundheit", "Touren"]) {
       const dauer = await miss({ liste: "#nav button", text: tab });
       zeiten.push(dauer);
       console.log(

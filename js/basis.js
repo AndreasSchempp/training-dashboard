@@ -81,6 +81,8 @@ const IC = {
   ueber: '<path d="M2 19 8 8l4 6 3-4 7 9z"/>',
   form: '<path d="M3 18l5-6 4 3 8-10M15 5h5v5"/>',
   erhol: '<path d="M20 14.500A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10.500z"/>',
+  gesund:
+    '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/><path d="M3 13h4l1.500-2.500 2 4.500 1.500-2h2"/>',
   touren: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',
   neu: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
@@ -168,7 +170,14 @@ export const ZEIT = {
     alles: "Alles",
     frei: "Datum",
   },
-  TABS = { ueber: "Überblick", form: "Form", erhol: "Erholung", touren: "Touren", plan: "Plan" },
+  TABS = {
+    ueber: "Überblick",
+    form: "Form",
+    erhol: "Erholung",
+    gesund: "Gesundheit",
+    touren: "Touren",
+    plan: "Plan",
+  },
   SORT = {
     t: "Neueste",
     km: "Längste",

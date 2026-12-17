@@ -160,7 +160,7 @@ async function anmeldung(browser, server, fehler) {
 
 /* ---------- Diagramme: Tooltips mit Maus und Tastatur ---------- */
 async function tooltips(seite) {
-  for (const tab of ["Überblick", "Form", "Erholung"]) {
+  for (const tab of ["Überblick", "Form", "Erholung", "Gesundheit"]) {
     notiere(`## Tooltips ${tab}`);
     await nav(seite, tab);
     const diagramme = seite.locator("#inhalt svg[tabindex='0']");
@@ -293,6 +293,7 @@ async function weitere(seite) {
     );
 
   notiere("## Blutwerte");
+  await nav(seite, "Gesundheit");
   const knopf = seite.locator(".infoknopf").first();
   await knopf.click();
   notiere(
