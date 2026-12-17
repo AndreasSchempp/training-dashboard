@@ -12,7 +12,7 @@ Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
 Token nur an api.github.com, nie in Adressen: geprüft (6 Anfragen)
 ## Tooltips Überblick
-Höhenprofil aller 81 Touren hintereinander, höchster Punkt 1.085 Meter
+81 Fahrten als Balken über die Zeit, die größte mit 115 km
 Taste rechts: -
 Taste links: -
 Maus Mitte: -
@@ -107,5 +107,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 20 Punkte
+Update von 1.0.0: Hinweis true, 21 Punkte
 „Alles klar“: Hinweis false

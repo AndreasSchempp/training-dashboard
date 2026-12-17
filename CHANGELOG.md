@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.8.0] – 2026-12-17
+
+### Geändert
+- Oben im Überblick standen alle Touren als ein zusammengesetztes Höhenprofil. Das war unruhig
+  und schwer zu lesen. Jetzt ist jede Aktivität ein Balken auf der Zeitachse, so hoch wie ihr
+  Hauptmaß (Kilometer, bei Wandern Höhenmeter). Pausen sind als Lücken zu sehen, die größte ist
+  beschriftet, Anfang und Ende des Zeitraums stehen darunter. Antippen, Pfeiltasten und Enter
+  funktionieren wie bisher. Bei „Rennrad + Zwift“ sind Zwift-Fahrten blasser, bei vielen
+  Balken werden alle durchscheinender, damit dichte Phasen heller wirken.
+
 ## [1.7.3] – 2026-12-17
 
 ### Behoben

@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.7.3";
+export const VERSION = "1.8.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.8.0",
+    datum: "2026-12-17",
+    punkte: [
+      "Oben im Überblick ist jetzt jede Fahrt ein Balken auf der Zeitachse, so hoch wie ihre Kilometer. Das zusammengesetzte Höhenprofil ist weg.",
+    ],
+  },
   {
     version: "1.7.3",
     datum: "2026-12-17",
