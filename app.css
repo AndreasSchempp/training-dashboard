@@ -563,6 +563,88 @@ section > .neben {
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
 }
+/* Feed der neuesten Aktivitäten */
+.feed {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.feed button {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--flaeche);
+  border-radius: 16px;
+  border-left: 4px solid var(--f);
+}
+.feedkopf {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.feedicon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--f) 22%, transparent);
+  color: var(--f);
+}
+.feedicon svg {
+  width: 24px;
+  height: 24px;
+}
+.feedkopf b {
+  display: block;
+  font-weight: 600;
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feedkopf small {
+  display: block;
+  color: var(--tinte2);
+  font-size: 14px;
+}
+.feedhinweise {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.feedhinweise span {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--f) 25%, transparent);
+}
+.feed svg[preserveAspectRatio] {
+  display: block;
+  width: 100%;
+  height: 56px;
+}
+.feedwerte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.feedwerte b {
+  font:
+    400 22px/1.1 Bib,
+    sans-serif;
+}
+.feedwerte small {
+  color: var(--tinte2);
+  font-size: 13px;
+  margin-left: 3px;
+}
 .liste {
   list-style: none;
   margin: 12px 0 0;

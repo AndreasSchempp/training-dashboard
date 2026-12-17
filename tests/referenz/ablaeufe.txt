@@ -66,6 +66,12 @@ Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
 ## Panorama
 Markiert: Testtal, 8. Dezember103 km und 547 hm in 3:49 hÖffnen
 Enter öffnet: Testtal, 18 Kennzahlen, 9 Tabellenzeilen
+## Feed
+Karten: 3
+Erste: Probeberg Gestern, 10:00 Uhr · Rennrad 57,9km 750hm 2:09h 171W
+Nach „Ältere anzeigen“: 8
+Hinweise: Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026
+Karte öffnet: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 ## Schwerste Anstiege
 Anzahl: 8
 Anstieg 1: Probeberg, 18 Kennzahlen, 1 Tabellenzeilen
@@ -108,5 +114,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 23 Punkte
+Update von 1.0.0: Hinweis true, 24 Punkte
 „Alles klar“: Hinweis false
