@@ -1,6 +1,13 @@
 import { ART, SPORT, TAG, VERL, dat, el, lang, max, ms, tag, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { achse, derSportart, fitness, imZeitraum, derSportartImZeitraum } from "./daten.js";
+import {
+  achse,
+  derSportart,
+  hatZwift,
+  fitness,
+  imZeitraum,
+  derSportartImZeitraum,
+} from "./daten.js";
 import {
   BEREICHSFARBEN,
   abschnitt,
@@ -86,8 +93,7 @@ export function form(zeitraum) {
     hinweise.push(
       `Die Last rechnet noch mit ${ftp} W Schwelle, deine Diagnostik ergab ${schwelle} W.`,
     );
-  if (sport.a.includes("rad") && !zu.daten.akt.some((aktivitaet) => /ZWIFT/i.test(aktivitaet.q)))
-    hinweise.push("Zwift fehlt noch.");
+  if (sport.a.includes("rad") && !hatZwift()) hinweise.push("Zwift fehlt noch.");
   if (hinweise.length)
     sektion.append(el("p", { class: "neben", css: "margin-top:10px" }, hinweise.join(" ")));
   tabelle(
