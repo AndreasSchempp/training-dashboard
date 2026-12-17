@@ -67,7 +67,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
   Umschaltern, dazu Plan und Tour-Detail (764 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
-- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Tooltips mit
+- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Feed, Tooltips mit
   Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.

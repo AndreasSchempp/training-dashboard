@@ -210,6 +210,19 @@ async function tourDetail(seite) {
   await beschreibe("Enter öffnet");
   await seite.keyboard.press("Escape");
 
+  notiere("## Feed");
+  const karten = seite.locator("#inhalt .feed > li");
+  notiere(`Karten: ${await karten.count()}`);
+  notiere(`Erste: ${(await karten.first().innerText()).replace(/\s+/g, " ")}`);
+  await seite.locator("#inhalt button", { hasText: "Ältere anzeigen" }).click();
+  notiere(`Nach „Ältere anzeigen“: ${await karten.count()}`);
+  notiere(
+    `Hinweise: ${(await seite.locator("#inhalt .feedhinweise span").allInnerTexts()).join(" | ") || "keine"}`,
+  );
+  await karten.first().locator("button").click();
+  await beschreibe("Karte öffnet");
+  await seite.keyboard.press("Escape");
+
   notiere("## Schwerste Anstiege");
   await nav(seite, "Form");
   const anstiege = seite

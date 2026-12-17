@@ -6,6 +6,7 @@ import {
   WT,
   dat,
   el,
+  icon,
   kurz,
   max,
   mit,
@@ -227,6 +228,153 @@ function panorama(aktivitaeten, zeitraum) {
   });
 }
 
+/* ---------- Neueste Aktivitäten als Feed ---------- */
+const ICON_JE_ART = { rad: "rad", indoor: "zwift", wandern: "wandern", sonst: "sonst" };
+
+// „Heute“, „Gestern“, Wochentag in der letzten Woche, sonst das Datum
+function wannText(t) {
+  const tage = Math.round((ms(zu.daten.bis) - t) / TAG);
+  if (tage <= 0) return "Heute";
+  if (tage === 1) return "Gestern";
+  if (tage < 7) return dat(t, { weekday: "long" });
+  return dat(t, { weekday: "short", day: "numeric", month: "long" });
+}
+
+// Hinweise wie „Längste Fahrt seit Mai 2025“ oder „Erste Fahrt nach 12 Tagen“
+function feedHinweise(aktivitaet, alle, index, sport) {
+  const hinweise = [],
+    seitWann = (t) => dat(t, { month: "long", year: "numeric" });
+  for (const [feld, wort] of [
+    ["km", `Längste ${sport.ein}`],
+    ["hm", "Meiste Höhenmeter"],
+  ]) {
+    if (!(aktivitaet[feld] > 0) || index < 10) continue;
+    let j = index - 1;
+    while (j >= 0 && alle[j][feld] < aktivitaet[feld]) j--;
+    if (j < 0) hinweise.push(`${wort} überhaupt`);
+    else if (aktivitaet.t - alle[j].t >= 60 * TAG)
+      hinweise.push(`${wort} seit ${seitWann(alle[j].t)}`);
+  }
+  const vorher = alle[index - 1];
+  if (vorher) {
+    const pause = Math.round((aktivitaet.t - vorher.t) / TAG);
+    if (pause >= 10) hinweise.push(`Erste ${sport.ein} nach ${pause} Tagen`);
+  }
+  return hinweise.slice(0, 2);
+}
+
+// Breites Höhenprofil für eine Karte
+function feedProfil(aktivitaet, farbe) {
+  const breite = 300,
+    hoehe = 56,
+    svg = el("svg", {
+      viewBox: `0 0 ${breite} ${hoehe}`,
+      preserveAspectRatio: "none",
+      "aria-hidden": "true",
+    });
+  if (!aktivitaet.ho?.length) return null;
+  const tiefster = aktivitaet.ho.reduce((m, h) => Math.min(m, h), Infinity),
+    hoechster = aktivitaet.ho.reduce((m, h) => Math.max(m, h), -Infinity),
+    spanne = Math.max(150, hoechster - tiefster),
+    anzahl = aktivitaet.ho.length,
+    pfad = aktivitaet.ho
+      .map(
+        (h, i) =>
+          `${i ? "L" : "M"}${((i / Math.max(1, anzahl - 1)) * breite).toFixed(1)} ${(hoehe - 4 - ((h - tiefster) / spanne) * (hoehe - 10)).toFixed(1)}`,
+      )
+      .join("");
+  svg.append(
+    el("path", { d: `${pfad}L${breite} ${hoehe}L0 ${hoehe}Z`, fill: farbe, opacity: 0.25 }),
+    el("path", {
+      d: pfad,
+      fill: "none",
+      stroke: farbe,
+      "stroke-width": 2,
+      "vector-effect": "non-scaling-stroke",
+      "stroke-linejoin": "round",
+    }),
+  );
+  return svg;
+}
+
+function feedKarte(aktivitaet, hinweise) {
+  const farbe = ART[aktivitaet.art].f,
+    kennzahlen = [
+      aktivitaet.km > 0 ? [zahl(aktivitaet.km, 1), "km"] : null,
+      aktivitaet.hm > 0 ? [zahl(aktivitaet.hm), "hm"] : null,
+      aktivitaet.h ? [zeit(aktivitaet.h), "h"] : null,
+      aktivitaet.np || aktivitaet.w ? [zahl(aktivitaet.np || aktivitaet.w), "W"] : null,
+      !(aktivitaet.np || aktivitaet.w) && aktivitaet.hf ? [zahl(aktivitaet.hf), "bpm"] : null,
+    ].filter(Boolean);
+  return el(
+    "li",
+    {},
+    el(
+      "button",
+      { type: "button", css: `--f:${farbe}`, auf: () => zeigeTour(aktivitaet) },
+      el(
+        "span",
+        { class: "feedkopf" },
+        el("span", { class: "feedicon" }, icon(ICON_JE_ART[aktivitaet.art] || "sonst", 30)),
+        el(
+          "span",
+          {},
+          el("b", {}, aktivitaet.ort),
+          el(
+            "small",
+            {},
+            `${wannText(aktivitaet.t)}${aktivitaet.uhr ? `, ${aktivitaet.uhr} Uhr` : ""} · ${ART[aktivitaet.art].n}`,
+          ),
+        ),
+      ),
+      hinweise.length
+        ? el(
+            "span",
+            { class: "feedhinweise" },
+            hinweise.map((text) => el("span", {}, text)),
+          )
+        : null,
+      feedProfil(aktivitaet, farbe),
+      el(
+        "span",
+        { class: "feedwerte" },
+        kennzahlen.map(([zahlText, einheit]) =>
+          el("span", {}, el("b", {}, zahlText), el("small", {}, einheit)),
+        ),
+      ),
+    ),
+  );
+}
+
+function feed(aktivitaeten) {
+  if (!aktivitaeten.length) return;
+  const sport = SPORT[fi.sport],
+    alle = derSportart(),
+    position = new Map(alle.map((aktivitaet, index) => [aktivitaet, index])),
+    sektion = abschnitt(`Neueste ${sport.me}`),
+    liste = el("ul", { class: "feed" }),
+    neueste = aktivitaeten.slice().reverse();
+  let anzahl = 0;
+  const mehrKnopf = el(
+    "button",
+    { type: "button", class: "knopf", css: "margin-top:14px" },
+    "Ältere anzeigen",
+  );
+  const zeigeMehr = () => {
+    const bis = Math.min(neueste.length, anzahl + (anzahl ? 5 : 3));
+    for (; anzahl < bis; anzahl++) {
+      const aktivitaet = neueste[anzahl];
+      liste.append(
+        feedKarte(aktivitaet, feedHinweise(aktivitaet, alle, position.get(aktivitaet), sport)),
+      );
+    }
+    mehrKnopf.hidden = anzahl >= neueste.length;
+  };
+  mehrKnopf.addEventListener("click", zeigeMehr);
+  sektion.append(liste, mehrKnopf);
+  zeigeMehr();
+}
+
 export function ueber(zeitraum) {
   const sport = SPORT[fi.sport],
     aktivitaeten = derSportartImZeitraum(zeitraum),
@@ -250,6 +398,7 @@ export function ueber(zeitraum) {
         `Letzte Fahrt draußen: ${tag(letzte.t)} in ${letzte.ort}`,
       ),
     );
+  feed(aktivitaeten);
   const sektion = abschnitt("Umfang");
   const einteilung = faecher(zeitraum, fi.gruppe);
   sektion.append(

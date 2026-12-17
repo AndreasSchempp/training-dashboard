@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.10.0] – 2026-12-17
+
+### Neu
+- Feed „Neueste Fahrten“ (bzw. Wanderungen, Aktivitäten) im Überblick direkt unter den Balken:
+  Karten mit Ort, wann („Heute“, „Gestern“, Wochentag), Höhenprofil und Kennzahlen (km, hm,
+  Zeit, Leistung oder Puls). Hinweise wie „Längste Fahrt seit Mai 2025“, „Meiste Höhenmeter
+  überhaupt“ oder „Erste Fahrt nach 12 Tagen“. Erst 3 Karten, „Ältere anzeigen“ lädt je 5
+  weitere. Antippen öffnet die Tour.
+
 ## [1.9.0] – 2026-12-17
 
 ### Neu
