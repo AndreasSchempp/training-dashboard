@@ -5,6 +5,17 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.9.0] – 2026-12-17
+
+### Neu
+- Eigener Reiter „Gesundheit“ zwischen Erholung und Touren: Schnittwerte, Ruhepuls,
+  Schlafdauer, Schlafscore, Schritte, Schlaf nach Wochentag und Blutwerte. Vorher standen sie
+  alle unter Erholung und gingen dort unter.
+
+### Geändert
+- Erholung zeigt nur noch die Tagesform, „Am Tag nach dem Training“ und „Schlaf und Ruhepuls“.
+- Die Navigation hat sechs statt fünf Reiter.
+
 ## [1.8.0] – 2026-12-17
 
 ### Geändert

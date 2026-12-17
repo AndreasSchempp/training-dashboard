@@ -14,7 +14,7 @@ const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz", "zustaende.txt");
 const SPORTARTEN = ["rad", "radzwift", "zwift", "wandern", "sonst"];
 const ZEITRAEUME = ["4 Wo", "3 Mon", "6 Mon", "1 Jahr", "Seit Jan", "Alles"];
-const TABS = ["Überblick", "Form", "Erholung", "Touren"];
+const TABS = ["Überblick", "Form", "Erholung", "Gesundheit", "Touren"];
 
 async function main() {
   const server = await starteServer();
@@ -37,7 +37,8 @@ async function main() {
     for (const zeit of ZEITRAEUME)
       for (const tab of TABS) {
         await seite.locator("#nav button", { hasText: tab }).click();
-        if (tab !== "Erholung") await seite.locator(`#sport button[data-s=${sport}]`).click();
+        if (tab !== "Erholung" && tab !== "Gesundheit")
+          await seite.locator(`#sport button[data-s=${sport}]`).click();
         await seite.locator("#zeit button", { hasText: zeit }).click();
         for (const knopf of await seite
           .locator("#inhalt .seg button, #inhalt .chips button")

@@ -46,6 +46,7 @@ Taste rechts: Di., 15. Dez. VO2max: 46
 Taste links: Mo., 14. Dez. VO2max: 46
 Maus Mitte: Fr., 5. Juni VO2max: 46
 ## Tooltips Erholung
+## Tooltips Gesundheit
 Ruhepuls
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 62 bpm
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 63 bpm
@@ -107,5 +108,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 21 Punkte
+Update von 1.0.0: Hinweis true, 23 Punkte
 „Alles klar“: Hinweis false

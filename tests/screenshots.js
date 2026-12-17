@@ -14,7 +14,7 @@ const AKTUELL = path.join(__dirname, "aktuell");
 // Feste Uhrzeit, weil die Beispieldaten vom heutigen Datum abhängen.
 const JETZT = new Date("2026-12-15T12:00:00Z");
 const BREITEN = [390, 1080];
-const TABS = ["Überblick", "Form", "Erholung", "Touren", "Plan"];
+const TABS = ["Überblick", "Form", "Erholung", "Gesundheit", "Touren", "Plan"];
 
 async function main() {
   const ziel = NEU ? REFERENZ : AKTUELL;

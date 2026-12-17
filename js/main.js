@@ -5,6 +5,7 @@ import { chips, setzeFilter, inhaltAlsZiel } from "./diagramme.js";
 import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
 import { erhol } from "./erholung.js";
+import { gesund } from "./gesundheit.js";
 import { touren } from "./touren.js";
 import { plan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
@@ -14,7 +15,7 @@ export function zeichne() {
   const z = gewaehlterZeitraum(),
     S = SPORT[fi.sport],
     w = document.documentElement.style,
-    er = fi.tab === "erhol",
+    er = fi.tab === "erhol" || fi.tab === "gesund",
     pl = fi.tab === "plan";
   w.setProperty("--acc", S.acc);
   w.setProperty("--himmel", S.himmel);
@@ -77,7 +78,7 @@ export function zeichne() {
   );
   $("inhalt").replaceChildren();
   inhaltAlsZiel();
-  ({ ueber, form, erhol, touren, plan })[fi.tab](z);
+  ({ ueber, form, erhol, gesund, touren, plan })[fi.tab](z);
 }
 function zeigeApp() {
   $("setup").hidden = true;
