@@ -30,6 +30,9 @@ import { fi, zu } from "./zustand.js";
  *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
  *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten }]
+ *   start, ziel  Ort am Start und am weitesten Punkt aus der GPS-Spur oder null:
+ *          { n: Name, l: Ländercode, r: Region, k: [Breite, Länge] der Ortsmitte }
+ *   spur   grobe Strecke [[Breite, Länge], …] ohne ersten und letzten Kilometer, oder null
  *
  * Tag:
  *   t Tag als ms · puls Ruhepuls · schlaf Stunden · score Schlafscore · schritte · vo2 VO2max
@@ -59,13 +62,19 @@ export function schlank(rohdaten, details) {
           name = String(roh.name || "Aktivität"),
           ort = name
             .replace(/\s+(Rennradfahren|Radfahren|Gehen|Laufen|Wandern|Gravel\S*|Indoor\S*)$/i, "")
-            .trim();
+            .trim(),
+          start = detail.ort || null,
+          ziel = detail.ziel || null,
+          // „Morning Ride“ & Co. sagen nichts: dann den Ort aus der GPS-Spur nehmen
+          nichtssagend = /^(Morning|Lunch|Afternoon|Evening|Night)\b/i.test(name);
         return {
           id: String(roh.id),
           t: ms(roh.start_date_local),
           std: +roh.start_date_local.slice(11, 13),
           uhr: roh.start_date_local.slice(11, 16),
-          ort: ort || name,
+          ort: nichtssagend && start ? (ziel ? `${start.n} – ${ziel.n}` : start.n) : ort || name,
+          start,
+          ziel,
           art: art(roh),
           q: String(roh.source || ""),
           km: (roh.distance || 0) / 1000,
@@ -96,6 +105,7 @@ export function schlank(rohdaten, details) {
           kd: detail.k || null,
           ku: detail.kurve || null,
           an: detail.anst || [],
+          spur: detail.spur || null,
         };
       })
       .sort((a, b) => a.t - b.t || a.uhr.localeCompare(b.uhr)),
@@ -229,7 +239,7 @@ export function fitness(aktivitaeten) {
 // etwa 5 MB, die Kurven der Touren machen den Großteil aus. Passt nicht alles hinein,
 // behalten nur die neuesten Aktivitäten ihre Kurven; nach dem Start wird ohnehin alles
 // frisch geladen. Passt gar nichts, lieber keinen Zwischenstand als einen veralteten.
-const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku"];
+const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku", "spur"];
 export function merkeDaten(daten) {
   if (speicher.set(C, JSON.stringify(daten))) return "ganz";
   speicher.del(C);
@@ -262,6 +272,40 @@ export async function holeDatei(datei, token) {
   );
   fehler.status = antwort.status;
   throw fehler;
+}
+// Erfundene Orte für die Beispieldaten (Koordinaten frei gewählt)
+const BEISPIELORTE = {
+  Musterstadt: { n: "Musterstadt", l: "DE", r: "Musterland", k: [50.5, 9.5] },
+  Beispielhausen: { n: "Beispielhausen", l: "DE", r: "Musterland", k: [50.68, 9.74] },
+  Testtal: { n: "Testtal", l: "DE", r: "Musterland", k: [50.29, 9.71] },
+  Probeberg: { n: "Probeberg", l: "AT", r: "Bergland", k: [50.36, 9.18] },
+  Ferienhafen: { n: "Ferienhafen", l: "ES", r: "Sonneninsel", k: [39.5, 3.0] },
+  Leuchtturmdorf: { n: "Leuchtturmdorf", l: "ES", r: "Sonneninsel", k: [39.72, 3.31] },
+};
+// Start, weitester Punkt und grobe Schleife für eine erfundene Aktivität draußen
+function beispielOrte(ortName, tageZurueck) {
+  let saat3 = 4242 + tageZurueck * 37;
+  const zufall3 = () => (saat3 = (saat3 * 48271) % 2147483647) / 2147483647,
+    urlaub = zufall3() < 0.06,
+    start = urlaub ? BEISPIELORTE.Ferienhafen : BEISPIELORTE.Musterstadt,
+    ziel = urlaub
+      ? BEISPIELORTE.Leuchtturmdorf
+      : ortName === "Musterstadt"
+        ? null
+        : BEISPIELORTE[ortName],
+    [b0, l0] = start.k,
+    [b1, l1] = ziel ? ziel.k : [b0 + (zufall3() - 0.5) * 0.2, l0 + (zufall3() - 0.5) * 0.3],
+    breite = 0.25 + zufall3() * 0.35,
+    spur = Array.from({ length: 100 }, (_, punkt) => {
+      const u = 0.04 + (punkt / 99) * 0.92,
+        hin = Math.sin(Math.PI * u),
+        seite = Math.sin(2 * Math.PI * u) * breite;
+      return [
+        Math.round((b0 + (b1 - b0) * hin - (l1 - l0) * seite * 0.6) * 1000) / 1000,
+        Math.round((l0 + (l1 - l0) * hin + (b1 - b0) * seite * 1.6) * 1000) / 1000,
+      ];
+    });
+  return { start, ziel, spur };
 }
 // Eine erfundene Aktivität. Die Reihenfolge der Zufallszahlen bestimmt die Beispielwerte:
 // nichts davor einfügen, sonst ändern sich alle bisherigen Ansichten.
@@ -308,12 +352,19 @@ function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
   hoehen.forEach((hoehe, punkt) => {
     if (punkt && hoehe > hoehen[punkt - 1]) hoehenmeter += hoehe - hoehen[punkt - 1];
   });
+  const std = 8 + Math.floor(zufall() * 10),
+    ort = ORTE[Math.floor(zufall() * 4)],
+    orte =
+      sportart === "indoor"
+        ? { start: null, ziel: null, spur: null }
+        : beispielOrte(ort, tageZurueck);
   return {
     id: "d" + tageZurueck,
     t: tag,
-    std: 8 + Math.floor(zufall() * 10),
+    std,
     uhr: "10:00",
-    ort: ORTE[Math.floor(zufall() * 4)],
+    ort: orte.start === BEISPIELORTE.Ferienhafen ? "Ferienhafen" : ort,
+    ...orte,
     art: sportart,
     q: sportart === "indoor" ? "ZWIFT" : "GARMIN",
     km,

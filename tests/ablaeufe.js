@@ -237,6 +237,14 @@ async function tourDetail(seite) {
 
   notiere("## Touren");
   await nav(seite, "Touren");
+  const orte = seite.locator("#inhalt section", { hasText: "Orte" }).first();
+  notiere(`Orte: ${await orte.locator("p:not(.neben)").first().innerText()}`);
+  const gebiete = orte.locator(".chips button");
+  notiere(`Gebiete: ${(await gebiete.allInnerTexts()).join(" | ")}`);
+  if ((await gebiete.count()) > 1) {
+    await gebiete.nth(1).click();
+    notiere(`Streckenbild: ${await orte.locator("svg.strecken").getAttribute("aria-label")}`);
+  }
   const liste = seite.locator("#inhalt .liste > li");
   notiere(`Liste: ${await liste.count()} Einträge`);
   const mehr = seite.locator("#inhalt button", { hasText: "Mehr anzeigen" });
@@ -249,8 +257,9 @@ async function tourDetail(seite) {
   await seite.fill("#inhalt input[type=search]", "");
   await seite.locator(".liste button").first().click();
   await beschreibe("Erste Tour");
+  notiere(`Orte im Detail: ${await dialog.locator(".tourorte p").innerText()}`);
   // Das Profil im Tour-Detail ist nur mit Maus oder Finger bedienbar
-  const profil = dialog.locator("svg[role=img]").first();
+  const profil = dialog.locator("svg[role=img][tabindex='0']").first();
   const box = await profil.boundingBox();
   await seite.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   notiere(`Profil Maus Mitte: ${await dialog.locator(".ablesen").textContent()}`);

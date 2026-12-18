@@ -563,6 +563,49 @@ section > .neben {
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
 }
+/* Orte und grobe Strecken */
+.strecken {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  margin-top: 12px;
+}
+.strecken .ortpunkt {
+  fill: var(--tinte);
+  stroke: var(--nacht);
+  stroke-width: 1.5;
+}
+.strecken .ortname {
+  fill: var(--tinte2);
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--nacht);
+  stroke-width: 3px;
+}
+.strecken .ortname.gross {
+  fill: var(--tinte);
+  font-size: 13px;
+  font-weight: 600;
+}
+.streckenrahmen .neben {
+  margin-top: 6px;
+}
+.tourorte p {
+  margin-top: 6px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+.tourorte .strecken {
+  max-height: 220px;
+}
+.tourorte .strecken .ortpunkt {
+  stroke: none;
+}
+.tourorte .strecken .ortname {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.35);
+}
 /* Feed der neuesten Aktivitäten */
 .feed {
   list-style: none;

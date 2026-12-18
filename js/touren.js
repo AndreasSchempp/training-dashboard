@@ -2,12 +2,14 @@ import { $, ART, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } from "./
 import { fi, zu } from "./zustand.js";
 import { derSportartImZeitraum } from "./daten.js";
 import { abschnitt, bereichsBand, zeitInBereichen, chips, miniProfil } from "./diagramme.js";
+import { orteAbschnitt, tourOrte } from "./orte.js";
 
 /* ---------- Touren ---------- */
 export function touren(zeitraum) {
   const aktivitaeten = derSportartImZeitraum(zeitraum),
-    sport = SPORT[fi.sport],
-    sektion = abschnitt(sport.me.replace("Aktivitäten", "Touren")),
+    sport = SPORT[fi.sport];
+  orteAbschnitt(aktivitaeten, zeitraum);
+  const sektion = abschnitt(sport.me.replace("Aktivitäten", "Touren")),
     suchfeld = el("input", {
       type: "search",
       placeholder: "Ort suchen, z. B. Garmisch",
@@ -227,6 +229,8 @@ export function zeigeTour(aktivitaet) {
     inhalt = el("div", { class: "tleib" }),
     ablesen = el("p", { class: "ablesen", role: "status" });
   dialog.replaceChildren(kopf, inhalt);
+  const orte = tourOrte(aktivitaet);
+  if (orte) kopf.append(orte);
   kopf.style.background = Object.values(SPORT).find(
     (sport) => sport.a.at(-1) === aktivitaet.art,
   ).himmel;

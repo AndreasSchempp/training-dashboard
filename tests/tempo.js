@@ -75,6 +75,25 @@ function rohdaten() {
       kurve: watt && { 5: watt * 3, 60: Math.round(watt * 1.7), 300: watt + 40, 3600: watt },
       anst: [],
     };
+    // Orte und grobe Spur wie vom Abruf, ohne den Zufall zu verbrauchen (übrige Werte bleiben)
+    if (typ !== "VirtualRide") {
+      const n = aktivitaeten.length,
+        winkel = (n * 2.399) % (2 * Math.PI);
+      details[id].ort = { n: "Musterstadt", l: "DE", r: "Musterland", k: [50.5, 9.5] };
+      details[id].ziel = {
+        n: ORTE[1 + (n % 4)],
+        l: n % 9 ? "DE" : "AT",
+        r: n % 9 ? "Musterland" : "Bergland",
+        k: [50.5 + 0.3 * Math.sin(winkel), 9.5 + 0.4 * Math.cos(winkel)],
+      };
+      details[id].spur = Array.from({ length: 100 }, (_, i) => {
+        const u = Math.sin((Math.PI * i) / 99);
+        return [
+          Math.round((50.5 + 0.3 * u * Math.sin(winkel + i / 60)) * 1000) / 1000,
+          Math.round((9.5 + 0.4 * u * Math.cos(winkel + i / 60)) * 1000) / 1000,
+        ];
+      });
+    }
   }
   return {
     daten: {
@@ -118,7 +137,8 @@ function rohdaten() {
   console.log(`Laden und erstes Zeichnen: ${Date.now() - start} ms`);
 
   const zwischenspeicher = await seite.evaluate(() => {
-    const text = localStorage.getItem("training.daten4");
+    const schluessel = Object.keys(localStorage).find((k) => /^training\.daten\d+$/.test(k)),
+      text = schluessel && localStorage.getItem(schluessel);
     if (!text) return null;
     const gespeichert = JSON.parse(text);
     return {
