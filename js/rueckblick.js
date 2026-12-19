@@ -3,7 +3,8 @@ import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 import { querbalken } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
-import { erreichteAbzeichen, passendeAbzeichen } from "./abzeichen.js";
+import { auswerten, passendeAbzeichen, rekorde, REKORDE } from "./abzeichen.js";
+import { abzeichenDaten, abzeichenListe } from "./vitrine.js";
 import { ersterBesuch, gebiete, kmZwischen, orteVon, streckenbild, zaehle } from "./orte.js";
 import { laengsteSerie, schrittZiel } from "./schritte.js";
 
@@ -357,24 +358,33 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
       );
     }
 
-    // Abzeichen
-    const ziel = schrittZiel(),
-      jemals = new Map(
-        erreichteAbzeichen(derAuswahl(), zu.daten.tage, ziel).map((a) => [a.id, a.t]),
+    // Abzeichen im Jahr: höchste Stufe und wie oft
+    const daten = abzeichenDaten(),
+      ergebnisse = passendeAbzeichen(sport.a, alleSportarten).map((abzeichen) =>
+        auswerten(abzeichen, daten, jahr),
       ),
-      inDiesemJahr = passendeAbzeichen(
-        erreichteAbzeichen(akt, imJahr(zu.daten.tage, jahr), ziel),
-        sport.a,
-        alleSportarten,
-      );
+      neueRekorde = sport.a.some((art) => art === "rad" || art === "indoor")
+        ? REKORDE.map((r) => ({
+            ...r,
+            im: rekorde(daten, r.s).liste.filter((x) => jahrVon(x.t) === jahr),
+          })).filter((r) => r.im.length)
+        : [];
     h3("Abzeichen");
     leib.append(
       el(
         "p",
         { class: "neben" },
-        `${inDiesemJahr.filter((a) => a.t).length} von ${inDiesemJahr.length} in ${jahr} geschafft. Neu heißt: zum ersten Mal überhaupt.`,
+        `${ergebnisse.filter((r) => r.stufe >= 0).length} von ${ergebnisse.length} in ${jahr} geschafft, ` +
+          `${ergebnisse.filter((r) => r.neu).length} davon mit einer Stufe zum ersten Mal.`,
       ),
-      abzeichenListe(inDiesemJahr, (a) => a.t && jahrVon(jemals.get(a.id)) === jahr),
+      abzeichenListe(ergebnisse, true),
+      neueRekorde.length
+        ? el(
+            "p",
+            { css: "margin-top:10px" },
+            `Neue Bestleistung: ${neueRekorde.map((r) => `${r.n} ${zahl(r.im.at(-1).v)} W`).join(", ")}.`,
+          )
+        : null,
     );
 
     // Jahre im Vergleich
@@ -397,27 +407,6 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
   }
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
-}
-
-// Raster der Abzeichen; nicht erreichte blass, neue markiert
-export function abzeichenListe(liste, istNeu = () => false) {
-  return el(
-    "ul",
-    { class: "abzeichen" },
-    liste.map((abzeichen) =>
-      el(
-        "li",
-        { class: abzeichen.t ? (istNeu(abzeichen) ? "da neu" : "da") : "" },
-        el("span", { class: "medaille", "aria-hidden": "true" }, abzeichen.k),
-        el("b", {}, abzeichen.n),
-        el(
-          "span",
-          {},
-          abzeichen.t ? `${istNeu(abzeichen) ? "Neu: " : ""}${dat(abzeichen.t)}` : abzeichen.b,
-        ),
-      ),
-    ),
-  );
 }
 
 $("rueckblick").addEventListener("click", (ereignis) => {
