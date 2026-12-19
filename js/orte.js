@@ -93,8 +93,9 @@ const schrittweite = (pixelJeKm) => SCHRITTE_KM.find((km) => km * pixelJeKm >= 6
 // Strecken als Bild ohne Kartenkacheln: Raster, Maßstab, Norden, Spuren mit Leuchten.
 // Mit einzeln = { km } (eine Tour) gibt es Anfang und Ende der Spur und svg.zeigeBei(km).
 export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", einzeln = null) {
-  const punkte = spuren.flat();
-  if (!punkte.length) return null;
+  if (!spuren.flat().length) return null;
+  // Ausschnitt: alle Spurpunkte und die beschrifteten Orte, damit kein Name abgeschnitten wird
+  const punkte = [...spuren.flat(), ...orte.map((ort) => ort.k)];
   const bMin = punkte.reduce((m, p) => Math.min(m, p[0]), Infinity),
     bMax = punkte.reduce((m, p) => Math.max(m, p[0]), -Infinity),
     lMin = punkte.reduce((m, p) => Math.min(m, p[1]), Infinity),
