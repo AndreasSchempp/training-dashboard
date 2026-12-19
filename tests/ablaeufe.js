@@ -253,7 +253,7 @@ async function tourDetail(seite) {
   await seite.keyboard.press("Escape");
 
   notiere("## Feed");
-  const karten = seite.locator("#inhalt .feed > li");
+  const karten = seite.locator("#inhalt .feed:not(.frueher) > li");
   notiere(`Karten: ${await karten.count()}`);
   notiere(`Erste: ${(await karten.first().innerText()).replace(/\s+/g, " ")}`);
   await seite.locator("#inhalt button", { hasText: "Ältere anzeigen" }).click();
@@ -264,6 +264,69 @@ async function tourDetail(seite) {
   await karten.first().locator("button").click();
   await beschreibe("Karte öffnet");
   await seite.keyboard.press("Escape");
+
+  notiere(
+    `An diesem Tag: ${(await seite.locator("#inhalt .feed.frueher .feedkopf small").allInnerTexts()).join(" | ") || "keine"}`,
+  );
+
+  notiere("## Schritte");
+  const schritte = seite.locator("#inhalt .schrittkarte");
+  notiere(`Schritte: ${(await schritte.locator(".schrittkopf").innerText()).replace(/\s+/g, " ")}`);
+  notiere(`Woche: ${await schritte.locator(".schrittwoche .geschafft").count()} von 7 geschafft`);
+
+  notiere("## Jahresziel");
+  const ziel = seite.locator("#inhalt .zielkarte");
+  notiere(`Vorher: ${(await ziel.locator(".zielzahl").innerText()).replace(/\s+/g, " ")}`);
+  await ziel.locator("button", { hasText: "Ändern" }).click();
+  notiere(`Formular offen: ${await ziel.locator("form").isVisible()}`);
+  await ziel.locator("input").fill("9000");
+  const zielText = () => seite.textContent("#inhalt .zielzahl");
+  const warteAufAnderesZiel = (vorher) =>
+    seite.waitForFunction(
+      (alt) => document.querySelector("#inhalt .zielzahl")?.textContent !== alt,
+      vorher,
+    );
+  let vorher = await zielText();
+  await ziel.locator("button", { hasText: "Speichern" }).click();
+  await warteAufAnderesZiel(vorher);
+  const zielNeu = seite.locator("#inhalt .zielkarte");
+  notiere(`Nachher: ${(await zielNeu.locator(".zielzahl").innerText()).replace(/\s+/g, " ")}`);
+  notiere(`Plan: ${await zielNeu.locator("p.neben").innerText()}`);
+  notiere(
+    `Gespeichert: ${await seite.evaluate(() => localStorage.getItem("training.jahresziel"))}`,
+  );
+  await zielNeu.locator("button", { hasText: "Ändern" }).click();
+  vorher = await zielText();
+  await zielNeu.locator("button", { hasText: "Vorschlag nehmen" }).click();
+  await warteAufAnderesZiel(vorher);
+  notiere(
+    `Zurück zum Vorschlag: ${(await seite.locator("#inhalt .zielkarte .zielzahl").innerText()).replace(/\s+/g, " ")}`,
+  );
+
+  notiere("## Jahresrückblick");
+  await seite.locator("#inhalt .rueckblickkarte").click();
+  const rb = seite.locator("#rueckblick[open]");
+  await rb.waitFor();
+  notiere(`Titel: ${await rb.locator("#rtitel").textContent()}`);
+  notiere(`Werte: ${(await rb.locator(".rb-werte").innerText()).replace(/\s+/g, " ")}`);
+  notiere(`Abschnitte: ${(await rb.locator("h3").allInnerTexts()).join(" | ")}`);
+  notiere(
+    `Abzeichen: ${await rb.locator(".abzeichen li.da").count()} von ${await rb.locator(".abzeichen li").count()}`,
+  );
+  await rb.locator(".rb-tour").first().click();
+  await seite.locator("#tour[open]").waitFor();
+  notiere(`Höhepunkt öffnet: ${await seite.textContent("#ttitel")}`);
+  await seite.keyboard.press("Escape");
+  notiere(`Rückblick noch offen: ${await rb.count()}`);
+  const jahre = rb.locator(".chips button");
+  if ((await jahre.count()) > 1) {
+    await jahre.nth(1).click();
+    notiere(`Vorjahr: ${await seite.textContent("#rtitel")}`);
+  }
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Escape schließt: ${!(await seite.evaluate(() => document.getElementById("rueckblick").open))}`,
+  );
 
   notiere("## Schwerste Anstiege");
   await nav(seite, "Form");
@@ -299,12 +362,16 @@ async function tourDetail(seite) {
   await seite.fill("#inhalt input[type=search]", "");
   await seite.locator(".liste button").first().click();
   await beschreibe("Erste Tour");
-  notiere(`Orte im Detail: ${await dialog.locator(".tourorte p").innerText()}`);
+  notiere(`Orte im Detail: ${await dialog.locator(".tourorte p").first().innerText()}`);
   // Das Profil im Tour-Detail ist nur mit Maus oder Finger bedienbar
   const profil = dialog.locator("svg[role=img][tabindex='0']").first();
   const box = await profil.boundingBox();
   await seite.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   notiere(`Profil Maus Mitte: ${await dialog.locator(".ablesen").textContent()}`);
+  const kartenPunkt = dialog.locator(".spurzeiger");
+  notiere(
+    `Punkt auf der Karte: ${await kartenPunkt.getAttribute("visibility")} bei ${await kartenPunkt.getAttribute("cx")}/${await kartenPunkt.getAttribute("cy")}`,
+  );
   await profil.focus();
   for (const taste of ["Home", "ArrowRight", "PageDown", "End", "ArrowRight"]) {
     await seite.keyboard.press(taste);
@@ -312,7 +379,7 @@ async function tourDetail(seite) {
   }
   await seite.keyboard.press("Escape");
   notiere(
-    `Profil Escape: ${await dialog.locator(".ablesen").textContent()}, Tour offen ${await dialog.evaluate((d) => d.open)}`,
+    `Profil Escape: ${await dialog.locator(".ablesen").textContent()}, Tour offen ${await dialog.evaluate((d) => d.open)}, Punkt ${await kartenPunkt.getAttribute("visibility")}`,
   );
   const aehnlich = dialog.locator("button.link");
   notiere(`Ähnliche Fahrten: ${await aehnlich.count()}`);
