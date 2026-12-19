@@ -40,6 +40,7 @@ import {
 } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
 import { neuerOrt } from "./orte.js";
+import { schritteKarte } from "./schritte.js";
 
 /* ---------- Überblick ---------- */
 // Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
@@ -399,6 +400,8 @@ export function ueber(zeitraum) {
         `Letzte Fahrt draußen: ${tag(letzte.t)} in ${letzte.ort}`,
       ),
     );
+  const schritte = schritteKarte();
+  if (schritte) zu.ziel.append(schritte);
   feed(aktivitaeten);
   const sektion = abschnitt("Umfang");
   const einteilung = faecher(zeitraum, fi.gruppe);

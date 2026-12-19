@@ -2,6 +2,7 @@ import { TAG, WT, dat, el, mittel, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { achse, faecher, imZeitraum } from "./daten.js";
+import { schritteKarte, schrittZiel, zielKalender } from "./schritte.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Gesundheit: Ruhepuls, Schlaf, Schritte und Blutwerte ---------- */
@@ -19,6 +20,8 @@ export function gesund(zeitraum) {
       const werte = liste.map((tag) => tag[feld]).filter(Boolean);
       return werte.length > 2 ? mittel(werte) : null;
     };
+  const schritte = schritteKarte();
+  if (schritte) zu.ziel.append(schritte);
   let sektion = abschnitt("Im Schnitt");
   sektion.append(
     el(
@@ -139,6 +142,23 @@ export function gesund(zeitraum) {
         : einteilung.g === "woche"
           ? " Wochenschnitt."
           : " Monatsschnitt.";
+  const zielSchritte = schrittZiel(),
+    mitSchritten = tage.filter((tag) => tag.schritte),
+    erreicht = mitSchritten.filter((tag) => tag.schritte >= zielSchritte).length;
+  balkenJe(
+    "Schritte im Verlauf",
+    "schritte",
+    `Pro Tag.${schnittHinweis} An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(zielSchritte)} geschafft (${mitSchritten.length ? zahl((erreicht / mitSchritten.length) * 100) : 0} %).`,
+    { v: zielSchritte, n: `Ziel ${zahl(zielSchritte)}` },
+  );
+  const kalender = zielKalender(tage, zielSchritte);
+  if (kalender) {
+    const sektionKalender = abschnitt(
+      "Schrittziel im Kalender",
+      "Jeder Tag ein Kästchen, höchstens das letzte Jahr.",
+    );
+    sektionKalender.append(kalender);
+  }
   verlauf("Ruhepuls", "puls", "Schnitt über 7 Tage.");
   balkenJe(
     "Schlafdauer",
@@ -146,15 +166,6 @@ export function gesund(zeitraum) {
     `Stunden pro Nacht.${schnittHinweis} ${tage.filter((tag) => tag.schlaf).length} von ${tage.length} Nächten erfasst.`,
   );
   verlauf("Schlafscore", "score", "Bewertung von Garmin, 0 bis 100.");
-  const zielSchritte = zu.daten.profil.ziel_schritte || 10000,
-    mitSchritten = tage.filter((tag) => tag.schritte),
-    erreicht = mitSchritten.filter((tag) => tag.schritte >= zielSchritte).length;
-  balkenJe(
-    "Schritte",
-    "schritte",
-    `Pro Tag.${schnittHinweis} An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(zielSchritte)} geschafft (${mitSchritten.length ? zahl((erreicht / mitSchritten.length) * 100) : 0} %).`,
-    { v: zielSchritte, n: `Ziel ${zahl(zielSchritte)}` },
-  );
   sektion = abschnitt("Schlaf nach Wochentag", "Nacht auf den jeweiligen Tag");
   const jeWochentag = WT.map((name, index) => {
     const werte = tage
