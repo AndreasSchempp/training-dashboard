@@ -70,7 +70,29 @@ function gebiete(aktivitaeten) {
  * Zeichnet grobe Spuren als Linien, ohne Karte. Ausschnitt: alle Spurpunkte des Gebiets.
  * Orte mit Beschriftung: [{ n, k, gross }].
  */
-export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)") {
+// Glatter Pfad durch die Punkte (Catmull-Rom als kubische Bézierkurven)
+function glatt(punkte) {
+  if (punkte.length < 3)
+    return punkte.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  let d = `M${punkte[0][0].toFixed(1)} ${punkte[0][1].toFixed(1)}`;
+  for (let i = 0; i < punkte.length - 1; i++) {
+    const p0 = punkte[i - 1] || punkte[i],
+      p1 = punkte[i],
+      p2 = punkte[i + 1],
+      p3 = punkte[i + 2] || p2,
+      c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
+      c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1.map((v) => v.toFixed(1)).join(" ")} ${c2.map((v) => v.toFixed(1)).join(" ")} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+// Runde Schrittweite für Raster und Maßstab, etwa 60 bis 140 Pixel
+const SCHRITTE_KM = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
+const schrittweite = (pixelJeKm) => SCHRITTE_KM.find((km) => km * pixelJeKm >= 60) ?? 5000;
+
+// Strecken als Bild ohne Kartenkacheln: Raster, Maßstab, Norden, Spuren mit Leuchten.
+// Mit einzeln = { km } (eine Tour) gibt es Anfang und Ende der Spur und svg.zeigeBei(km).
+export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", einzeln = null) {
   const punkte = spuren.flat();
   if (!punkte.length) return null;
   const bMin = punkte.reduce((m, p) => Math.min(m, p[0]), Infinity),
@@ -81,35 +103,108 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)") {
     breiteGrad = Math.max(0.01, (lMax - lMin) * streckung),
     hoeheGrad = Math.max(0.01, bMax - bMin),
     breite = 340,
-    rand = 18,
-    massstab = Math.min((breite - 2 * rand) / breiteGrad, 420 / hoeheGrad),
+    rand = 22,
+    massstab = Math.min((breite - 2 * rand) / breiteGrad, (einzeln ? 200 : 420) / hoeheGrad),
     hoehe = Math.round(hoeheGrad * massstab + 2 * rand),
-    x = (l) =>
-      rand + (breite - 2 * rand - breiteGrad * massstab) / 2 + (l - lMin) * streckung * massstab,
+    versatz = (breite - 2 * rand - breiteGrad * massstab) / 2,
+    x = (l) => rand + versatz + (l - lMin) * streckung * massstab,
     y = (b) => rand + (bMax - b) * massstab,
+    pixelJeKm = massstab / 111.32,
+    km = schrittweite(pixelJeKm),
     // Bei vielen Spuren blasser, damit oft gefahrene Wege heller hervortreten
-    deckkraft = Math.max(0.12, Math.min(0.9, 6 / spuren.length)),
+    deckkraft = Math.max(0.1, Math.min(0.85, 6 / spuren.length)),
     svg = el("svg", {
-      class: "strecken",
+      class: einzeln ? "strecken einzeln" : "strecken",
       viewBox: `0 0 ${breite} ${hoehe}`,
       role: "img",
       "aria-label": beschreibung,
-    });
+    }),
+    raster = el("g", { class: "raster" });
+  for (
+    let gx = breite / 2 - Math.ceil(breite / 2 / (km * pixelJeKm)) * km * pixelJeKm;
+    gx < breite;
+    gx += km * pixelJeKm
+  )
+    raster.append(el("line", { x1: gx.toFixed(1), x2: gx.toFixed(1), y1: 0, y2: hoehe }));
+  for (
+    let gy = hoehe / 2 - Math.ceil(hoehe / 2 / (km * pixelJeKm)) * km * pixelJeKm;
+    gy < hoehe;
+    gy += km * pixelJeKm
+  )
+    raster.append(el("line", { y1: gy.toFixed(1), y2: gy.toFixed(1), x1: 0, x2: breite }));
+  const pfade = spuren.map((spur) => glatt(spur.map((p) => [x(p[1]), y(p[0])])));
+  svg.append(
+    el("rect", { class: "grund", x: 0, y: 0, width: breite, height: hoehe, rx: 14 }),
+    raster,
+    // Weicher Schein unter den Linien, dann die Linien, dann ein heller Kern:
+    // Wo sich viele Spuren decken, wird es fast weiß.
+    el(
+      "g",
+      {
+        class: "schein",
+        fill: "none",
+        stroke: farbe,
+        "stroke-opacity": einzeln ? 0.35 : deckkraft * 0.5,
+        "stroke-width": einzeln ? 9 : 5,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      pfade.map((d) => el("path", { d })),
+    ),
+    el(
+      "g",
+      {
+        fill: "none",
+        stroke: farbe,
+        "stroke-opacity": einzeln ? 1 : deckkraft,
+        "stroke-width": einzeln ? 2.6 : 1.6,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      pfade.map((d) => el("path", { d })),
+    ),
+    einzeln
+      ? null
+      : el(
+          "g",
+          {
+            fill: "none",
+            stroke: "#fff",
+            "stroke-opacity": Math.min(0.5, deckkraft * 0.35),
+            "stroke-width": 0.7,
+          },
+          pfade.map((d) => el("path", { d })),
+        ),
+  );
+  // Maßstab unten links, Norden oben rechts
+  const balken = km * pixelJeKm;
   svg.append(
     el(
       "g",
-      { fill: "none", stroke: farbe, "stroke-opacity": deckkraft, "stroke-width": 1.6 },
-      spuren.map((spur) =>
-        el("path", {
-          d: spur
-            .map((p, i) => `${i ? "L" : "M"}${x(p[1]).toFixed(1)} ${y(p[0]).toFixed(1)}`)
-            .join(""),
-          "stroke-linejoin": "round",
-          "stroke-linecap": "round",
-        }),
+      { class: "massstab", transform: `translate(12 ${hoehe - 12})` },
+      el("path", { d: `M0 -5V0H${balken.toFixed(1)}V-5` }),
+      el(
+        "text",
+        { x: balken / 2, y: -8, "text-anchor": "middle" },
+        `${zahl(km, km < 1 ? 1 : 0)} km`,
       ),
     ),
+    el(
+      "g",
+      { class: "norden", transform: `translate(${breite - 16} 18)` },
+      el("path", { d: "M0 -9L5 5L0 2L-5 5Z" }),
+      el("text", { x: 0, y: 16, "text-anchor": "middle" }, "N"),
+    ),
   );
+  if (einzeln) {
+    const spur = spuren[0],
+      anfang = spur[0],
+      ende = spur.at(-1);
+    svg.append(
+      el("circle", { cx: x(anfang[1]), cy: y(anfang[0]), r: 4.5, class: "spurpunkt anfang" }),
+      el("circle", { cx: x(ende[1]), cy: y(ende[0]), r: 4.5, class: "spurpunkt ende" }),
+    );
+  }
   const belegt = [];
   for (const ort of orte) {
     const px = x(ort.k[1]),
@@ -120,11 +215,11 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)") {
     belegt.push([px, py]);
     const rechtsBuendig = px > breite - 90;
     svg.append(
-      el("circle", { cx: px, cy: py, r: ort.gross ? 4 : 3, class: "ortpunkt" }),
+      el("circle", { cx: px, cy: py, r: ort.gross ? 4.5 : 3, class: "ortpunkt" }),
       el(
         "text",
         {
-          x: rechtsBuendig ? px - 7 : px + 7,
+          x: rechtsBuendig ? px - 8 : px + 8,
           y: py + 4,
           "text-anchor": rechtsBuendig ? "end" : "start",
           class: ort.gross ? "ortname gross" : "ortname",
@@ -132,6 +227,31 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)") {
         ort.n,
       ),
     );
+  }
+  if (einzeln?.km) {
+    // Position aus dem Profil: Die Spur läuft vom ersten bis zum vorletzten Kilometer,
+    // die Strecke dazwischen wird gleichmäßig auf die Spur verteilt.
+    const spur = spuren[0],
+      laengen = [0];
+    for (let i = 1; i < spur.length; i++)
+      laengen.push(laengen[i - 1] + kmZwischen(spur[i - 1], spur[i]));
+    const gesamt = laengen.at(-1) || 1,
+      zeiger = el("circle", { r: 6, class: "spurzeiger", visibility: "hidden" });
+    svg.append(zeiger);
+    svg.zeigeBei = (kmBei) => {
+      if (kmBei == null) return zeiger.setAttribute("visibility", "hidden");
+      const anteil = Math.max(0, Math.min(1, (kmBei - 1) / Math.max(0.1, einzeln.km - 2))),
+        soll = anteil * gesamt;
+      let i = 1;
+      while (i < laengen.length - 1 && laengen[i] < soll) i++;
+      const stueck = laengen[i] - laengen[i - 1] || 1,
+        t = Math.max(0, Math.min(1, (soll - laengen[i - 1]) / stueck)),
+        b = spur[i - 1][0] + (spur[i][0] - spur[i - 1][0]) * t,
+        l = spur[i - 1][1] + (spur[i][1] - spur[i - 1][1]) * t;
+      zeiger.setAttribute("cx", x(l).toFixed(1));
+      zeiger.setAttribute("cy", y(b).toFixed(1));
+      zeiger.setAttribute("visibility", "visible");
+    };
   }
   return svg;
 }
@@ -265,8 +385,22 @@ export function tourOrte(aktivitaet) {
       orteVon(aktivitaet).map((ort, index) => ({ ...ort, gross: index === 0 })),
       `Grobe Strecke von ${aktivitaet.start.n}${aktivitaet.ziel ? ` über ${aktivitaet.ziel.n}` : ""}`,
       "#fff",
+      { km: aktivitaet.km },
     );
-    if (svg) box.append(svg);
+    if (svg) {
+      box.append(
+        svg,
+        el(
+          "p",
+          { class: "spurlegende" },
+          el("i", { class: "anfang" }),
+          " ab 1 km ",
+          el("i", { class: "ende" }),
+          " bis 1 km vor dem Ende. Dazwischen grob gezeichnet.",
+        ),
+      );
+      box.karte = svg;
+    }
   }
   return box;
 }

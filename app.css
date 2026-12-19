@@ -571,22 +571,62 @@ section > .neben {
   max-height: 520px;
   margin-top: 12px;
 }
+.strecken .grund {
+  fill: #0b131d;
+}
+.strecken .raster line {
+  stroke: #fff;
+  stroke-opacity: 0.06;
+  stroke-width: 1;
+}
+.strecken .schein {
+  filter: blur(3px);
+}
+.strecken .massstab path {
+  fill: none;
+  stroke: var(--tinte2);
+  stroke-width: 1.5;
+}
+.strecken .massstab text,
+.strecken .norden text {
+  fill: var(--tinte2);
+  font-size: 10px;
+}
+.strecken .norden path {
+  fill: var(--tinte2);
+}
 .strecken .ortpunkt {
   fill: var(--tinte);
   stroke: var(--nacht);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 .strecken .ortname {
   fill: var(--tinte2);
   font-size: 11px;
   paint-order: stroke;
-  stroke: var(--nacht);
+  stroke: #0b131d;
   stroke-width: 3px;
+  stroke-linejoin: round;
 }
 .strecken .ortname.gross {
   fill: var(--tinte);
   font-size: 13px;
   font-weight: 600;
+}
+.strecken .spurpunkt {
+  stroke: #0b131d;
+  stroke-width: 2;
+}
+.strecken .spurpunkt.anfang {
+  fill: var(--gut);
+}
+.strecken .spurpunkt.ende {
+  fill: var(--schlecht);
+}
+.strecken .spurzeiger {
+  fill: var(--mittel);
+  stroke: #fff;
+  stroke-width: 2.5;
 }
 .streckenrahmen .neben {
   margin-top: 6px;
@@ -597,14 +637,17 @@ section > .neben {
   opacity: 0.9;
 }
 .tourorte .strecken {
-  max-height: 220px;
+  max-height: 260px;
+}
+.tourorte .strecken .grund {
+  fill: rgba(5, 10, 18, 0.45);
 }
 .tourorte .strecken .ortpunkt {
   stroke: none;
 }
 .tourorte .strecken .ortname {
   fill: #fff;
-  stroke: rgba(0, 0, 0, 0.35);
+  stroke: rgba(0, 0, 0, 0.45);
 }
 /* Feed der neuesten Aktivitäten */
 .feed {
@@ -1426,4 +1469,23 @@ tr.diese td {
 }
 .zk-legende i.zk-voll {
   background: var(--tuerkis);
+}
+.tourorte .spurlegende {
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+.spurlegende i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.spurlegende i.anfang {
+  background: var(--gut);
+}
+.spurlegende i.ende {
+  background: var(--schlecht);
+  margin-left: 4px;
 }

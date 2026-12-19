@@ -257,6 +257,7 @@ export function zeigeTour(aktivitaet) {
           linie.setAttribute("x2", ((index + 0.5) / anzahl) * svgBreite);
           linie.setAttribute("visibility", "visible");
         });
+        orte?.karte?.zeigeBei?.(((index + 0.5) / anzahl) * aktivitaet.km);
         ablesen.textContent =
           `Bei km ${zahl(((index + 0.5) / anzahl) * aktivitaet.km, 1)}: ` +
           kurven
@@ -271,6 +272,7 @@ export function zeigeTour(aktivitaet) {
       versteckePunkt = () => {
         aktiv = -1;
         fadenlinien.forEach((linie) => linie.setAttribute("visibility", "hidden"));
+        orte?.karte?.zeigeBei?.(null);
         ablesen.textContent = hinweis;
       },
       xVon = (index) => ((index + 0.5) / anzahl) * breite;
