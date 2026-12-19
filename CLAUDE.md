@@ -33,6 +33,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `script-src` ist nur `'self'`: keine Inline-Skripte, keine `on…`-Attribute, kein `eval`.
   (Das frühere Einbetten von Daten per `window.EINGEBETTET` wurde nie genutzt und ist entfernt.)
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
+  Er braucht „Contents: Lesen“ für das Repo `training`; optional „Actions: Lesen und Schreiben“
+  für den frischen Abruf per Tipp auf „Stand“ (`starteAbruf`/`warteAufAbruf` in `daten.js`).
 
 ## Code-Stil
 - Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3.8.1 --write index.html app.css js tests`.
@@ -71,7 +73,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
   Umschaltern, dazu Plan und Tour-Detail (772 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
-- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, Feed, Tooltips mit
+- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Tooltips mit
   Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.

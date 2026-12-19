@@ -9,6 +9,7 @@ export const zu = {
   mehr: 15,
   ziel: undefined,
   gid: 0,
+  abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
 };
 export const fi = Object.assign(
   {
