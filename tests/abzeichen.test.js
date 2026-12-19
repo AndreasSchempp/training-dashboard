@@ -55,3 +55,12 @@ test("Schrittwoche mit Ziel aus dem Profil", async () => {
   assert.equal(finde(erreichteAbzeichen([], tage, 8000), "schritte"), START + 6 * TAG);
   assert.equal(finde(erreichteAbzeichen([], tage, 10000), "schritte"), null);
 });
+
+test("Passende Abzeichen je Sportart", async () => {
+  const { ABZEICHEN, passendeAbzeichen } = await laden();
+  const ids = (arten, alle) => passendeAbzeichen(ABZEICHEN, arten, alle).map((a) => a.id);
+  assert.equal(ids(["indoor"], false).includes("zwiftlang"), true);
+  assert.equal(ids(["indoor"], false).includes("wandern"), false);
+  assert.equal(ids(["rad"], false).includes("schritte"), false);
+  assert.equal(ids(["rad"], true).length, ABZEICHEN.length);
+});

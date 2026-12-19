@@ -1,4 +1,5 @@
 /* ---------- Abzeichen: Meilensteine aus Aktivitäten und Tageswerten (ohne DOM) ---------- */
+// a: Sportarten, für die es zählt (ohne Angabe: alle). nurAlle: nur im Rückblick über alle.
 // Jede Regel bekommt Aktivitäten und Tage (beide nach Zeit sortiert) und gibt den Tag zurück,
 // an dem sie zum ersten Mal erfüllt war, sonst null. Getestet in tests/abzeichen.test.js.
 
@@ -35,6 +36,7 @@ export function folgeErreicht(tageMs, laenge) {
 export const ABZEICHEN = [
   {
     id: "hundert",
+    a: ["rad", "indoor"],
     n: "Hunderter",
     k: "100",
     b: "Eine Radfahrt über 100 km",
@@ -42,6 +44,7 @@ export const ABZEICHEN = [
   },
   {
     id: "zweihundert",
+    a: ["rad", "indoor"],
     n: "Zweihunderter",
     k: "200",
     b: "Eine Radfahrt über 200 km",
@@ -102,6 +105,7 @@ export const ABZEICHEN = [
   },
   {
     id: "zwiftlang",
+    a: ["indoor"],
     n: "Rollen-Marathon",
     k: "3 h",
     b: "Mindestens 3 Stunden auf Zwift",
@@ -109,6 +113,7 @@ export const ABZEICHEN = [
   },
   {
     id: "wandern",
+    a: ["wandern"],
     n: "Weitwanderer",
     k: "20",
     b: "Eine Wanderung über 20 km",
@@ -116,6 +121,7 @@ export const ABZEICHEN = [
   },
   {
     id: "laender",
+    a: ["rad", "wandern", "sonst"],
     n: "Grenzgänger",
     k: "3",
     b: "In 3 Ländern unterwegs gewesen",
@@ -131,6 +137,7 @@ export const ABZEICHEN = [
   },
   {
     id: "schritte",
+    nurAlle: true,
     n: "Schrittwoche",
     k: "7×",
     b: "7 Tage in Folge das Schrittziel geschafft",
@@ -142,6 +149,7 @@ export const ABZEICHEN = [
   },
   {
     id: "schritte30",
+    nurAlle: true,
     n: "Dreißigtausend",
     k: "30k",
     b: "30.000 Schritte an einem Tag",
@@ -156,3 +164,11 @@ export function erreichteAbzeichen(aktivitaeten, tage, ziel = 10000) {
     t: abzeichen.r(aktivitaeten, tage, ziel),
   }));
 }
+
+// Abzeichen, die zur Auswahl an Sportarten passen
+export const passendeAbzeichen = (liste, arten, alle) =>
+  liste.filter((abzeichen) =>
+    alle
+      ? true
+      : !abzeichen.nurAlle && (!abzeichen.a || abzeichen.a.some((art) => arten.includes(art))),
+  );

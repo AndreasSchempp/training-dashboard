@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.14.0] – 2026-12-19
+
+### Neu
+- Jahresrückblick je Sportart: Auswahl Alle, Rennrad, Zwift, Rennrad + Zwift, Wandern,
+  Sonstiges (nur mit Daten). Kennzahlen, Monate, Höhepunkte, Form, Abzeichen und Jahre im
+  Vergleich beziehen sich auf die Auswahl, Farben passen zur Sportart. Schritte nur bei „Alle“,
+  „Nach Sportart“ nur bei mehreren Sportarten. Abzeichen haben dafür die Felder `a`
+  (Sportarten) und `nurAlle`.
+
 ## [1.13.0] – 2026-12-19
 
 ### Neu
