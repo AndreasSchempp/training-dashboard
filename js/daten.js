@@ -249,12 +249,41 @@ export function fitness(aktivitaeten) {
   }
   return tage;
 }
-// Den geladenen Stand für den nächsten Start merken. localStorage fasst je nach Browser nur
-// etwa 5 MB, die Kurven der Touren machen den Großteil aus. Passt nicht alles hinein,
-// behalten nur die neuesten Aktivitäten ihre Kurven; nach dem Start wird ohnehin alles
-// frisch geladen. Passt gar nichts, lieber keinen Zwischenstand als einen veralteten.
+// Den geladenen Stand für den nächsten Start merken. Zuerst in IndexedDB: Dort ist Platz für
+// alle Kurven, auch bei vielen Jahren. Nur wenn das fehlt oder scheitert, in localStorage.
+// Das fasst je nach Browser nur etwa 5 MB, dann behalten nur die neuesten Aktivitäten ihre
+// Kurven; nach dem Start wird ohnehin alles frisch geladen. Passt gar nichts, lieber keinen
+// Zwischenstand als einen veralteten.
 const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku", "spur"];
-export function merkeDaten(daten) {
+const DB = "training",
+  ABLAGE = "stand";
+function ablage(modus, tu) {
+  return new Promise((fertig, fehler) => {
+    if (typeof indexedDB === "undefined") return fehler(new Error("kein IndexedDB"));
+    const anfrage = indexedDB.open(DB, 1);
+    anfrage.onupgradeneeded = () => anfrage.result.createObjectStore(ABLAGE);
+    anfrage.onerror = () => fehler(anfrage.error);
+    anfrage.onsuccess = () => {
+      const db = anfrage.result,
+        transaktion = db.transaction(ABLAGE, modus),
+        ergebnis = tu(transaktion.objectStore(ABLAGE));
+      transaktion.oncomplete = () => {
+        db.close();
+        fertig(ergebnis.result);
+      };
+      transaktion.onerror = transaktion.onabort = () => {
+        db.close();
+        fehler(transaktion.error);
+      };
+    };
+  });
+}
+export async function merkeDaten(daten) {
+  try {
+    await ablage("readwrite", (s) => s.put(daten, C));
+    speicher.del(C);
+    return "ganz";
+  } catch {}
   if (speicher.set(C, JSON.stringify(daten))) return "ganz";
   speicher.del(C);
   for (const mitKurven of [400, 100, 0]) {
@@ -270,6 +299,23 @@ export function merkeDaten(daten) {
     if (speicher.set(C, JSON.stringify(knapp))) return "gekürzt";
   }
   return "nichts";
+}
+export async function gemerkteDaten() {
+  try {
+    const daten = await ablage("readonly", (s) => s.get(C));
+    if (daten) return daten;
+  } catch {}
+  try {
+    return JSON.parse(speicher.get(C));
+  } catch {
+    return null;
+  }
+}
+export async function vergissDaten() {
+  speicher.del(C);
+  try {
+    await ablage("readwrite", (s) => s.clear());
+  } catch {}
 }
 // Frischer Abruf von intervals.icu: startet den Workflow im Repo „training“ und wartet auf
 // sein Ende. Braucht im Token zusätzlich „Actions: Lesen und Schreiben“.

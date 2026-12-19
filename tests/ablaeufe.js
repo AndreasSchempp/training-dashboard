@@ -168,9 +168,21 @@ async function anmeldung(browser, server, fehler) {
   notiere(`Angemeldet bleiben: App sichtbar ${await seite.isVisible("#app")}`);
   await seite.click("#trennen");
   await seite.click("#loeschen");
-  const reste = await seite.evaluate(() =>
-    Object.keys(localStorage).filter((k) => /token|daten/.test(k)),
-  );
+  const reste = await seite.evaluate(async () => {
+    const schluessel = Object.keys(localStorage).filter((k) => /token|daten/.test(k));
+    // Das Leeren von IndexedDB läuft im Hintergrund weiter
+    await new Promise((fertig) => setTimeout(fertig, 300));
+    const inDb = await new Promise((fertig) => {
+      const anfrage = indexedDB.open("training");
+      anfrage.onsuccess = () => {
+        const db = anfrage.result;
+        if (!db.objectStoreNames.contains("stand")) return fertig(0);
+        const zaehlen = db.transaction("stand").objectStore("stand").count();
+        zaehlen.onsuccess = () => fertig(zaehlen.result);
+      };
+    });
+    return inDb ? [...schluessel, `IndexedDB (${inDb})`] : schluessel;
+  });
   notiere(
     `Abgemeldet: Anmeldung sichtbar ${await seite.isVisible("#setup")}, gespeichert: ${reste.join(", ") || "nichts"}`,
   );

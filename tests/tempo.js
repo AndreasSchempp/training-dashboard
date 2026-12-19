@@ -1,7 +1,7 @@
 // Lasttest mit vielen Jahren erfundener Daten: 12 Jahre Aktivitäten mit Kurven, über die
 // nachgebaute GitHub-API geladen wie bei einer echten Anmeldung. Misst, wie lange das
 // Zeichnen jedes Tabs bei „Alles“ dauert, prüft auf Fehler und dass der Zwischenspeicher
-// in localStorage passt (notfalls gekürzt) und nach dem Neuladen wieder funktioniert.
+// in IndexedDB landet, ganz und mit allen Kurven, und nach dem Neuladen wieder funktioniert.
 //   node tests/tempo.js
 // Nur erfundene Daten (Musterstadt, Testtal …), keine echten Werte.
 "use strict";
@@ -136,17 +136,31 @@ function rohdaten() {
   await seite.waitForSelector("#app:not([hidden])");
   console.log(`Laden und erstes Zeichnen: ${Date.now() - start} ms`);
 
-  const zwischenspeicher = await seite.evaluate(() => {
-    const schluessel = Object.keys(localStorage).find((k) => /^training\.daten\d+$/.test(k)),
-      text = schluessel && localStorage.getItem(schluessel);
-    if (!text) return null;
-    const gespeichert = JSON.parse(text);
-    return {
-      mb: text.length / 1e6,
-      akt: gespeichert.akt.length,
-      mitKurven: gespeichert.akt.filter((aktivitaet) => aktivitaet.ho).length,
-    };
-  });
+  // Der Zwischenspeicher wird nach dem Zeichnen geschrieben, ohne darauf zu warten
+  await seite.waitForTimeout(500);
+  const zwischenspeicher = await seite.evaluate(
+    () =>
+      new Promise((fertig) => {
+        const anfrage = indexedDB.open("training");
+        anfrage.onerror = () => fertig(null);
+        anfrage.onsuccess = () => {
+          const db = anfrage.result;
+          if (!db.objectStoreNames.contains("stand")) return fertig(null);
+          const lesen = db.transaction("stand").objectStore("stand").getAll();
+          lesen.onsuccess = () => {
+            const gespeichert = lesen.result[0];
+            fertig(
+              gespeichert && {
+                mb: JSON.stringify(gespeichert).length / 1e6,
+                akt: gespeichert.akt.length,
+                mitKurven: gespeichert.akt.filter((aktivitaet) => aktivitaet.ho).length,
+                localStorage: Object.keys(localStorage).filter((k) => /daten/.test(k)).length,
+              },
+            );
+          };
+        };
+      }),
+  );
   if (!zwischenspeicher) fehler.push("Kein Zwischenspeicher angelegt");
   else
     console.log(
