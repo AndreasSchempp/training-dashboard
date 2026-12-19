@@ -50,6 +50,10 @@ Taste links: Mo., 14. Dez. VO2max: 46
 Maus Mitte: Fr., 5. Juni VO2max: 46
 ## Tooltips Erholung
 ## Tooltips Gesundheit
+Schritte im Verlauf
+Taste rechts: Dezember 2026 Schritte: 9.646 aus 15 Tagen
+Taste links: November 2026 Schritte: 10.178 aus 30 Tagen
+Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
 Ruhepuls
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 62 bpm
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 63 bpm
@@ -62,10 +66,6 @@ Schlafscore
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 75 An dem Tag: 73
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 76 An dem Tag: 88
 Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 78 An dem Tag: 61
-Schritte
-Taste rechts: Dezember 2026 Schritte: 9.646 aus 15 Tagen
-Taste links: November 2026 Schritte: 10.178 aus 30 Tagen
-Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
 ## Panorama
 Markiert: Testtal, 8. Dezember103 km und 547 hm in 3:49 hÖffnen
 Enter öffnet: Testtal, 18 Kennzahlen, 8 Tabellenzeilen
@@ -75,6 +75,26 @@ Erste: Probeberg Gestern, 10:00 Uhr · Rennrad 57,9km 750hm 2:09h 171W
 Nach „Ältere anzeigen“: 8
 Hinweise: Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026
 Karte öffnet: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
+An diesem Tag: Heute vor einem Jahr, 2025, 10:00 Uhr · Wandern
+## Schritte
+Schritte: 7.034 Heute Noch 2.966 Schritte bis zu deinem Ziel von 10.000. Längste Serie: 5 Tage in Folge.
+Woche: 2 von 7 geschafft
+## Jahresziel
+Vorher: 6.221 von 4.500 km · 138 %
+Formular offen: true
+Nachher: 6.221 von 9.000 km · 69 %
+Plan: 2.384 km hinter dem Plan. Noch 1.216 km pro Woche bis Silvester.
+Gespeichert: {"2026/rad":9000}
+Zurück zum Vorschlag: 6.221 von 4.500 km · 138 %
+## Jahresrückblick
+Titel: Dein Jahr 2026
+Werte: Kilometer 7.559 +38 % zum Vorjahr Höhenmeter 89.270 +15 % zum Vorjahr Stunden 347 +25 % zum Vorjahr Aktivitäten 141 +21 % zum Vorjahr
+Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form | Schritte | Abzeichen | Jahre im Vergleich
+Abzeichen: 4 von 14
+Höhepunkt öffnet: Musterstadt
+Rückblick noch offen: 1
+Vorjahr: Dein Jahr 2025
+Escape schließt: true
 ## Schwerste Anstiege
 Anzahl: 8
 Anstieg 1: Probeberg, 18 Kennzahlen, 1 Tabellenzeilen
@@ -89,12 +109,13 @@ Suche „Muster“: 15 Einträge
 Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 Orte im Detail: Start: Musterstadt · weitester Punkt: Probeberg · Musterland, Deutschland
 Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
+Punkt auf der Karte: visible bei 102.0/160.3
 Profil Taste Home: Bei km 0,2: 450 m, 158 bpm, 156 W, 87 rpm
 Profil Taste ArrowRight: Bei km 0,6: 461 m, 159 bpm, 164 W, 88 rpm
 Profil Taste PageDown: Bei km 6,4: 552 m, 170 bpm, 154 W, 92 rpm
 Profil Taste End: Bei km 57,8: 450 m, 149 bpm, 116 W, 91 rpm
 Profil Taste ArrowRight: Bei km 57,8: 450 m, 149 bpm, 116 W, 91 rpm
-Profil Escape: Fahre mit dem Finger über das Profil., Tour offen true
+Profil Escape: Fahre mit dem Finger über das Profil., Tour offen true, Punkt hidden
 Ähnliche Fahrten: 4
 Ähnliche geöffnet: Probeberg, 18 Kennzahlen, 5 Tabellenzeilen
 Escape schließt: true
@@ -120,6 +141,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 29 Punkte
+Update von 1.0.0: Hinweis true, 34 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

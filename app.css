@@ -571,22 +571,62 @@ section > .neben {
   max-height: 520px;
   margin-top: 12px;
 }
+.strecken .grund {
+  fill: #0b131d;
+}
+.strecken .raster line {
+  stroke: #fff;
+  stroke-opacity: 0.06;
+  stroke-width: 1;
+}
+.strecken .schein {
+  filter: blur(3px);
+}
+.strecken .massstab path {
+  fill: none;
+  stroke: var(--tinte2);
+  stroke-width: 1.5;
+}
+.strecken .massstab text,
+.strecken .norden text {
+  fill: var(--tinte2);
+  font-size: 10px;
+}
+.strecken .norden path {
+  fill: var(--tinte2);
+}
 .strecken .ortpunkt {
   fill: var(--tinte);
   stroke: var(--nacht);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 .strecken .ortname {
   fill: var(--tinte2);
   font-size: 11px;
   paint-order: stroke;
-  stroke: var(--nacht);
+  stroke: #0b131d;
   stroke-width: 3px;
+  stroke-linejoin: round;
 }
 .strecken .ortname.gross {
   fill: var(--tinte);
   font-size: 13px;
   font-weight: 600;
+}
+.strecken .spurpunkt {
+  stroke: #0b131d;
+  stroke-width: 2;
+}
+.strecken .spurpunkt.anfang {
+  fill: var(--gut);
+}
+.strecken .spurpunkt.ende {
+  fill: var(--schlecht);
+}
+.strecken .spurzeiger {
+  fill: var(--mittel);
+  stroke: #fff;
+  stroke-width: 2.5;
 }
 .streckenrahmen .neben {
   margin-top: 6px;
@@ -597,14 +637,17 @@ section > .neben {
   opacity: 0.9;
 }
 .tourorte .strecken {
-  max-height: 220px;
+  max-height: 260px;
+}
+.tourorte .strecken .grund {
+  fill: rgba(5, 10, 18, 0.45);
 }
 .tourorte .strecken .ortpunkt {
   stroke: none;
 }
 .tourorte .strecken .ortname {
   fill: #fff;
-  stroke: rgba(0, 0, 0, 0.35);
+  stroke: rgba(0, 0, 0, 0.45);
 }
 /* Feed der neuesten Aktivitäten */
 .feed {
@@ -1295,4 +1338,398 @@ tr.diese td {
   .werte span {
     font-size: 11px;
   }
+}
+
+/* Schritte */
+.schrittkarte {
+  background: var(--flaeche);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 24px;
+}
+.schrittkarte h2 {
+  margin-top: 0;
+}
+.schrittkopf {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+}
+.ring {
+  width: 116px;
+  height: 116px;
+}
+.ring-grund,
+.ring-wert {
+  fill: none;
+  stroke-width: 10;
+}
+.ring-grund {
+  stroke: var(--hoch);
+}
+.ring-wert {
+  stroke: var(--tuerkis);
+  stroke-linecap: round;
+}
+.ring-wert.geschafft {
+  stroke: var(--gut);
+}
+.ring-zahl {
+  fill: var(--tinte);
+  font:
+    400 22px Bib,
+    sans-serif;
+}
+.ring-klein {
+  fill: var(--tinte2);
+  font-size: 10px;
+}
+.schrittsatz {
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+.schrittwoche {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+.schrittwoche .tag {
+  text-align: center;
+  color: var(--tinte2);
+  font-size: 12px;
+}
+.schrittwoche .saeule {
+  position: relative;
+  height: 56px;
+  background: var(--hoch);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.schrittwoche i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--tuerkis) 55%, transparent);
+}
+.schrittwoche .geschafft i {
+  background: var(--tuerkis);
+}
+.schrittwoche .geschafft span {
+  color: var(--tinte);
+}
+.schrittwoche u {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--tinte2);
+}
+.zielkalender svg {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.zk-wt {
+  fill: var(--tinte2);
+  font-size: 9px;
+}
+.zk-leer {
+  fill: var(--flaeche);
+}
+.zk-wenig {
+  fill: var(--hoch);
+}
+.zk-fast {
+  fill: color-mix(in srgb, var(--tuerkis) 45%, var(--hoch));
+}
+.zk-voll {
+  fill: var(--tuerkis);
+}
+.zk-legende i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-left: 8px;
+  vertical-align: -1px;
+}
+.zk-legende i.zk-leer {
+  background: var(--flaeche);
+}
+.zk-legende i.zk-wenig {
+  background: var(--hoch);
+}
+.zk-legende i.zk-fast {
+  background: color-mix(in srgb, var(--tuerkis) 45%, var(--hoch));
+}
+.zk-legende i.zk-voll {
+  background: var(--tuerkis);
+}
+.tourorte .spurlegende {
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+.spurlegende i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.spurlegende i.anfang {
+  background: var(--gut);
+}
+.spurlegende i.ende {
+  background: var(--schlecht);
+  margin-left: 4px;
+}
+
+/* Jahresrückblick */
+.rueckblickkarte {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  margin-top: 24px;
+  padding: 14px 16px;
+  min-height: 72px;
+  border-radius: 16px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(120deg, #3a2a7a, #1b4a82 55%, #0f7f73);
+}
+.rueckblickkarte .rk-jahr {
+  font:
+    400 34px/1 Bib,
+    sans-serif;
+}
+.rueckblickkarte b {
+  display: block;
+  font-size: 17px;
+}
+.rueckblickkarte span span {
+  display: block;
+  font-size: 14px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+.rb-kopf {
+  background: linear-gradient(180deg, #0e1621, #3a2a7a 45%, #1b4a82 75%, #0f7f73);
+  padding-bottom: 16px;
+}
+.rb-kopf > p {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  margin-top: 0;
+}
+.rb-kopf .chips {
+  margin-top: 12px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.rb-werte {
+  margin-top: 14px;
+  grid-template-columns: repeat(2, 1fr);
+}
+.rb-werte > * {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.rb-werte span {
+  color: rgba(255, 255, 255, 0.8);
+}
+.rb-werte small {
+  font-size: 15px;
+}
+.rb-satz {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.rb-monate {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+.rb-monate > div {
+  text-align: center;
+  font-size: 11px;
+  color: var(--tinte2);
+}
+.rb-monate .saeule {
+  position: relative;
+  height: 80px;
+  margin-bottom: 4px;
+}
+.rb-monate i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--acc) 55%, transparent);
+}
+.rb-monate .bester i {
+  background: var(--acc);
+}
+.rb-monate .bester span {
+  color: var(--tinte);
+  font-weight: 600;
+}
+.rb-touren {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rb-tour {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  text-align: left;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--tinte);
+}
+.rb-tour > span:first-child {
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.rb-tour b {
+  grid-row: span 2;
+  align-self: center;
+  font:
+    400 22px Bib,
+    sans-serif;
+}
+.rb-tour > span:last-child {
+  font-size: 15px;
+}
+.abzeichen {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 14px 8px;
+}
+.abzeichen li {
+  text-align: center;
+  opacity: 0.38;
+  font-size: 12px;
+  color: var(--tinte2);
+}
+.abzeichen li.da {
+  opacity: 1;
+}
+.abzeichen b {
+  display: block;
+  color: var(--tinte);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.abzeichen .medaille {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px dashed var(--achse);
+  font:
+    400 17px Bib,
+    sans-serif;
+  color: var(--tinte2);
+}
+.abzeichen .da .medaille {
+  border: 3px solid #f2c14e;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #4a5f7a, #1d2b3c);
+  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.18);
+}
+.abzeichen .neu .medaille {
+  background: radial-gradient(circle at 35% 30%, #f6d77c, #b9821c);
+  color: #1d1406;
+}
+
+/* Jahresziel */
+.zielkarte {
+  background: var(--flaeche);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 24px;
+}
+.zielzeile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.zielzeile h2 {
+  margin: 0;
+}
+.knopf.leise {
+  background: transparent;
+  border: 1px solid var(--linie);
+  min-height: 44px;
+  font-weight: 500;
+}
+.zielzahl {
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--tinte2);
+}
+.zielzahl b {
+  font:
+    400 34px/1.1 Bib,
+    sans-serif;
+  color: var(--tinte);
+}
+.zielbalken {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--hoch);
+  margin: 10px 0 8px;
+}
+.zielbalken i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 60%, transparent), var(--acc));
+}
+.zielbalken u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--tinte);
+}
+.zielform {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  max-width: none;
+}
+.zielform label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--tinte2);
+}
+.zielform .leise {
+  grid-column: 1 / -1;
+  justify-self: start;
 }

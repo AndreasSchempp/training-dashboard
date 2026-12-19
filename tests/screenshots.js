@@ -73,6 +73,15 @@ async function main() {
     const name = `${breite}-6-tour.png`;
     await seite.locator("#tour").screenshot({ path: path.join(ziel, name) });
     bilder.push(name);
+    await seite.keyboard.press("Escape");
+
+    // Jahresrückblick aus dem Überblick
+    await seite.locator("#nav button", { hasText: "Überblick" }).click();
+    await seite.locator(".rueckblickkarte").click();
+    await seite.locator("#rueckblick[open]").waitFor();
+    const rueckblick = `${breite}-7-rueckblick.png`;
+    await seite.locator("#rueckblick").screenshot({ path: path.join(ziel, rueckblick) });
+    bilder.push(rueckblick);
     await kontext.close();
   }
   await browser.close();
