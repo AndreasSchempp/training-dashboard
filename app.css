@@ -1781,3 +1781,14 @@ tr.diese td {
   grid-column: 1 / -1;
   justify-self: start;
 }
+
+.kartenpaar {
+  display: grid;
+  gap: 0 16px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .kartenpaar:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
