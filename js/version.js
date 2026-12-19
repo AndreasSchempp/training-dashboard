@@ -6,10 +6,21 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.12.1";
+export const VERSION = "1.13.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.13.0",
+    datum: "2026-12-19",
+    punkte: [
+      "Dein Jahr im Rückblick: Kilometer, Höhepunkte, neue Orte, beste Form, Schritte und Abzeichen, für jedes Jahr. Öffnen über die Karte im Überblick.",
+      "Schritte stehen jetzt oben im Überblick und in Gesundheit: Ring zum Ziel, die letzte Woche, deine Serie und ein Kalender der Zieltage.",
+      "Jahresziel je Sportart mit Fortschritt und dem, was pro Woche noch nötig ist. Tippe auf „Ändern“, um es selbst festzulegen.",
+      "„An diesem Tag“: Was du am selben Tag in früheren Jahren gemacht hast.",
+      "Schönere Streckenbilder mit Maßstab und Leuchten. Im Tour-Detail zeigt ein Punkt auf der Karte, wo du gerade im Profil bist.",
+    ],
+  },
   {
     version: "1.12.1",
     datum: "2026-12-19",

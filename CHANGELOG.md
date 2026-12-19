@@ -5,6 +5,27 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.13.0] – 2026-12-19
+
+### Neu
+- Jahresrückblick (`rueckblick.js`, Dialog `#rueckblick`) über alle Sportarten, je Jahr
+  umschaltbar: Kennzahlen mit Vorjahr, Sportarten, Monate, Höhepunkte, Orte mit Streckenbild,
+  beste Form, Schritte, Abzeichen und Jahre im Vergleich. Karte im Überblick, im Dezember und
+  Januar oben.
+- Abzeichen (`abzeichen.js`, ohne DOM, getestet): 14 Meilensteine wie 100 km, Everest im Monat,
+  7 Tage in Folge aktiv oder 7 Tage Schrittziel.
+- Schritte-Karte (`schritte.js`) oben im Überblick und in Gesundheit: letzter Tag als Ring zum
+  Ziel, die 7 Tage davor, laufende und längste Serie. In Gesundheit stehen die Schritte vorn,
+  dazu ein Kalender der Tage mit geschafftem Ziel.
+- Jahresziel je Sportart (`jahresziel.js`) mit Soll bis heute und nötigem Wochenschnitt,
+  Vorschlag Vorjahr plus 5 %, eigenes Ziel nur im Browser gespeichert.
+- „An diesem Tag“ im Feed: Aktivitäten vom selben Kalendertag in früheren Jahren.
+
+### Geändert
+- Streckenbild: glatte Linien mit Schein, Raster in runden Kilometern, Maßstab und Nordpfeil,
+  weiter ohne Kartenkacheln. Im Tour-Detail markiert ein Punkt die Stelle, die man im Profil
+  abliest; Anfang und Ende der Spur sind markiert. Beschriftete Orte werden nicht mehr abgeschnitten.
+
 ## [1.12.1] – 2026-12-19
 
 ### Behoben
