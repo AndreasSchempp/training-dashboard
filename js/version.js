@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.12.0";
+export const VERSION = "1.12.1";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.12.1",
+    datum: "2026-12-19",
+    punkte: [
+      "Alle Touren zeigen beim Öffnen der App wieder ihre Details wie Profil, Puls und Strecke, auch die älteren.",
+    ],
+  },
   {
     version: "1.12.0",
     datum: "2026-12-19",
