@@ -71,8 +71,9 @@ export function gebiete(aktivitaeten) {
  * Orte mit Beschriftung: [{ n, k, gross }].
  */
 // Glatter Pfad durch die Punkte (Catmull-Rom als kubische Bézierkurven)
-function glatt(punkte) {
-  if (punkte.length < 3)
+// Bei vielen Spuren reichen gerade Stücke: kleiner Pfad, schneller gezeichnet
+function glatt(punkte, gerade = false) {
+  if (gerade || punkte.length < 3)
     return punkte.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
   let d = `M${punkte[0][0].toFixed(1)} ${punkte[0][1].toFixed(1)}`;
   for (let i = 0; i < punkte.length - 1; i++) {
@@ -133,25 +134,33 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", e
     gy += km * pixelJeKm
   )
     raster.append(el("line", { y1: gy.toFixed(1), y2: gy.toFixed(1), x1: 0, x2: breite }));
-  const pfade = spuren.map((spur) => glatt(spur.map((p) => [x(p[1]), y(p[0])])));
+  const pfade = spuren.map((spur) =>
+    glatt(
+      spur.map((p) => [x(p[1]), y(p[0])]),
+      spuren.length > 150,
+    ),
+  );
   svg.append(
     el("rect", { class: "grund", x: 0, y: 0, width: breite, height: hoehe, rx: 14 }),
     raster,
     // Weicher Schein unter den Linien, dann die Linien, dann ein heller Kern:
     // Wo sich viele Spuren decken, wird es fast weiß.
-    el(
-      "g",
-      {
-        class: "schein",
-        fill: "none",
-        stroke: farbe,
-        "stroke-opacity": einzeln ? 0.35 : deckkraft * 0.5,
-        "stroke-width": einzeln ? 9 : 5,
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-      },
-      pfade.map((d) => el("path", { d })),
-    ),
+    // Ab vielen Spuren ohne Schein: Der Weichzeichner kostet auf Telefonen spürbar Zeit
+    spuren.length > 500
+      ? null
+      : el(
+          "g",
+          {
+            class: "schein",
+            fill: "none",
+            stroke: farbe,
+            "stroke-opacity": einzeln ? 0.35 : deckkraft * 0.5,
+            "stroke-width": einzeln ? 9 : 5,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          },
+          pfade.map((d) => el("path", { d })),
+        ),
     el(
       "g",
       {
