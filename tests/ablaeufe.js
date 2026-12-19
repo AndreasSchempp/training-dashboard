@@ -318,7 +318,20 @@ async function tourDetail(seite) {
   notiere(`Höhepunkt öffnet: ${await seite.textContent("#ttitel")}`);
   await seite.keyboard.press("Escape");
   notiere(`Rückblick noch offen: ${await rb.count()}`);
-  const jahre = rb.locator(".chips button");
+  for (const sportart of ["Rennrad", "Zwift", "Rennrad + Zwift"]) {
+    await rb
+      .locator(".rb-sport button", { hasText: new RegExp(`^${sportart.replace("+", "\\+")}$`) })
+      .click();
+    notiere(
+      `${sportart}: ${await rb.locator(".tkopf > p").textContent()}, ${(await rb.locator(".rb-werte").innerText()).replace(/\s+/g, " ")}`,
+    );
+    notiere(`  Abschnitte: ${(await rb.locator("h3").allInnerTexts()).join(" | ")}`);
+    notiere(
+      `  Abzeichen: ${await rb.locator(".abzeichen li.da").count()} von ${await rb.locator(".abzeichen li").count()}`,
+    );
+  }
+  await rb.locator(".rb-sport button", { hasText: "Alle" }).click();
+  const jahre = rb.locator(".chips:not(.rb-sport) button");
   if ((await jahre.count()) > 1) {
     await jahre.nth(1).click();
     notiere(`Vorjahr: ${await seite.textContent("#rtitel")}`);

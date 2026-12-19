@@ -1,23 +1,38 @@
-import { $, ART, TAG, dat, el, icon, monat, summe, tag, zahl, zeit } from "./basis.js";
+import { $, ART, SPORT, TAG, dat, el, icon, monat, summe, tag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 import { querbalken } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
-import { erreichteAbzeichen } from "./abzeichen.js";
+import { erreichteAbzeichen, passendeAbzeichen } from "./abzeichen.js";
 import { ersterBesuch, gebiete, kmZwischen, orteVon, streckenbild, zaehle } from "./orte.js";
 import { laengsteSerie, schrittZiel } from "./schritte.js";
 
-/* ---------- Jahresrückblick: ein Jahr über alle Sportarten, als eigener Dialog ---------- */
+/* ---------- Jahresrückblick: ein Jahr, über alle oder je Sportart, als eigener Dialog ---------- */
+
+// Auswahl im Rückblick: alle zusammen, dann wie die Sportarten oben in der App
+export const AUSWAHL = {
+  alle: { n: "Alle", a: Object.keys(ART), ein: "Tour", me: "Aktivitäten" },
+  rad: SPORT.rad,
+  zwift: SPORT.zwift,
+  radzwift: SPORT.radzwift,
+  wandern: SPORT.wandern,
+  sonst: SPORT.sonst,
+};
+let gewaehlt = "alle";
 
 const jahrVon = (t) => new Date(t).getUTCFullYear();
-export const jahreMitDaten = () =>
-  [...new Set(zu.daten.akt.map((aktivitaet) => jahrVon(aktivitaet.t)))].sort((a, b) => b - a);
+const derAuswahl = (auswahl = gewaehlt) =>
+  zu.daten.akt.filter((aktivitaet) => AUSWAHL[auswahl].a.includes(aktivitaet.art));
+export const jahreMitDaten = (auswahl = "alle") =>
+  [...new Set(derAuswahl(auswahl).map((aktivitaet) => jahrVon(aktivitaet.t)))].sort(
+    (a, b) => b - a,
+  );
 const imJahr = (liste, jahr) => liste.filter((eintrag) => jahrVon(eintrag.t) === jahr);
 const mehrzahl = (anzahl, eins, viele) => `${zahl(anzahl)} ${anzahl === 1 ? eins : viele}`;
 
 // Kennzahlen eines Jahres (ohne DOM)
-export function jahresWerte(jahr) {
-  const akt = imJahr(zu.daten.akt, jahr),
+export function jahresWerte(jahr, auswahl = gewaehlt) {
+  const akt = imJahr(derAuswahl(auswahl), jahr),
     summeVon = (liste, feld) => summe(liste.map((aktivitaet) => aktivitaet[feld] || 0));
   return {
     akt,
@@ -36,10 +51,10 @@ export function rueckblickKarte() {
   const stand = new Date(Date.parse(zu.daten.bis)),
     // Im Januar ist das alte Jahr das spannendere
     jahr = stand.getUTCMonth() === 0 && jahre.includes(jahre[0] - 1) ? jahre[0] - 1 : jahre[0],
-    werte = jahresWerte(jahr);
+    werte = jahresWerte(jahr, "alle");
   return el(
     "button",
-    { type: "button", class: "rueckblickkarte", auf: () => zeigeRueckblick(jahr) },
+    { type: "button", class: "rueckblickkarte", auf: () => zeigeRueckblick(jahr, "alle") },
     el("span", { class: "rk-jahr" }, String(jahr)),
     el(
       "span",
@@ -82,9 +97,12 @@ function tourZeile(titel, aktivitaet, wert) {
   );
 }
 
-export function zeigeRueckblick(jahr) {
-  const dialog = $("rueckblick"),
-    jahre = jahreMitDaten(),
+export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
+  gewaehlt = AUSWAHL[auswahl] ? auswahl : "alle";
+  const sport = AUSWAHL[gewaehlt],
+    alleSportarten = gewaehlt === "alle",
+    dialog = $("rueckblick"),
+    jahre = jahreMitDaten(gewaehlt),
     werte = jahresWerte(jahr),
     vorjahr = jahre.includes(jahr - 1) ? jahresWerte(jahr - 1) : null,
     { akt } = werte,
@@ -94,8 +112,29 @@ export function zeigeRueckblick(jahr) {
     "div",
     { class: "tkopf rb-kopf" },
     el("button", { class: "zu", "aria-label": "Schließen", auf: () => dialog.close() }, icon("zu")),
-    el("p", {}, "Jahresrückblick"),
+    el("p", {}, alleSportarten ? "Jahresrückblick" : `Jahresrückblick · ${sport.n}`),
     el("h2", { id: "rtitel" }, `Dein Jahr ${jahr}`),
+    el(
+      "div",
+      { class: "chips rb-sport", role: "group", "aria-label": "Sportart" },
+      Object.entries(AUSWAHL)
+        .filter(([schluessel]) => jahreMitDaten(schluessel).length)
+        .map(([schluessel, eintrag]) =>
+          el(
+            "button",
+            {
+              type: "button",
+              "aria-pressed": schluessel === gewaehlt,
+              auf: () => {
+                // Hat die Sportart im Jahr nichts, das neueste Jahr mit Daten zeigen
+                const ihreJahre = jahreMitDaten(schluessel);
+                zeigeRueckblick(ihreJahre.includes(jahr) ? jahr : ihreJahre[0], schluessel);
+              },
+            },
+            eintrag.n,
+          ),
+        ),
+    ),
     el(
       "div",
       { class: "chips", role: "group", "aria-label": "Jahr" },
@@ -104,7 +143,7 @@ export function zeigeRueckblick(jahr) {
         .map((j) =>
           el(
             "button",
-            { type: "button", "aria-pressed": j === jahr, auf: () => zeigeRueckblick(j) },
+            { type: "button", "aria-pressed": j === jahr, auf: () => zeigeRueckblick(j, gewaehlt) },
             String(j),
           ),
         ),
@@ -115,10 +154,12 @@ export function zeigeRueckblick(jahr) {
       zahlKachel("Kilometer", werte.km, "", vorjahr?.km),
       zahlKachel("Höhenmeter", werte.hm, "", vorjahr?.hm),
       zahlKachel("Stunden", werte.h, "", vorjahr?.h),
-      zahlKachel("Aktivitäten", werte.n, "", vorjahr?.n),
+      zahlKachel(alleSportarten ? "Aktivitäten" : sport.me, werte.n, "", vorjahr?.n),
     ),
   );
   dialog.replaceChildren(kopf, leib);
+  // Balken und Linien in der Farbe der Sportart
+  dialog.style.setProperty("--acc", sport.acc || "var(--rad)");
 
   if (!akt.length) {
     leib.append(el("p", { css: "margin-top:16px" }, `In ${jahr} ist nichts erfasst.`));
@@ -139,24 +180,25 @@ export function zeigeRueckblick(jahr) {
       ),
     );
 
-    // Nach Sportart
-    h3("Nach Sportart");
-    querbalken(
-      leib,
-      Object.keys(ART)
-        .map((schluessel) => {
-          const liste = akt.filter((aktivitaet) => aktivitaet.art === schluessel);
-          return {
-            n: ART[schluessel].n,
-            u: `${zahl(liste.length)}×`,
-            v: summe(liste.map((aktivitaet) => aktivitaet.km || 0)),
-            t: `${zahl(summe(liste.map((aktivitaet) => aktivitaet.km || 0)))} km`,
-            f: ART[schluessel].f,
-            anzahl: liste.length,
-          };
-        })
-        .filter((zeile) => zeile.anzahl),
-    );
+    // Nach Sportart, wenn die Auswahl mehrere hat
+    const zeilen = Object.keys(ART)
+      .filter((schluessel) => sport.a.includes(schluessel))
+      .map((schluessel) => {
+        const liste = akt.filter((aktivitaet) => aktivitaet.art === schluessel);
+        return {
+          n: ART[schluessel].n,
+          u: `${zahl(liste.length)}×`,
+          v: summe(liste.map((aktivitaet) => aktivitaet.km || 0)),
+          t: `${zahl(summe(liste.map((aktivitaet) => aktivitaet.km || 0)))} km`,
+          f: ART[schluessel].f,
+          anzahl: liste.length,
+        };
+      })
+      .filter((zeile) => zeile.anzahl);
+    if (zeilen.length > 1) {
+      h3("Nach Sportart");
+      querbalken(leib, zeilen);
+    }
 
     // Monat für Monat
     const monate = Array.from({ length: 12 }, (_, m) => {
@@ -190,7 +232,7 @@ export function zeigeRueckblick(jahr) {
       el(
         "p",
         { class: "neben" },
-        `Stärkster Monat: ${dat(Date.UTC(jahr, bester.m, 1), { month: "long" })} mit ${zahl(bester.km)} km in ${mehrzahl(bester.n, "Aktivität", "Aktivitäten")}.`,
+        `Stärkster Monat: ${dat(Date.UTC(jahr, bester.m, 1), { month: "long" })} mit ${zahl(bester.km)} km in ${mehrzahl(bester.n, alleSportarten ? "Aktivität" : sport.ein, sport.me)}.`,
       ),
     );
 
@@ -207,7 +249,7 @@ export function zeigeRueckblick(jahr) {
         "div",
         { class: "rb-touren" },
         tourZeile(
-          "Längste Tour",
+          `Längste ${sport.ein}`,
           groesste(akt, "km"),
           `${zahl(groesste(akt, "km")?.km || 0, 1)} km`,
         ),
@@ -274,12 +316,12 @@ export function zeigeRueckblick(jahr) {
     }
 
     // Form
-    const verlauf = fitness(zu.daten.akt),
+    const verlauf = fitness(alleSportarten ? zu.daten.akt : derAuswahl()),
       formImJahr = imJahr(verlauf, jahr),
       spitze = formImJahr.reduce((a, b) => (b.f > a.f ? b : a), formImJahr[0]),
       spitzeVorjahr = imJahr(verlauf, jahr - 1).reduce((m, x) => Math.max(m, x.f), 0);
     if (spitze?.f > 1) {
-      h3("Beste Form");
+      h3(alleSportarten ? "Beste Form" : `Beste Form, nur ${sport.n}`);
       leib.append(
         el(
           "p",
@@ -296,7 +338,7 @@ export function zeigeRueckblick(jahr) {
 
     // Schritte
     const tage = imJahr(zu.daten.tage, jahr).filter((eintrag) => eintrag.schritte);
-    if (tage.length) {
+    if (tage.length && alleSportarten) {
       const ziel = schrittZiel(),
         gesamt = summe(tage.map((eintrag) => eintrag.schritte)),
         geschafft = tage.filter((eintrag) => eintrag.schritte >= ziel).length,
@@ -318,9 +360,13 @@ export function zeigeRueckblick(jahr) {
     // Abzeichen
     const ziel = schrittZiel(),
       jemals = new Map(
-        erreichteAbzeichen(zu.daten.akt, zu.daten.tage, ziel).map((a) => [a.id, a.t]),
+        erreichteAbzeichen(derAuswahl(), zu.daten.tage, ziel).map((a) => [a.id, a.t]),
       ),
-      inDiesemJahr = erreichteAbzeichen(akt, imJahr(zu.daten.tage, jahr), ziel);
+      inDiesemJahr = passendeAbzeichen(
+        erreichteAbzeichen(akt, imJahr(zu.daten.tage, jahr), ziel),
+        sport.a,
+        alleSportarten,
+      );
     h3("Abzeichen");
     leib.append(
       el(
@@ -337,7 +383,7 @@ export function zeigeRueckblick(jahr) {
       querbalken(
         leib,
         jahre.slice(0, 12).map((j) => {
-          const w = j === jahr ? werte : jahresWerte(j);
+          const w = j === jahr ? werte : jahresWerte(j, gewaehlt);
           return {
             n: String(j),
             u: `${zahl(w.n)}×`,
