@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.14.0";
+export const VERSION = "1.15.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.15.0",
+    datum: "2026-12-19",
+    punkte: [
+      "Abzeichen haben jetzt Bronze, Silber und Gold, je Sportart eigene Maße: Auf der Rolle sind 1:30 h schon viel, draußen eher der Anfang.",
+      "Im Überblick zeigt die Vitrine deine Abzeichen, was als Nächstes nah dran ist und deine Bestleistungen über 5, 20 und 60 Minuten.",
+      "Zwift-Fahrten heißen kürzer, z. B. „Volcano Circuit · Watopia“. Jahresziel und Schritte stehen auf großen Bildschirmen nebeneinander.",
+    ],
+  },
   {
     version: "1.14.0",
     datum: "2026-12-19",
