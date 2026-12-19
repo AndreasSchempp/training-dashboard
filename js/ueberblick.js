@@ -41,6 +41,7 @@ import {
 import { zeigeTour } from "./touren.js";
 import { neuerOrt } from "./orte.js";
 import { schritteKarte } from "./schritte.js";
+import { rueckblickKarte } from "./rueckblick.js";
 
 /* ---------- Überblick ---------- */
 // Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
@@ -400,6 +401,10 @@ export function ueber(zeitraum) {
         `Letzte Fahrt draußen: ${tag(letzte.t)} in ${letzte.ort}`,
       ),
     );
+  // Im Dezember und Januar steht der Jahresrückblick oben, sonst am Ende
+  const rueckblick = rueckblickKarte(),
+    rueckblickOben = [0, 11].includes(new Date(ms(zu.daten.bis)).getUTCMonth());
+  if (rueckblick && rueckblickOben) zu.ziel.append(rueckblick);
   const schritte = schritteKarte();
   if (schritte) zu.ziel.append(schritte);
   feed(aktivitaeten);
@@ -594,6 +599,7 @@ export function ueber(zeitraum) {
     `${zeitraum.n > 400 ? "Die letzten 12 Monate. " : ""}Je größer der Punkt, desto mehr ${mass === "n" ? sport.me : MASS[mass].n}. Tippe auf einen Punkt für die Tour.`,
   );
   kalender(kalenderSektion, kalenderZeitraum, imZeitraum(aktivitaeten, kalenderZeitraum), mass);
+  if (rueckblick && !rueckblickOben) zu.ziel.append(rueckblick);
   const zweispaltig = el("div", { class: "zwei" });
   zu.ziel.append(zweispaltig);
   zu.ziel = zweispaltig;

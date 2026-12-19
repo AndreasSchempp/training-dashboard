@@ -12,10 +12,10 @@ export const kmZwischen = ([b1, l1], [b2, l2]) => {
 };
 
 // Alle Orte einer Aktivität: Start und weitester Punkt
-const orteVon = (aktivitaet) => [aktivitaet.start, aktivitaet.ziel].filter(Boolean);
+export const orteVon = (aktivitaet) => [aktivitaet.start, aktivitaet.ziel].filter(Boolean);
 
 // Zählt Orte nach Name: { n: { ort, anzahl, zuletzt, erst } }
-function zaehle(aktivitaeten, nimm) {
+export function zaehle(aktivitaeten, nimm) {
   const tabelle = new Map();
   for (const aktivitaet of aktivitaeten)
     for (const ort of nimm(aktivitaet)) {
@@ -43,7 +43,7 @@ export function ersterBesuch(name) {
 }
 
 // Gebiete: Starts, die näher als 60 km beieinander liegen, gehören zusammen
-function gebiete(aktivitaeten) {
+export function gebiete(aktivitaeten) {
   const liste = [];
   for (const eintrag of zaehle(aktivitaeten, (aktivitaet) =>
     aktivitaet.start ? [aktivitaet.start] : [],
