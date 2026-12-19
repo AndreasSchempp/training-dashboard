@@ -87,10 +87,26 @@ async function anmeldung(browser, server, fehler) {
   notiere("## Anmeldung");
   const { kontext, seite } = await neueSeite(browser, fehler);
   const anfragen = [];
+  let actionsErlaubt = true;
   kontext.on("request", (anfrage) => anfragen.push(anfrage));
   await kontext.route("https://api.github.com/**", (route) => {
     const auth = route.request().headers().authorization || "";
     if (auth !== `Bearer ${TOKEN}`) return route.fulfill({ status: 401, body: "{}" });
+    const adresse = route.request().url();
+    // Frischer Abruf: Workflow starten und Läufe abfragen
+    if (adresse.includes("/actions/")) {
+      if (!actionsErlaubt) return route.fulfill({ status: 403, body: "{}" });
+      if (adresse.endsWith("/dispatches")) return route.fulfill({ status: 204, body: "" });
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          workflow_runs: [
+            { created_at: new Date().toISOString(), status: "completed", conclusion: "success" },
+          ],
+        }),
+      });
+    }
     if (route.request().url().endsWith("details.json"))
       return route.fulfill({ status: 404, body: "{}" });
     return route.fulfill({
@@ -129,6 +145,20 @@ async function anmeldung(browser, server, fehler) {
   await seite.reload();
   await seite.locator("#app:not([hidden])").waitFor();
   notiere(`Nach Neuladen: ${await seite.textContent("#neu")}`);
+
+  // Tipp auf „Stand“: frischer Abruf über GitHub Actions, danach neu laden
+  await seite.click("#neu");
+  notiere(`Abruf läuft: ${await seite.textContent("#neu")}`);
+  await seite.waitForFunction(() => document.getElementById("neu").textContent.startsWith("Stand"));
+  notiere(
+    `Abruf fertig: ${await seite.textContent("#neu")}, Meldung „${await seite.textContent("#meldung")}“`,
+  );
+  actionsErlaubt = false;
+  await seite.click("#neu");
+  await seite.waitForFunction(() =>
+    document.getElementById("meldung").textContent.includes("Actions"),
+  );
+  notiere(`Ohne Actions-Recht: ${await seite.textContent("#meldung")}`);
 
   await seite.click("#trennen");
   notiere(

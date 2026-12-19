@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.12.0] – 2026-12-19
+
+### Neu
+- Ein Tipp auf „Stand“ startet den Workflow „Trainingsdaten abrufen“ im Repo „training“
+  (GitHub Actions), wartet auf sein Ende (höchstens etwa 10 Minuten) und lädt dann neu.
+  Währenddessen steht dort „Holt frische Daten …“. Fehlt dem Token das Recht
+  „Actions: Lesen und Schreiben“, wird wie bisher nur der letzte Stand geladen, mit Hinweis.
+  Alle Anfragen gehen weiter nur an api.github.com.
+
 ## [1.11.0] – 2026-12-18
 
 ### Neu

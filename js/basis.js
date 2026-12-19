@@ -1,4 +1,5 @@
-export const API = "https://api.github.com/repos/AndreasSchempp/training/contents/training_export/",
+export const REPO = "https://api.github.com/repos/AndreasSchempp/training/",
+  API = REPO + "contents/training_export/",
   $ = (id) => document.getElementById(id),
   TAG = 864e5;
 export const speicher = {

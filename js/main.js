@@ -1,6 +1,14 @@
 import { $, C, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { beispieldaten, holeDatei, gewaehlterZeitraum, merkeDaten, schlank } from "./daten.js";
+import {
+  beispieldaten,
+  holeDatei,
+  gewaehlterZeitraum,
+  merkeDaten,
+  schlank,
+  starteAbruf,
+  warteAufAbruf,
+} from "./daten.js";
 import { chips, setzeFilter, inhaltAlsZiel } from "./diagramme.js";
 import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
@@ -22,9 +30,9 @@ export function zeichne() {
   $("titel").textContent = TABS[fi.tab] === "Überblick" ? "Training" : TABS[fi.tab];
   $("demobanner").hidden = !zu.demo;
   $("neu").hidden = false;
-  $("neu").disabled = zu.demo;
+  $("neu").disabled = zu.demo || zu.abruf;
   $("neu").replaceChildren(
-    `Stand ${tag(ms(zu.daten.bis))}`,
+    zu.abruf ? "Holt frische Daten …" : `Stand ${tag(ms(zu.daten.bis))}`,
     ...($("neu").disabled ? [] : [icon("neu")]),
   );
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
@@ -95,7 +103,7 @@ function melde(t) {
   $("meldung").hidden = !t;
   $("meldung").textContent = t || "";
 }
-async function lade(token) {
+async function lade(token, hinweis = "") {
   $("neu").disabled = true;
   try {
     const [d, de] = await Promise.all([
@@ -110,7 +118,7 @@ async function lade(token) {
     merkeDaten(zu.daten);
     melde(
       speicher.set(T, token)
-        ? ""
+        ? hinweis
         : "Dieser Browser speichert nichts. Du musst den Token beim nächsten Mal neu eingeben.",
     );
     zeigeApp();
@@ -137,9 +145,32 @@ $("demo").addEventListener("click", () => {
   melde("");
   zeigeApp();
 });
-$("neu").addEventListener("click", () => {
+// Erst frische Daten von intervals.icu holen lassen (Workflow im Repo „training“), dann laden.
+// Fehlt dem Token das Recht dazu, wird nur der letzte Stand aus dem Repo geladen.
+$("neu").addEventListener("click", async () => {
   const t = speicher.get(T);
-  t ? lade(t) : zeigeSetup();
+  if (!t) return zeigeSetup();
+  if (zu.abruf) return;
+  let hinweis = "";
+  zu.abruf = true;
+  zeichne();
+  try {
+    const seit = Date.now();
+    await starteAbruf(t);
+    melde("Holt frische Daten von intervals.icu. Das dauert meist 1 bis 3 Minuten.");
+    const ergebnis = await warteAufAbruf(t, seit);
+    if (ergebnis === "zeit")
+      hinweis = "Der Abruf dauert länger als üblich. Tippe später noch einmal auf „Stand“.";
+    else if (ergebnis !== "success")
+      hinweis = "Der Abruf bei intervals.icu hat nicht geklappt. Du siehst den letzten Stand.";
+  } catch (e) {
+    hinweis =
+      e.status === 403 || e.status === 404
+        ? "Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand."
+        : "Frische Daten ließen sich nicht anfordern. Geladen ist der letzte Stand.";
+  }
+  zu.abruf = false;
+  await lade(t, hinweis);
 });
 $("trennen").addEventListener("click", () => {
   if (zu.demo) return trenne();

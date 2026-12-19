@@ -1,4 +1,18 @@
-import { API, C, SPORT, TAG, dat, iso, kurz, lang, mo, monat, ms, speicher } from "./basis.js";
+import {
+  API,
+  C,
+  REPO,
+  SPORT,
+  TAG,
+  dat,
+  iso,
+  kurz,
+  lang,
+  mo,
+  monat,
+  ms,
+  speicher,
+} from "./basis.js";
 import { fi, zu } from "./zustand.js";
 
 /*
@@ -256,6 +270,43 @@ export function merkeDaten(daten) {
     if (speicher.set(C, JSON.stringify(knapp))) return "gekürzt";
   }
   return "nichts";
+}
+// Frischer Abruf von intervals.icu: startet den Workflow im Repo „training“ und wartet auf
+// sein Ende. Braucht im Token zusätzlich „Actions: Lesen und Schreiben“.
+const WORKFLOW = REPO + "actions/workflows/abruf.yml/";
+const kopf = (token) => ({
+  Authorization: "Bearer " + token,
+  Accept: "application/vnd.github+json",
+});
+export async function starteAbruf(token) {
+  const antwort = await fetch(WORKFLOW + "dispatches", {
+    method: "POST",
+    headers: { ...kopf(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main" }),
+  });
+  if (antwort.ok) return;
+  const fehler = new Error(`GitHub antwortet mit Fehler ${antwort.status}.`);
+  fehler.status = antwort.status;
+  throw fehler;
+}
+export async function warteAufAbruf(
+  token,
+  seit,
+  warte = (ms) => new Promise((r) => setTimeout(r, ms)),
+) {
+  for (let versuch = 0; versuch < 60; versuch++) {
+    await warte(versuch ? 10000 : 4000);
+    const antwort = await fetch(WORKFLOW + "runs?event=workflow_dispatch&per_page=5", {
+      headers: kopf(token),
+      cache: "no-store",
+    });
+    if (!antwort.ok) continue;
+    const lauf = ((await antwort.json()).workflow_runs || []).find(
+      (eintrag) => Date.parse(eintrag.created_at) >= seit - 60000,
+    );
+    if (lauf?.status === "completed") return lauf.conclusion;
+  }
+  return "zeit";
 }
 export async function holeDatei(datei, token) {
   const antwort = await fetch(API + datei, {

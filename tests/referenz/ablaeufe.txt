@@ -7,10 +7,13 @@ Richtiger Token: Stand 14. Dezember
 Überblick: 62km
 Rennrad + Zwift: 93km
 Nach Neuladen: Stand 14. Dezember
+Abruf läuft: Holt frische Daten …
+Abruf fertig: Stand 14. Dezember, Meldung „“
+Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
-Token nur an api.github.com, nie in Adressen: geprüft (6 Anfragen)
+Token nur an api.github.com, nie in Adressen: geprüft (13 Anfragen)
 ## Tooltips Überblick
 81 Fahrten als Balken über die Zeit, die größte mit 115 km
 Taste rechts: -
@@ -117,5 +120,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 27 Punkte
+Update von 1.0.0: Hinweis true, 28 Punkte
 „Alles klar“: Hinweis false
+Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
