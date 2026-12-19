@@ -93,6 +93,15 @@ Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form |
 Abzeichen: 4 von 14
 Höhepunkt öffnet: Musterstadt
 Rückblick noch offen: 1
+Rennrad: Jahresrückblick · Rennrad, Kilometer 6.221 +43 % zum Vorjahr Höhenmeter 46.369 +32 % zum Vorjahr Stunden 230 +43 % zum Vorjahr Fahrten 78 +32 % zum Vorjahr
+Abschnitte: Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad | Abzeichen | Jahre im Vergleich
+Abzeichen: 1 von 10
+Zwift: Jahresrückblick · Zwift, Kilometer 1.024 +37 % zum Vorjahr Höhenmeter 17.220 +23 % zum Vorjahr Stunden 38 +37 % zum Vorjahr Fahrten 31 +35 % zum Vorjahr
+Abschnitte: Monat für Monat | Höhepunkte | Beste Form, nur Zwift | Abzeichen | Jahre im Vergleich
+Abzeichen: 0 von 10
+Rennrad + Zwift: Jahresrückblick · Rennrad + Zwift, Kilometer 7.245 +42 % zum Vorjahr Höhenmeter 63.589 +29 % zum Vorjahr Stunden 268 +42 % zum Vorjahr Fahrten 109 +33 % zum Vorjahr
+Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad + Zwift | Abzeichen | Jahre im Vergleich
+Abzeichen: 1 von 11
 Vorjahr: Dein Jahr 2025
 Escape schließt: true
 ## Schwerste Anstiege
@@ -141,6 +150,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 34 Punkte
+Update von 1.0.0: Hinweis true, 35 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
