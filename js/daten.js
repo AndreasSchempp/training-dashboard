@@ -76,17 +76,28 @@ export function schlank(rohdaten, details) {
           name = String(roh.name || "Aktivität"),
           ort = name
             .replace(/\s+(Rennradfahren|Radfahren|Gehen|Laufen|Wandern|Gravel\S*|Indoor\S*)$/i, "")
+            // „Zwift - Volcano Circuit in Watopia“ → „Volcano Circuit · Watopia“
+            .replace(/^Zwift - (.+) in ([^-:]+)$/, "$1 · $2")
+            .replace(/^Zwift - /, "")
             .trim(),
           start = detail.ort || null,
           ziel = detail.ziel || null,
           // „Morning Ride“ & Co. sagen nichts: dann den Ort aus der GPS-Spur nehmen
-          nichtssagend = /^(Morning|Lunch|Afternoon|Evening|Night)\b/i.test(name);
+          nichtssagend = /^(Morning|Lunch|Afternoon|Evening|Night)\b/i.test(name),
+          // Ohne GPS-Ort sagt bei Zwift-Fahrten „Zwift“ mehr als „Evening Virtual Ride“
+          rolle = /Virtual Ride$/i.test(name) && !start;
         return {
           id: String(roh.id),
           t: ms(roh.start_date_local),
           std: +roh.start_date_local.slice(11, 13),
           uhr: roh.start_date_local.slice(11, 16),
-          ort: nichtssagend && start ? (ziel ? `${start.n} – ${ziel.n}` : start.n) : ort || name,
+          ort: rolle
+            ? "Zwift"
+            : nichtssagend && start
+              ? ziel
+                ? `${start.n} – ${ziel.n}`
+                : start.n
+              : ort || name,
           start,
           ziel,
           art: art(roh),
@@ -280,7 +291,8 @@ function ablage(modus, tu) {
 }
 export async function merkeDaten(daten) {
   try {
-    await ablage("readwrite", (s) => s.put(daten, C));
+    // Vorher leeren: So bleibt kein Stand mit einem älteren Cache-Schlüssel liegen
+    await ablage("readwrite", (s) => (s.clear(), s.put(daten, C)));
     speicher.del(C);
     return "ganz";
   } catch {}

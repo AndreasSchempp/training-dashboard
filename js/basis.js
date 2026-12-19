@@ -25,7 +25,7 @@ export const speicher = {
   },
 };
 export const T = "training.token",
-  C = "training.daten5",
+  C = "training.daten6",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
