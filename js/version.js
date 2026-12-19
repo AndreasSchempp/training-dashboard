@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.10.0";
+export const VERSION = "1.11.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.11.0",
+    datum: "2026-12-18",
+    punkte: [
+      "Fahrten mit Namen wie „Morning Ride“ heißen jetzt nach ihrem Ort, z. B. „München – Egling“.",
+      "Neu unter Touren: deine Orte, häufigsten Ziele und Länder und ein Bild aller Strecken je Gebiet.",
+      "Im Tour-Detail stehen Start und weitester Punkt mit der groben Strecke.",
+    ],
+  },
   {
     version: "1.10.0",
     datum: "2026-12-17",

@@ -24,7 +24,7 @@ export const speicher = {
   },
 };
 export const T = "training.token",
-  C = "training.daten4",
+  C = "training.daten5",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -33,6 +33,14 @@ export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
 const formatierer = new Map(),
   merke = (schluessel, anlegen) =>
     formatierer.get(schluessel) ?? formatierer.set(schluessel, anlegen()).get(schluessel);
+// Ländername auf Deutsch aus dem Ländercode, z. B. „AT“ → „Österreich“
+export const land = (code) => {
+  try {
+    return merke("land", () => new Intl.DisplayNames("de-DE", { type: "region" })).of(code);
+  } catch {
+    return code;
+  }
+};
 export const zahl = (x, n = 0) => {
   const text = merke("z" + n, () =>
     Intl.NumberFormat("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }),

@@ -65,7 +65,7 @@ Taste links: November 2026 Schritte: 10.178 aus 30 Tagen
 Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
 ## Panorama
 Markiert: Testtal, 8. Dezember103 km und 547 hm in 3:49 hÖffnen
-Enter öffnet: Testtal, 18 Kennzahlen, 9 Tabellenzeilen
+Enter öffnet: Testtal, 18 Kennzahlen, 8 Tabellenzeilen
 ## Feed
 Karten: 3
 Erste: Probeberg Gestern, 10:00 Uhr · Rennrad 57,9km 750hm 2:09h 171W
@@ -78,10 +78,13 @@ Anstieg 1: Probeberg, 18 Kennzahlen, 1 Tabellenzeilen
 Anstieg 2: Testtal, 18 Kennzahlen, 4 Tabellenzeilen
 Anstieg 3: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 ## Touren
+Orte: Du warst an 4 verschiedenen Orten unterwegs, in 2 Regionen und 2 Ländern. Am häufigsten startest du in Musterstadt: 81 Mal. Dein häufigstes Ziel ist Probeberg, 22 Mal, zuletzt am 14. Dezember.
+Gebiete:
 Liste: 15 Einträge
 Nach „Mehr anzeigen“: 45 Einträge
 Suche „Muster“: 15 Einträge
 Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
+Orte im Detail: Start: Musterstadt · weitester Punkt: Probeberg · Musterland, Deutschland
 Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
 Profil Taste Home: Bei km 0,2: 450 m, 158 bpm, 156 W, 87 rpm
 Profil Taste ArrowRight: Bei km 0,6: 461 m, 159 bpm, 164 W, 88 rpm
@@ -114,5 +117,5 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 24 Punkte
+Update von 1.0.0: Hinweis true, 27 Punkte
 „Alles klar“: Hinweis false

@@ -39,6 +39,7 @@ import {
   tabelle,
 } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
+import { neuerOrt } from "./orte.js";
 
 /* ---------- Überblick ---------- */
 // Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
@@ -242,7 +243,7 @@ function wannText(t) {
 
 // Hinweise wie „Längste Fahrt seit Mai 2025“ oder „Erste Fahrt nach 12 Tagen“
 function feedHinweise(aktivitaet, alle, index, sport) {
-  const hinweise = [],
+  const hinweise = [neuerOrt(aktivitaet)].filter(Boolean),
     seitWann = (t) => dat(t, { month: "long", year: "numeric" });
   for (const [feld, wort] of [
     ["km", `Längste ${sport.ein}`],

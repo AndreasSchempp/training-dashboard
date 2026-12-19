@@ -5,6 +5,23 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.11.0] – 2026-12-18
+
+### Neu
+- Orte aus der GPS-Spur (vom Abruf im Datenrepo bestimmt): Ort am Start und am weitesten
+  Punkt mit Region und Land, dazu eine grobe Spur ohne ersten und letzten Kilometer.
+- Aktivitäten mit nichtssagendem Namen („Morning Ride“, „Lunch Walk“ …) heißen nach Start und
+  weitestem Punkt, z. B. „München – Egling“. Eigene Namen bleiben.
+- Abschnitt „Orte“ oben im Tab Touren: Sätze zu Orten, Regionen, Ländern, häufigstem Start und
+  Ziel, dem entferntesten Ort und neuen Orten im Zeitraum; Streckenbild je Gebiet (Starts
+  innerhalb von 60 km), umschaltbar; häufigste Ziele und Länder als Balken.
+- Tour-Detail: Start, weitester Punkt, Region und Land, darunter die grobe Strecke.
+- Feed: Hinweis „Zum ersten Mal in …“.
+
+### Geändert
+- Cache-Schlüssel `training.daten5`, neue Felder `start`, `ziel`, `spur`. Die Spur zählt beim
+  Kürzen des Zwischenspeichers zu den Kurven.
+
 ## [1.10.0] – 2026-12-17
 
 ### Neu
