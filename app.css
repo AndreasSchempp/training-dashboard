@@ -1661,3 +1661,75 @@ tr.diese td {
   background: radial-gradient(circle at 35% 30%, #f6d77c, #b9821c);
   color: #1d1406;
 }
+
+/* Jahresziel */
+.zielkarte {
+  background: var(--flaeche);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 24px;
+}
+.zielzeile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.zielzeile h2 {
+  margin: 0;
+}
+.knopf.leise {
+  background: transparent;
+  border: 1px solid var(--linie);
+  min-height: 44px;
+  font-weight: 500;
+}
+.zielzahl {
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--tinte2);
+}
+.zielzahl b {
+  font:
+    400 34px/1.1 Bib,
+    sans-serif;
+  color: var(--tinte);
+}
+.zielbalken {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--hoch);
+  margin: 10px 0 8px;
+}
+.zielbalken i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 60%, transparent), var(--acc));
+}
+.zielbalken u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--tinte);
+}
+.zielform {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  max-width: none;
+}
+.zielform label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--tinte2);
+}
+.zielform .leise {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

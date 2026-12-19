@@ -42,6 +42,7 @@ import { zeigeTour } from "./touren.js";
 import { neuerOrt } from "./orte.js";
 import { schritteKarte } from "./schritte.js";
 import { rueckblickKarte } from "./rueckblick.js";
+import { jahreszielKarte } from "./jahresziel.js";
 
 /* ---------- Überblick ---------- */
 // Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
@@ -300,7 +301,7 @@ function feedProfil(aktivitaet, farbe) {
   return svg;
 }
 
-function feedKarte(aktivitaet, hinweise) {
+function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
   const farbe = ART[aktivitaet.art].f,
     kennzahlen = [
       aktivitaet.km > 0 ? [zahl(aktivitaet.km, 1), "km"] : null,
@@ -326,7 +327,7 @@ function feedKarte(aktivitaet, hinweise) {
           el(
             "small",
             {},
-            `${wannText(aktivitaet.t)}${aktivitaet.uhr ? `, ${aktivitaet.uhr} Uhr` : ""} · ${ART[aktivitaet.art].n}`,
+            `${wann}${aktivitaet.uhr ? `, ${aktivitaet.uhr} Uhr` : ""} · ${ART[aktivitaet.art].n}`,
           ),
         ),
       ),
@@ -376,6 +377,45 @@ function feed(aktivitaeten) {
   mehrKnopf.addEventListener("click", zeigeMehr);
   sektion.append(liste, mehrKnopf);
   zeigeMehr();
+  // Erinnerungen über alle Sportarten, nicht nur die gewählte
+  const frueher = heuteVorJahren(zu.daten.akt);
+  if (frueher.length)
+    sektion.append(
+      el("h3", {}, "An diesem Tag"),
+      el(
+        "ul",
+        { class: "feed frueher" },
+        frueher.map(({ aktivitaet, jahre }) =>
+          feedKarte(
+            aktivitaet,
+            [],
+            `Heute vor ${jahre === 1 ? "einem Jahr" : `${jahre} Jahren`}, ${dat(aktivitaet.t, { year: "numeric" })}`,
+          ),
+        ),
+      ),
+    );
+}
+
+// Aktivitäten am selben Kalendertag in früheren Jahren, je Jahr die längste, höchstens drei
+export function heuteVorJahren(alle, stand = ms(zu.daten.bis)) {
+  const heute = new Date(stand),
+    jeJahr = new Map();
+  for (const aktivitaet of alle) {
+    const tag = new Date(aktivitaet.t);
+    if (
+      tag.getUTCMonth() !== heute.getUTCMonth() ||
+      tag.getUTCDate() !== heute.getUTCDate() ||
+      tag.getUTCFullYear() >= heute.getUTCFullYear()
+    )
+      continue;
+    const bisher = jeJahr.get(tag.getUTCFullYear());
+    if (!bisher || (aktivitaet.km || 0) > (bisher.km || 0))
+      jeJahr.set(tag.getUTCFullYear(), aktivitaet);
+  }
+  return [...jeJahr.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 3)
+    .map(([jahr, aktivitaet]) => ({ aktivitaet, jahre: heute.getUTCFullYear() - jahr }));
 }
 
 export function ueber(zeitraum) {
@@ -405,7 +445,9 @@ export function ueber(zeitraum) {
   const rueckblick = rueckblickKarte(),
     rueckblickOben = [0, 11].includes(new Date(ms(zu.daten.bis)).getUTCMonth());
   if (rueckblick && rueckblickOben) zu.ziel.append(rueckblick);
-  const schritte = schritteKarte();
+  const ziel = jahreszielKarte(),
+    schritte = schritteKarte();
+  if (ziel) zu.ziel.append(ziel);
   if (schritte) zu.ziel.append(schritte);
   feed(aktivitaeten);
   const sektion = abschnitt("Umfang");
