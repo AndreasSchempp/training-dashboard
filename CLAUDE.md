@@ -14,7 +14,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
   - `ueberblick.js`, `form.js`, `erholung.js`, `gesundheit.js`, `touren.js`, `plan.js`: je ein Tab
-  - `orte.js`: Orte aus der GPS-Spur (Sätze, Streckenbild, Hinweise), ohne Karte
+  - `orte.js`: Orte aus der GPS-Spur (Sätze, Streckenbild mit Raster und Maßstab, Hinweise),
+    ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
+  - `schritte.js`: Schritte-Karte (Ring, Woche, Serie) und Zielkalender; Ziel aus `profil.ziel_schritte`
+  - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
+  - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
+  - `abzeichen.js`: Regeln der Abzeichen (ohne DOM, getestet in `tests/abzeichen.test.js`)
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
@@ -67,15 +72,15 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
-  (6 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
+  (6 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
   Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
   Umschaltern, dazu Plan und Tour-Detail (772 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
-- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Tooltips mit
-  Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
+- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Schritte, Jahresziel,
+  Jahresrückblick, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
@@ -96,7 +101,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Jede sichtbare Änderung: `VERSION` hochzählen, oben in `NEUIGKEITEN` kurz und in Du-Form
   beschreiben und `CHANGELOG.md` ergänzen. `node --test` prüft, dass beides zusammenpasst.
 - Die App zeigt nach einem Update einmal „Neu in Version …“ (gemerkt in `training.version`).
-- Nach dem Merge nach `main`: Tag `vX.Y.Z` und GitHub-Release mit dem Abschnitt aus `CHANGELOG.md`.
+- Keine Tags und GitHub-Releases: Versionsnummer, `CHANGELOG.md` und der Hinweis in der App reichen.
 
 ## Arbeitsweise
 - Kleine Commits, ein Thema pro Commit. Reine Umformatierung nie mit Logikänderungen mischen.
