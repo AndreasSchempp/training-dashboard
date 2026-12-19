@@ -61,8 +61,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
   ohne ersten und letzten Kilometer). Das Dashboard zeichnet ohne Kartenkacheln, damit
   `connect-src` bleibt, wie es ist. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.
-- Zwischenspeicher nur über `merkeDaten()`: localStorage fasst etwa 5 MB, bei Bedarf
-  behalten nur die neuesten Aktivitäten ihre Kurven.
+- Zwischenspeicher nur über `merkeDaten()`/`gemerkteDaten()`/`vergissDaten()`: zuerst IndexedDB
+  (ganz, mit allen Kurven). Nur wenn das fehlt, localStorage: fasst etwa 5 MB, bei Bedarf
+  behalten dort nur die neuesten Aktivitäten ihre Kurven.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
@@ -79,7 +80,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
   nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal unter 0,1 s) und prüft, dass
-  der Zwischenspeicher in localStorage passt (sonst gekürzt, siehe `merkeDaten`).
+  der Zwischenspeicher ganz in IndexedDB landet (siehe `merkeDaten`).
   Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der
   Fingerabdruck und das Protokoll gleich bleiben.

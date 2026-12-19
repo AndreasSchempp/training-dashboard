@@ -5,6 +5,14 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.12.1] – 2026-12-19
+
+### Behoben
+- Der gemerkte Stand liegt jetzt in IndexedDB statt in localStorage. localStorage fasst nur
+  etwa 5 MB; bei vielen Jahren behielten dort nur die neuesten 400 Aktivitäten ihre Kurven.
+  Bis das frische Laden fertig war, fehlten älteren Touren Profil, Puls und Strecke.
+  localStorage bleibt Ausweg, wenn IndexedDB fehlt. Abmelden leert beides.
+
 ## [1.12.0] – 2026-12-19
 
 ### Neu

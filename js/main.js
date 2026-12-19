@@ -1,12 +1,14 @@
-import { $, C, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
+import { $, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import {
   beispieldaten,
   holeDatei,
   gewaehlterZeitraum,
+  gemerkteDaten,
   merkeDaten,
   schlank,
   starteAbruf,
+  vergissDaten,
   warteAufAbruf,
 } from "./daten.js";
 import { chips, setzeFilter, inhaltAlsZiel } from "./diagramme.js";
@@ -184,7 +186,7 @@ $("loeschen").addEventListener("click", () => {
 function trenne() {
   if (!zu.demo) {
     speicher.del(T);
-    speicher.del(C);
+    vergissDaten();
   }
   zu.demo = false;
   zu.daten = null;
@@ -208,16 +210,10 @@ addEventListener("resize", () => {
   }
 });
 $("fuss").append(versionsListe());
-{
+(async () => {
   const t = speicher.get(T);
-  try {
-    zu.daten = JSON.parse(speicher.get(C));
-  } catch {}
-  if (t) {
-    if (zu.daten) zeigeApp();
-    lade(t);
-  } else {
-    zu.daten = null;
-    zeigeSetup();
-  }
-}
+  if (!t) return zeigeSetup();
+  zu.daten = await gemerkteDaten();
+  if (zu.daten) zeigeApp();
+  lade(t);
+})();
