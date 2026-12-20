@@ -64,6 +64,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Tagesform: Ruhepuls gegen Schnitt der 28 Tage davor (+3 gelb, +5 rot), Schlaf (unter 6 h oder
   über 1 h unter Schnitt gelb, unter 5 h rot), Form am Vortag über alle Sportarten (unter −15
   gelb, unter −30 rot); gesamt das schlechteste Signal. Regeln stehen in `js/tagesform.js`.
+- Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
+  20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
+  weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
 - Abzeichen: Schwellen je Gruppe (Rennrad, Zwift, Wandern, Alle) an den echten Verteilungen
   geeicht: Bronze etwa jede zehnte Einheit, Silber jede zwanzigste bis dreißigste, Gold selten.
   Rolle und draußen getrennt (1:30 h auf der Rolle ist Bronze, draußen erst 4 h). Keine
@@ -83,7 +86,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Plan und Tour-Detail (772 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Plan und Tour-Detail (808 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Schritte, Jahresziel,
   Jahresrückblick, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)

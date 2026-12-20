@@ -5,6 +5,20 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.16.0] – 2026-12-20
+
+### Neu
+- Schwelle wählbar (`schwellen()`/`schwelle()` in `daten.js`, gemerkt in `fi.schwelle`):
+  Labor IANS oder ANS des neuesten Laktattests, FTP der letzten Fahrt aus intervals.icu,
+  95 % der besten 20 Minuten der letzten 365 Tage. Auswahl unter der Leistungskurve im
+  Form-Tab, gilt für die Schwellenlinie und die Watt im Plan. Ohne Auswahl wie bisher Labor.
+
+### Behoben
+- Tooltips ließen sich auf dem Handy nicht schließen: Ein Tipp außerhalb des Diagramms
+  (`schliesseTooltips` am Dokument) oder ein zweiter Tipp auf denselben Punkt schließt sie.
+- Tooltips mit langen Namen ragten über den Rand: höchstens so breit wie das Diagramm,
+  zu lange Zeilen enden mit „…“.
+
 ## [1.15.0] – 2026-12-19
 
 ### Neu

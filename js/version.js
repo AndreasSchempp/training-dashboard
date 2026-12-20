@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.15.0";
+export const VERSION = "1.16.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.16.0",
+    datum: "2026-12-20",
+    punkte: [
+      "Deine Schwelle kannst du jetzt unter der Leistungskurve wählen: Labor (IANS oder ANS), die FTP aus intervals.icu oder 95 % deiner besten 20 Minuten. Sie gilt auch für die Watt im Plan.",
+      "Tooltips gehen wieder zu: Tippe daneben oder noch einmal auf denselben Punkt. Lange Namen ragen nicht mehr über den Rand.",
+    ],
+  },
   {
     version: "1.15.0",
     datum: "2026-12-19",
