@@ -426,7 +426,14 @@ section > .neben {
   font-size: 14px;
   line-height: 1.35;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   z-index: 3;
+}
+.tip > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .tip b {
   display: block;

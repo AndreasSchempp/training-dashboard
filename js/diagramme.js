@@ -223,6 +223,8 @@ export function zeiger(behaelter, diagramm, anzahl, xVon, indexBei, tipInhalt, m
       }
       tip.replaceChildren(...tipInhalt(index));
       tip.hidden = false;
+      // Erst links anlegen, damit die Breite nicht vom alten Platz abhängt
+      tip.style.left = "0px";
       const tipBreite = tip.offsetWidth,
         breite = behaelter.clientWidth,
         pixelX = (xPos * breite) / diagramm.W;
@@ -238,18 +240,23 @@ export function zeiger(behaelter, diagramm, anzahl, xVon, indexBei, tipInhalt, m
       if (markiere) markiere(-1);
       aktiv = -1;
     },
-    beiZeiger = (ereignis) => {
+    indexAm = (ereignis) => {
       const box = diagramm.s.getBoundingClientRect();
-      zeige(
-        indexBei(
-          ((ereignis.clientX - box.left) * diagramm.W) / box.width,
-          ((ereignis.clientY - box.top) * diagramm.H) / box.height,
-        ),
+      return indexBei(
+        ((ereignis.clientX - box.left) * diagramm.W) / box.width,
+        ((ereignis.clientY - box.top) * diagramm.H) / box.height,
       );
     };
+  // Damit ein Tipp daneben den Tooltip schließt (siehe schliesseTooltips)
+  tip.verstecke = verstecke;
   diagramm.s.addEventListener("mousedown", (ereignis) => ereignis.preventDefault());
-  diagramm.s.addEventListener("pointermove", beiZeiger);
-  diagramm.s.addEventListener("pointerdown", beiZeiger);
+  diagramm.s.addEventListener("pointermove", (ereignis) => zeige(indexAm(ereignis)));
+  diagramm.s.addEventListener("pointerdown", (ereignis) => {
+    const index = indexAm(ereignis);
+    // Auf dem Handy schließt ein zweiter Tipp auf denselben Punkt den Tooltip
+    if (ereignis.pointerType !== "mouse" && index === aktiv) verstecke();
+    else zeige(index);
+  });
   diagramm.s.addEventListener("pointerleave", (ereignis) => {
     if (ereignis.pointerType === "mouse") verstecke();
   });
@@ -267,6 +274,12 @@ export function zeiger(behaelter, diagramm, anzahl, xVon, indexBei, tipInhalt, m
       beiKlick(aktiv);
     }
   });
+}
+// Ein Tipp oder Klick außerhalb eines Diagramms schließt dessen offenen Tooltip.
+// Einmal am Dokument, nicht je Diagramm, damit beim Neuzeichnen nichts liegen bleibt.
+export function schliesseTooltips(ereignis) {
+  for (const tip of document.querySelectorAll(".tip:not([hidden])"))
+    if (!tip.parentElement.contains(ereignis.target)) tip.verstecke?.();
 }
 export const tipZeile = (reihe, text, mitFarbe) =>
   el(
