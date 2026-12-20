@@ -229,6 +229,31 @@ async function tooltips(seite) {
       );
     }
   }
+
+  notiere("## Schwelle und Tooltip schließen");
+  await nav(seite, "Form");
+  const kurve = seite.locator("#inhalt section:has(h2:text-is('Leistungskurve'))");
+  const knoepfe = kurve.locator(".chips button");
+  notiere(`Auswahl: ${(await knoepfe.allInnerTexts()).join(" | ")}`);
+  await knoepfe.nth(1).click();
+  await kurve.locator("svg text", { hasText: "Schwelle" }).waitFor();
+  notiere(
+    `Nach Wahl: ${await kurve.locator("svg text", { hasText: "Schwelle" }).textContent()}, gewählt ${await kurve.locator(".chips [aria-pressed=true]").innerText()}`,
+  );
+  await nav(seite, "Plan");
+  notiere(
+    `Plan: ${(await seite.locator("#inhalt").innerText()).match(/bei [\d.]+ W Schwelle/)?.[0]}`,
+  );
+  await nav(seite, "Form");
+  await kurve.locator(".chips button").first().click();
+  const svg = kurve.locator("svg[tabindex='0']").first();
+  await svg.focus();
+  await seite.keyboard.press("ArrowRight");
+  const offen = await sichtbareTips(seite);
+  await kurve.locator("h2").click();
+  notiere(
+    `Tooltip offen: ${offen.length}, nach Klick daneben: ${(await sichtbareTips(seite)).length}`,
+  );
 }
 
 /* ---------- Tour-Detail ---------- */

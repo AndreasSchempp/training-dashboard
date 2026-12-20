@@ -66,6 +66,11 @@ Schlafscore
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 75 An dem Tag: 73
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 76 An dem Tag: 88
 Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 78 An dem Tag: 61
+## Schwelle und Tooltip schließen
+Auswahl: Labor IANS · 200 W | 20 min × 0,95 · 202 W
+Nach Wahl: Schwelle 202 W, gewählt 20 min × 0,95 · 202 W
+Plan: bei 202 W Schwelle
+Tooltip offen: 1, nach Klick daneben: 0
 ## Panorama
 Markiert: Testtal, 8. Dezember103 km und 547 hm in 3:49 hÖffnen
 Enter öffnet: Testtal, 18 Kennzahlen, 8 Tabellenzeilen
@@ -156,6 +161,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 38 Punkte
+Update von 1.0.0: Hinweis true, 40 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

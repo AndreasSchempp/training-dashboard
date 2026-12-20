@@ -7,6 +7,8 @@ import {
   fitness,
   imZeitraum,
   derSportartImZeitraum,
+  schwelle,
+  schwellen,
 } from "./daten.js";
 import {
   BEREICHSFARBEN,
@@ -88,10 +90,10 @@ export function form(zeitraum) {
   if (zeitraum.a - zeitraum.mi < 42 * TAG)
     hinweise.push("Die ersten Wochen sind zu niedrig, weil ältere Daten fehlen.");
   const ftp = alleDerSportart.filter((aktivitaet) => aktivitaet.ftp).at(-1)?.ftp,
-    schwelle = zu.daten.profil.schwelle_watt;
-  if (schwelle && ftp && Math.abs(ftp - schwelle) > 8 && sport.a.includes("rad"))
+    meineSchwelle = schwelle();
+  if (meineSchwelle && ftp && Math.abs(ftp - meineSchwelle.v) > 8 && sport.a.includes("rad"))
     hinweise.push(
-      `Die Last rechnet noch mit ${ftp} W Schwelle, deine Diagnostik ergab ${schwelle} W.`,
+      `Die Last rechnet intervals.icu mit ${ftp} W Schwelle, gewählt hast du ${meineSchwelle.v} W (${meineSchwelle.n}).`,
     );
   if (sport.a.includes("rad") && !hatZwift()) hinweise.push("Zwift fehlt noch.");
   if (hinweise.length)
@@ -151,6 +153,8 @@ export function form(zeitraum) {
         ...(gleich ? [] : [{ n: "Gesamte Daten", f: "var(--tinte2)" }]),
       ];
     if (!gleich) sektion.append(legende(kurvenReihen, 1));
+    const gewaehlt = schwelle(),
+      optionen = schwellen();
     linie(plot(sektion), {
       pk: DAUERN.map((sekunden, index) => ({
         kurz: dauerText(sekunden),
@@ -164,14 +168,20 @@ export function form(zeitraum) {
       f: (wert) => zahl(wert) + " W",
       label: "Leistungskurve",
       flaeche: 1,
-      ref: zu.daten.profil.schwelle_watt
-        ? {
-            v: zu.daten.profil.schwelle_watt,
-            n: `Schwelle ${zu.daten.profil.schwelle_watt} W`,
-            r: 1,
-          }
-        : null,
+      ref: gewaehlt ? { v: gewaehlt.v, n: `Schwelle ${gewaehlt.v} W`, r: 1 } : null,
     });
+    // Welche Schwelle gilt: hier wählbar, gilt auch für den Plan
+    if (Object.keys(optionen).length > 1)
+      sektion.append(
+        el("h3", {}, "Deine Schwelle"),
+        chips(
+          "schwelle",
+          Object.fromEntries(
+            Object.entries(optionen).map(([id, o]) => [id, `${o.n} · ${zahl(o.v)} W`]),
+          ),
+        ),
+        el("p", { class: "neben" }, "Gilt für die Linie oben und für die Watt im Plan."),
+      );
     tabelle(
       sektion,
       ["Dauer", ...kurvenReihen.map((reihe) => reihe.n)],

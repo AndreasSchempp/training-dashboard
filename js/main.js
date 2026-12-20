@@ -11,7 +11,7 @@ import {
   vergissDaten,
   warteAufAbruf,
 } from "./daten.js";
-import { chips, setzeFilter, inhaltAlsZiel } from "./diagramme.js";
+import { chips, setzeFilter, inhaltAlsZiel, schliesseTooltips } from "./diagramme.js";
 import { ueber } from "./ueberblick.js";
 import { form } from "./form.js";
 import { erhol } from "./erholung.js";
@@ -203,6 +203,7 @@ for (const i of ["von", "bis"])
     }
   });
 let br = innerWidth;
+document.addEventListener("pointerdown", schliesseTooltips);
 addEventListener("resize", () => {
   if (innerWidth !== br) {
     br = innerWidth;

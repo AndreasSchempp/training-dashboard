@@ -175,6 +175,32 @@ export function gewaehlterZeitraum() {
 }
 // Gibt es Indoor-Fahrten? Nicht an der Quelle festmachen: Hochgeladene Zwift-Dateien
 // kommen von intervals.icu mit der Quelle „UPLOAD“, nicht „ZWIFT“.
+// Mögliche Schwellen (FTP) für Leistungskurve und Plan. Gewählt wird im Form-Tab (fi.schwelle).
+// Labor: IANS bzw. ANS des neuesten Laktattests; intervals.icu: FTP der letzten Fahrt;
+// Test: 95 % der besten 20 Minuten aus den letzten 365 Tagen (übliche Faustregel).
+export function schwellen() {
+  const profil = zu.daten.profil,
+    neuester = (profil.diagnostik || [])
+      .slice()
+      .sort((a, b) => a.datum.localeCompare(b.datum))
+      .at(-1),
+    rad = zu.daten.akt.filter((a) => a.art === "rad" || a.art === "indoor"),
+    ftp = rad.filter((a) => a.ftp).at(-1)?.ftp,
+    seit = (rad.at(-1)?.t ?? 0) - 365 * TAG,
+    zwanzig = rad.reduce((m, a) => (a.t >= seit ? Math.max(m, a.ku?.[1200] || 0) : m), 0),
+    optionen = {},
+    ians = neuester?.ians?.[0] ?? profil.schwelle_watt;
+  if (ians) optionen.ians = { v: Math.round(ians), n: "Labor IANS" };
+  if (neuester?.ans?.[0]) optionen.ans = { v: Math.round(neuester.ans[0]), n: "Labor ANS" };
+  if (ftp) optionen.ftp = { v: Math.round(ftp), n: "intervals.icu" };
+  if (zwanzig) optionen.test = { v: Math.round(zwanzig * 0.95), n: "20 min × 0,95" };
+  return optionen;
+}
+// Die gewählte Schwelle { v, n }, sonst die erste vorhandene (Labor zuerst), sonst null
+export function schwelle() {
+  const optionen = schwellen();
+  return optionen[fi.schwelle] || Object.values(optionen)[0] || null;
+}
 export const hatZwift = () => zu.daten.akt.some((aktivitaet) => aktivitaet.art === "indoor");
 export const imZeitraum = (liste, zeitraum) =>
     liste.filter((eintrag) => eintrag.t >= zeitraum.a && eintrag.t <= zeitraum.b),
