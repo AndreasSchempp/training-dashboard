@@ -269,6 +269,15 @@ async function tourDetail(seite) {
     `An diesem Tag: ${(await seite.locator("#inhalt .feed.frueher .feedkopf small").allInnerTexts()).join(" | ") || "keine"}`,
   );
 
+  notiere("## Vitrine");
+  const vitrine = seite.locator("#inhalt section:has(.abzeichen)");
+  notiere(
+    `Nah dran: ${(await vitrine.locator(".nahdran b").allInnerTexts()).join(" | ") || "nichts"}`,
+  );
+  for (const stufe of ["bronze", "silber", "gold"])
+    notiere(`${stufe}: ${await vitrine.locator(`.abzeichen li.${stufe}`).count()}`);
+  notiere(`Offen: ${await vitrine.locator(".abzeichen li:not(.da)").count()}`);
+
   notiere("## Schritte");
   const schritte = seite.locator("#inhalt .schrittkarte");
   notiere(`Schritte: ${(await schritte.locator(".schrittkopf").innerText()).replace(/\s+/g, " ")}`);

@@ -5,6 +5,25 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.15.0] – 2026-12-19
+
+### Neu
+- Abzeichen mit Stufen Bronze/Silber/Gold (`abzeichen.js` neu geschrieben): Gruppen Rennrad,
+  Zwift, Wandern und Alle Sportarten, Schwellen an echten Verteilungen geeicht (Bronze etwa
+  jede zehnte Einheit, Gold die Ausnahme). Statt Tagesserien zählen Wochen in Folge mit
+  mindestens drei Einheiten. `auswerten()` liefert Stufe im Jahr und insgesamt, erstes Mal je
+  Stufe, Anzahl je Stufe, Bestwert und nächste Schwelle. Rekorde über 5/20/60 Minuten erst ab
+  der zehnten Fahrt mit Leistung.
+- Vitrine im Überblick (`vitrine.js`): Abzeichen der gewählten Sportart und übergreifende,
+  „Nah dran“ (bis zu drei nächste Stufen ab 70 %) und Bestleistungen. Der Jahresrückblick
+  nutzt dieselben Kacheln.
+
+### Geändert
+- Zwift-Namen in `schlank()` gekürzt („Zwift - X in Y“ → „X · Y“), Fahrten ohne Namen und
+  ohne GPS heißen „Zwift“ statt „Evening Virtual Ride“. Cache-Schlüssel `training.daten6`;
+  beim Speichern wird die IndexedDB-Ablage vorher geleert, damit kein alter Stand liegen bleibt.
+- Jahresziel und Schritte im Überblick ab 900 px nebeneinander (`.kartenpaar`).
+
 ## [1.14.0] – 2026-12-19
 
 ### Neu

@@ -19,7 +19,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `schritte.js`: Schritte-Karte (Ring, Woche, Serie) und Zielkalender; Ziel aus `profil.ziel_schritte`
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
-  - `abzeichen.js`: Regeln der Abzeichen (ohne DOM, getestet in `tests/abzeichen.test.js`)
+  - `abzeichen.js`: Regeln der Abzeichen mit Stufen Bronze/Silber/Gold (ohne DOM, getestet in
+    `tests/abzeichen.test.js`); `vitrine.js`: Kacheln, Vitrine im Überblick, auch im Rückblick
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
@@ -63,6 +64,11 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Tagesform: Ruhepuls gegen Schnitt der 28 Tage davor (+3 gelb, +5 rot), Schlaf (unter 6 h oder
   über 1 h unter Schnitt gelb, unter 5 h rot), Form am Vortag über alle Sportarten (unter −15
   gelb, unter −30 rot); gesamt das schlechteste Signal. Regeln stehen in `js/tagesform.js`.
+- Abzeichen: Schwellen je Gruppe (Rennrad, Zwift, Wandern, Alle) an den echten Verteilungen
+  geeicht: Bronze etwa jede zehnte Einheit, Silber jede zwanzigste bis dreißigste, Gold selten.
+  Rolle und draußen getrennt (1:30 h auf der Rolle ist Bronze, draußen erst 4 h). Keine
+  Tagesserien fürs Training (belohnen fehlende Ruhetage), sondern Wochen mit ≥ 3 Einheiten.
+  Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
   ohne ersten und letzten Kilometer). Das Dashboard zeichnet ohne Kartenkacheln, damit
   `connect-src` bleibt, wie es ist. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.

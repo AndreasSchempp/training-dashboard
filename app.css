@@ -1652,14 +1652,62 @@ tr.diese td {
   color: var(--tinte2);
 }
 .abzeichen .da .medaille {
-  border: 3px solid #f2c14e;
+  border: 3px solid var(--stufe);
   color: #fff;
-  background: radial-gradient(circle at 35% 30%, #4a5f7a, #1d2b3c);
-  box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.18);
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--stufe) 45%, #2a3a4e),
+    #16212e
+  );
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stufe) 20%, transparent);
+}
+.abzeichen .bronze {
+  --stufe: #c8834a;
+}
+.abzeichen .silber {
+  --stufe: #c3cfdb;
+}
+.abzeichen .gold {
+  --stufe: #f2c14e;
 }
 .abzeichen .neu .medaille {
-  background: radial-gradient(circle at 35% 30%, #f6d77c, #b9821c);
-  color: #1d1406;
+  outline: 2px dashed var(--stufe);
+  outline-offset: 4px;
+}
+.abzeichen small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--tinte2);
+}
+.nahdran {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.nahdran li {
+  position: relative;
+  padding: 10px 12px 14px;
+  border-radius: 12px;
+  background: var(--flaeche);
+  overflow: hidden;
+}
+.nahdran b {
+  display: block;
+  font-size: 15px;
+}
+.nahdran span {
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.nahdran i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--acc);
 }
 
 /* Jahresziel */
@@ -1732,4 +1780,15 @@ tr.diese td {
 .zielform .leise {
   grid-column: 1 / -1;
   justify-self: start;
+}
+
+.kartenpaar {
+  display: grid;
+  gap: 0 16px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .kartenpaar:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
 }
