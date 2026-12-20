@@ -1,6 +1,7 @@
 import { TAG, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { abschnitt } from "./diagramme.js";
+import { schwelle } from "./daten.js";
 import { zeichne } from "./main.js";
 import { VORLAGEN, ablauf, abschnitte, belastung, dauer, zwo } from "./workouts.js";
 
@@ -96,7 +97,7 @@ export function plan() {
     ab = heute(),
     kommend = liste.filter((e) => ms(e.tag) >= ab),
     woche = kommend.filter((e) => ms(e.tag) < ab + 7 * TAG),
-    ftp = zu.daten.profil.schwelle_watt;
+    ftp = schwelle()?.v;
 
   const sektion = abschnitt(
     "Trainingsplan",
