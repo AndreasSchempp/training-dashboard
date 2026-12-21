@@ -294,26 +294,6 @@ async function tourDetail(seite) {
     `An diesem Tag: ${(await seite.locator("#inhalt .feed.frueher .feedkopf small").allInnerTexts()).join(" | ") || "keine"}`,
   );
 
-  notiere("## Vitrine");
-  const vitrine = seite.locator("#inhalt section:has(.abzeichen)");
-  notiere(
-    `Nah dran: ${(await vitrine.locator(".nahdran b").allInnerTexts()).join(" | ") || "nichts"}`,
-  );
-  for (const stufe of ["bronze", "silber", "gold"])
-    notiere(`${stufe}: ${await vitrine.locator(`.abzeichen li.${stufe}`).count()}`);
-  notiere(`Offen: ${await vitrine.locator(".abzeichen li:not(.da)").count()}`);
-  await vitrine.locator(".abzeichen li.bronze button").first().click();
-  const blatt = seite.locator("#abzeichen[open]");
-  await blatt.waitFor();
-  notiere(
-    `Erklärung: ${await blatt.locator("h2").innerText()}: ${await blatt.locator(".erklaerung").innerText()}`,
-  );
-  notiere(
-    `Stufen: ${(await blatt.locator(".stufen li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")).join(" | ")}`,
-  );
-  await blatt.locator(".zu").click();
-  notiere(`Blatt zu: ${!(await blatt.count())}`);
-
   notiere("## Schritte");
   const schritte = seite.locator("#inhalt .schrittkarte");
   notiere(`Schritte: ${(await schritte.locator(".schrittkopf").innerText()).replace(/\s+/g, " ")}`);
@@ -355,9 +335,6 @@ async function tourDetail(seite) {
   notiere(`Titel: ${await rb.locator("#rtitel").textContent()}`);
   notiere(`Werte: ${(await rb.locator(".rb-werte").innerText()).replace(/\s+/g, " ")}`);
   notiere(`Abschnitte: ${(await rb.locator("h3").allInnerTexts()).join(" | ")}`);
-  notiere(
-    `Abzeichen: ${await rb.locator(".abzeichen li.da").count()} von ${await rb.locator(".abzeichen li").count()}`,
-  );
   await rb.locator(".rb-tour").first().click();
   await seite.locator("#tour[open]").waitFor();
   notiere(`Höhepunkt öffnet: ${await seite.textContent("#ttitel")}`);
@@ -371,9 +348,6 @@ async function tourDetail(seite) {
       `${sportart}: ${await rb.locator(".tkopf > p").textContent()}, ${(await rb.locator(".rb-werte").innerText()).replace(/\s+/g, " ")}`,
     );
     notiere(`  Abschnitte: ${(await rb.locator("h3").allInnerTexts()).join(" | ")}`);
-    notiere(
-      `  Abzeichen: ${await rb.locator(".abzeichen li.da").count()} von ${await rb.locator(".abzeichen li").count()}`,
-    );
   }
   await rb.locator(".rb-sport button", { hasText: "Alle" }).click();
   const jahre = rb.locator(".chips:not(.rb-sport) button");
@@ -381,9 +355,6 @@ async function tourDetail(seite) {
     await jahre.nth(1).click();
     notiere(`Vorjahr: ${await seite.textContent("#rtitel")}`);
   }
-  await rb.locator(".abzeichen li button").first().click();
-  notiere(`Abzeichen im Rückblick: ${await seite.locator("#abzeichen[open] h2").innerText()}`);
-  await seite.locator("#abzeichen .zu").click();
   await seite.keyboard.press("Escape");
   notiere(
     `Escape schließt: ${!(await seite.evaluate(() => document.getElementById("rueckblick").open))}`,

@@ -14,8 +14,8 @@ export const NEUIGKEITEN = [
     version: "1.18.0",
     datum: "2026-12-21",
     punkte: [
-      "Tippe auf ein Abzeichen: Du siehst, was genau zählt, die drei Stufen mit dem Tag, an dem du sie zum ersten Mal geschafft hast, deinen Bestwert und die Aktivität dazu.",
-      "Im Schrittziel-Kalender zeigt ein Tipp auf einen Tag seine Schritte. Beim Jahresziel steht, was der Strich bedeutet.",
+      "Die Abzeichen sind wieder raus, aus dem Überblick und aus dem Jahresrückblick.",
+      "Im Schrittziel-Kalender zeigt ein Tipp auf einen Tag seine Schritte. Beim Jahresziel steht, was der Strich bedeutet. Der Jahresrückblick lässt sich wieder mit dem Knopf oben rechts schließen.",
     ],
   },
   {
