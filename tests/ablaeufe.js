@@ -470,6 +470,23 @@ async function weitere(seite) {
         .innerText()}`,
     );
 
+  notiere("## Schritte über alle Jahre");
+  await nav(seite, "Gesundheit");
+  const historie = seite.locator("#inhalt section:has(.schrittwerte)");
+  notiere(`Titel: ${await historie.locator("h2").innerText()}`);
+  notiere(
+    `Kacheln: ${(await historie.locator(".schrittwerte > div").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")).join(" | ")}`,
+  );
+  const streifen = seite.locator("#inhalt section:has(h2:text-is('Jedes Jahr ein Streifen')) svg");
+  notiere(`Jahre: ${(await streifen.locator(".zk-jahr").allTextContents()).join(", ")}`);
+  await streifen.focus();
+  await seite.keyboard.press("ArrowLeft");
+  notiere(`Tooltip letzter Tag: ${(await sichtbareTips(seite)).join(" | ").replace(/\n/g, " · ")}`);
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Bestwerte: ${(await seite.locator("#inhalt .schritttop > li > b").allInnerTexts()).join(", ")}`,
+  );
+
   notiere("## Blutwerte");
   await nav(seite, "Gesundheit");
   const knopf = seite.locator(".infoknopf").first();

@@ -54,6 +54,14 @@ Schritte im Verlauf
 Taste rechts: Dezember 2026 Schritte: 9.646 aus 15 Tagen
 Taste links: November 2026 Schritte: 10.178 aus 30 Tagen
 Maus Mitte: Mai 2026 Schritte: 9.524 aus 31 Tagen
+Schritte je Tag seit 2022, ein Streifen je Jahr. Pfeiltasten wechseln
+Taste rechts: Dienstag, 15. Dezember 2026 7.034 Schritte Zwift: Testtal, 31 km
+Taste links: Montag, 14. Dezember 2026 9.688 Schritte Rennrad: Probeberg, 58 km
+Maus Mitte: -
+Schritte am Tag je Kalendermonat
+Taste rechts: Dezember Schritte: 7.978 aus 118 Tagen
+Taste links: November Schritte: 8.082 aus 114 Tagen
+Maus Mitte: Juni Schritte: 10.578 aus 84 Tagen
 Ruhepuls
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 62 bpm
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 63 bpm
@@ -83,12 +91,12 @@ Karte öffnet: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 An diesem Tag: Heute vor einem Jahr, 2025, 10:00 Uhr · Wandern
 ## Vitrine
 Nah dran: Pass Silber | Kilometermonat Silber | Ausdauer Silber
-bronze: 7
+bronze: 8
 silber: 2
 gold: 2
-Offen: 4
+Offen: 3
 ## Schritte
-Schritte: 7.034 Heute Noch 2.966 Schritte bis zu deinem Ziel von 10.000. Längste Serie: 5 Tage in Folge.
+Schritte: 7.034 Heute Noch 2.966 Schritte bis zu deinem Ziel von 10.000. Längste Serie: 10 Tage in Folge.
 Woche: 2 von 7 geschafft
 ## Jahresziel
 Vorher: 6.221 von 4.500 km · 138 %
@@ -149,6 +157,12 @@ Signal: BelastungForm +5: im Rahmen (background: var(--gut);)
 Verlauf: Tagesform der letzten 14 Tage: 2.12. Etwas angeschlagen, 3.12. Etwas angeschlagen, 4.12. Gut erholt, 5.12. Gut erholt, 6.12. Gut erholt, 7.12. Etwas angeschlagen, 8.12. Gut erholt, 9.12. Gut erholt, 10.12. Gut erholt, 11.12. Etwas angeschlagen, 12.12. Etwas angeschlagen, 13.12. Gut erholt, 14.12. Etwas angeschlagen, 15.12. Gut erholt
 Am Tag nach dem Training: Nach harten Tagen ist dein Ruhepuls kaum anders als nach Ruhetagen. Nach harten Tagen schläfst du im Schnitt 0:19 h kürzer als nach Ruhetagen.
 Schlaf und Ruhepuls: Nach kurzen Nächten ist dein Ruhepuls kaum anders als nach langen.
+## Schritte über alle Jahre
+Titel: Deine Schritte seit 2022
+Kacheln: Insgesamt 11,6 Mio. Schritte | Strecke 8.665 km bei 75 cm je Schritt | Im Schnitt 9.005 am Tag | Ziel geschafft 34 % an 439 Tagen | Längste Serie 10 Tage über 10.000 | Bester Tag 14.224 15.6.2025
+Jahre: 2026, 2025, 2024, 2023, 2022
+Tooltip letzter Tag: Dienstag, 15. Dezember 2026 · 7.034 Schritte · Zwift: Testtal, 31 km
+Bestwerte: 14.224, 14.044, 14.039, 14.037, 13.954
 ## Blutwerte
 Info auf: true, Der rote Blutfarbstoff transportiert den Sauerstoff zu den M
 Info zu: false
@@ -161,6 +175,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 40 Punkte
+Update von 1.0.0: Hinweis true, 41 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

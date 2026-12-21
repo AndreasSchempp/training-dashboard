@@ -5,6 +5,17 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.17.0] – 2026-12-21
+
+### Neu
+- Schritte über alle Jahre im Gesundheit-Tab (`schrittjahre.js`), unabhängig vom Zeitraum:
+  Kacheln (Summe, Strecke bei 75 cm je Schritt, Schnitt, Zielquote, längste Serie, bester Tag),
+  „Jedes Jahr ein Streifen“ (ein Strich je Tag, Tooltip mit den Aktivitäten des Tages, Pfeiltasten),
+  Jahre im Vergleich mit Tabelle, Kalendermonate, Wochentage, beste Woche, bester Monat und die
+  fünf besten Tage. Rechnung in `schrittStatistik()` (`schritte.js`, getestet).
+- Beispieldaten: Die drei älteren Jahre haben jetzt Schritte (mit einer Lücke von drei Monaten),
+  damit die Ansicht im Demo-Modus etwas zeigt.
+
 ## [1.16.0] – 2026-12-20
 
 ### Neu
