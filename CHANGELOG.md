@@ -5,6 +5,21 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.18.0] – 2026-12-21
+
+### Neu
+- Abzeichen erklären sich per Tipp (`zeigeAbzeichen()` in `vitrine.js`, Dialog `#abzeichen`):
+  ausführliche Beschreibung, Stufen mit erstem Mal und Anzahl, Bestwert mit Datum und Knopf zur
+  Aktivität (`besteAktivitaet` aus `auswerten()`). Auch im Jahresrückblick, dort aufs Jahr bezogen.
+  Die Beschreibungen in `abzeichen.js` sind jetzt ganze Sätze.
+
+### Behoben
+- Infos, die nur per Maus (`title`) zu sehen waren, sind jetzt per Tipp erreichbar: Erklärung der
+  Abzeichen, Tageswerte im Schrittziel-Kalender, „Soll bis heute“ beim Jahresziel (als Satz).
+- Der Schließen-Knopf im Jahresrückblick ließ sich nicht antippen (die Zeile „Jahresrückblick“
+  lag darüber).
+- Medaillen über 10.000 zeigen eine Nachkommastelle (17,7k statt 18k).
+
 ## [1.17.0] – 2026-12-21
 
 ### Neu

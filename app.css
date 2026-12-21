@@ -1654,10 +1654,6 @@ tr.diese td {
 .abzeichen li.da {
   opacity: 1;
 }
-.abzeichen b {
-  display: block;
-  color: var(--tinte);
-  font-size: 13px;
 .abzeichen li > button {
   display: block;
   width: 100%;
@@ -1677,6 +1673,10 @@ tr.diese td {
 .abzeichen li > button > span:not(.medaille) {
   display: block;
 }
+.abzeichen b {
+  display: block;
+  color: var(--tinte);
+  font-size: 13px;
   margin-top: 6px;
 }
 .abzeichen .medaille {

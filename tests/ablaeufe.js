@@ -302,6 +302,17 @@ async function tourDetail(seite) {
   for (const stufe of ["bronze", "silber", "gold"])
     notiere(`${stufe}: ${await vitrine.locator(`.abzeichen li.${stufe}`).count()}`);
   notiere(`Offen: ${await vitrine.locator(".abzeichen li:not(.da)").count()}`);
+  await vitrine.locator(".abzeichen li.bronze button").first().click();
+  const blatt = seite.locator("#abzeichen[open]");
+  await blatt.waitFor();
+  notiere(
+    `Erklärung: ${await blatt.locator("h2").innerText()}: ${await blatt.locator(".erklaerung").innerText()}`,
+  );
+  notiere(
+    `Stufen: ${(await blatt.locator(".stufen li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")).join(" | ")}`,
+  );
+  await blatt.locator(".zu").click();
+  notiere(`Blatt zu: ${!(await blatt.count())}`);
 
   notiere("## Schritte");
   const schritte = seite.locator("#inhalt .schrittkarte");
@@ -370,9 +381,17 @@ async function tourDetail(seite) {
     await jahre.nth(1).click();
     notiere(`Vorjahr: ${await seite.textContent("#rtitel")}`);
   }
+  await rb.locator(".abzeichen li button").first().click();
+  notiere(`Abzeichen im Rückblick: ${await seite.locator("#abzeichen[open] h2").innerText()}`);
+  await seite.locator("#abzeichen .zu").click();
   await seite.keyboard.press("Escape");
   notiere(
     `Escape schließt: ${!(await seite.evaluate(() => document.getElementById("rueckblick").open))}`,
+  );
+  await seite.locator("#inhalt .rueckblickkarte").click();
+  await rb.locator(".tkopf .zu").click();
+  notiere(
+    `Knopf schließt: ${!(await seite.evaluate(() => document.getElementById("rueckblick").open))}`,
   );
 
   notiere("## Schwerste Anstiege");

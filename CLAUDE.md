@@ -21,7 +21,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
   - `abzeichen.js`: Regeln der Abzeichen mit Stufen Bronze/Silber/Gold (ohne DOM, getestet in
-    `tests/abzeichen.test.js`); `vitrine.js`: Kacheln, Vitrine im Überblick, auch im Rückblick
+    `tests/abzeichen.test.js`); `vitrine.js`: Kacheln, Vitrine im Überblick, auch im Rückblick,
+    Erklärung per Tipp im Dialog `#abzeichen`
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
@@ -51,6 +52,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Oberflächentexte auf Deutsch, in der Du-Form, kurz und ohne Fachjargon.
 - Zahlen und Datumsangaben immer über `zahl()` bzw. `dat()` (de-DE, UTC).
 - DOM nur über `el()` bauen. Kein `innerHTML` mit Daten (Ausnahme: die statischen Icons in `IC`).
+- Die App ist ausschließlich fürs Handy. Nichts nur per Maus erreichbar machen: keine Infos nur
+  im `title`-Attribut oder bei Hover; alles muss per Tipp erreichbar sein (Tooltips, Blätter, Text).
 - Barrierefreiheit halten: Klickflächen ≥ 44 px, `aria-*` an Diagrammen, Tabelle als Alternative,
   `prefers-reduced-motion` beachten.
 
