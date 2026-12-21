@@ -7,18 +7,16 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 
 ## [1.18.0] – 2026-12-21
 
-### Neu
-- Abzeichen erklären sich per Tipp (`zeigeAbzeichen()` in `vitrine.js`, Dialog `#abzeichen`):
-  ausführliche Beschreibung, Stufen mit erstem Mal und Anzahl, Bestwert mit Datum und Knopf zur
-  Aktivität (`besteAktivitaet` aus `auswerten()`). Auch im Jahresrückblick, dort aufs Jahr bezogen.
-  Die Beschreibungen in `abzeichen.js` sind jetzt ganze Sätze.
+### Entfernt
+- Abzeichen komplett: `abzeichen.js`, `vitrine.js`, `tests/abzeichen.test.js`, die Vitrine im
+  Überblick, der Abschnitt im Jahresrückblick (samt „Neue Bestleistung“) und die Styles.
+  Bestwerte über die Dauer zeigt weiter die Leistungskurve im Form-Tab.
 
 ### Behoben
-- Infos, die nur per Maus (`title`) zu sehen waren, sind jetzt per Tipp erreichbar: Erklärung der
-  Abzeichen, Tageswerte im Schrittziel-Kalender, „Soll bis heute“ beim Jahresziel (als Satz).
 - Der Schließen-Knopf im Jahresrückblick ließ sich nicht antippen (die Zeile „Jahresrückblick“
-  lag darüber).
-- Medaillen über 10.000 zeigen eine Nachkommastelle (17,7k statt 18k).
+  lag wegen `opacity` darüber).
+- Infos, die nur per Maus (`title`) zu sehen waren, sind per Tipp erreichbar: Tageswerte im
+  Schrittziel-Kalender, „Soll bis heute“ beim Jahresziel (als Satz).
 
 ## [1.17.0] – 2026-12-21
 
