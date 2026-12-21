@@ -5,6 +5,19 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.18.0] – 2026-12-21
+
+### Entfernt
+- Abzeichen komplett: `abzeichen.js`, `vitrine.js`, `tests/abzeichen.test.js`, die Vitrine im
+  Überblick, der Abschnitt im Jahresrückblick (samt „Neue Bestleistung“) und die Styles.
+  Bestwerte über die Dauer zeigt weiter die Leistungskurve im Form-Tab.
+
+### Behoben
+- Der Schließen-Knopf im Jahresrückblick ließ sich nicht antippen (die Zeile „Jahresrückblick“
+  lag wegen `opacity` darüber).
+- Infos, die nur per Maus (`title`) zu sehen waren, sind per Tipp erreichbar: Tageswerte im
+  Schrittziel-Kalender, „Soll bis heute“ beim Jahresziel (als Satz).
+
 ## [1.17.0] – 2026-12-21
 
 ### Neu

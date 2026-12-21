@@ -135,7 +135,7 @@ export function jahreszielKarte() {
         "aria-label": `${sport.n}: ${zahl(bisher)} von ${zahl(ziel)} ${einheit}`,
       },
       el("i", { css: `width:${Math.min(100, s.anteil * 100)}%` }),
-      el("u", { css: `left:${sollProzent}%`, title: "Soll bis heute" }),
+      el("u", { css: `left:${sollProzent}%` }),
     ),
     el(
       "p",
@@ -143,7 +143,7 @@ export function jahreszielKarte() {
       s.fertig
         ? `Geschafft! ${zahl(bisher - ziel)} ${einheit} über dem Ziel.`
         : `${s.vorsprung >= 0 ? `${zahl(s.vorsprung)} ${einheit} vor dem Plan` : `${zahl(-s.vorsprung)} ${einheit} hinter dem Plan`}. ` +
-            `Noch ${zahl(s.jeWoche)} ${einheit} pro Woche bis Silvester.` +
+            `Noch ${zahl(s.jeWoche)} ${einheit} pro Woche bis Silvester. Der Strich zeigt den Plan für heute.` +
             (eigenes ? "" : ` Vorschlag: Vorjahr plus 5 %.`),
     ),
     formular,

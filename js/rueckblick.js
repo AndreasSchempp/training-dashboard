@@ -3,8 +3,6 @@ import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 import { querbalken } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
-import { auswerten, passendeAbzeichen, rekorde, REKORDE } from "./abzeichen.js";
-import { abzeichenDaten, abzeichenListe } from "./vitrine.js";
 import { ersterBesuch, gebiete, kmZwischen, orteVon, streckenbild, zaehle } from "./orte.js";
 import { laengsteSerie, schrittZiel } from "./schritte.js";
 
@@ -357,35 +355,6 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
         ),
       );
     }
-
-    // Abzeichen im Jahr: höchste Stufe und wie oft
-    const daten = abzeichenDaten(),
-      ergebnisse = passendeAbzeichen(sport.a, alleSportarten).map((abzeichen) =>
-        auswerten(abzeichen, daten, jahr),
-      ),
-      neueRekorde = sport.a.some((art) => art === "rad" || art === "indoor")
-        ? REKORDE.map((r) => ({
-            ...r,
-            im: rekorde(daten, r.s).liste.filter((x) => jahrVon(x.t) === jahr),
-          })).filter((r) => r.im.length)
-        : [];
-    h3("Abzeichen");
-    leib.append(
-      el(
-        "p",
-        { class: "neben" },
-        `${ergebnisse.filter((r) => r.stufe >= 0).length} von ${ergebnisse.length} in ${jahr} geschafft, ` +
-          `${ergebnisse.filter((r) => r.neu).length} davon mit einer Stufe zum ersten Mal.`,
-      ),
-      abzeichenListe(ergebnisse, true),
-      neueRekorde.length
-        ? el(
-            "p",
-            { css: "margin-top:10px" },
-            `Neue Bestleistung: ${neueRekorde.map((r) => `${r.n} ${zahl(r.im.at(-1).v)} W`).join(", ")}.`,
-          )
-        : null,
-    );
 
     // Jahre im Vergleich
     if (jahre.length > 1) {

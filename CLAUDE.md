@@ -20,8 +20,6 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre im Gesundheit-Tab
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
-  - `abzeichen.js`: Regeln der Abzeichen mit Stufen Bronze/Silber/Gold (ohne DOM, getestet in
-    `tests/abzeichen.test.js`); `vitrine.js`: Kacheln, Vitrine im Überblick, auch im Rückblick
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
@@ -51,6 +49,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Oberflächentexte auf Deutsch, in der Du-Form, kurz und ohne Fachjargon.
 - Zahlen und Datumsangaben immer über `zahl()` bzw. `dat()` (de-DE, UTC).
 - DOM nur über `el()` bauen. Kein `innerHTML` mit Daten (Ausnahme: die statischen Icons in `IC`).
+- Die App ist ausschließlich fürs Handy. Nichts nur per Maus erreichbar machen: keine Infos nur
+  im `title`-Attribut oder bei Hover; alles muss per Tipp erreichbar sein (Tooltips, Blätter, Text).
 - Barrierefreiheit halten: Klickflächen ≥ 44 px, `aria-*` an Diagrammen, Tabelle als Alternative,
   `prefers-reduced-motion` beachten.
 
@@ -68,11 +68,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
   20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
-- Abzeichen: Schwellen je Gruppe (Rennrad, Zwift, Wandern, Alle) an den echten Verteilungen
-  geeicht: Bronze etwa jede zehnte Einheit, Silber jede zwanzigste bis dreißigste, Gold selten.
-  Rolle und draußen getrennt (1:30 h auf der Rolle ist Bronze, draußen erst 4 h). Keine
-  Tagesserien fürs Training (belohnen fehlende Ruhetage), sondern Wochen mit ≥ 3 Einheiten.
-  Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
+- Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
+- Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
   ohne ersten und letzten Kilometer). Das Dashboard zeichnet ohne Kartenkacheln, damit
   `connect-src` bleibt, wie es ist. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.

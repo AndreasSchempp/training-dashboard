@@ -89,12 +89,6 @@ Nach „Ältere anzeigen“: 8
 Hinweise: Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026
 Karte öffnet: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 An diesem Tag: Heute vor einem Jahr, 2025, 10:00 Uhr · Wandern
-## Vitrine
-Nah dran: Pass Silber | Kilometermonat Silber | Ausdauer Silber
-bronze: 8
-silber: 2
-gold: 2
-Offen: 3
 ## Schritte
 Schritte: 7.034 Heute Noch 2.966 Schritte bis zu deinem Ziel von 10.000. Längste Serie: 10 Tage in Folge.
 Woche: 2 von 7 geschafft
@@ -102,27 +96,24 @@ Woche: 2 von 7 geschafft
 Vorher: 6.221 von 4.500 km · 138 %
 Formular offen: true
 Nachher: 6.221 von 9.000 km · 69 %
-Plan: 2.384 km hinter dem Plan. Noch 1.216 km pro Woche bis Silvester.
+Plan: 2.384 km hinter dem Plan. Noch 1.216 km pro Woche bis Silvester. Der Strich zeigt den Plan für heute.
 Gespeichert: {"2026/rad":9000}
 Zurück zum Vorschlag: 6.221 von 4.500 km · 138 %
 ## Jahresrückblick
 Titel: Dein Jahr 2026
 Werte: Kilometer 7.559 +38 % zum Vorjahr Höhenmeter 89.270 +15 % zum Vorjahr Stunden 347 +25 % zum Vorjahr Aktivitäten 141 +21 % zum Vorjahr
-Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form | Schritte | Abzeichen | Jahre im Vergleich
-Abzeichen: 14 von 24
+Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form | Schritte | Jahre im Vergleich
 Höhepunkt öffnet: Musterstadt
 Rückblick noch offen: 1
 Rennrad: Jahresrückblick · Rennrad, Kilometer 6.221 +43 % zum Vorjahr Höhenmeter 46.369 +32 % zum Vorjahr Stunden 230 +43 % zum Vorjahr Fahrten 78 +32 % zum Vorjahr
-Abschnitte: Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad | Abzeichen | Jahre im Vergleich
-Abzeichen: 4 von 5
+Abschnitte: Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad | Jahre im Vergleich
 Zwift: Jahresrückblick · Zwift, Kilometer 1.024 +37 % zum Vorjahr Höhenmeter 17.220 +23 % zum Vorjahr Stunden 38 +37 % zum Vorjahr Fahrten 31 +35 % zum Vorjahr
-Abschnitte: Monat für Monat | Höhepunkte | Beste Form, nur Zwift | Abzeichen | Jahre im Vergleich
-Abzeichen: 2 von 6
+Abschnitte: Monat für Monat | Höhepunkte | Beste Form, nur Zwift | Jahre im Vergleich
 Rennrad + Zwift: Jahresrückblick · Rennrad + Zwift, Kilometer 7.245 +42 % zum Vorjahr Höhenmeter 63.589 +29 % zum Vorjahr Stunden 268 +42 % zum Vorjahr Fahrten 109 +33 % zum Vorjahr
-Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad + Zwift | Abzeichen | Jahre im Vergleich
-Abzeichen: 6 von 11
+Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad + Zwift | Jahre im Vergleich
 Vorjahr: Dein Jahr 2025
 Escape schließt: true
+Knopf schließt: true
 ## Schwerste Anstiege
 Anzahl: 8
 Anstieg 1: Probeberg, 18 Kennzahlen, 1 Tabellenzeilen
@@ -175,6 +166,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 41 Punkte
+Update von 1.0.0: Hinweis true, 43 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

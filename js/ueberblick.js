@@ -43,7 +43,6 @@ import { neuerOrt } from "./orte.js";
 import { schritteKarte } from "./schritte.js";
 import { rueckblickKarte } from "./rueckblick.js";
 import { jahreszielKarte } from "./jahresziel.js";
-import { vitrine } from "./vitrine.js";
 
 /* ---------- Überblick ---------- */
 // Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
@@ -451,7 +450,6 @@ export function ueber(zeitraum) {
   // Auf breiten Bildschirmen nebeneinander, auf dem Handy untereinander
   if (ziel || schritte) zu.ziel.append(el("div", { class: "kartenpaar" }, ziel, schritte));
   feed(aktivitaeten);
-  vitrine();
   const sektion = abschnitt("Umfang");
   const einteilung = faecher(zeitraum, fi.gruppe);
   sektion.append(

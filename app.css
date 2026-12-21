@@ -937,6 +937,8 @@ dialog::backdrop {
 }
 .tkopf .zu {
   position: absolute;
+  /* über Text mit opacity, der sonst darüber gezeichnet würde */
+  z-index: 1;
   right: 10px;
   top: 10px;
   width: 44px;
@@ -1457,6 +1459,10 @@ tr.diese td {
 .zk-voll {
   fill: var(--tuerkis);
 }
+.zk-gewaehlt {
+  stroke: var(--tinte);
+  stroke-width: 2;
+}
 .zk-top {
   fill: color-mix(in srgb, var(--tuerkis) 55%, #fff);
 }
@@ -1630,100 +1636,6 @@ tr.diese td {
 }
 .rb-tour > span:last-child {
   font-size: 15px;
-}
-.abzeichen {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
-  gap: 14px 8px;
-}
-.abzeichen li {
-  text-align: center;
-  opacity: 0.38;
-  font-size: 12px;
-  color: var(--tinte2);
-}
-.abzeichen li.da {
-  opacity: 1;
-}
-.abzeichen b {
-  display: block;
-  color: var(--tinte);
-  font-size: 13px;
-  margin-top: 6px;
-}
-.abzeichen .medaille {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto;
-  border-radius: 50%;
-  border: 2px dashed var(--achse);
-  font:
-    400 17px Bib,
-    sans-serif;
-  color: var(--tinte2);
-}
-.abzeichen .da .medaille {
-  border: 3px solid var(--stufe);
-  color: #fff;
-  background: radial-gradient(
-    circle at 35% 30%,
-    color-mix(in srgb, var(--stufe) 45%, #2a3a4e),
-    #16212e
-  );
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stufe) 20%, transparent);
-}
-.abzeichen .bronze {
-  --stufe: #c8834a;
-}
-.abzeichen .silber {
-  --stufe: #c3cfdb;
-}
-.abzeichen .gold {
-  --stufe: #f2c14e;
-}
-.abzeichen .neu .medaille {
-  outline: 2px dashed var(--stufe);
-  outline-offset: 4px;
-}
-.abzeichen small {
-  display: block;
-  margin-top: 2px;
-  font-size: 11px;
-  color: var(--tinte2);
-}
-.nahdran {
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-  display: grid;
-  gap: 10px;
-}
-.nahdran li {
-  position: relative;
-  padding: 10px 12px 14px;
-  border-radius: 12px;
-  background: var(--flaeche);
-  overflow: hidden;
-}
-.nahdran b {
-  display: block;
-  font-size: 15px;
-}
-.nahdran span {
-  color: var(--tinte2);
-  font-size: 13px;
-}
-.nahdran i {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 4px;
-  background: var(--acc);
 }
 
 /* Jahresziel */

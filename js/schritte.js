@@ -149,10 +149,12 @@ export function zielKalender(tage, ziel = schrittZiel()) {
     hoehe = 7 * (feld + luecke),
     geschafft = letzte.filter((tag) => tag.schritte >= ziel).length,
     mitWert = letzte.filter((tag) => tag.schritte).length;
-  return el(
-    "div",
-    { class: "zielkalender" },
-    el(
+  const texte = letzte.map(
+      (tag) =>
+        `${dat(tag.t, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}: ${tag.schritte ? zahl(tag.schritte) + " Schritte" : "kein Wert"}`,
+    ),
+    info = el("p", { class: "neben zk-info", "aria-live": "polite" }, "Tippe auf einen Tag."),
+    svg = el(
       "svg",
       {
         viewBox: `0 0 ${breite} ${hoehe}`,
@@ -163,33 +165,39 @@ export function zielKalender(tage, ziel = schrittZiel()) {
       [0, 2, 4, 6].map((zeile) =>
         el("text", { x: 0, y: zeile * (feld + luecke) + feld - 2, class: "zk-wt" }, WT[zeile]),
       ),
-      letzte.map((tag) => {
+      letzte.map((tag, i) => {
         const spalte = Math.floor((tag.t - erster) / TAG / 7),
           anteil = (tag.schritte || 0) / ziel;
-        return el(
-          "rect",
-          {
-            x: links + spalte * (feld + luecke),
-            y: wtag(tag.t) * (feld + luecke),
-            width: feld,
-            height: feld,
-            rx: 3,
-            class: !tag.schritte
-              ? "zk-leer"
-              : anteil >= 1
-                ? "zk-voll"
-                : anteil >= 0.7
-                  ? "zk-fast"
-                  : "zk-wenig",
-          },
-          el(
-            "title",
-            {},
-            `${dat(tag.t, { weekday: "short", day: "numeric", month: "short" })}: ${tag.schritte ? zahl(tag.schritte) + " Schritte" : "kein Wert"}`,
-          ),
-        );
+        return el("rect", {
+          x: links + spalte * (feld + luecke),
+          y: wtag(tag.t) * (feld + luecke),
+          width: feld,
+          height: feld,
+          rx: 3,
+          "data-i": i,
+          class: !tag.schritte
+            ? "zk-leer"
+            : anteil >= 1
+              ? "zk-voll"
+              : anteil >= 0.7
+                ? "zk-fast"
+                : "zk-wenig",
+        });
       }),
-    ),
+    );
+  // Fürs Handy: Ein Tipp auf einen Tag zeigt seinen Wert unter dem Kalender
+  svg.addEventListener("pointerdown", (ereignis) => {
+    const feldGetippt = ereignis.target.closest?.("rect[data-i]");
+    if (!feldGetippt) return;
+    svg.querySelector(".zk-gewaehlt")?.classList.remove("zk-gewaehlt");
+    feldGetippt.classList.add("zk-gewaehlt");
+    info.textContent = texte[feldGetippt.dataset.i];
+  });
+  return el(
+    "div",
+    { class: "zielkalender" },
+    svg,
+    info,
     el(
       "p",
       { class: "zk-legende neben" },
