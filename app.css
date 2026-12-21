@@ -1457,6 +1457,12 @@ tr.diese td {
 .zk-voll {
   fill: var(--tuerkis);
 }
+.zk-top {
+  fill: color-mix(in srgb, var(--tuerkis) 55%, #fff);
+}
+.zk-jahr {
+  font-size: 11px;
+}
 .zk-legende i {
   display: inline-block;
   width: 10px;
@@ -1464,6 +1470,9 @@ tr.diese td {
   border-radius: 3px;
   margin-left: 8px;
   vertical-align: -1px;
+}
+.zk-legende i.zk-top {
+  background: color-mix(in srgb, var(--tuerkis) 55%, #fff);
 }
 .zk-legende i.zk-leer {
   background: var(--flaeche);
@@ -1797,5 +1806,37 @@ tr.diese td {
 @media (min-width: 900px) {
   .kartenpaar:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+.schritttop {
+  margin: 12px 0 0;
+  padding-left: 26px;
+  display: grid;
+  gap: 10px;
+}
+.schritttop li::marker {
+  color: var(--tinte2);
+}
+.schritttop b {
+  font-size: 17px;
+  margin-right: 8px;
+}
+.schritttop span {
+  color: var(--tinte2);
+}
+.schritttop small {
+  display: block;
+  color: var(--tinte2);
+  font-size: 13px;
+}
+
+.schrittwerte {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 4px;
+}
+@media (min-width: 900px) {
+  .schrittwerte {
+    grid-template-columns: repeat(6, 1fr);
   }
 }
