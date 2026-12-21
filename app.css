@@ -937,6 +937,8 @@ dialog::backdrop {
 }
 .tkopf .zu {
   position: absolute;
+  /* über Text mit opacity, der sonst darüber gezeichnet würde */
+  z-index: 1;
   right: 10px;
   top: 10px;
   width: 44px;
