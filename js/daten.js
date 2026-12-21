@@ -577,13 +577,24 @@ export function beispieldaten() {
     akt = [],
     tage = [],
     ORTE = ["Musterstadt", "Beispielhausen", "Testtal", "Probeberg"];
-  // Drei ältere Jahre nur mit Aktivitäten, ohne Tageswerte (wie bei echten Daten oft der Fall).
+  // Drei ältere Jahre mit Aktivitäten, aber ohne Puls und Schlaf (wie bei echten Daten oft der Fall).
   // Eigener Zufallsgenerator, damit das letzte Jahr unverändert bleibt.
   let saatAlt = 31337;
   const zufallAlt = () => (saatAlt = (saatAlt * 16807) % 2147483647) / 2147483647;
   for (let tageZurueck = 4 * 365 - 1; tageZurueck >= 365; tageZurueck--)
     if (zufallAlt() < 0.33)
       akt.push(beispielAktivitaet(ende - tageZurueck * TAG, tageZurueck, zufallAlt, ORTE));
+  // In den älteren Jahren nur Schritte (wie aus einer alten Garmin-Uhr), mit einer Lücke von
+  // etwa drei Monaten und etwas mehr im Sommer. Wieder ein eigener Zufallsgenerator.
+  let saatSchritte = 4711;
+  const zufallSchritte = () => (saatSchritte = (saatSchritte * 16807) % 2147483647) / 2147483647;
+  for (let tageZurueck = 4 * 365 - 1; tageZurueck >= 365; tageZurueck--) {
+    const tag = ende - tageZurueck * TAG,
+      sommer = Math.sin(((new Date(tag).getUTCMonth() - 2) / 12) * 2 * Math.PI),
+      wert = Math.round(6500 + 1800 * sommer + zufallSchritte() * 6500 - tageZurueck);
+    if (tageZurueck > 2 * 365 + 120 && tageZurueck < 2 * 365 + 210) continue;
+    if (zufallSchritte() < 0.92) tage.push({ t: tag, schritte: Math.max(1500, wert) });
+  }
   for (let tageZurueck = 364; tageZurueck >= 0; tageZurueck--) {
     const tag = ende - tageZurueck * TAG;
     if (zufall() < 0.4) {

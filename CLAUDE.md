@@ -16,7 +16,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `ueberblick.js`, `form.js`, `erholung.js`, `gesundheit.js`, `touren.js`, `plan.js`: je ein Tab
   - `orte.js`: Orte aus der GPS-Spur (Sätze, Streckenbild mit Raster und Maßstab, Hinweise),
     ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
-  - `schritte.js`: Schritte-Karte (Ring, Woche, Serie) und Zielkalender; Ziel aus `profil.ziel_schritte`
+  - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
+    Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre im Gesundheit-Tab
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
   - `abzeichen.js`: Regeln der Abzeichen mit Stufen Bronze/Silber/Gold (ohne DOM, getestet in
@@ -89,7 +90,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Umschaltern, dazu Plan und Tour-Detail (808 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Schritte, Jahresziel,
-  Jahresrückblick, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
+  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die

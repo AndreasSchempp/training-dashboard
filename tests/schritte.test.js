@@ -29,3 +29,32 @@ test("Längste Serie über alle Tage", async () => {
   assert.equal(laengsteSerie(karte([10000, 10000, 9999, 10000]), 10000), 2);
   assert.equal(laengsteSerie(karte([1, 2, 3]), 10000), 0);
 });
+
+test("Statistik über alle Jahre: Summe, Jahre, Wochentage, Bestwerte", async () => {
+  const { schrittStatistik } = await laden();
+  // 2025-12-29 ist ein Montag: eine volle Woche über den Jahreswechsel, dazu ein Tag ohne Wert
+  const MO = Date.UTC(2025, 11, 29),
+    werte = [8000, 12000, 9000, 10000, 20000, 6000, 7000],
+    tage = [
+      ...werte.map((schritte, i) => ({ t: MO + i * TAG, schritte })),
+      { t: MO + 7 * TAG, schritte: null },
+    ];
+  const s = schrittStatistik(tage, 10000);
+  assert.equal(s.n, 7);
+  assert.equal(s.summe, 72000);
+  assert.equal(s.geschafft, 3);
+  assert.equal(s.besterTag.schritte, 20000);
+  assert.deepEqual(
+    s.jahre.map((j) => [j.jahr, j.n, j.schnitt]),
+    [
+      [2025, 3, 9667],
+      [2026, 4, 10750],
+    ],
+  );
+  assert.equal(s.wochentage[4].schnitt, 20000); // Freitag
+  assert.equal(s.besteWoche.summe, 72000);
+  assert.equal(s.besterMonat, null); // kein Monat mit 20 Tagen
+  assert.equal(s.serie, 2);
+  assert.equal(s.top.length, 5);
+  assert.equal(schrittStatistik([{ t: MO, schritte: null }], 10000), null);
+});

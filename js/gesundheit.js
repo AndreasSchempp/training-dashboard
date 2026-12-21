@@ -3,6 +3,7 @@ import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { achse, faecher, imZeitraum } from "./daten.js";
 import { schritteKarte, schrittZiel, zielKalender } from "./schritte.js";
+import { schrittHistorie } from "./schrittjahre.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Gesundheit: Ruhepuls, Schlaf, Schritte und Blutwerte ---------- */
@@ -159,6 +160,8 @@ export function gesund(zeitraum) {
     );
     sektionKalender.append(kalender);
   }
+  // Die ganze Geschichte, unabhängig vom Zeitraum
+  schrittHistorie();
   verlauf("Ruhepuls", "puls", "Schnitt über 7 Tage.");
   balkenJe(
     "Schlafdauer",
