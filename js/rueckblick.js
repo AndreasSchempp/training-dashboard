@@ -377,7 +377,7 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
         `${ergebnisse.filter((r) => r.stufe >= 0).length} von ${ergebnisse.length} in ${jahr} geschafft, ` +
           `${ergebnisse.filter((r) => r.neu).length} davon mit einer Stufe zum ersten Mal.`,
       ),
-      abzeichenListe(ergebnisse, true),
+      abzeichenListe(ergebnisse, jahr),
       neueRekorde.length
         ? el(
             "p",

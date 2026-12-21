@@ -97,7 +97,7 @@ export const ABZEICHEN = [
     n: "Langstrecke",
     s: [100, 150, 200],
     e: "km",
-    b: "Eine Fahrt so lang",
+    b: "Die längste Strecke einer einzigen Rennradfahrt draußen. Zwift zählt hier nicht, dafür gibt es eigene Abzeichen.",
     v: jeEinheit(["rad"], (a) => a.km),
   },
   {
@@ -106,7 +106,7 @@ export const ABZEICHEN = [
     n: "Höhenmeter",
     s: [1000, 1500, 2500],
     e: "hm",
-    b: "So viele Höhenmeter in einer Fahrt",
+    b: "Höhenmeter in einer einzigen Rennradfahrt draußen.",
     v: jeEinheit(["rad"], (a) => a.hm),
   },
   {
@@ -116,7 +116,7 @@ export const ABZEICHEN = [
     s: [4, 5, 7],
     e: "h",
     f: stunden,
-    b: "So lange in Bewegung",
+    b: "Fahrzeit einer Rennradfahrt draußen, nur in Bewegung, Pausen zählen nicht. Draußen sind 4 Stunden der Einstieg.",
     v: jeEinheit(["rad"], (a) => a.h),
   },
   {
@@ -125,7 +125,7 @@ export const ABZEICHEN = [
     n: "Pass",
     s: [500, 800, 1200],
     e: "hm",
-    b: "Ein Anstieg am Stück",
+    b: "Der längste Anstieg am Stück in einer Fahrt, in Höhenmetern. Die Anstiege stehen auch im Tour-Detail.",
     v: jeEinheit(["rad"], laengsterAnstieg),
   },
   {
@@ -134,7 +134,7 @@ export const ABZEICHEN = [
     n: "Höhenluft",
     s: [1500, 2000, 2500],
     e: "m",
-    b: "Höchster Punkt einer Fahrt",
+    b: "Der höchste Punkt einer Rennradfahrt, in Metern über dem Meer, aus dem Höhenprofil.",
     v: jeEinheit(["rad"], hoechsterPunkt),
   },
   // Zwift
@@ -145,7 +145,7 @@ export const ABZEICHEN = [
     s: [1.5, 2, 3],
     e: "h",
     f: stunden,
-    b: "So lange auf der Rolle",
+    b: "Dauer einer Zwift-Fahrt. Auf der Rolle ist 1:30 h schon lang, deshalb liegen die Stufen viel niedriger als draußen.",
     v: jeEinheit(["indoor"], (a) => a.h),
   },
   {
@@ -154,7 +154,7 @@ export const ABZEICHEN = [
     n: "Rollen-Distanz",
     s: [50, 75, 100],
     e: "km",
-    b: "Eine Zwift-Fahrt so lang",
+    b: "Strecke einer einzigen Zwift-Fahrt.",
     v: jeEinheit(["indoor"], (a) => a.km),
   },
   {
@@ -163,7 +163,7 @@ export const ABZEICHEN = [
     n: "Kletterer",
     s: [750, 1000, 1500],
     e: "hm",
-    b: "Höhenmeter in einer Zwift-Fahrt (Alpe du Zwift ≈ 1.000)",
+    b: "Höhenmeter in einer einzigen Zwift-Fahrt. Die Alpe du Zwift hat etwa 1.000 hm.",
     v: jeEinheit(["indoor"], (a) => a.hm),
   },
   {
@@ -172,7 +172,7 @@ export const ABZEICHEN = [
     n: "Winterkonstanz",
     s: [4, 8, 12],
     e: "Wochen",
-    b: "Wochen in Folge mit mindestens 3 Rolleneinheiten",
+    b: "Wochen in Folge (Mo–So) mit mindestens drei Zwift-Fahrten. Eine Woche mit weniger beendet die Serie.",
     v: wochenserie(["indoor"]),
   },
   {
@@ -182,7 +182,7 @@ export const ABZEICHEN = [
     s: [1, 5, 15],
     e: "Rennen",
     einmalig: true,
-    b: "Zwift-Rennen insgesamt",
+    b: "Alle Zwift-Rennen zusammen, erkannt am Namen der Fahrt („Race“). Jede Stufe gibt es nur einmal.",
     v: kumulativ((a) => a.art === "indoor" && /\brace\b|rennen/i.test(a.ort)),
   },
   {
@@ -192,7 +192,7 @@ export const ABZEICHEN = [
     s: [1, 10, 50],
     e: "Fahrten",
     einmalig: true,
-    b: "Group Rides und Tour de Zwift insgesamt",
+    b: "Alle Group Rides und Etappen der Tour de Zwift zusammen, erkannt am Namen. Jede Stufe gibt es nur einmal.",
     v: kumulativ((a) => a.art === "indoor" && /group ride|tour de zwift/i.test(a.ort)),
   },
   // Wandern
@@ -202,7 +202,7 @@ export const ABZEICHEN = [
     n: "Bergwanderer",
     s: [1000, 1500, 2000],
     e: "hm",
-    b: "Höhenmeter in einer Wanderung",
+    b: "Höhenmeter in einer einzigen Wanderung.",
     v: jeEinheit(["wandern"], (a) => a.hm),
   },
   {
@@ -211,7 +211,7 @@ export const ABZEICHEN = [
     n: "Gipfel",
     s: [2000, 2500, 3000],
     e: "m",
-    b: "Höchster Punkt einer Wanderung",
+    b: "Der höchste Punkt einer Wanderung, in Metern über dem Meer, aus dem Höhenprofil.",
     v: jeEinheit(["wandern"], hoechsterPunkt),
   },
   {
@@ -220,7 +220,7 @@ export const ABZEICHEN = [
     n: "Weitwanderer",
     s: [15, 20, 25],
     e: "km",
-    b: "Eine Wanderung so lang",
+    b: "Strecke einer einzigen Wanderung. Spaziergänge unter 200 hm zählen als Sonstiges, nicht als Wanderung.",
     v: jeEinheit(["wandern"], (a) => a.km),
   },
   // Über alle Sportarten
@@ -231,7 +231,7 @@ export const ABZEICHEN = [
     s: [8, 12, 16],
     e: "h",
     f: stunden,
-    b: "Stunden in einer Woche (Mo–So)",
+    b: "Trainingsstunden in einer Kalenderwoche (Mo–So), alle Sportarten zusammen.",
     v: jeAbschnitt(montag, (a) => a.h),
   },
   {
@@ -240,7 +240,7 @@ export const ABZEICHEN = [
     n: "Konstanz",
     s: [4, 12, 26],
     e: "Wochen",
-    b: "Wochen in Folge mit mindestens 3 Einheiten",
+    b: "Wochen in Folge mit mindestens drei Einheiten, egal welche Sportart. Bewusst keine Tagesserie: Ruhetage gehören dazu.",
     v: wochenserie(null),
   },
   {
@@ -249,7 +249,7 @@ export const ABZEICHEN = [
     n: "Kilometermonat",
     s: [750, 1000, 1250],
     e: "km",
-    b: "Kilometer in einem Kalendermonat",
+    b: "Kilometer in einem Kalendermonat, alle Sportarten zusammen.",
     v: jeAbschnitt(monatVon, (a) => a.km),
   },
   {
@@ -258,7 +258,7 @@ export const ABZEICHEN = [
     n: "Everest im Monat",
     s: [8848, 12000, 17696],
     e: "hm",
-    b: "Höhenmeter in einem Kalendermonat (Everest = 8.848)",
+    b: "Höhenmeter in einem Kalendermonat, alle Sportarten zusammen. Bronze ist einmal der Mount Everest (8.848 m), Gold zweimal.",
     v: jeAbschnitt(monatVon, (a) => a.hm),
   },
   {
@@ -267,7 +267,7 @@ export const ABZEICHEN = [
     n: "Kilometerjahr",
     s: [5000, 7500, 10000],
     e: "km",
-    b: "Kilometer in einem Kalenderjahr",
+    b: "Kilometer in einem Kalenderjahr, alle Sportarten zusammen.",
     v: jeAbschnitt(jahrVon, (a) => a.km),
   },
   {
@@ -276,7 +276,7 @@ export const ABZEICHEN = [
     n: "Entdecker",
     s: [5, 10, 20],
     e: "Orte",
-    b: "Neue Orte in einem Jahr",
+    b: "Orte, an denen du in einem Jahr zum ersten Mal überhaupt gestartet oder angekommen bist (aus der GPS-Spur). Die ersten 30 Tage mit GPS zählen nicht, da wäre alles neu.",
     v: (daten) => {
       const gesehen = new Set(),
         jeJahr = new Map(),
@@ -303,7 +303,7 @@ export const ABZEICHEN = [
     s: [3, 5, 8],
     e: "Länder",
     einmalig: true,
-    b: "Länder insgesamt, aus der GPS-Spur",
+    b: "Länder, in denen du insgesamt gestartet oder angekommen bist (aus der GPS-Spur). Jede Stufe gibt es nur einmal.",
     v: (daten) => {
       const gesehen = new Set(),
         ergebnis = [];
@@ -322,7 +322,7 @@ export const ABZEICHEN = [
     n: "Schrittjahr",
     s: [75, 100, 150],
     e: "Tage",
-    b: "Tage mit geschafftem Schrittziel in einem Jahr",
+    b: "Tage in einem Kalenderjahr, an denen du dein Schrittziel geschafft hast.",
     v: (daten) => {
       const jeJahr = new Map();
       for (const tag of daten.tage)
@@ -341,7 +341,7 @@ export const ABZEICHEN = [
     n: "Schrittrekord",
     s: [20000, 25000, 30000],
     e: "Schritte",
-    b: "Schritte an einem Tag",
+    b: "Die meisten Schritte an einem einzigen Tag.",
     v: (daten) =>
       daten.tage.filter((tag) => tag.schritte).map((tag) => ({ t: tag.t, v: tag.schritte })),
   },
@@ -351,7 +351,7 @@ export const ABZEICHEN = [
     n: "Schrittserie",
     s: [7, 14, 30],
     e: "Tage",
-    b: "Tage in Folge mit geschafftem Schrittziel",
+    b: "Tage in Folge, an denen du dein Schrittziel geschafft hast. Ein Tag ohne Wert beendet die Serie.",
     v: (daten) =>
       folgen(
         daten.tage.filter((tag) => tag.schritte >= daten.ziel).map((tag) => tag.t),
@@ -415,6 +415,7 @@ export function auswerten(abzeichen, daten, jahr = null) {
     anzahl: zaehlbar,
     bester: abzeichen.einmalig ? alle.reduce((m, x) => Math.max(m, x.v), 0) : bester.v,
     besterAm: bester.t,
+    besteAktivitaet: bester.a || null, // bei Abzeichen je Einheit: die Aktivität dazu
     // Nächste Schwelle, die noch nie erreicht wurde
     naechste: stufeGesamt < 2 ? abzeichen.s[stufeGesamt + 1] : null,
   };
