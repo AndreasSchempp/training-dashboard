@@ -1459,6 +1459,10 @@ tr.diese td {
 .zk-voll {
   fill: var(--tuerkis);
 }
+.zk-gewaehlt {
+  stroke: var(--tinte);
+  stroke-width: 2;
+}
 .zk-top {
   fill: color-mix(in srgb, var(--tuerkis) 55%, #fff);
 }
