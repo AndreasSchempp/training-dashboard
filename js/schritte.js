@@ -202,3 +202,74 @@ export function zielKalender(tage, ziel = schrittZiel()) {
     ),
   );
 }
+
+/* ---------- Schritte über alle Jahre (ohne DOM, getestet in tests/schritte.test.js) ---------- */
+
+// Kennzahlen über alle Tage mit Schritten: Summe, Schnitt, Zielquote, je Jahr, je Kalendermonat,
+// je Wochentag, Bestwerte. Ein Monat zählt für „bester Monat“ erst ab 20 Tagen mit Werten,
+// eine Woche für „beste Woche“ nur mit allen 7 Tagen.
+export function schrittStatistik(tage, ziel = schrittZiel()) {
+  const mit = tage.filter((tag) => tag.schritte);
+  if (!mit.length) return null;
+  const neu = () => ({ n: 0, summe: 0, geschafft: 0 }),
+    zaehle = (eintrag, tag) => {
+      eintrag.n++;
+      eintrag.summe += tag.schritte;
+      if (tag.schritte >= ziel) eintrag.geschafft++;
+      return eintrag;
+    },
+    fertig = (eintrag) => ({
+      ...eintrag,
+      schnitt: eintrag.n ? Math.round(eintrag.summe / eintrag.n) : null,
+      quote: eintrag.n ? eintrag.geschafft / eintrag.n : null,
+    }),
+    gesamt = neu(),
+    jahre = new Map(),
+    monate = Array.from({ length: 12 }, neu),
+    wochentage = Array.from({ length: 7 }, neu),
+    jeMonat = new Map(),
+    jeWoche = new Map();
+  let besterTag = mit[0];
+  for (const tag of mit) {
+    const d = new Date(tag.t),
+      jahr = d.getUTCFullYear(),
+      monatsBeginn = Date.UTC(jahr, d.getUTCMonth(), 1),
+      montag = tag.t - wtag(tag.t) * TAG;
+    zaehle(gesamt, tag);
+    if (!jahre.has(jahr)) jahre.set(jahr, { jahr, ...neu(), bester: tag });
+    const imJahr = zaehle(jahre.get(jahr), tag);
+    if (tag.schritte > imJahr.bester.schritte) imJahr.bester = tag;
+    zaehle(monate[d.getUTCMonth()], tag);
+    zaehle(wochentage[wtag(tag.t)], tag);
+    if (!jeMonat.has(monatsBeginn)) jeMonat.set(monatsBeginn, { t: monatsBeginn, ...neu() });
+    zaehle(jeMonat.get(monatsBeginn), tag);
+    if (!jeWoche.has(montag)) jeWoche.set(montag, { t: montag, ...neu() });
+    zaehle(jeWoche.get(montag), tag);
+    if (tag.schritte > besterTag.schritte) besterTag = tag;
+  }
+  const groesster = (liste, wert) =>
+    liste.reduce((m, x) => (m == null || wert(x) > wert(m) ? x : m), null);
+  return {
+    ziel,
+    ...fertig(gesamt),
+    erster: mit[0].t,
+    letzter: mit.at(-1).t,
+    besterTag,
+    top: mit
+      .slice()
+      .sort((a, b) => b.schritte - a.schritte)
+      .slice(0, 5),
+    serie: laengsteSerie(new Map(mit.map((tag) => [tag.t, tag.schritte])), ziel),
+    jahre: [...jahre.values()].map(fertig),
+    monate: monate.map(fertig),
+    wochentage: wochentage.map(fertig),
+    besterMonat: groesster(
+      [...jeMonat.values()].filter((m) => m.n >= 20).map(fertig),
+      (m) => m.schnitt,
+    ),
+    besteWoche: groesster(
+      [...jeWoche.values()].filter((w) => w.n === 7),
+      (w) => w.summe,
+    ),
+  };
+}
