@@ -33,9 +33,26 @@ export function zeichne() {
   $("demobanner").hidden = !zu.demo;
   $("neu").hidden = false;
   $("neu").disabled = zu.demo || zu.abruf;
+  // Als Knopf erkennbar: Pfeil, „Aktualisieren“ und darunter klein der Stand. Im Demo nur Text.
+  const stand = `Stand ${tag(ms(zu.daten.bis))}`;
+  $("neu").classList.toggle("laeuft", zu.abruf);
+  $("neu").classList.toggle("nurtext", zu.demo);
+  $("neu").setAttribute(
+    "aria-label",
+    zu.abruf ? "Holt frische Daten" : zu.demo ? stand : `Aktualisieren, ${stand}`,
+  );
   $("neu").replaceChildren(
-    zu.abruf ? "Holt frische Daten …" : `Stand ${tag(ms(zu.daten.bis))}`,
-    ...($("neu").disabled ? [] : [icon("neu")]),
+    ...(zu.demo
+      ? [stand]
+      : [
+          icon("neu"),
+          el(
+            "span",
+            {},
+            el("b", {}, zu.abruf ? "Lädt …" : "Aktualisieren"),
+            el("small", {}, zu.abruf ? "dauert 1 bis 3 Minuten" : stand),
+          ),
+        ]),
   );
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
   $("sport").hidden = er || pl;
@@ -162,7 +179,7 @@ $("neu").addEventListener("click", async () => {
     melde("Holt frische Daten von intervals.icu. Das dauert meist 1 bis 3 Minuten.");
     const ergebnis = await warteAufAbruf(t, seit);
     if (ergebnis === "zeit")
-      hinweis = "Der Abruf dauert länger als üblich. Tippe später noch einmal auf „Stand“.";
+      hinweis = "Der Abruf dauert länger als üblich. Tippe später noch einmal auf „Aktualisieren“.";
     else if (ergebnis !== "success")
       hinweis = "Der Abruf bei intervals.icu hat nicht geklappt. Du siehst den letzten Stand.";
   } catch (e) {

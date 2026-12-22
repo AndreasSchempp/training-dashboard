@@ -39,7 +39,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   (Das frühere Einbetten von Daten per `window.EINGEBETTET` wurde nie genutzt und ist entfernt.)
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
   Er braucht „Contents: Lesen“ für das Repo `training`; optional „Actions: Lesen und Schreiben“
-  für den frischen Abruf per Tipp auf „Stand“ (`starteAbruf`/`warteAufAbruf` in `daten.js`).
+  für den frischen Abruf per Tipp auf „Aktualisieren“ (`starteAbruf`/`warteAufAbruf` in `daten.js`).
 
 ## Code-Stil
 - Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3.8.1 --write index.html app.css js tests`.

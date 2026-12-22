@@ -136,7 +136,7 @@ async function anmeldung(browser, server, fehler) {
   await seite.click("button.haupt");
   await seite.locator("#app:not([hidden])").waitFor();
   notiere(
-    `Richtiger Token: ${await seite.textContent("#neu")}`,
+    `Richtiger Token: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`,
     `Überblick: ${await seite.textContent("#inhalt .gross")}`,
   );
   await seite.locator("#sport button[data-s=radzwift]").click();
@@ -144,14 +144,14 @@ async function anmeldung(browser, server, fehler) {
 
   await seite.reload();
   await seite.locator("#app:not([hidden])").waitFor();
-  notiere(`Nach Neuladen: ${await seite.textContent("#neu")}`);
+  notiere(`Nach Neuladen: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
 
-  // Tipp auf „Stand“: frischer Abruf über GitHub Actions, danach neu laden
+  // Tipp auf „Aktualisieren“: frischer Abruf über GitHub Actions, danach neu laden
   await seite.click("#neu");
-  notiere(`Abruf läuft: ${await seite.textContent("#neu")}`);
-  await seite.waitForFunction(() => document.getElementById("neu").textContent.startsWith("Stand"));
+  notiere(`Abruf läuft: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
+  await seite.waitForFunction(() => !document.getElementById("neu").classList.contains("laeuft"));
   notiere(
-    `Abruf fertig: ${await seite.textContent("#neu")}, Meldung „${await seite.textContent("#meldung")}“`,
+    `Abruf fertig: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}, Meldung „${await seite.textContent("#meldung")}“`,
   );
   actionsErlaubt = false;
   await seite.click("#neu");
