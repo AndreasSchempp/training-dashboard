@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.19.0] – 2026-12-22
+
+### Geändert
+- Tagesform mit fünf Stufen statt drei (Top erholt, Gut erholt, Okay, Etwas angeschlagen,
+  Erholung hat Vorrang). Jedes Signal gibt Punkte von +1 bis −2; besser als sonst zählt jetzt
+  positiv. Die Stufe kommt aus der Summe (`stufeAus` in `tagesform.js`), Rot bleibt so streng
+  wie bisher. Punkte je Signal sichtbar, Regeln aufklappbar unter „So entsteht die Stufe“.
+- Form wird für die Regel gerundet wie angezeigt.
+
 ## [1.18.1] – 2026-12-22
 
 ### Geändert

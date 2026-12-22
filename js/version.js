@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.18.1";
+export const VERSION = "1.19.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.19.0",
+    datum: "2026-12-22",
+    punkte: [
+      "Die Tagesform hat jetzt fünf Stufen von „Top erholt“ bis „Erholung hat Vorrang“. Auch besserer Schlaf oder ein niedrigerer Ruhepuls als sonst zählen.",
+      "Neben jedem Signal stehen Punkte, und „So entsteht die Stufe“ erklärt die Regeln.",
+    ],
+  },
   {
     version: "1.18.1",
     datum: "2026-12-22",
