@@ -22,6 +22,8 @@
   --gut: #2fbf71;
   --mittel: #f2c14e;
   --schlecht: #ef5b5b;
+  --tf-top: #13d6a0;
+  --tf-orange: #f08a3c;
   --acc: var(--rad);
   --himmel: linear-gradient(180deg, #0e1621, #173a66 62%, #2f6fb5);
 }
@@ -380,6 +382,39 @@ section > .neben {
   color: var(--tinte);
   font-weight: 600;
   margin-right: 6px;
+}
+.ampel li .punkte {
+  margin-left: auto;
+  padding-left: 8px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinte2);
+  white-space: nowrap;
+}
+.ampel details {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--tinte2);
+}
+.ampel summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--tinte);
+  cursor: pointer;
+}
+.ampel details ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ampel details li {
+  align-items: center;
+}
+.ampel details li b {
+  margin-right: 0;
 }
 .ampelreihe {
   display: grid;

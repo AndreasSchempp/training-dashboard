@@ -18,36 +18,40 @@ function daten(heute, akt = []) {
   return { bis: "2026-12-15", tage, akt, profil: {} };
 }
 const stufen = (ergebnis) =>
-  Object.fromEntries(ergebnis.signale.map((signal) => [signal.n, signal.s]));
+  Object.fromEntries(ergebnis.signale.map((signal) => [signal.n, signal.p]));
 
-test("Ruhepuls: ab +3 gelb, ab +5 rot", async () => {
+test("Ruhepuls: ab 3 darunter +1, ab 3 darüber −1, ab 5 darüber −2", async () => {
   const { bewerte, zu } = await laden();
   for (const [puls, erwartet] of [
+    [47, 1],
+    [48, 0],
     [52, 0],
-    [53, 1],
-    [54.9, 1],
-    [55, 2],
+    [53, -1],
+    [54.9, -1],
+    [55, -2],
   ]) {
     zu.daten = daten({ puls, schlaf: 7.5 });
     assert.strictEqual(stufen(bewerte(HEUTE)).Ruhepuls, erwartet, `Ruhepuls ${puls}`);
   }
 });
 
-test("Schlaf: unter 5 h rot, unter 6 h oder über 1 h unter dem Schnitt gelb", async () => {
+test("Schlaf: ab 7,5 h und ½ h über dem Schnitt +1, unter 6 h oder 1 h darunter −1, unter 5 h −2", async () => {
   const { bewerte, zu } = await laden();
   for (const [schlaf, erwartet] of [
+    [8, 1],
+    [7.9, 0],
     [7.5, 0],
     [6.6, 0],
-    [6.4, 1],
-    [5.9, 1],
-    [4.9, 2],
+    [6.4, -1],
+    [5.9, -1],
+    [4.9, -2],
   ]) {
     zu.daten = daten({ puls: 50, schlaf });
     assert.strictEqual(stufen(bewerte(HEUTE)).Schlaf, erwartet, `Schlaf ${schlaf}`);
   }
 });
 
-test("Belastung: viel mehr Last als gewohnt ergibt rot, Gesamt ist das schlechteste Signal", async () => {
+test("Belastung: viel mehr Last als gewohnt gibt −2 und damit Erholung", async () => {
   const { bewerte, zu } = await laden();
   // Lange locker, dann fünf sehr harte Tage bis zum Vortag
   const akt = [];
@@ -55,9 +59,9 @@ test("Belastung: viel mehr Last als gewohnt ergibt rot, Gesamt ist das schlechte
   for (let t = HEUTE - 5 * TAG; t < HEUTE; t += TAG) akt.push({ t, last: 220 });
   zu.daten = daten({ puls: 50, schlaf: 7.5 }, akt);
   const ergebnis = bewerte(HEUTE);
-  assert.strictEqual(stufen(ergebnis).Belastung, 2);
+  assert.strictEqual(stufen(ergebnis).Belastung, -2);
   assert.strictEqual(stufen(ergebnis).Ruhepuls, 0);
-  assert.strictEqual(ergebnis.s, 2);
+  assert.strictEqual(ergebnis.s, 4);
 });
 
 test("Ohne Werte keine Bewertung, ohne Vorlauf kein Ruhepuls-Signal", async () => {
@@ -66,4 +70,23 @@ test("Ohne Werte keine Bewertung, ohne Vorlauf kein Ruhepuls-Signal", async () =
   assert.strictEqual(bewerte(HEUTE), null);
   zu.daten = { bis: "2026-12-15", tage: [{ t: HEUTE, puls: 70, schlaf: 7 }], akt: [], profil: {} };
   assert.deepStrictEqual(Object.keys(stufen(bewerte(HEUTE))), ["Schlaf"]);
+});
+
+test("Fünf Stufen aus der Summe der Punkte", async () => {
+  const { stufeAus, STUFEN } = await laden();
+  assert.strictEqual(STUFEN.length, 5);
+  for (const [punkte, erwartet] of [
+    [[1, 1, 0], 0],
+    [[1, 1, 1], 0],
+    [[1, 0, 0], 1],
+    [[0, 0, 0], 1],
+    [[0], 1],
+    [[-1, 1, 0], 2],
+    [[-1, 1, 1], 2],
+    [[-1, 0, 0], 3],
+    [[-1, -1, 0], 3],
+    [[-1, -1, -1], 4],
+    [[-2, 1, 1], 4],
+  ])
+    assert.strictEqual(stufeAus(punkte), erwartet, `Punkte ${punkte}`);
 });

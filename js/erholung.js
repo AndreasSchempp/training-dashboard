@@ -1,7 +1,7 @@
 import { TAG, WT, dat, el, mittel, ms, tag, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { imZeitraum } from "./daten.js";
-import { STUFEN, bewerte, nachschlagen, tagMitWert } from "./tagesform.js";
+import { STUFEN, bewerte, nachschlagen, signalFarbe, tagMitWert } from "./tagesform.js";
 import { abschnitt, querbalken } from "./diagramme.js";
 
 /* ---------- Erholung: Tagesform und wie Training, Schlaf und Ruhepuls zusammenhängen ---------- */
@@ -146,6 +146,16 @@ function schlafUndPuls(tage) {
   );
 }
 
+const REGEL = [
+  "mindestens +2, kein Minus",
+  "kein Minus",
+  "ein Minus, aber ausgeglichen",
+  "zusammen −1 oder −2",
+  "ein Signal mit −2 oder zusammen −3",
+];
+// Punkte eines Signals als „+1“, „±0“, „−1“
+const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${-p}`);
+
 function tagesformKarte() {
   const stand = ms(zu.daten.bis);
   // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen
@@ -181,8 +191,36 @@ function tagesformKarte() {
           el(
             "li",
             {},
-            el("i", { css: `background:${STUFEN[signal.s].f}`, "aria-hidden": "true" }),
+            el("i", { css: `background:${signalFarbe(signal.p)}`, "aria-hidden": "true" }),
             el("span", {}, el("b", {}, signal.n), signal.text),
+            el(
+              "em",
+              { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
+              punkteText(signal.p),
+            ),
+          ),
+        ),
+      ),
+      // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
+      el(
+        "details",
+        {},
+        el("summary", {}, "So entsteht die Stufe"),
+        el(
+          "p",
+          { css: "margin-bottom:8px" },
+          "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter.",
+        ),
+        el(
+          "ol",
+          {},
+          STUFEN.map((s, i) =>
+            el(
+              "li",
+              {},
+              el("i", { css: `background:${s.f}`, "aria-hidden": "true" }),
+              el("span", {}, el("b", {}, s.n), " ", REGEL[i]),
+            ),
           ),
         ),
       ),

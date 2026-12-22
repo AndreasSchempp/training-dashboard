@@ -62,9 +62,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   und in dieser Datei dokumentieren.
 - Fitness läuft über jeden Kalendertag vom ersten Datenpunkt (`ersterTag()`) bis zum Stand,
   nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
-- Tagesform: Ruhepuls gegen Schnitt der 28 Tage davor (+3 gelb, +5 rot), Schlaf (unter 6 h oder
-  über 1 h unter Schnitt gelb, unter 5 h rot), Form am Vortag über alle Sportarten (unter −15
-  gelb, unter −30 rot); gesamt das schlechteste Signal. Regeln stehen in `js/tagesform.js`.
+- Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2).
+  Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, +3 → −1, +5 → −2), Schlaf (ab 7,5 h und ½ h
+  über Schnitt +1; unter 6 h oder über 1 h unter Schnitt −1; unter 5 h −2), Form am Vortag über alle
+  Sportarten, gerundet (über +5 → +1, unter −15 → −1, unter −30 → −2). Stufe: ein −2 oder Summe ≤ −3
+  Erholung, Summe ≤ −1 angeschlagen, sonst mit Minus okay, ohne Minus ab +2 top, sonst gut.
+  Regeln stehen in `js/tagesform.js`.
 - Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
   20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
