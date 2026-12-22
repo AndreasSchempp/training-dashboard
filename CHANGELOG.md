@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.18.1] – 2026-12-22
+
+### Geändert
+- Knopf für den frischen Abruf (`#neu`) klar als Knopf: Pille mit Pfeil, „Aktualisieren“ und
+  darunter klein „Stand …“. Während des Abrufs „Lädt … dauert 1 bis 3 Minuten“ mit drehendem
+  Pfeil (ohne Drehung bei `prefers-reduced-motion`). Im Demo-Modus bleibt es reiner Text.
+
 ## [1.18.0] – 2026-12-21
 
 ### Entfernt
