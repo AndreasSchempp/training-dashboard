@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.19.0";
+export const VERSION = "1.19.1";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.19.1",
+    datum: "2026-12-23",
+    punkte: [
+      "Die Tagesform schreibt nur noch „Heute“, wenn die Werte wirklich von heute sind. Sonst steht dort „Gestern“ oder der Tag, von dem sie stammen.",
+    ],
+  },
   {
     version: "1.19.0",
     datum: "2026-12-22",

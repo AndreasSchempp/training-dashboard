@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.19.1] – 2026-12-23
+
+### Behoben
+- Tagesform: „Heute“ nur, wenn die Werte vom heutigen Kalendertag (Ortszeit) stammen. Bisher
+  reichte der letzte Tag im Datenstand. Sonst „Gestern, … · Werte von heute fehlen noch“ oder
+  „Stand … · neuere Werte fehlen noch“ (`tagesformDatum` in `erholung.js`).
+
 ## [1.19.0] – 2026-12-22
 
 ### Geändert
