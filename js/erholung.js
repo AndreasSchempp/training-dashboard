@@ -156,6 +156,16 @@ const REGEL = [
 // Punkte eines Signals als „+1“, „±0“, „−1“
 const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${-p}`);
 
+// „Heute“ nur, wenn die Werte wirklich vom heutigen Kalendertag (Ortszeit) stammen,
+// nicht schon, wenn sie vom letzten Tag im Datenstand sind
+function tagesformDatum(t) {
+  const jetzt = new Date(),
+    heute = Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+  if (t === heute) return `Heute, ${tag(t)}`;
+  if (t === heute - TAG) return `Gestern, ${tag(t)} · Werte von heute fehlen noch`;
+  return `Stand ${tag(t)} · neuere Werte fehlen noch`;
+}
+
 function tagesformKarte() {
   const stand = ms(zu.daten.bis);
   // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen
@@ -167,12 +177,7 @@ function tagesformKarte() {
     ergebnis = tagMitDaten != null ? bewerte(tagMitDaten) : null;
   if (!ergebnis) return;
   const stufe = STUFEN[ergebnis.s],
-    sektion = abschnitt(
-      "Tagesform",
-      tagMitDaten === stand
-        ? `Heute, ${tag(stand)}`
-        : `Stand ${tag(tagMitDaten)}, für heute fehlen noch Werte`,
-    );
+    sektion = abschnitt("Tagesform", tagesformDatum(tagMitDaten));
   sektion.append(
     el(
       "div",
