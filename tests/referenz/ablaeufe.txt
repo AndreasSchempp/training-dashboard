@@ -171,6 +171,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 46 Punkte
+Update von 1.0.0: Hinweis true, 47 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
