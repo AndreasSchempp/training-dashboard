@@ -87,7 +87,10 @@ async function anmeldung(browser, server, fehler) {
   notiere("## Anmeldung");
   const { kontext, seite } = await neueSeite(browser, fehler);
   const anfragen = [];
-  let actionsErlaubt = true;
+  let actionsErlaubt = true,
+    schreibenErlaubt = true,
+    befindenDatei = null;
+  const geschrieben = [];
   kontext.on("request", (anfrage) => anfragen.push(anfrage));
   await kontext.route("https://api.github.com/**", (route) => {
     const auth = route.request().headers().authorization || "";
@@ -109,6 +112,26 @@ async function anmeldung(browser, server, fehler) {
     }
     if (route.request().url().endsWith("details.json"))
       return route.fulfill({ status: 404, body: "{}" });
+    // Befinden: eigene Datei im Repo, lesen (roh oder mit sha) und schreiben
+    if (adresse.includes("/contents/eingaben/befinden.json")) {
+      const methode = route.request().method();
+      if (methode === "PUT") {
+        if (!schreibenErlaubt) return route.fulfill({ status: 403, body: "{}" });
+        const koerper = JSON.parse(route.request().postData());
+        geschrieben.push(koerper);
+        befindenDatei = Buffer.from(koerper.content, "base64").toString("utf8");
+        return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+      }
+      if (!befindenDatei) return route.fulfill({ status: 404, body: "{}" });
+      const roh = (route.request().headers().accept || "").includes("raw");
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: roh
+          ? befindenDatei
+          : JSON.stringify({ sha: "abc", content: Buffer.from(befindenDatei).toString("base64") }),
+      });
+    }
     return route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -159,6 +182,42 @@ async function anmeldung(browser, server, fehler) {
     document.getElementById("meldung").textContent.includes("Actions"),
   );
   notiere(`Ohne Actions-Recht: ${await seite.textContent("#meldung")}`);
+
+  notiere("## Befinden speichern");
+  await seite.locator("#nav button", { hasText: "Erholung" }).click();
+  await seite.locator(".befindenknoepfe button", { hasText: "Müde" }).click();
+  await seite.waitForFunction(() =>
+    document.querySelector(".befindenknoepfe button[aria-pressed=true]"),
+  );
+  await seite.waitForTimeout(300);
+  const ersterSchreib = geschrieben.at(-1);
+  notiere(
+    `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(befindenDatei)))}`,
+  );
+  notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
+  await seite.locator(".notizknopf").click();
+  await seite.fill(".befinden input", "Schwere Beine");
+  await seite.keyboard.press("Enter");
+  await seite.waitForTimeout(300);
+  notiere(
+    `Mit Notiz: sha ${geschrieben.at(-1).sha}, Inhalt ${JSON.stringify(Object.values(JSON.parse(befindenDatei)))}`,
+  );
+  await seite.locator(".alkoholtag button", { hasText: "Gestern Abend" }).click();
+  await seite.locator(".getraenke button", { hasText: "2" }).click();
+  await seite.waitForTimeout(300);
+  notiere(
+    `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(befindenDatei))}`,
+  );
+  notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
+  schreibenErlaubt = false;
+  await seite.locator(".befindenknoepfe button", { hasText: "Super" }).click();
+  await seite.waitForFunction(() =>
+    document.getElementById("meldung").textContent.includes("Contents"),
+  );
+  notiere(
+    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gewählt: ${await seite.locator(".befindenknoepfe:not(.getraenke) button[aria-pressed=true]").innerText()}`,
+  );
+  schreibenErlaubt = true;
 
   await seite.click("#trennen");
   notiere(

@@ -10,10 +10,17 @@ Nach Neuladen: Aktualisieren · Stand 14. Dezember
 Abruf läuft: Lädt … · dauert 1 bis 3 Minuten
 Abruf fertig: Aktualisieren · Stand 14. Dezember, Meldung „“
 Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
+## Befinden speichern
+Gespeichert: Eintrag 2026-12-15, ohne sha true, Inhalt [{"b":"muede"}]
+Signal: Befinden😐 Müde −1
+Mit Notiz: sha abc, Inhalt [{"b":"muede","n":"Schwere Beine"}]
+Alkohol gestern: Eintrag 2026-12-14, Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine"}}
+Signal: Alkoholgestern Abend 2 Getränke ±0
+Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gewählt: 😐 Müde
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
-Token nur an api.github.com, nie in Adressen: geprüft (13 Anfragen)
+Token nur an api.github.com, nie in Adressen: geprüft (27 Anfragen)
 ## Tooltips Überblick
 81 Fahrten als Balken über die Zeit, die größte mit 115 km
 Taste rechts: -
@@ -74,6 +81,10 @@ Schlafscore
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 75 An dem Tag: 73
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 76 An dem Tag: 88
 Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 78 An dem Tag: 61
+Getränke pro Monat
+Taste rechts: Dezember 2026 Getränke: 13 Getränke aus 14 eingetragenen Tagen
+Taste links: November 2026 Getränke: 24 Getränke aus 30 eingetragenen Tagen
+Maus Mitte: Juni 2026 nichts erfasst nichts eingetragen
 ## Schwelle und Tooltip schließen
 Auswahl: Labor IANS · 200 W | 20 min × 0,95 · 202 W
 Nach Wahl: Schwelle 202 W, gewählt 20 min × 0,95 · 202 W
@@ -142,15 +153,16 @@ Escape schließt: true
 Juni 2026: 670km
 ## Tagesform
 Ampel: Gut erholt
+Signal: Alkoholgestern Abend keiner ±0 (background: var(--gut);)
 Signal: Ruhepuls62 bpm, 2 über deinem Schnitt von 60 ±0 (background: var(--gut);)
-Signal: Schlaf8:20 h, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
+Signal: Schlaf8:20 h · Score 73, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
 Signal: BelastungForm +5: im Rahmen ±0 (background: var(--gut);)
 Signal: (background: var(--tf-top);)
 Signal: (background: var(--gut);)
 Signal: (background: var(--mittel);)
 Signal: (background: var(--tf-orange);)
 Signal: (background: var(--schlecht);)
-Verlauf: Tagesform der letzten 14 Tage: 2.12. Okay, 3.12. Okay, 4.12. Gut erholt, 5.12. Gut erholt, 6.12. Gut erholt, 7.12. Okay, 8.12. Gut erholt, 9.12. Top erholt, 10.12. Gut erholt, 11.12. Etwas angeschlagen, 12.12. Etwas angeschlagen, 13.12. Gut erholt, 14.12. Etwas angeschlagen, 15.12. Gut erholt
+Verlauf: Tagesform der letzten 14 Tage: 2.12. Okay, 3.12. Okay, 4.12. Gut erholt, 5.12. Erholung hat Vorrang (krank eingetragen), 6.12. Erholung hat Vorrang (krank eingetragen), 7.12. Erholung hat Vorrang, 8.12. Okay, 9.12. Top erholt, 10.12. Gut erholt, 11.12. Etwas angeschlagen, 12.12. Etwas angeschlagen, 13.12. Erholung hat Vorrang, 14.12. Etwas angeschlagen, 15.12. Gut erholt
 Am Tag nach dem Training: Nach harten Tagen ist dein Ruhepuls kaum anders als nach Ruhetagen. Nach harten Tagen schläfst du im Schnitt 0:19 h kürzer als nach Ruhetagen.
 Schlaf und Ruhepuls: Nach kurzen Nächten ist dein Ruhepuls kaum anders als nach langen.
 ## Schritte über alle Jahre
@@ -171,6 +183,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 47 Punkte
+Update von 1.0.0: Hinweis true, 51 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

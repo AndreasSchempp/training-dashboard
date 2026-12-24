@@ -401,6 +401,7 @@ export function linie(
     ref: referenz,
     flaeche: mitFlaeche,
     H: hoehe,
+    marken,
   },
 ) {
   const alleWerte = punkte.flatMap((punkt) => punkt.w).filter((wert) => wert != null);
@@ -494,6 +495,25 @@ export function linie(
       }),
     );
   });
+  // Markierte Punkte (z. B. Krankheitstage) als rote Striche an der Grundlinie
+  if (marken?.some(Boolean)) {
+    const breite = Math.max(3, diagramm.iw / anzahl),
+      unten = diagramm.y(Math.max(0, diagramm.lo));
+    marken.forEach(
+      (markiert, index) =>
+        markiert &&
+        diagramm.s.append(
+          el("rect", {
+            x: (xVon(index) - breite / 2).toFixed(1),
+            y: unten - 6,
+            width: breite.toFixed(1),
+            height: 6,
+            rx: 1,
+            fill: "var(--schlecht)",
+          }),
+        ),
+    );
+  }
   if (referenz)
     diagramm.s.append(
       el(

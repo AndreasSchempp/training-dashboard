@@ -10,6 +10,9 @@ export const zu = {
   ziel: undefined,
   gid: 0,
   abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
+  befinden: {}, // selbst eingetragenes Befinden je Tag (befinden.js)
+  befindenNotiz: false, // Notizfeld beim Befinden offen?
+  alkoholHeute: null, // Alkohol für heute statt gestern Abend eintragen? null: nach Uhrzeit
 };
 export const fi = Object.assign(
   {

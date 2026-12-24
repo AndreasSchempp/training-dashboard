@@ -1,5 +1,6 @@
 import { ART, SPORT, TAG, VERL, dat, el, lang, max, ms, tag, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
+import { istKrank } from "./tagesform.js";
 import {
   achse,
   derSportart,
@@ -67,15 +68,25 @@ export function form(zeitraum) {
       { n: "Ermüdung", f: "#c3d0dc" },
     ],
     // Über Jahre ist ein Punkt pro Tag nur Rauschen: dann ein Punkt pro Woche, der letzte ist heute
+    wochenweise = zeitraum.n > 400,
+    // Eingetragene Krankheitstage; bei Wochenpunkten zählt die ganze Woche bis zum Punkt
+    krank = new Set(
+      Object.entries(zu.befinden || {})
+        .filter(([, eintrag]) => istKrank(eintrag))
+        .map(([tagIso]) => ms(tagIso)),
+    ),
+    warKrank = (t) =>
+      Array.from({ length: wochenweise ? 7 : 1 }, (_, d) => t - d * TAG).some((d) => krank.has(d)),
     punkte = (
-      zeitraum.n > 400
+      wochenweise
         ? fitnessTage.filter((_, index) => (fitnessTage.length - 1 - index) % 7 === 0)
         : fitnessTage
     ).map((eintrag) => ({
       kurz: kurzDatum(eintrag.t),
       lang: langDatum(eintrag.t),
       w: [eintrag.f, eintrag.e],
-      ex: `Form: ${zahl(eintrag.f - eintrag.e)}`,
+      ex: `Form: ${zahl(eintrag.f - eintrag.e)}${warKrank(eintrag.t) ? " · krank eingetragen" : ""}`,
+      krank: warKrank(eintrag.t),
     }));
   sektion.append(legende(reihen, 1));
   linie(plot(sektion), {
@@ -85,7 +96,16 @@ export function form(zeitraum) {
     label: "Fitness und Ermüdung",
     flaeche: 1,
     H: 220,
+    marken: punkte.map((punkt) => punkt.krank),
   });
+  if (punkte.some((punkt) => punkt.krank))
+    sektion.append(
+      el(
+        "p",
+        { class: "neben", css: "margin-top:6px" },
+        "Rote Striche unten: Tage, an denen du krank oder erkältet eingetragen hast.",
+      ),
+    );
   const hinweise = [];
   if (zeitraum.a - zeitraum.mi < 42 * TAG)
     hinweise.push("Die ersten Wochen sind zu niedrig, weil ältere Daten fehlen.");

@@ -1,4 +1,4 @@
-import { TAG, mittel, zahl, zeit } from "./basis.js";
+import { TAG, dat, iso, mittel, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 
@@ -9,8 +9,16 @@ import { fitness } from "./daten.js";
  *              ab 3 bpm darunter +1, ab 3 darüber −1, ab 5 darüber −2
  *   Schlaf     der letzten Nacht: ab 7,5 h und ½ h mehr als im Schnitt +1;
  *              unter 6 h oder über 1 h unter dem Schnitt −1; unter 5 h −2
+ *              Schlafscore (wenn vorhanden): unter 60 mindestens −1; ab 90 bei
+ *              mindestens 7 h und sonst ±0 +1
  *   Belastung  Form (Fitness − Ermüdung, alle Sportarten) am Ende des Vortags:
  *              über +5 +1, unter −15 −1, unter −30 −2
+ *   Befinden   selbst eingetragen (befinden.js): Super +1, Gut ±0, Müde −1,
+ *              Erkältet/Krank −2. Erkältet/Krank gilt noch 2 Tage weiter, solange
+ *              nichts Neues eingetragen ist.
+ *   Alkohol    am Abend davor (alkohol.js): bis 2 Getränke ±0, 3–4 −1, ab 5 −2
+ * Frühwarnung ohne Punkte: Ruhepuls an mindestens 4 Tagen in Folge 2 bpm oder mehr
+ * über dem Schnitt der 28 Tage davor.
  * Stufe aus der Summe: ein −2 oder Summe ≤ −3 Erholung, Summe ≤ −1 angeschlagen,
  * sonst mit einem Minus okay, ohne Minus ab +2 top, sonst gut.
  * Keine medizinische Bewertung. Ohne DOM, damit tests/tagesform.test.js die Regeln
@@ -43,6 +51,36 @@ export const STUFEN = [
     rat: "Heute frei oder nur locker rollen. Harte Einheiten bringen jetzt wenig.",
   },
 ];
+
+// Befinden zum Antippen, mit Punkten wie die übrigen Signale
+export const BEFINDEN = [
+  { k: "super", e: "😃", n: "Super", p: 1 },
+  { k: "gut", e: "🙂", n: "Gut", p: 0 },
+  { k: "muede", e: "😐", n: "Müde", p: -1 },
+  { k: "erkaeltet", e: "🤧", n: "Erkältet", p: -2 },
+  { k: "krank", e: "🤒", n: "Krank", p: -2 },
+];
+export const istKrank = (eintrag) => eintrag?.b === "krank" || eintrag?.b === "erkaeltet";
+const NACHWIRKUNG = 2;
+// Eintrag für einen Tag; Erkältet/Krank wirkt bis zu 2 Tage nach, bis etwas Neues kommt
+export function befindenAm(t) {
+  // Tage nur mit Alkohol (ohne b) zählen hier nicht
+  const alle = zu.befinden || {};
+  if (alle[iso(t)]?.b) return { ...alle[iso(t)], am: t };
+  for (let d = 1; d <= NACHWIRKUNG; d++) {
+    const frueher = alle[iso(t - d * TAG)];
+    if (frueher?.b) return istKrank(frueher) ? { ...frueher, am: t - d * TAG } : null;
+  }
+  return null;
+}
+
+// „keiner“, „1 Getränk“, „5 oder mehr Getränke“
+export const getraenkeText = (anzahl) =>
+  anzahl === 0
+    ? "keiner"
+    : anzahl >= 5
+      ? "5 oder mehr Getränke"
+      : `${anzahl} ${anzahl === 1 ? "Getränk" : "Getränke"}`;
 
 // Farbe eines einzelnen Signals nach seinen Punkten
 export const signalFarbe = (punkte) =>
@@ -78,11 +116,48 @@ function schnittDavor(t, feld) {
   return werte.length >= 7 ? mittel(werte) : null;
 }
 
-// Bewertung für einen Tag, oder null, wenn kein Signal vorliegt
-export function bewerte(t) {
+// Ruhepuls an mindestens 4 Tagen in Folge 2 bpm oder mehr über dem Schnitt davor
+export function fruehwarnung(t) {
+  nachschlagen();
+  const schnitt = schnittDavor(t - 3 * TAG, "puls");
+  if (!schnitt) return null;
+  const abweichungen = [];
+  for (let d = t; d > t - 14 * TAG; d -= TAG) {
+    const puls = tagMitWert.get(d)?.puls;
+    if (!puls || puls - schnitt < 2) break;
+    abweichungen.push(puls - schnitt);
+  }
+  return abweichungen.length >= 4
+    ? { tage: abweichungen.length, plus: mittel(abweichungen) }
+    : null;
+}
+
+// Bewertung für einen Tag, oder null, wenn kein Signal vorliegt. Das Befinden kann von
+// einem anderen Tag kommen (morgens sind die Messwerte oft noch vom Vortag).
+export function bewerte(t, befindenTag = t) {
   nachschlagen();
   const heute = tagMitWert.get(t) || {},
     signale = [];
+  const befinden = befindenAm(befindenTag);
+  if (befinden) {
+    const art = BEFINDEN.find((b) => b.k === befinden.b) || BEFINDEN[1],
+      nachwirkend = befinden.am !== befindenTag;
+    signale.push({
+      n: "Befinden",
+      p: art.p,
+      text:
+        (nachwirkend
+          ? `${dat(befinden.am, { day: "numeric", month: "numeric" })} ${art.n.toLowerCase()} eingetragen, gilt noch, bis du etwas Neues einträgst`
+          : `${art.e} ${art.n}`) + (befinden.n ? ` · ${befinden.n}` : ""),
+    });
+  }
+  const getraenke = zu.befinden?.[iso(befindenTag - TAG)]?.a;
+  if (getraenke != null)
+    signale.push({
+      n: "Alkohol",
+      p: getraenke >= 5 ? -2 : getraenke >= 3 ? -1 : 0,
+      text: `gestern Abend ${getraenkeText(getraenke)}`,
+    });
   const puls = heute.puls,
     pulsSchnitt = schnittDavor(t, "puls");
   if (puls && pulsSchnitt) {
@@ -99,19 +174,24 @@ export function bewerte(t) {
   const schlaf = heute.schlaf,
     schlafSchnitt = schnittDavor(t, "schlaf");
   if (schlaf) {
-    const weniger = schlafSchnitt ? schlafSchnitt - schlaf : 0;
+    const weniger = schlafSchnitt ? schlafSchnitt - schlaf : 0,
+      score = heute.score;
+    let punkte =
+      schlaf < 5
+        ? -2
+        : schlaf < 6 || weniger > 1
+          ? -1
+          : schlaf >= 7.5 && schlafSchnitt && weniger <= -0.5
+            ? 1
+            : 0;
+    if (score && score < 60) punkte = Math.min(punkte, -1);
+    else if (score >= 90 && punkte === 0 && schlaf >= 7) punkte = 1;
     signale.push({
       n: "Schlaf",
-      p:
-        schlaf < 5
-          ? -2
-          : schlaf < 6 || weniger > 1
-            ? -1
-            : schlaf >= 7.5 && schlafSchnitt && weniger <= -0.5
-              ? 1
-              : 0,
+      p: punkte,
       text:
         `${zeit(schlaf)} h` +
+        (score ? ` · Score ${zahl(score)}` : "") +
         (schlafSchnitt && Math.abs(weniger) >= 0.25
           ? `, ${zeit(Math.abs(weniger))} h ${weniger > 0 ? "weniger" : "mehr"} als sonst`
           : ""),
@@ -133,5 +213,10 @@ export function bewerte(t) {
     });
   }
   if (!signale.length) return null;
-  return { t, s: stufeAus(signale.map((signal) => signal.p)), signale };
+  return {
+    t,
+    s: stufeAus(signale.map((signal) => signal.p)),
+    signale,
+    warnung: fruehwarnung(t),
+  };
 }
