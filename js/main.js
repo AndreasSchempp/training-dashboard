@@ -4,11 +4,10 @@ import { beispielBefinden, ladeBefinden, vergissBefinden } from "./befinden.js";
 import {
   beispieldaten,
   derSportartImZeitraum,
-  holeDatei,
+  holeDaten,
   gewaehlterZeitraum,
   gemerkteDaten,
   merkeDaten,
-  schlank,
   starteAbruf,
   vergissDaten,
   warteAufAbruf,
@@ -59,19 +58,8 @@ export function zeitWahl(titel = "") {
   zeitBox.hidden = false;
   zu.ziel.append(zeitBox);
 }
-export function zeichne() {
-  // Jeder Tab merkt sich seine Sportart
-  fi.sport = SPORT[fi.sportJe[fi.tab]] ? fi.sportJe[fi.tab] : "radzwift";
-  // Vor dem Leeren des Inhalts herausnehmen, sonst findet $() die Leiste nicht mehr
-  zeitBox.hidden = true;
-  $("inhalt").before(zeitBox);
-  const z = gewaehlterZeitraum(),
-    S = SPORT[fi.sport],
-    w = document.documentElement.style;
-  w.setProperty("--acc", S.acc);
-  w.setProperty("--himmel", S.himmel);
-  $("titel").textContent = TABS[fi.tab];
-  $("demobanner").hidden = !zu.demo;
+// Kopf rechts: „Aktualisieren“ mit Stand. Eigene Funktion, damit dafür nicht alles neu entsteht.
+function zeichneStand() {
   $("neu").hidden = false;
   $("neu").disabled = zu.demo || zu.abruf;
   // Als Knopf erkennbar: Pfeil, „Aktualisieren“ und darunter klein der Stand. Im Demo nur Text.
@@ -95,6 +83,25 @@ export function zeichne() {
           ),
         ]),
   );
+}
+// Befinden und Plan, wie sie gerade auf dem Bildschirm stehen
+const eingaben = () => JSON.stringify([zu.befinden, zu.plan]);
+let gezeichnet = "";
+export function zeichne() {
+  gezeichnet = eingaben();
+  // Jeder Tab merkt sich seine Sportart
+  fi.sport = SPORT[fi.sportJe[fi.tab]] ? fi.sportJe[fi.tab] : "radzwift";
+  // Vor dem Leeren des Inhalts herausnehmen, sonst findet $() die Leiste nicht mehr
+  zeitBox.hidden = true;
+  $("inhalt").before(zeitBox);
+  const z = gewaehlterZeitraum(),
+    S = SPORT[fi.sport],
+    w = document.documentElement.style;
+  w.setProperty("--acc", S.acc);
+  w.setProperty("--himmel", S.himmel);
+  $("titel").textContent = TABS[fi.tab];
+  $("demobanner").hidden = !zu.demo;
+  zeichneStand();
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
   $("sport").hidden = !MIT_SPORT.includes(fi.tab);
   $("sport").replaceChildren(
@@ -146,9 +153,24 @@ export function zeichne() {
       ),
     ),
   );
+  // Höhe halten, solange der Inhalt leer ist, sonst springt die Seite beim Neuzeichnen
+  $("inhalt").style.minHeight = `${$("inhalt").offsetHeight}px`;
   $("inhalt").replaceChildren();
   inhaltAlsZiel();
   TAB_INHALT[fi.tab](z);
+  $("inhalt").style.minHeight = "";
+}
+// Kommt etwas aus dem Netz zurück, erst neu zeichnen, wenn kein Finger auf dem Bildschirm und
+// kein Eingabefeld offen ist. Sonst verschwindet der Knopf unter dem Finger und der Tipp geht verloren.
+let gedrueckt = false;
+document.addEventListener("pointerdown", () => (gedrueckt = true), true);
+for (const ereignis of ["pointerup", "pointercancel"])
+  // Der Klick folgt erst nach dem Loslassen
+  document.addEventListener(ereignis, () => setTimeout(() => (gedrueckt = false), 80), true);
+export async function wennRuhig() {
+  const beschaeftigt = () =>
+    gedrueckt || $("inhalt").contains(document.activeElement?.closest("input, select"));
+  for (let i = 0; i < 100 && beschaeftigt(); i++) await new Promise((f) => setTimeout(f, 100));
 }
 function zeigeApp() {
   $("setup").hidden = true;
@@ -168,24 +190,23 @@ export function melde(t) {
 async function lade(token, hinweis = "") {
   $("neu").disabled = true;
   try {
-    const [d, de] = await Promise.all([
-      holeDatei("training_daten.json", token),
-      holeDatei("details.json", token).catch((e) => {
-        if (e.status === 404) return {};
-        throw e;
-      }),
-      ladeBefinden(token),
-      ladePlan(token),
-    ]);
-    zu.daten = schlank(d, de);
+    const [frisch] = await Promise.all([
+        holeDaten(token, zu.daten),
+        ladeBefinden(token),
+        ladePlan(token),
+      ]),
+      neu = frisch || !$("app").checkVisibility() || eingaben() !== gezeichnet;
+    if (neu) await wennRuhig();
+    if (frisch) zu.daten = frisch;
     zu.demo = false;
-    merkeDaten(zu.daten);
+    if (frisch) merkeDaten(zu.daten);
     melde(
       speicher.set(T, token)
         ? hinweis
         : "Dieser Browser speichert nichts. Du musst den Token beim nächsten Mal neu eingeben.",
     );
-    zeigeApp();
+    if (neu) zeigeApp();
+    else zeichneStand();
   } catch (e) {
     if (e.status === 401) speicher.del(T);
     melde(
@@ -193,7 +214,7 @@ async function lade(token, hinweis = "") {
         (zu.daten ? " Du siehst den zuletzt geladenen Stand." : ""),
     );
     if (!zu.daten) zeigeSetup();
-    else $("neu").disabled = false;
+    else zeichneStand();
   }
 }
 $("form").addEventListener("submit", (e) => {
@@ -219,7 +240,7 @@ $("neu").addEventListener("click", async () => {
   if (zu.abruf) return;
   let hinweis = "";
   zu.abruf = true;
-  zeichne();
+  zeichneStand();
   try {
     const seit = Date.now();
     await starteAbruf(t);

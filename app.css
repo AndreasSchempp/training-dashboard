@@ -31,6 +31,16 @@
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
+/* Sofort sichtbar, dass ein Tipp angekommen ist; ohne Warten auf Doppeltipp-Zoom */
+button,
+summary,
+select {
+  touch-action: manipulation;
+}
+button:active:not(:disabled),
+summary:active {
+  opacity: 0.55;
+}
 [hidden] {
   display: none !important;
 }
@@ -202,9 +212,9 @@ p {
 }
 .chips button {
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
-  border-radius: 20px;
+  border-radius: 22px;
   color: var(--tinte2);
   font-size: 15px;
   box-shadow: inset 0 0 0 1px var(--achse);
@@ -630,9 +640,9 @@ section > .neben {
   margin-top: 14px;
 }
 .seg button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
-  border-radius: 20px;
+  border-radius: 22px;
   color: var(--tinte2);
   font-size: 15px;
 }
@@ -672,9 +682,10 @@ section > .neben {
 .rek button {
   text-align: left;
 }
+/* Zwei Monate nebeneinander: so ist jeder Tag groß genug zum Antippen */
 .monate {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 18px 16px;
   margin-top: 14px;
 }

@@ -5,6 +5,17 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.24.1] – 2026-12-24
+
+### Behoben
+- Tipps gingen verloren, wenn kurz nach dem Öffnen frische Daten kamen und alles neu gezeichnet
+  wurde. Unveränderte Daten werden nicht mehr geladen (ETag), sonst wartet das Neuzeichnen, bis kein
+  Finger aufliegt und kein Eingabefeld offen ist.
+- Knöpfe reagieren beim Tippen sofort sichtbar; Auswahlknöpfe sind 44 px hoch.
+- Kalender mit zwei statt drei Monaten nebeneinander, damit die Tage treffbar sind.
+- Beim Scrollen über ein Diagramm bleibt kein Tooltip stehen.
+- Heute zeichnet schneller (Schnitt über 7 Tage durchsucht nicht mehr alle Tage).
+
 ## [1.24.0] – 2026-12-24
 
 ### Neu

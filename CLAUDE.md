@@ -121,6 +121,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   (ganz, mit allen Kurven). Nur wenn das fehlt, localStorage: fasst etwa 5 MB, bei Bedarf
   behalten dort nur die neuesten Aktivitäten ihre Kurven.
 
+- Laden mit `holeDaten()`: fragt mit dem gemerkten ETag (`daten.marken`, gilt nur für dieselbe
+  App-Version); bei 304 wird nicht neu gezeichnet. Nach Antworten aus dem Netz vor `zeichne()` immer
+  `await wennRuhig()`, sonst verschwindet der Knopf unter dem Finger.
+
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
   (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).

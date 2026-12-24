@@ -12,7 +12,7 @@ import {
 } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
 import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
-import { melde, zeichne } from "./main.js";
+import { melde, wennRuhig, zeichne } from "./main.js";
 import { abschnitt, querbalken } from "./diagramme.js";
 
 /* ---------- Erholung: Tagesform und wie Training, Schlaf und Ruhepuls zusammenhängen ---------- */
@@ -189,9 +189,11 @@ export async function speichereUndZeichne(tagIso, felder, wo) {
     // Nur ausblenden, nicht neu zeichnen: Die Anzeige verschwindet per CSS von selbst
     setTimeout(() => zu.speicherStand === stand && (zu.speicherStand = null), 3000);
   } catch (e) {
+    await wennRuhig();
     if (zu.speicherStand === stand) zu.speicherStand = null;
     melde(e.message);
   }
+  await wennRuhig();
   zeichne();
 }
 export function speicherHinweis(wo) {
