@@ -13,11 +13,16 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     `ziel` …). Module können importierte Variablen nicht neu zuweisen, daher immer `zu.x = …`.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
-  - `ueberblick.js`, `form.js`, `erholung.js`, `gesundheit.js`, `touren.js`, `plan.js`: je ein Tab
+  - Tabs (seit 1.21.0, zusammengesetzt in `TAB_INHALT` in `main.js`): **Heute** (Tagesform mit
+    Befinden/Alkohol, Jahresziel, Schritte, neueste Fahrten; immer Rennrad + Zwift, ohne Sportart- und
+    Zeitraum-Leiste), **Training** (`ueber()` + `form()`), **Plan** (`plan.js`), **Touren** (`touren()`,
+    `anstiege()`, `wannUndWo()`), **Körper** (`erhol()` + `gesund()`, Schritte im Detail zum Aufklappen,
+    `vo2max()`). Die Bausteine liegen weiter in `ueberblick.js`, `form.js`, `erholung.js`,
+    `gesundheit.js`, `touren.js`. Gespeicherte alte Tab-Namen bildet `zustand.js` ab.
   - `orte.js`: Orte aus der GPS-Spur (Sätze, Streckenbild mit Raster und Maßstab, Hinweise),
     ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
   - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
-    Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre im Gesundheit-Tab
+    Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Körper, Schritte im Detail)
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
@@ -94,19 +99,20 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
-  (6 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
+  (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
   Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Plan und Tour-Detail (808 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Heute, Plan und Tour-Detail (749 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Schritte, Jahresziel,
   Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
-  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal unter 0,1 s) und prüft, dass
+  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal um 0,2 s; am langsamsten Touren und Training,
+  weil sie mehrere frühere Tabs bündeln) und prüft, dass
   der Zwischenspeicher ganz in IndexedDB landet (siehe `merkeDaten`).
   Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der

@@ -87,10 +87,10 @@ const IC = {
   wandern: '<path d="M2 25 12 7l6 10 3-4 7 12zM8.500 13.500l3.500 2.500 3-3"/>',
   sonst:
     '<circle cx="17" cy="5" r="2.500"/><path d="M15 11l-3 8 5 3 1 6M12 19l-3 9M15 11l4 4 4 1M15 11l-5 2-1 5"/>',
-  ueber: '<path d="M2 19 8 8l4 6 3-4 7 9z"/>',
-  form: '<path d="M3 18l5-6 4 3 8-10M15 5h5v5"/>',
-  erhol: '<path d="M20 14.500A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10.500z"/>',
-  gesund:
+  heute:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  training: '<path d="M3 18l5-6 4 3 8-10M15 5h5v5"/>',
+  koerper:
     '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/><path d="M3 13h4l1.500-2.500 2 4.500 1.500-2h2"/>',
   touren: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',
@@ -180,12 +180,11 @@ export const ZEIT = {
     frei: "Datum",
   },
   TABS = {
-    ueber: "Überblick",
-    form: "Form",
-    erhol: "Erholung",
-    gesund: "Gesundheit",
-    touren: "Touren",
+    heute: "Heute",
+    training: "Training",
     plan: "Plan",
+    touren: "Touren",
+    koerper: "Körper",
   },
   SORT = {
     t: "Neueste",

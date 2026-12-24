@@ -179,10 +179,13 @@ function rohdaten() {
       return Math.round(performance.now() - anfang);
     }, selektor);
   const zeiten = [];
+  // Zeitraum und Sportart gibt es nicht bei Heute: erst zu Training
+  await miss({ liste: "#nav button", text: "Training" });
   await miss({ liste: "#zeit button", text: "Alles" });
   for (const sport of ["Rennrad", "Rennrad+ Zwift", "Zwift", "Wandern"]) {
     await miss({ liste: "#sport button", text: sport });
-    for (const tab of ["Überblick", "Form", "Erholung", "Gesundheit", "Touren"]) {
+    // Mit Touren enden: Dort ist die Sportart-Leiste für die nächste Runde sichtbar
+    for (const tab of ["Heute", "Körper", "Training", "Touren"]) {
       const dauer = await miss({ liste: "#nav button", text: tab });
       zeiten.push(dauer);
       console.log(

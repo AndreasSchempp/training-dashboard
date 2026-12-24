@@ -14,7 +14,7 @@ const AKTUELL = path.join(__dirname, "aktuell");
 // Feste Uhrzeit, weil die Beispieldaten vom heutigen Datum abhängen.
 const JETZT = new Date("2026-12-15T12:00:00Z");
 const BREITEN = [390, 1080];
-const TABS = ["Überblick", "Form", "Erholung", "Gesundheit", "Touren", "Plan"];
+const TABS = ["Heute", "Training", "Plan", "Touren", "Körper"];
 
 async function main() {
   const ziel = NEU ? REFERENZ : AKTUELL;
@@ -50,7 +50,7 @@ async function main() {
     for (const [i, tab] of TABS.entries()) {
       await seite.locator("#nav button", { hasText: tab }).click();
       await seite.evaluate(() => scrollTo(0, 0));
-      const name = `${breite}-${i + 1}-${tab.toLowerCase().replace("ü", "ue")}.png`;
+      const name = `${breite}-${i + 1}-${tab.toLowerCase().replace("ö", "oe")}.png`;
       // Die feste Navigation würde bei ganzseitigen Aufnahmen mitten im Bild kleben.
       await seite.screenshot({
         path: path.join(ziel, name),
@@ -75,8 +75,8 @@ async function main() {
     bilder.push(name);
     await seite.keyboard.press("Escape");
 
-    // Jahresrückblick aus dem Überblick
-    await seite.locator("#nav button", { hasText: "Überblick" }).click();
+    // Jahresrückblick: im Dezember oben bei Heute
+    await seite.locator("#nav button", { hasText: "Heute" }).click();
     await seite.locator(".rueckblickkarte").click();
     await seite.locator("#rueckblick[open]").waitFor();
     const rueckblick = `${breite}-7-rueckblick.png`;

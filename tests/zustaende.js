@@ -14,7 +14,8 @@ const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz", "zustaende.txt");
 const SPORTARTEN = ["rad", "radzwift", "zwift", "wandern", "sonst"];
 const ZEITRAEUME = ["4 Wo", "3 Mon", "6 Mon", "1 Jahr", "Seit Jan", "Alles"];
-const TABS = ["Überblick", "Form", "Erholung", "Gesundheit", "Touren"];
+// Heute hängt weder von Sportart noch Zeitraum ab, Körper nicht von der Sportart
+const TABS = ["Training", "Touren", "Körper"];
 
 async function main() {
   const server = await starteServer();
@@ -37,8 +38,7 @@ async function main() {
     for (const zeit of ZEITRAEUME)
       for (const tab of TABS) {
         await seite.locator("#nav button", { hasText: tab }).click();
-        if (tab !== "Erholung" && tab !== "Gesundheit")
-          await seite.locator(`#sport button[data-s=${sport}]`).click();
+        if (tab !== "Körper") await seite.locator(`#sport button[data-s=${sport}]`).click();
         await seite.locator("#zeit button", { hasText: zeit }).click();
         for (const knopf of await seite
           .locator("#inhalt .seg button, #inhalt .chips button")
@@ -48,7 +48,9 @@ async function main() {
         }
         await merke("#inhalt");
       }
-  // Plan hängt nicht von Sportart und Zeitraum ab
+  // Heute und Plan hängen nicht von Sportart und Zeitraum ab
+  await seite.locator("#nav button", { hasText: "Heute" }).click();
+  await merke("#inhalt");
   await seite.locator("#nav button", { hasText: "Plan" }).click();
   await merke("#inhalt");
   await seite.locator("#nav button", { hasText: "Touren" }).click();

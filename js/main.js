@@ -13,24 +13,54 @@ import {
   warteAufAbruf,
 } from "./daten.js";
 import { chips, setzeFilter, inhaltAlsZiel, schliesseTooltips } from "./diagramme.js";
-import { ueber } from "./ueberblick.js";
-import { form } from "./form.js";
-import { erhol } from "./erholung.js";
+import { heuteUebersicht, ueber, wannUndWo } from "./ueberblick.js";
+import { anstiege, form } from "./form.js";
+import { erhol, tagesformKarte } from "./erholung.js";
 import { gesund } from "./gesundheit.js";
 import { touren } from "./touren.js";
 import { plan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
+// Was auf welchem Tab steht: Heute für den Tag, Training für Leistung und Umfang,
+// Touren für Fahrten und Orte, Körper für Erholung und Gesundheit
+const TAB_INHALT = {
+  // Heute ohne Sportart-Leiste: Jahresziel und Fahrten immer für Rennrad und Zwift zusammen
+  heute: () => {
+    const gewaehlt = fi.sport;
+    fi.sport = "radzwift";
+    try {
+      tagesformKarte();
+      heuteUebersicht();
+    } finally {
+      fi.sport = gewaehlt;
+    }
+  },
+  training: (z) => {
+    ueber(z);
+    form(z);
+  },
+  plan,
+  touren: (z) => {
+    touren(z);
+    anstiege(z);
+    wannUndWo(z);
+  },
+  koerper: (z) => {
+    erhol(z);
+    gesund(z);
+  },
+};
 export function zeichne() {
   const z = gewaehlterZeitraum(),
-    S = SPORT[fi.sport],
+    S = SPORT[fi.tab === "heute" ? "radzwift" : fi.sport],
     w = document.documentElement.style,
-    er = fi.tab === "erhol" || fi.tab === "gesund",
-    pl = fi.tab === "plan";
+    // Sportart nur, wo sie etwas ändert; Zeitraum nicht bei Heute und Plan
+    ohneSport = fi.tab !== "training" && fi.tab !== "touren",
+    ohneZeit = fi.tab === "heute" || fi.tab === "plan";
   w.setProperty("--acc", S.acc);
   w.setProperty("--himmel", S.himmel);
-  $("titel").textContent = TABS[fi.tab] === "Überblick" ? "Training" : TABS[fi.tab];
+  $("titel").textContent = TABS[fi.tab];
   $("demobanner").hidden = !zu.demo;
   $("neu").hidden = false;
   $("neu").disabled = zu.demo || zu.abruf;
@@ -56,7 +86,7 @@ export function zeichne() {
         ]),
   );
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
-  $("sport").hidden = er || pl;
+  $("sport").hidden = ohneSport;
   $("sport").replaceChildren(
     ...Object.entries(SPORT).map(([k, s]) =>
       el(
@@ -78,8 +108,8 @@ export function zeichne() {
     ),
   );
   chips("zeit", ZEIT, $("zeit"));
-  $("zeit").hidden = pl;
-  $("datum").hidden = pl || fi.zeit !== "frei";
+  $("zeit").hidden = ohneZeit;
+  $("datum").hidden = ohneZeit || fi.zeit !== "frei";
   for (const i of ["von", "bis"]) {
     $(i).min = iso(z.mi);
     $(i).max = zu.daten.bis;
@@ -106,7 +136,7 @@ export function zeichne() {
   );
   $("inhalt").replaceChildren();
   inhaltAlsZiel();
-  ({ ueber, form, erhol, gesund, touren, plan })[fi.tab](z);
+  TAB_INHALT[fi.tab](z);
 }
 function zeigeApp() {
   $("setup").hidden = true;

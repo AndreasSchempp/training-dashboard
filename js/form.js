@@ -256,72 +256,6 @@ export function form(zeitraum) {
       .reverse()
       .map((eintrag) => [lang(eintrag.a.t), eintrag.a.ort, mitEinheit(eintrag.y)]),
   );
-  const anstiege = aktivitaeten
-    .flatMap((aktivitaet) => aktivitaet.an.map((anstieg) => ({ a: aktivitaet, c: anstieg })))
-    .sort((p, q) => q.c.km * q.c.p - p.c.km * p.c.p)
-    .slice(0, 8);
-  if (anstiege.length) {
-    sektion = abschnitt(
-      "Schwerste Anstiege",
-      "Sortiert nach Länge mal Steigung. Die Zeit enthält Pausen.",
-    );
-    sektion.append(
-      el(
-        "ul",
-        { class: "liste" },
-        anstiege.map(({ a: aktivitaet, c: anstieg }) => {
-          const anzahl = aktivitaet.ho.length,
-            von = Math.floor((anstieg.s / aktivitaet.km) * anzahl),
-            bis = Math.max(von + 3, Math.ceil(((anstieg.s + anstieg.km) / aktivitaet.km) * anzahl)),
-            ausschnitt = { ho: aktivitaet.ho.slice(von, bis + 1) };
-          return el(
-            "li",
-            {},
-            el(
-              "button",
-              { type: "button", auf: () => zeigeTour(aktivitaet) },
-              miniProfil(ausschnitt, sport.acc),
-              el(
-                "span",
-                {},
-                el("b", {}, aktivitaet.ort),
-                el("small", {}, `${zahl(anstieg.km, 1)} km mit ${zahl(anstieg.p, 1)} %`),
-                el("small", {}, `${tag(aktivitaet.t)}, ${zeit(anstieg.min / 60)} h`),
-              ),
-              el(
-                "span",
-                { class: "r" },
-                el("b", {}, zahl(anstieg.hm) + " hm"),
-                el("small", {}, `${zahl((anstieg.hm / anstieg.min) * 60)} hm/h`),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-  if (sport.a.includes("rad")) {
-    const tage = imZeitraum(zu.daten.tage, zeitraum);
-    let letzterWert = null;
-    const punkte = tage.map((eintrag) => ({
-      kurz: kurzDatum(eintrag.t),
-      lang: langDatum(eintrag.t),
-      w: [(letzterWert = eintrag.vo2 || letzterWert)],
-    }));
-    if (tage.filter((eintrag) => eintrag.vo2).length > 3) {
-      sektion = abschnitt(
-        "VO2max",
-        "Schätzung deiner Garmin-Uhr in ml/kg/min, unabhängig von der Sportart",
-      );
-      linie(plot(sektion), {
-        pk: punkte,
-        re: [{ n: "VO2max", f: "var(--tuerkis)" }],
-        f: (v) => zahl(v),
-        label: "VO2max",
-        null0: false,
-      });
-    }
-  }
 }
 
 function diagnostik() {
@@ -504,4 +438,83 @@ function diagnostik() {
         ),
       ),
     );
+}
+
+// Schwerste Anstiege im Zeitraum (im Tab Touren)
+export function anstiege(zeitraum) {
+  const sport = SPORT[fi.sport],
+    aktivitaeten = derSportartImZeitraum(zeitraum);
+  let sektion;
+  const anstiege = aktivitaeten
+    .flatMap((aktivitaet) => aktivitaet.an.map((anstieg) => ({ a: aktivitaet, c: anstieg })))
+    .sort((p, q) => q.c.km * q.c.p - p.c.km * p.c.p)
+    .slice(0, 8);
+  if (anstiege.length) {
+    sektion = abschnitt(
+      "Schwerste Anstiege",
+      "Sortiert nach Länge mal Steigung. Die Zeit enthält Pausen.",
+    );
+    sektion.append(
+      el(
+        "ul",
+        { class: "liste" },
+        anstiege.map(({ a: aktivitaet, c: anstieg }) => {
+          const anzahl = aktivitaet.ho.length,
+            von = Math.floor((anstieg.s / aktivitaet.km) * anzahl),
+            bis = Math.max(von + 3, Math.ceil(((anstieg.s + anstieg.km) / aktivitaet.km) * anzahl)),
+            ausschnitt = { ho: aktivitaet.ho.slice(von, bis + 1) };
+          return el(
+            "li",
+            {},
+            el(
+              "button",
+              { type: "button", auf: () => zeigeTour(aktivitaet) },
+              miniProfil(ausschnitt, sport.acc),
+              el(
+                "span",
+                {},
+                el("b", {}, aktivitaet.ort),
+                el("small", {}, `${zahl(anstieg.km, 1)} km mit ${zahl(anstieg.p, 1)} %`),
+                el("small", {}, `${tag(aktivitaet.t)}, ${zeit(anstieg.min / 60)} h`),
+              ),
+              el(
+                "span",
+                { class: "r" },
+                el("b", {}, zahl(anstieg.hm) + " hm"),
+                el("small", {}, `${zahl((anstieg.hm / anstieg.min) * 60)} hm/h`),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+// VO2max-Schätzung der Uhr (im Tab Körper, unabhängig von der Sportart)
+export function vo2max(zeitraum) {
+  const { kurz: kurzDatum, lang: langDatum } = achse(zeitraum);
+  let sektion;
+  {
+    const tage = imZeitraum(zu.daten.tage, zeitraum);
+    let letzterWert = null;
+    const punkte = tage.map((eintrag) => ({
+      kurz: kurzDatum(eintrag.t),
+      lang: langDatum(eintrag.t),
+      w: [(letzterWert = eintrag.vo2 || letzterWert)],
+    }));
+    if (tage.filter((eintrag) => eintrag.vo2).length > 3) {
+      sektion = abschnitt(
+        "VO2max",
+        "Schätzung deiner Garmin-Uhr in ml/kg/min, unabhängig von der Sportart",
+      );
+      linie(plot(sektion), {
+        pk: punkte,
+        re: [{ n: "VO2max", f: "var(--tuerkis)" }],
+        f: (v) => zahl(v),
+        label: "VO2max",
+        null0: false,
+      });
+    }
+  }
 }

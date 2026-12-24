@@ -418,6 +418,23 @@ export function heuteVorJahren(alle, stand = ms(zu.daten.bis)) {
     .map(([jahr, aktivitaet]) => ({ aktivitaet, jahre: heute.getUTCFullYear() - jahr }));
 }
 
+// Im Dezember und Januar steht der Jahresrückblick bei „Heute“, sonst am Ende von Training
+const rueckblickOben = () => [0, 11].includes(new Date(ms(zu.daten.bis)).getUTCMonth());
+
+// Oben im Tab „Heute“: Jahresrückblick (Dez./Jan.), Jahresziel und Schritte, neueste Aktivitäten
+export function heuteUebersicht() {
+  if (rueckblickOben()) {
+    const rueckblick = rueckblickKarte();
+    if (rueckblick) zu.ziel.append(rueckblick);
+  }
+  const ziel = jahreszielKarte(),
+    schritte = schritteKarte();
+  // Auf breiten Bildschirmen nebeneinander, auf dem Handy untereinander
+  if (ziel || schritte) zu.ziel.append(el("div", { class: "kartenpaar" }, ziel, schritte));
+  feed(derSportart());
+}
+
+// Umfang, Jahre im Vergleich, Bestmarken und Kalender (im Tab Training)
 export function ueber(zeitraum) {
   const sport = SPORT[fi.sport],
     aktivitaeten = derSportartImZeitraum(zeitraum),
@@ -441,15 +458,6 @@ export function ueber(zeitraum) {
         `Letzte Fahrt draußen: ${tag(letzte.t)} in ${letzte.ort}`,
       ),
     );
-  // Im Dezember und Januar steht der Jahresrückblick oben, sonst am Ende
-  const rueckblick = rueckblickKarte(),
-    rueckblickOben = [0, 11].includes(new Date(ms(zu.daten.bis)).getUTCMonth());
-  if (rueckblick && rueckblickOben) zu.ziel.append(rueckblick);
-  const ziel = jahreszielKarte(),
-    schritte = schritteKarte();
-  // Auf breiten Bildschirmen nebeneinander, auf dem Handy untereinander
-  if (ziel || schritte) zu.ziel.append(el("div", { class: "kartenpaar" }, ziel, schritte));
-  feed(aktivitaeten);
   const sektion = abschnitt("Umfang");
   const einteilung = faecher(zeitraum, fi.gruppe);
   sektion.append(
@@ -641,8 +649,19 @@ export function ueber(zeitraum) {
     `${zeitraum.n > 400 ? "Die letzten 12 Monate. " : ""}Je größer der Punkt, desto mehr ${mass === "n" ? sport.me : MASS[mass].n}. Tippe auf einen Punkt für die Tour.`,
   );
   kalender(kalenderSektion, kalenderZeitraum, imZeitraum(aktivitaeten, kalenderZeitraum), mass);
-  if (rueckblick && !rueckblickOben) zu.ziel.append(rueckblick);
-  const zweispaltig = el("div", { class: "zwei" });
+  if (!rueckblickOben()) {
+    const rueckblick = rueckblickKarte();
+    if (rueckblick) zu.ziel.append(rueckblick);
+  }
+}
+
+// Wann und wo du startest (im Tab Touren)
+export function wannUndWo(zeitraum) {
+  const sport = SPORT[fi.sport],
+    aktivitaeten = derSportartImZeitraum(zeitraum);
+  if (!aktivitaeten.length) return;
+  const aussen = zu.ziel,
+    zweispaltig = el("div", { class: "zwei" });
   zu.ziel.append(zweispaltig);
   zu.ziel = zweispaltig;
   const wannSektion = abschnitt("Wann du unterwegs bist", "Startzeit und Wochentag");
@@ -675,6 +694,7 @@ export function ueber(zeitraum) {
         ]
       : []),
   ]);
+  zu.ziel = aussen;
 }
 
 // Jahre übereinander: aufsummiert vom 1. Januar an, unabhängig vom gewählten Zeitraum.
