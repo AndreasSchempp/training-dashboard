@@ -137,3 +137,24 @@ test("Befinden: Krank setzt auf Erholung und wirkt 2 Tage nach, Neues beendet da
   assert.strictEqual(stufen(bewerte(HEUTE - TAG, HEUTE)).Befinden, -1);
   zu.befinden = {};
 });
+
+test("Alkohol am Abend davor: bis 2 ±0, 3–4 −1, ab 5 −2; Tage nur mit Alkohol sind kein Befinden", async () => {
+  const { bewerte, zu } = await laden();
+  zu.daten = daten({ puls: 50, schlaf: 7.5 });
+  const gestern = new Date(HEUTE - TAG).toISOString().slice(0, 10);
+  for (const [a, erwartet] of [
+    [0, 0],
+    [2, 0],
+    [3, -1],
+    [4, -1],
+    [5, -2],
+  ]) {
+    zu.befinden = { [gestern]: { a } };
+    const ergebnis = stufen(bewerte(HEUTE));
+    assert.strictEqual(ergebnis.Alkohol, erwartet, `${a} Getränke`);
+    assert.strictEqual(ergebnis.Befinden, undefined);
+  }
+  zu.befinden = { [gestern]: { a: 5 } };
+  assert.strictEqual(bewerte(HEUTE).s, 4);
+  zu.befinden = {};
+});

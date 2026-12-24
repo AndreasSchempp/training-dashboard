@@ -475,6 +475,56 @@ section > .neben {
   color: var(--tinte);
   font-weight: 600;
 }
+.alkohol {
+  margin-top: 14px;
+}
+.alkoholkopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alkoholtag {
+  display: flex;
+  gap: 4px;
+}
+.alkoholtag button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  font-size: 13px;
+  color: var(--tinte2);
+}
+.alkoholtag button[aria-pressed="true"] {
+  background: var(--hoch);
+  color: var(--tinte);
+  font-weight: 600;
+}
+.befindenknoepfe.getraenke {
+  grid-template-columns: repeat(6, 1fr);
+}
+.getraenke button {
+  min-height: 48px;
+  font-size: 11px;
+}
+.getraenke button b {
+  font-size: 18px;
+}
+.alkoholvergleich {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--tinte2);
+}
+.alkoholvergleich b {
+  color: var(--tinte);
+  font-weight: 600;
+}
+.neben.klein {
+  font-size: 12px;
+  margin-top: 4px;
+}
 .notizknopf {
   min-height: 44px;
   color: var(--tinte2);

@@ -202,13 +202,20 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Mit Notiz: sha ${geschrieben.at(-1).sha}, Inhalt ${JSON.stringify(Object.values(JSON.parse(befindenDatei)))}`,
   );
+  await seite.locator(".alkoholtag button", { hasText: "Gestern Abend" }).click();
+  await seite.locator(".getraenke button", { hasText: "2" }).click();
+  await seite.waitForTimeout(300);
+  notiere(
+    `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(befindenDatei))}`,
+  );
+  notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
   schreibenErlaubt = false;
   await seite.locator(".befindenknoepfe button", { hasText: "Super" }).click();
   await seite.waitForFunction(() =>
-    document.getElementById("meldung").textContent.includes("Schreiben"),
+    document.getElementById("meldung").textContent.includes("Contents"),
   );
   notiere(
-    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gewählt: ${await seite.locator(".befindenknoepfe button[aria-pressed=true]").innerText()}`,
+    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gewählt: ${await seite.locator(".befindenknoepfe:not(.getraenke) button[aria-pressed=true]").innerText()}`,
   );
   schreibenErlaubt = true;
 

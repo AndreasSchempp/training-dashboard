@@ -11,6 +11,7 @@ import {
   tagMitWert,
 } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
+import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
 import { melde, zeichne } from "./main.js";
 import { abschnitt, querbalken } from "./diagramme.js";
 
@@ -18,6 +19,7 @@ import { abschnitt, querbalken } from "./diagramme.js";
 export function erhol(zeitraum) {
   const tage = imZeitraum(zu.daten.tage, zeitraum);
   tagesformKarte();
+  alkoholVergleich(zeitraum);
   const aussen = zu.ziel,
     zweispaltig = el("div", { class: "zwei" });
   aussen.append(zweispaltig);
@@ -180,20 +182,23 @@ function tagesformDatum(t) {
   return `Stand ${tag(t)} · neuere Werte fehlen noch`;
 }
 
+// Sofort zeigen, dann speichern; schlägt das fehl, gilt wieder der alte Stand
+export async function speichereUndZeichne(tagIso, felder) {
+  const laeuft = speichereBefinden(tagIso, felder);
+  zeichne();
+  try {
+    await laeuft;
+  } catch (e) {
+    melde(e.message);
+  }
+  zeichne();
+}
+
 // „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
 function befindenWahl(heute) {
   const tagIso = iso(heute),
     eintrag = zu.befinden?.[tagIso];
-  const setze = async (neu) => {
-    const laeuft = speichereBefinden(tagIso, neu);
-    zeichne();
-    try {
-      await laeuft;
-    } catch (e) {
-      melde(e.message);
-    }
-    zeichne();
-  };
+  const setze = (neu) => speichereUndZeichne(tagIso, neu);
   const box = el(
     "div",
     { class: "befinden" },
@@ -209,9 +214,7 @@ function befindenWahl(heute) {
             "aria-pressed": String(eintrag?.b === art.k),
             auf: () => {
               zu.befindenNotiz = false;
-              setze(
-                eintrag?.b === art.k ? null : { b: art.k, ...(eintrag?.n ? { n: eintrag.n } : {}) },
-              );
+              setze(eintrag?.b === art.k ? { b: null, n: null } : { b: art.k });
             },
           },
           el("span", { "aria-hidden": "true" }, art.e),
@@ -220,7 +223,7 @@ function befindenWahl(heute) {
       ),
     ),
   );
-  if (!eintrag) return box;
+  if (!eintrag?.b) return box;
   if (!zu.befindenNotiz) {
     box.append(
       el(
@@ -251,7 +254,7 @@ function befindenWahl(heute) {
       zu.befindenNotiz = false;
       const notiz = feld.value.trim();
       if (notiz === (eintrag.n || "")) return zeichne();
-      setze({ b: eintrag.b, ...(notiz ? { n: notiz } : {}) });
+      setze({ n: notiz || null });
     };
   feld.addEventListener("keydown", (e) => e.key === "Enter" && fertig());
   box.append(
@@ -281,7 +284,7 @@ function tagesformKarte() {
     "Tagesform",
     ergebnis ? tagesformDatum(tagDerKarte) : "Noch keine Werte für eine Einschätzung",
   );
-  sektion.append(befindenWahl(heute));
+  sektion.append(befindenWahl(heute), alkoholWahl(heute));
   if (!ergebnis) return;
   const stufe = STUFEN[ergebnis.s];
   sektion.append(

@@ -23,6 +23,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
   - `befinden.js`: selbst eingetragenes Befinden, gespeichert im Repo `training` unter
     `eingaben/befinden.json` (lesen, mit sha neu schreiben); im Browser gemerkt (`training.befinden`)
+  - `alkohol.js`: Alkohol (Getränke am Abend, Feld `a` in derselben Datei): Eingabe in der Tagesform,
+    Karte im Gesundheit-Tab, Vergleich „Nach Alkohol“ bei Erholung
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
 - Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
@@ -42,7 +44,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
   Er braucht „Contents: Lesen“ für das Repo `training`; optional „Actions: Lesen und Schreiben“
   für den frischen Abruf per Tipp auf „Aktualisieren“ (`starteAbruf`/`warteAufAbruf` in `daten.js`)
-  und optional „Contents: Lesen und Schreiben“, um das Befinden zu speichern (`befinden.js`).
+  und optional „Contents: Lesen und Schreiben“, um Befinden und Alkohol zu speichern (`befinden.js`).
   Geschrieben wird nur `eingaben/befinden.json`, nie etwas unter `training_export/`.
 
 ## Code-Stil
@@ -73,7 +75,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Erholung, Summe ≤ −1 angeschlagen, sonst mit Minus okay, ohne Minus ab +2 top, sonst gut.
   Schlafscore: unter 60 höchstens −1, ab 90 bei mindestens 7 h und sonst ±0 → +1. Befinden: Super +1,
   Gut ±0, Müde −1, Erkältet/Krank −2 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Das Befinden
-  von heute zählt auch, wenn die Messwerte noch vom Vortag sind. Frühwarnung ohne Punkte: Ruhepuls
+  von heute zählt auch, wenn die Messwerte noch vom Vortag sind. Alkohol am Abend davor: bis 2 Getränke
+  ±0, 3–4 −1, ab 5 −2. Tage ohne Eintrag gelten als unbekannt, nicht als alkoholfrei. Frühwarnung ohne Punkte: Ruhepuls
   an mindestens 4 Tagen in Folge ≥ 2 bpm über dem Schnitt der 28 Tage davor (bei echten Daten etwa
   8-mal im Jahr; mit 3 Tagen wären es 14, zu oft für einen ernst genommenen Hinweis).
   Regeln stehen in `js/tagesform.js`.

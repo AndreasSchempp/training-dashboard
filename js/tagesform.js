@@ -16,6 +16,7 @@ import { fitness } from "./daten.js";
  *   Befinden   selbst eingetragen (befinden.js): Super +1, Gut ±0, Müde −1,
  *              Erkältet/Krank −2. Erkältet/Krank gilt noch 2 Tage weiter, solange
  *              nichts Neues eingetragen ist.
+ *   Alkohol    am Abend davor (alkohol.js): bis 2 Getränke ±0, 3–4 −1, ab 5 −2
  * Frühwarnung ohne Punkte: Ruhepuls an mindestens 4 Tagen in Folge 2 bpm oder mehr
  * über dem Schnitt der 28 Tage davor.
  * Stufe aus der Summe: ein −2 oder Summe ≤ −3 Erholung, Summe ≤ −1 angeschlagen,
@@ -63,14 +64,23 @@ export const istKrank = (eintrag) => eintrag?.b === "krank" || eintrag?.b === "e
 const NACHWIRKUNG = 2;
 // Eintrag für einen Tag; Erkältet/Krank wirkt bis zu 2 Tage nach, bis etwas Neues kommt
 export function befindenAm(t) {
+  // Tage nur mit Alkohol (ohne b) zählen hier nicht
   const alle = zu.befinden || {};
-  if (alle[iso(t)]) return { ...alle[iso(t)], am: t };
+  if (alle[iso(t)]?.b) return { ...alle[iso(t)], am: t };
   for (let d = 1; d <= NACHWIRKUNG; d++) {
     const frueher = alle[iso(t - d * TAG)];
-    if (frueher) return istKrank(frueher) ? { ...frueher, am: t - d * TAG } : null;
+    if (frueher?.b) return istKrank(frueher) ? { ...frueher, am: t - d * TAG } : null;
   }
   return null;
 }
+
+// „keiner“, „1 Getränk“, „5 oder mehr Getränke“
+export const getraenkeText = (anzahl) =>
+  anzahl === 0
+    ? "keiner"
+    : anzahl >= 5
+      ? "5 oder mehr Getränke"
+      : `${anzahl} ${anzahl === 1 ? "Getränk" : "Getränke"}`;
 
 // Farbe eines einzelnen Signals nach seinen Punkten
 export const signalFarbe = (punkte) =>
@@ -141,6 +151,13 @@ export function bewerte(t, befindenTag = t) {
           : `${art.e} ${art.n}`) + (befinden.n ? ` · ${befinden.n}` : ""),
     });
   }
+  const getraenke = zu.befinden?.[iso(befindenTag - TAG)]?.a;
+  if (getraenke != null)
+    signale.push({
+      n: "Alkohol",
+      p: getraenke >= 5 ? -2 : getraenke >= 3 ? -1 : 0,
+      text: `gestern Abend ${getraenkeText(getraenke)}`,
+    });
   const puls = heute.puls,
     pulsSchnitt = schnittDavor(t, "puls");
   if (puls && pulsSchnitt) {
