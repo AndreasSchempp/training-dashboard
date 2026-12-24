@@ -5,6 +5,20 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.22.0] – 2026-12-24
+
+### Neu
+- Plan: 12-Wochen-Block für Zwift (Grundlage mit Sweet Spot, Aufbau mit Schwelle, Spitze mit
+  VO2max; jede vierte Woche leichter; FTP-Test in Woche 1, 8 und 12). Wochenansicht mit Tagen,
+  automatischem Abhaken gefahrener Einheiten, Verschieben, Auslassen und Zwift-Download
+  (Rennrad mit Zwift-Ersatz). Leiste mit dem Fortschritt aller 12 Wochen.
+- Plan liegt in `eingaben/plan.json` im Repo `training`; eigene Einheiten aus dem Browser
+  wandern beim ersten Speichern dorthin.
+
+### Geändert
+- Lesen und Schreiben im Repo gemeinsam in `repodatei.js`.
+- Aufklappbare Abschnitte („Schritte im Detail“, „Block verwalten“) mit Pfeil statt Unterstreichung.
+
 ## [1.21.0] – 2026-12-24
 
 ### Geändert
