@@ -120,6 +120,9 @@ function rohdaten() {
   await kontext.route("https://api.github.com/**", (route) => {
     if (route.request().headers().authorization !== `Bearer ${TOKEN}`)
       return route.fulfill({ status: 401, body: "{}" });
+    // Befinden und Plan (eingaben/) sind hier leer
+    if (route.request().url().includes("/contents/eingaben/"))
+      return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
     const body = JSON.stringify(route.request().url().endsWith("details.json") ? details : daten);
     return route.fulfill({ status: 200, contentType: "application/json", body });
   });

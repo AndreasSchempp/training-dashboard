@@ -6,10 +6,20 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.21.0";
+export const VERSION = "1.22.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.22.0",
+    datum: "2026-12-24",
+    punkte: [
+      "Neu im Plan: ein 12-Wochen-Block für Zwift mit Grundlage, Aufbau und Spitze, jede vierte Woche leichter.",
+      "Gefahrene Einheiten werden automatisch abgehakt. Du kannst Einheiten verschieben oder auslassen.",
+      "Jede Einheit lädst du als Zwift-Training. Für das Rennrad am Sonntag gibt es einen Ersatz für Zwift.",
+      "Der Plan liegt jetzt im Repo „training“ und gilt so auf jedem Gerät.",
+    ],
+  },
   {
     version: "1.21.0",
     datum: "2026-12-24",
