@@ -63,7 +63,10 @@ async function main() {
     }
     for (const titel of ["Was zusammenhängt", "Alkohol", "Schritte im Detail", "Blutwerte"]) {
       await seite.locator("details.aufklapp summary", { hasText: titel }).click();
-      await seite.locator("details.aufklapp[open]", { hasText: titel }).waitFor();
+      // Erst nach dem Aufklappen wird gezeichnet: auf den Inhalt warten, nicht nur auf „open“
+      await seite
+        .locator("details.aufklapp[open]:has(> .zwei) summary", { hasText: titel })
+        .waitFor();
       await merke("#inhalt");
     }
     await seite.locator("#nav button", { hasText: "Plan" }).click();
