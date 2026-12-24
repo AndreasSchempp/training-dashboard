@@ -13,6 +13,11 @@ export const zu = {
   befinden: {}, // selbst eingetragenes Befinden je Tag (befinden.js)
   befindenNotiz: false, // Notizfeld beim Befinden offen?
   befindenOffen: false, // Befinden trotz Eintrag aufgeklappt?
+  plan: {}, // Trainingsplan aus eingaben/plan.json (plan.js)
+  planWoche: null, // gewählte Woche im Block, sonst die aktuelle
+  planOffen: null, // aufgeklappte Einheit
+  planBeenden: false, // „Block beenden“ einmal angetippt
+  planVerwalten: false, // „Block verwalten“ aufgeklappt
   schritteOffen: false, // „Schritte im Detail“ bei Körper aufgeklappt?
   alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol

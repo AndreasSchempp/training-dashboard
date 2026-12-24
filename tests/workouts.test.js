@@ -55,3 +55,11 @@ test("Ablauf als Text", async () => {
   ]);
   assert.match(ablauf(VORLAGEN.kurz)[1], /^10 × 30 s bei 130 %/);
 });
+
+test("Freie Fahrt für den FTP-Test", async () => {
+  const { zwo, ablauf, belastung } = await laden();
+  const test = { name: "Test", text: "", bausteine: [{ frei: 1200, p: 1 }] };
+  assert.match(zwo(test), /<FreeRide Duration="1200" FlatRoadMode="1"\/>/);
+  assert.match(ablauf(test)[0], /^20 min so hart/);
+  assert.strictEqual(belastung(test), 33);
+});

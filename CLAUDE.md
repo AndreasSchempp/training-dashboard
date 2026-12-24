@@ -26,8 +26,14 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
-  - `befinden.js`: selbst eingetragenes Befinden, gespeichert im Repo `training` unter
-    `eingaben/befinden.json` (lesen, mit sha neu schreiben); im Browser gemerkt (`training.befinden`)
+  - `repodatei.js`: Lesen und Schreiben von `eingaben/*.json` im Repo `training` (lesen, mit sha
+    neu schreiben, bei 409 einmal neu lesen); andere Pfade lehnt es ab
+  - `befinden.js`: selbst eingetragenes Befinden in `eingaben/befinden.json`; im Browser gemerkt
+    (`training.befinden`)
+  - `block.js`: 12-Wochen-Block für Zwift ohne Oberfläche (Wochen, Einheiten aus Schlüsseln wie
+    `ss-3x15`, Änderungen, automatisches Abhaken; getestet in `tests/block.test.js`).
+    `plan.js`: Plan-Tab, gespeichert in `eingaben/plan.json` (`training.plandatei`);
+    `workouts.js`: Vorlagen, Belastung und Zwift-Datei (.zwo)
   - `alkohol.js`: Alkohol (Getränke am Abend, Feld `a` in derselben Datei): Eingabe in der Tagesform,
     Karte im Gesundheit-Tab, Vergleich „Nach Alkohol“ bei Erholung
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
@@ -49,8 +55,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
   Er braucht „Contents: Lesen“ für das Repo `training`; optional „Actions: Lesen und Schreiben“
   für den frischen Abruf per Tipp auf „Aktualisieren“ (`starteAbruf`/`warteAufAbruf` in `daten.js`)
-  und optional „Contents: Lesen und Schreiben“, um Befinden und Alkohol zu speichern (`befinden.js`).
-  Geschrieben wird nur `eingaben/befinden.json`, nie etwas unter `training_export/`.
+  und optional „Contents: Lesen und Schreiben“, um Befinden, Alkohol und den Trainingsplan zu speichern.
+  Geschrieben werden nur `eingaben/befinden.json` und `eingaben/plan.json` (über `repodatei.js`),
+  nie etwas unter `training_export/`.
 
 ## Code-Stil
 - Formatierung mit Prettier (Einstellungen in `.prettierrc`): `npx prettier@3.8.1 --write index.html app.css js tests`.
@@ -88,6 +95,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
   20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
+- Trainingsblock (`block.js`): 3 Phasen à 4 Wochen (Grundlage/Sweet Spot 88–90 %, Aufbau/Schwelle
+  97–100 %, Spitze/VO2max 110–115 %), jede 4. Woche leichter, FTP-Test in Woche 1, 8, 12. Woche:
+  Mo/Fr frei, Di/Do hart, Mi locker, Sa lange Grundlage, So Rennrad (Zwift-Ersatz). Belastung je
+  Woche rund 250 → 370. Gespeichert werden nur Startdatum, Änderungen
+  je ursprünglichem Tag (`auf`, `aus`, `v`) und eigene Einheiten (`extra`). Abhaken: eine Rad- oder
+  Zwift-Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal.
 - Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
@@ -107,7 +120,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Umschaltern, dazu Heute, Plan und Tour-Detail (749 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Schritte, Jahresziel,
-  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan mit Download, Versionshinweis)
+  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die

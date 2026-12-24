@@ -1,15 +1,115 @@
-import { TAG, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
+import { TAG, WT, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { abschnitt } from "./diagramme.js";
 import { schwelle } from "./daten.js";
-import { zeichne } from "./main.js";
+import { melde, zeichne } from "./main.js";
+import { speicherHinweis } from "./erholung.js";
+import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
 import { VORLAGEN, ablauf, abschnitte, belastung, dauer, zwo } from "./workouts.js";
+import {
+  PHASEN,
+  WOCHEN_IM_BLOCK,
+  abhaken,
+  aendere,
+  einheit,
+  einheitenDesPlans,
+  montag,
+  summe,
+  woche,
+  wocheAm,
+} from "./block.js";
 
-/**
- * Einfache Trainingsplanung. Einheiten werden aus Vorlagen (workouts.js) eingeplant, im
- * Browser gespeichert (nie auf GitHub) und lassen sich als Zwift-Training (.zwo) herunterladen.
+/*
+ * Trainingsplan: 12-Wochen-Block (block.js) und eigene Einheiten. Liegt im privaten Repo
+ * „training“ unter eingaben/plan.json, damit er auf jedem Gerät gilt; im Browser gemerkt
+ * (training.plandatei). Fahrten am selben Tag haken Einheiten automatisch ab. Jede Einheit
+ * lässt sich als Zwift-Training (.zwo) herunterladen.
  */
-const PLAN = "training.plan";
+const DATEI = "eingaben/plan.json",
+  MERK = "training.plandatei",
+  // Bis Version 1.21 lagen eigene Einheiten nur im Browser: beim nächsten Speichern ins Repo
+  ALT = "training.plan";
+
+/* ---------- Laden und Speichern ---------- */
+
+function alteEinheiten() {
+  try {
+    const liste = JSON.parse(speicher.get(ALT));
+    return Array.isArray(liste)
+      ? liste
+          .filter((e) => e?.tag && VORLAGEN[e.vorlage])
+          .map((e) => ({ id: String(e.id), tag: e.tag, v: e.vorlage }))
+      : [];
+  } catch {
+    return [];
+  }
+}
+function mitAlten(plan) {
+  const alte = alteEinheiten(),
+    extra = plan.extra || [];
+  if (!alte.length) return plan;
+  const ids = new Set(extra.map((e) => e.id));
+  return { ...plan, extra: [...extra, ...alte.filter((e) => !ids.has(e.id))] };
+}
+
+export async function ladePlan(token) {
+  try {
+    zu.plan = mitAlten(JSON.parse(speicher.get(MERK)) || {});
+  } catch {
+    zu.plan = mitAlten({});
+  }
+  try {
+    const inhalt = await liesRepoDatei(DATEI, token);
+    if (!inhalt) return;
+    speicher.set(MERK, JSON.stringify(inhalt));
+    zu.plan = mitAlten(inhalt);
+  } catch {
+    // Ohne Netz bleibt der gemerkte Stand
+  }
+}
+export function vergissPlan() {
+  speicher.del(MERK);
+  zu.plan = {};
+}
+
+// Beispiel: Block seit zwei Wochen, eine Einheit verschoben, eine eigene dazu
+export function beispielPlan(bis) {
+  const start = iso(ms(montag(iso(bis))) - 14 * TAG);
+  return aendere(
+    {
+      block: { start },
+      extra: [{ id: "b1", tag: iso(ms(start) + 18 * TAG), v: "kurz" }],
+    },
+    iso(ms(start) + 8 * TAG),
+    { auf: iso(ms(start) + 9 * TAG) },
+  );
+}
+
+/** Ändert den Plan sofort und schreibt ihn ins Repo; bei einem Fehler zurück. */
+async function aenderePlan(aendern, nachricht) {
+  const vorher = zu.plan,
+    stand = { wo: "plan", s: "laeuft" };
+  zu.plan = aendern(mitAlten(zu.plan || {}));
+  zu.speicherStand = stand;
+  zeichne();
+  try {
+    if (!zu.demo) {
+      const neu = await schreibeRepoDatei(DATEI, (datei) => aendern(mitAlten(datei)), nachricht);
+      speicher.set(MERK, JSON.stringify(neu));
+      speicher.del(ALT);
+      zu.plan = neu;
+    }
+    stand.s = "ok";
+    setTimeout(() => zu.speicherStand === stand && (zu.speicherStand = null), 3000);
+  } catch (e) {
+    zu.plan = vorher;
+    if (zu.speicherStand === stand) zu.speicherStand = null;
+    melde(e.message);
+  }
+  zeichne();
+}
+
+/* ---------- Bausteine ---------- */
 
 // Farben wie die Leistungsbereiche in Zwift (Anteil der FTP bis …)
 const FARBEN = [
@@ -22,7 +122,7 @@ const FARBEN = [
 ];
 const farbe = (p) => FARBEN.find(([bis]) => p < bis)[1];
 
-/** Kleines Profil der Einheit: Breite = Dauer, Höhe = Leistung. */
+/** Kleines Profil der Einheit: Breite = Dauer, Höhe = Leistung. Freie Fahrt gestreift. */
 function profil(vorlage) {
   const teile = abschnitte(vorlage),
     gesamt = dauer(vorlage),
@@ -39,7 +139,7 @@ function profil(vorlage) {
     teile.map((a) => {
       const form = el("polygon", {
         points: `${x},100 ${x},${hoehe(a.von)} ${x + a.s},${hoehe(a.bis)} ${x + a.s},100`,
-        fill: farbe((a.von + a.bis) / 2),
+        fill: a.frei ? "#b0bccb" : farbe((a.von + a.bis) / 2),
       });
       x += a.s;
       return form;
@@ -47,39 +147,12 @@ function profil(vorlage) {
   );
 }
 
-/* ---------- Gespeicherter Plan ---------- */
-
-const heute = () => ms(iso(Date.now()));
-
-function beispielPlan() {
-  const morgen = heute() + TAG;
-  return [
-    { id: "b1", tag: iso(morgen), vorlage: "sweetspot" },
-    { id: "b2", tag: iso(morgen + 2 * TAG), vorlage: "grundlage" },
-    { id: "b3", tag: iso(morgen + 4 * TAG), vorlage: "vo2" },
-  ];
-}
-function liesPlan() {
-  if (zu.demo) return (zu.demoPlan ??= beispielPlan());
-  try {
-    const liste = JSON.parse(speicher.get(PLAN));
-    return Array.isArray(liste) ? liste.filter((e) => VORLAGEN[e.vorlage] && e.tag) : [];
-  } catch {
-    return [];
-  }
-}
-function speichere(liste) {
-  if (zu.demo) zu.demoPlan = liste;
-  else speicher.set(PLAN, JSON.stringify(liste));
-  zeichne();
-}
-
-function herunterladen(eintrag) {
-  const vorlage = VORLAGEN[eintrag.vorlage],
+function herunterladen(tag, schluessel) {
+  const vorlage = einheit(schluessel),
     url = URL.createObjectURL(new Blob([zwo(vorlage)], { type: "application/xml" })),
     link = el("a", {
       href: url,
-      download: `${eintrag.tag} ${vorlage.name
+      download: `${tag} ${vorlage.name
         .replace(/×/g, "x")
         .replace(/\//g, "-")
         .replace(/[^\wäöüÄÖÜß -]/g, "")}.zwo`,
@@ -90,127 +163,467 @@ function herunterladen(eintrag) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const heute = () => iso(Date.now());
+const tagKurz = (tagIso) => dat(ms(tagIso), { day: "numeric", month: "numeric" });
+const tagLang = (tagIso) => dat(ms(tagIso), { weekday: "long", day: "numeric", month: "long" });
+const minuten = (v) => `${zahl(dauer(v) / 60)} min`;
+const STATUS = {
+  erledigt: ["✓", "Erledigt"],
+  heute: ["●", "Heute"],
+  offen: ["○", "Geplant"],
+  verpasst: ["✕", "Nicht gefahren"],
+  ausgelassen: ["–", "Ausgelassen"],
+};
+const fahrtText = (a) =>
+  `${a.art === "rad" ? "Rennrad" : "Zwift"} ${zeit(a.h)} h${a.last ? ` · Belastung ${zahl(a.last)}` : ""}`;
+
+/** Eine Einheit als aufklappbare Karte. */
+function einheitKarte(e, wochenTage) {
+  const v = einheit(e.v),
+    ftp = schwelle()?.v,
+    mittel = abschnitte(v).reduce((s, a) => s + (a.s * (a.von + a.bis)) / 2, 0) / dauer(v),
+    [zeichen, statusText] = STATUS[e.status],
+    knoepfe = [];
+  const zwiftSchluessel = v.art === "rad" ? v.ersatz : e.v;
+  knoepfe.push(
+    el(
+      "button",
+      { type: "button", class: "knopf haupt", auf: () => herunterladen(e.tag, zwiftSchluessel) },
+      v.art === "rad" ? "Zwift-Ersatz laden" : "Für Zwift laden",
+    ),
+  );
+  if (e.extra)
+    knoepfe.push(
+      el(
+        "button",
+        {
+          type: "button",
+          class: "knopf",
+          "aria-label": `${v.name} am ${tagLang(e.tag)} entfernen`,
+          auf: () =>
+            aenderePlan(
+              (p) => ({ ...p, extra: (p.extra || []).filter((x) => x.id !== e.id) }),
+              `Plan: ${v.name} entfernt`,
+            ),
+        },
+        "Entfernen",
+      ),
+    );
+  else {
+    if (e.status !== "erledigt")
+      knoepfe.push(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "knopf",
+            auf: () =>
+              aenderePlan(
+                (p) => aendere(p, e.orig, { aus: !e.aus }),
+                `Plan: ${v.name} ${e.aus ? "wieder eingeplant" : "ausgelassen"}`,
+              ),
+          },
+          e.aus ? "Wieder einplanen" : "Auslassen",
+        ),
+      );
+    if (e.geaendert)
+      knoepfe.push(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "knopf leise",
+            auf: () =>
+              aenderePlan(
+                (p) => aendere(p, e.orig, { auf: null, aus: null, v: null }),
+                `Plan: ${v.name} zurückgesetzt`,
+              ),
+          },
+          "Wie geplant",
+        ),
+      );
+  }
+  // Verschieben innerhalb der Woche
+  const verschieben = e.extra
+    ? null
+    : el(
+        "label",
+        { class: "verschieben" },
+        "Tag",
+        el(
+          "select",
+          {},
+          wochenTage.map((tag, i) =>
+            el(
+              "option",
+              { value: tag, selected: tag === e.tag || null },
+              `${WT[i]} ${tagKurz(tag)}`,
+            ),
+          ),
+        ),
+      );
+  verschieben?.querySelector("select").addEventListener("change", (ereignis) => {
+    const tag = ereignis.target.value;
+    aenderePlan((p) => aendere(p, e.orig, { auf: tag }), `Plan: ${v.name} auf ${tag}`);
+  });
+
+  const karte = el(
+    "details",
+    { class: `einheit ${e.status}${v.hart ? " hart" : ""}`, open: zu.planOffen === e.id || null },
+    el(
+      "summary",
+      {},
+      el("span", { class: "status", "aria-hidden": "true" }, zeichen),
+      el(
+        "span",
+        { class: "was" },
+        el("b", {}, v.name),
+        el(
+          "small",
+          {},
+          e.fahrt
+            ? `Erledigt · ${fahrtText(e.fahrt)}`
+            : `${statusText} · ${minuten(v)} · Belastung ca. ${belastung(v)}`,
+        ),
+      ),
+    ),
+    profil(v),
+    el(
+      "p",
+      { class: "neben" },
+      `${minuten(v)} · Belastung ca. ${belastung(v)}` +
+        (ftp && v.art === "zwift"
+          ? ` · Ø ca. ${zahl(mittel * ftp)} W bei ${zahl(ftp)} W Schwelle`
+          : "") +
+        (e.geaendert && !e.aus && e.tag !== e.orig ? ` · verschoben von ${tagKurz(e.orig)}` : ""),
+    ),
+    el("p", {}, v.text),
+    v.art === "rad"
+      ? null
+      : el(
+          "ol",
+          {},
+          ablauf(v).map((zeile) => el("li", {}, zeile)),
+        ),
+    el("div", { class: "plankn" }, ...knoepfe),
+    verschieben,
+  );
+  karte.addEventListener("toggle", () => {
+    if (karte.open) zu.planOffen = e.id;
+    else if (zu.planOffen === e.id) zu.planOffen = null;
+  });
+  return karte;
+}
+
 /* ---------- Tab ---------- */
 
 export function plan() {
-  const liste = liesPlan().sort((a, b) => a.tag.localeCompare(b.tag)),
-    ab = heute(),
-    kommend = liste.filter((e) => ms(e.tag) >= ab),
-    woche = kommend.filter((e) => ms(e.tag) < ab + 7 * TAG),
-    ftp = schwelle()?.v;
+  const stand = zu.plan || {},
+    tag = heute(),
+    alle = einheitenDesPlans(stand),
+    { einheiten, zusaetzlich } = abhaken(alle, zu.daten.akt, tag);
+  if (stand.block?.start) blockAnsicht(stand, einheiten, zusaetzlich, tag);
+  else blockStarten(tag);
+  eigeneEinheiten(stand, einheiten, tag);
+  hilfe();
+}
+
+function blockStarten(tag) {
+  const sektion = abschnitt(
+      "12 Wochen Zwift-Winter",
+      "Ein fertiger Block für den Winter: vier Wochen Grundlage, vier Wochen Aufbau, vier Wochen Spitze. Jede vierte Woche ist leichter.",
+    ),
+    naechsterMontag = montag(tag) === tag ? tag : iso(ms(montag(tag)) + 7 * TAG),
+    datum = el("input", {
+      type: "date",
+      id: "blockstart",
+      value: naechsterMontag,
+      min: montag(tag),
+    });
+  sektion.append(
+    el(
+      "ul",
+      { class: "blockwoche" },
+      [
+        ["Di und Do", "hart auf Zwift, 60–80 min"],
+        ["Mi", "locker, 45–60 min"],
+        ["Sa", "lange Grundlage auf Zwift, 60–105 min"],
+        ["So", "Rennrad draußen, sonst Grundlage auf Zwift"],
+        ["Mo und Fr", "frei"],
+      ].map(([wann, was]) => el("li", {}, el("b", {}, wann), " ", was)),
+    ),
+    el(
+      "p",
+      { class: "neben" },
+      "Belastung von rund 250 auf 370 pro Woche, FTP-Test in Woche 1, 8 und 12. Gefahrene Einheiten werden automatisch abgehakt.",
+    ),
+  );
+  const formular = el(
+    "form",
+    { class: "planform", id: "blockform" },
+    el("label", { for: "blockstart" }, "Erster Montag"),
+    datum,
+    el("button", { class: "knopf haupt" }, "Block starten"),
+  );
+  formular.addEventListener("submit", (ereignis) => {
+    ereignis.preventDefault();
+    if (!datum.value) return;
+    const start = montag(datum.value);
+    zu.planWoche = null;
+    aenderePlan((p) => ({ ...p, block: { start }, aenderungen: {} }), `Plan: Block ab ${start}`);
+  });
+  sektion.append(formular, speicherHinweis("plan") || "");
+}
+
+function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
+  const start = montag(stand.block.start),
+    ende = iso(ms(start) + (WOCHEN_IM_BLOCK * 7 - 1) * TAG),
+    aktuell = wocheAm(stand, tag),
+    vorbei = tag > ende,
+    gewaehlt = Math.min(
+      WOCHEN_IM_BLOCK,
+      Math.max(1, zu.planWoche || aktuell || (vorbei ? WOCHEN_IM_BLOCK : 1)),
+    ),
+    imBlock = einheiten.filter((e) => !e.extra),
+    erledigt = imBlock.filter((e) => e.status === "erledigt").length,
+    faellig = imBlock.filter((e) => e.tag <= tag && !e.aus).length;
 
   const sektion = abschnitt(
-    "Trainingsplan",
-    woche.length
-      ? `Nächste 7 Tage: ${woche.length} ${woche.length === 1 ? "Einheit" : "Einheiten"}, ${zeit(woche.reduce((s, e) => s + dauer(VORLAGEN[e.vorlage]), 0) / 3600)} h, Belastung ca. ${zahl(woche.reduce((s, e) => s + belastung(VORLAGEN[e.vorlage]), 0))}.`
-      : "Für die nächsten 7 Tage ist nichts geplant.",
+    "Trainingsblock",
+    aktuell
+      ? `Woche ${aktuell} von ${WOCHEN_IM_BLOCK} · ${woche(aktuell).phase} · bis ${dat(ms(ende), { day: "numeric", month: "long" })}`
+      : vorbei
+        ? `Abgeschlossen am ${dat(ms(ende), { day: "numeric", month: "long" })}`
+        : `Startet am ${tagLang(start)}`,
+  );
+  // Leiste: zwölf Wochen in den Farben der Phasen, gefahrener Anteil kräftig
+  sektion.append(
+    el(
+      "div",
+      { class: "blockleiste", "aria-hidden": "true" },
+      Array.from({ length: WOCHEN_IM_BLOCK }, (_, i) => {
+        const w = woche(i + 1),
+          dieser = imBlock.filter((e) => e.woche === i + 1 && !e.aus),
+          anteil = dieser.length
+            ? dieser.filter((e) => e.status === "erledigt").length / dieser.length
+            : 0;
+        return el(
+          "span",
+          {
+            class: `${i + 1 === aktuell ? "jetzt" : ""}${i + 1 === gewaehlt ? " gewaehlt" : ""}${w.leicht ? " leicht" : ""}`,
+            css: `--phase:${PHASEN[w.phase].f}`,
+          },
+          el("i", { css: `width:${anteil * 100}%` }),
+        );
+      }),
+    ),
+    el(
+      "div",
+      { class: "blockphasen", "aria-hidden": "true" },
+      Object.keys(PHASEN).map((name) => el("span", {}, name)),
+    ),
+    el(
+      "p",
+      { class: "neben" },
+      faellig ? `Bisher ${erledigt} von ${faellig} fälligen Einheiten gefahren. ` : "",
+      "FTP-Test in Woche 1, 8 und 12: danach die Schwelle in Zwift anpassen.",
+    ),
   );
 
-  // Einplanen
-  const datum = el("input", { type: "date", id: "plantag", value: iso(ab + TAG), min: iso(ab) }),
+  // Gewählte Woche
+  const w = woche(gewaehlt),
+    montagIso = iso(ms(start) + (gewaehlt - 1) * 7 * TAG),
+    tage = Array.from({ length: 7 }, (_, i) => iso(ms(montagIso) + i * TAG)),
+    dieseWoche = einheiten.filter((e) => e.tag >= tage[0] && e.tag <= tage[6]),
+    geplant = summe(dieseWoche),
+    gefahren = zu.daten.akt.filter(
+      (a) => (a.art === "rad" || a.art === "indoor") && iso(a.t) >= tage[0] && iso(a.t) <= tage[6],
+    ),
+    gefahrenH = gefahren.reduce((s, a) => s + a.h, 0),
+    gefahrenLast = gefahren.reduce((s, a) => s + (a.last || 0), 0),
+    wechsel = (nach, text, richtung) =>
+      el(
+        "button",
+        {
+          type: "button",
+          class: "wochenknopf",
+          disabled: nach < 1 || nach > WOCHEN_IM_BLOCK || null,
+          "aria-label": `${text}: Woche ${nach}`,
+          auf: () => {
+            zu.planWoche = nach;
+            zu.planOffen = null;
+            zeichne();
+          },
+        },
+        richtung,
+      );
+  const wochenSektion = abschnitt(
+    `Woche ${gewaehlt}${gewaehlt === aktuell ? " · diese Woche" : ""}`,
+  );
+  wochenSektion.classList.add("planwochensektion");
+  wochenSektion
+    .querySelector("h2")
+    .replaceWith(
+      el(
+        "div",
+        { class: "wochennav" },
+        wechsel(gewaehlt - 1, "Vorige Woche", "‹"),
+        el(
+          "div",
+          {},
+          el("h2", {}, `Woche ${gewaehlt}${gewaehlt === aktuell ? " · diese Woche" : ""}`),
+          el(
+            "small",
+            {},
+            `${w.phase}${w.leicht ? " · leichte Woche" : ""} · ${tagKurz(tage[0])} bis ${tagKurz(tage[6])}`,
+          ),
+        ),
+        wechsel(gewaehlt + 1, "Nächste Woche", "›"),
+      ),
+    );
+  wochenSektion.append(
+    el(
+      "p",
+      { class: "neben" },
+      `Geplant ${zeit(geplant.stunden)} h, Belastung ca. ${zahl(geplant.last)}` +
+        (tage[0] <= tag
+          ? `. Gefahren ${zeit(gefahrenH)} h, Belastung ${zahl(gefahrenLast)}.`
+          : "."),
+    ),
+    speicherHinweis("plan") || "",
+    el(
+      "ul",
+      { class: "planwoche" },
+      tage.map((t, i) => {
+        const amTag = dieseWoche.filter((e) => e.tag === t),
+          extraFahrten = zusaetzlich.filter((a) => iso(a.t) === t);
+        return el(
+          "li",
+          { class: t === tag ? "heute" : null },
+          el("span", { class: "tag" }, el("b", {}, WT[i]), el("small", {}, tagKurz(t))),
+          el(
+            "div",
+            { class: "inhalt" },
+            amTag.length
+              ? amTag.map((e) => einheitKarte(e, tage))
+              : el("p", { class: "ruhetag" }, "Ruhetag"),
+            extraFahrten.map((a) => el("p", { class: "zusatz" }, `Zusätzlich: ${fahrtText(a)}`)),
+          ),
+        );
+      }),
+    ),
+  );
+
+  // Block verwalten
+  const verwalten = el(
+    "details",
+    { class: "aufklapp blockverwalten", open: zu.planVerwalten || null },
+    el("summary", {}, el("h2", {}, "Block verwalten")),
+  );
+  verwalten.addEventListener("toggle", () => {
+    zu.planVerwalten = verwalten.open;
+    if (!verwalten.open) zu.planBeenden = false;
+  });
+  const neuerStart = el("input", { type: "date", id: "blockneu", value: start }),
+    formular = el(
+      "form",
+      { class: "planform" },
+      el("label", { for: "blockneu" }, "Erster Montag"),
+      neuerStart,
+      el("button", { class: "knopf" }, "Startdatum ändern"),
+    );
+  formular.addEventListener("submit", (ereignis) => {
+    ereignis.preventDefault();
+    if (!neuerStart.value) return;
+    const neu = montag(neuerStart.value);
+    zu.planWoche = null;
+    aenderePlan((p) => ({ ...p, block: { start: neu }, aenderungen: {} }), `Plan: Block ab ${neu}`);
+  });
+  verwalten.append(
+    el(
+      "p",
+      { class: "neben" },
+      "Ein neues Startdatum verwirft verschobene und ausgelassene Einheiten.",
+    ),
+    formular,
+    el(
+      "button",
+      {
+        type: "button",
+        class: "knopf leise",
+        auf: () => {
+          if (!zu.planBeenden) {
+            zu.planBeenden = true;
+            return zeichne();
+          }
+          zu.planBeenden = false;
+          zu.planVerwalten = false;
+          zu.planWoche = null;
+          aenderePlan(({ block, aenderungen, ...rest }) => rest, "Plan: Block beendet");
+        },
+      },
+      zu.planBeenden ? "Wirklich beenden? Nochmal tippen" : "Block beenden",
+    ),
+  );
+  zu.ziel.append(verwalten);
+}
+
+function eigeneEinheiten(stand, einheiten, tag) {
+  const imBlock = (e) => wocheAm(stand, e.tag),
+    kommend = einheiten.filter((e) => e.extra && e.tag >= tag && !imBlock(e)),
+    sektion = abschnitt(
+      "Eigene Einheit",
+      stand.block?.start
+        ? "Einzelne Einheit dazu planen. Im Block steht sie bei ihrer Woche."
+        : "Einzelne Einheit einplanen.",
+    );
+  const datum = el("input", { type: "date", id: "plantag", value: iso(ms(tag) + TAG), min: tag }),
     auswahl = el(
       "select",
       { id: "planvorlage" },
       Object.entries(VORLAGEN).map(([schluessel, v]) =>
         el("option", { value: schluessel }, `${v.name} · ${zahl(dauer(v) / 60)} min`),
       ),
-    );
-  sektion.append(
-    el(
+    ),
+    formular = el(
       "form",
-      {
-        class: "planform",
-        id: "planform",
-      },
+      { class: "planform", id: "planform" },
       el("label", { for: "plantag" }, "Tag"),
       datum,
       el("label", { for: "planvorlage" }, "Training"),
       auswahl,
       el("button", { class: "knopf haupt" }, "Einplanen"),
-    ),
-  );
-  sektion.querySelector("form").addEventListener("submit", (e) => {
-    e.preventDefault();
+    );
+  formular.addEventListener("submit", (ereignis) => {
+    ereignis.preventDefault();
     if (!datum.value) return;
-    speichere([
-      ...liesPlan(),
-      {
-        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-        tag: datum.value,
-        vorlage: auswahl.value,
-      },
-    ]);
+    const neu = {
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      tag: datum.value,
+      v: auswahl.value,
+    };
+    if (imBlock(neu)) zu.planWoche = imBlock(neu);
+    aenderePlan(
+      (p) => ({ ...p, extra: [...(p.extra || []), neu] }),
+      `Plan: ${VORLAGEN[neu.v].name} am ${neu.tag}`,
+    );
   });
+  sektion.append(formular);
+  if (kommend.length)
+    sektion.append(
+      el(
+        "ul",
+        { class: "planliste" },
+        kommend.map((e) =>
+          el("li", {}, el("p", { class: "plantag" }, tagLang(e.tag)), einheitKarte(e, [])),
+        ),
+      ),
+    );
+}
 
-  // Geplante Einheiten
+function hilfe() {
+  const sektion = abschnitt("So kommt das Training in Zwift");
   sektion.append(
-    kommend.length
-      ? el(
-          "ul",
-          { class: "planliste" },
-          kommend.map((eintrag) => {
-            const v = VORLAGEN[eintrag.vorlage],
-              sekunden = dauer(v),
-              mittel =
-                abschnitte(v).reduce((s, a) => s + (a.s * (a.von + a.bis)) / 2, 0) / sekunden;
-            return el(
-              "li",
-              {},
-              el(
-                "div",
-                { class: "plankopf" },
-                el("b", {}, v.name),
-                el(
-                  "small",
-                  {},
-                  dat(ms(eintrag.tag), { weekday: "short", day: "numeric", month: "short" }),
-                ),
-              ),
-              el(
-                "p",
-                { class: "neben" },
-                `${zahl(sekunden / 60)} min · Belastung ca. ${belastung(v)}` +
-                  (ftp ? ` · Ø ca. ${zahl(mittel * ftp)} W bei ${zahl(ftp)} W Schwelle` : ""),
-              ),
-              profil(v),
-              el(
-                "details",
-                {},
-                el("summary", {}, "Ablauf"),
-                el("p", { class: "neben" }, v.text),
-                el(
-                  "ol",
-                  {},
-                  ablauf(v).map((zeile) => el("li", {}, zeile)),
-                ),
-              ),
-              el(
-                "div",
-                { class: "plankn" },
-                el(
-                  "button",
-                  { type: "button", class: "knopf haupt", auf: () => herunterladen(eintrag) },
-                  "Für Zwift laden",
-                ),
-                el(
-                  "button",
-                  {
-                    type: "button",
-                    class: "knopf",
-                    "aria-label": `${v.name} am ${dat(ms(eintrag.tag), { day: "numeric", month: "long" })} entfernen`,
-                    auf: () => speichere(liesPlan().filter((e) => e.id !== eintrag.id)),
-                  },
-                  "Entfernen",
-                ),
-              ),
-            );
-          }),
-        )
-      : null,
-  );
-
-  const hilfe = abschnitt("So kommt das Training in Zwift");
-  hilfe.append(
     el(
       "ol",
       { class: "planhilfe" },
@@ -225,7 +638,7 @@ export function plan() {
     el(
       "p",
       { class: "neben" },
-      "Zwift rechnet die Prozente mit der FTP aus deinem Zwift-Profil in Watt um. Dein Plan bleibt nur in diesem Browser gespeichert.",
+      "Zwift rechnet die Prozente mit der FTP aus deinem Zwift-Profil in Watt um. Der Plan liegt im Repo „training“ unter eingaben/plan.json und gilt so auf jedem Gerät; zum Speichern braucht der Token „Contents: Lesen und Schreiben“.",
     ),
   );
 }

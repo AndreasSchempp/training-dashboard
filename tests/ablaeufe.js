@@ -85,11 +85,15 @@ const sichtbareTips = (seite) => seite.locator("#inhalt .tip:not([hidden])").all
 /* ---------- Anmeldung, Token, Abmelden ---------- */
 async function anmeldung(browser, server, fehler) {
   notiere("## Anmeldung");
-  const { kontext, seite } = await neueSeite(browser, fehler);
+  // Bis 1.21 lagen eigene Einheiten nur im Browser: Sie wandern beim ersten Speichern ins Repo
+  const { kontext, seite } = await neueSeite(browser, fehler, {
+    "training.plan": JSON.stringify([{ id: "alt1", tag: "2026-12-20", vorlage: "kurz" }]),
+  });
   const anfragen = [];
   let actionsErlaubt = true,
-    schreibenErlaubt = true,
-    befindenDatei = null;
+    schreibenErlaubt = true;
+  // Eigene Dateien unter eingaben/ (befinden, plan): Inhalt als Text, null = gibt es nicht
+  const dateien = { befinden: null, plan: null };
   const geschrieben = [];
   kontext.on("request", (anfrage) => anfragen.push(anfrage));
   await kontext.route("https://api.github.com/**", (route) => {
@@ -112,24 +116,28 @@ async function anmeldung(browser, server, fehler) {
     }
     if (route.request().url().endsWith("details.json"))
       return route.fulfill({ status: 404, body: "{}" });
-    // Befinden: eigene Datei im Repo, lesen (roh oder mit sha) und schreiben
-    if (adresse.includes("/contents/eingaben/befinden.json")) {
+    // Befinden und Plan: eigene Dateien im Repo, lesen (roh oder mit sha) und schreiben
+    const eingabe = /\/contents\/eingaben\/(\w+)\.json$/.exec(adresse)?.[1];
+    if (eingabe in dateien) {
       const methode = route.request().method();
       if (methode === "PUT") {
         if (!schreibenErlaubt) return route.fulfill({ status: 403, body: "{}" });
         const koerper = JSON.parse(route.request().postData());
         geschrieben.push(koerper);
-        befindenDatei = Buffer.from(koerper.content, "base64").toString("utf8");
+        dateien[eingabe] = Buffer.from(koerper.content, "base64").toString("utf8");
         return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
       }
-      if (!befindenDatei) return route.fulfill({ status: 404, body: "{}" });
+      if (!dateien[eingabe]) return route.fulfill({ status: 404, body: "{}" });
       const roh = (route.request().headers().accept || "").includes("raw");
       return route.fulfill({
         status: 200,
         contentType: "application/json",
         body: roh
-          ? befindenDatei
-          : JSON.stringify({ sha: "abc", content: Buffer.from(befindenDatei).toString("base64") }),
+          ? dateien[eingabe]
+          : JSON.stringify({
+              sha: "abc",
+              content: Buffer.from(dateien[eingabe]).toString("base64"),
+            }),
       });
     }
     return route.fulfill({
@@ -192,7 +200,7 @@ async function anmeldung(browser, server, fehler) {
   await seite.waitForTimeout(300);
   const ersterSchreib = geschrieben.at(-1);
   notiere(
-    `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(befindenDatei)))}`,
+    `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
   notiere(`Rückmeldung: ${await seite.locator(".befinden .gespeichert").innerText()}`);
   notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
@@ -203,13 +211,13 @@ async function anmeldung(browser, server, fehler) {
   await seite.keyboard.press("Enter");
   await seite.waitForTimeout(300);
   notiere(
-    `Mit Notiz: sha ${geschrieben.at(-1).sha}, Inhalt ${JSON.stringify(Object.values(JSON.parse(befindenDatei)))}`,
+    `Mit Notiz: sha ${geschrieben.at(-1).sha}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
   await seite.locator(".alkoholtag button", { hasText: "Gestern Abend" }).click();
   await seite.locator(".getraenke button", { hasText: "2" }).click();
   await seite.waitForTimeout(300);
   notiere(
-    `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(befindenDatei))}`,
+    `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(dateien.befinden))}`,
   );
   notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
   notiere(`Rückmeldung Alkohol: ${await seite.locator(".alkohol .gespeichert").innerText()}`);
@@ -225,6 +233,30 @@ async function anmeldung(browser, server, fehler) {
     `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gilt: ${await seite.locator(".befinden .kompakt").first().innerText()}`,
   );
   schreibenErlaubt = true;
+
+  notiere("## Plan speichern");
+  await seite.locator("#nav button", { hasText: "Plan" }).click();
+  notiere(
+    `Ohne Block: ${await seite.locator("#inhalt h2").first().innerText()}, eigene: ${(await seite.locator(".planliste .einheit b").allInnerTexts()).join(", ")}`,
+  );
+  await seite.fill("#blockstart", "2026-12-16");
+  await seite.click("#blockform button");
+  await seite.locator(".wochennav").waitFor();
+  await seite.waitForTimeout(300);
+  notiere(
+    `Block gestartet: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(dateien.plan))}`,
+  );
+  notiere(
+    `Alter Plan im Browser: ${await seite.evaluate(() => localStorage.getItem("training.plan"))}`,
+  );
+  notiere(`Rückmeldung: ${await seite.locator(".planwochensektion .gespeichert").innerText()}`);
+  await seite.locator(".einheit summary").first().click();
+  await seite.locator(".einheit[open] button", { hasText: "Auslassen" }).click();
+  await seite.waitForTimeout(300);
+  notiere(
+    `Ausgelassen: ${geschrieben.at(-1).message}, Änderungen ${JSON.stringify(JSON.parse(dateien.plan).aenderungen)}`,
+  );
+  notiere(`Bleibt offen: ${await seite.locator(".einheit[open] .was b").innerText()}`);
 
   await seite.click("#trennen");
   notiere(
@@ -308,7 +340,7 @@ async function tooltips(seite) {
   );
   await nav(seite, "Plan");
   notiere(
-    `Plan: ${(await seite.locator("#inhalt").innerText()).match(/bei [\d.]+ W Schwelle/)?.[0]}`,
+    `Plan: ${(await seite.locator("#inhalt").textContent()).match(/bei [\d.]+ W Schwelle/)?.[0]}`,
   );
   await nav(seite, "Training");
   await kurve.locator(".chips button").first().click();
@@ -570,28 +602,89 @@ async function weitere(seite) {
 
   notiere("## Plan");
   await nav(seite, "Plan");
-  const eintraege = () => seite.locator(".planliste > li b").allInnerTexts();
-  notiere(`Geplant: ${(await eintraege()).join(", ")}`);
+  const tage = async () =>
+    (
+      await seite.locator(".planwoche > li").evaluateAll((liste) =>
+        liste.map((li) => {
+          const einheiten = [...li.querySelectorAll(".einheit")].map(
+            (e) =>
+              `${e.querySelector(".status").textContent} ${e.querySelector(".was b").textContent}`,
+          );
+          const zusatz = [...li.querySelectorAll(".zusatz")].map((z) => z.textContent);
+          return [
+            li.querySelector(".tag").innerText.replace("\n", " "),
+            ...(einheiten.length ? einheiten : ["Ruhetag"]),
+            ...zusatz,
+          ].join(" ");
+        }),
+      )
+    ).join(" | ");
+  notiere(`Block: ${await seite.locator("#inhalt section p.neben").first().innerText()}`);
+  notiere(`Fortschritt: ${await seite.locator("#inhalt section p.neben").nth(1).innerText()}`);
+  notiere(`Woche: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`);
+  notiere(`Summe: ${await seite.locator(".planwochensektion > p.neben").innerText()}`);
+  notiere(`Tage: ${await tage()}`);
+  const karte = (name) => seite.locator(".einheit", { hasText: name });
+  await karte("Locker 45 min").locator("summary").click();
+  notiere(`Ablauf: ${(await karte("Locker 45 min").locator("ol li").allInnerTexts()).join(" / ")}`);
+  await karte("Locker 45 min").locator("button", { hasText: "Auslassen" }).click();
+  notiere(`Ausgelassen: ${await karte("Locker 45 min").locator(".was small").innerText()}`);
+  await karte("Locker 45 min").locator("button", { hasText: "Wie geplant" }).click();
+  await karte("Locker 45 min").locator("select").selectOption({ label: "Fr 18.12." });
+  notiere(`Verschoben: ${await tage()}`);
+  const [ersatz] = await Promise.all([
+    seite.waitForEvent("download"),
+    karte("Rennrad")
+      .locator("summary")
+      .click()
+      .then(() => karte("Rennrad").locator("button", { hasText: "Zwift-Ersatz laden" }).click()),
+  ]);
+  notiere(`Ersatz: ${ersatz.suggestedFilename()}`);
+  await seite.locator(".wochenknopf[aria-label^='Nächste']").click();
+  notiere(
+    `Nächste: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`,
+  );
+  notiere(`Tage: ${await tage()}`);
+  await seite.locator(".wochenknopf[aria-label^='Vorige']").click();
+
   await seite.fill("#plantag", "2026-12-19");
   await seite.selectOption("#planvorlage", "kurz");
   await seite.click("#planform button");
-  notiere(`Nach Einplanen: ${(await eintraege()).join(", ")}`);
+  notiere(`Eigene am Samstag: ${await tage()}`);
   const [download] = await Promise.all([
     seite.waitForEvent("download"),
     seite
-      .locator(".planliste > li", { hasText: "Kurz und knackig" })
-      .locator("button", { hasText: "Für Zwift laden" })
-      .click(),
+      .locator(".planwoche > li:has(.tag small:text-is('19.12.'))")
+      .locator(".einheit", { hasText: "Kurz und knackig" })
+      .locator("summary")
+      .click()
+      .then(() =>
+        seite
+          .locator(".einheit[open]", { hasText: "Kurz und knackig" })
+          .locator("button", { hasText: "Für Zwift laden" })
+          .click(),
+      ),
   ]);
   const inhalt = fs.readFileSync(await download.path(), "utf8");
   notiere(
     `Download: ${download.suggestedFilename()}, ${inhalt.split("\n").length} Zeilen, SHA-1 ${crypto.createHash("sha1").update(inhalt).digest("hex").slice(0, 12)}`,
   );
   await seite
-    .locator(".planliste > li", { hasText: "Kurz und knackig" })
+    .locator(".einheit[open]", { hasText: "Kurz und knackig" })
     .locator("button", { hasText: "Entfernen" })
     .click();
-  notiere(`Nach Entfernen: ${(await eintraege()).join(", ")}`);
+  notiere(`Nach Entfernen: ${await tage()}`);
+
+  await seite.locator(".blockverwalten summary").click();
+  await seite.locator(".blockverwalten button", { hasText: "Block beenden" }).click();
+  notiere(`Beenden fragt nach: ${await seite.locator(".blockverwalten .knopf.leise").innerText()}`);
+  await seite.locator(".blockverwalten .knopf.leise").click();
+  notiere(`Ohne Block: ${await seite.locator("#inhalt h2").first().innerText()}`);
+  await seite.fill("#blockstart", "2026-12-28");
+  await seite.click("#blockform button");
+  notiere(`Neu gestartet: ${await seite.locator("#inhalt section p.neben").first().innerText()}`);
+  notiere(`Woche: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`);
+  notiere(`Tage: ${await tage()}`);
 }
 
 /* ---------- Hinweis nach einem Update ---------- */

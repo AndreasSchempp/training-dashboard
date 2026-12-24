@@ -18,7 +18,7 @@ import { anstiege, form } from "./form.js";
 import { erhol, tagesformKarte } from "./erholung.js";
 import { gesund } from "./gesundheit.js";
 import { touren } from "./touren.js";
-import { plan } from "./plan.js";
+import { beispielPlan, ladePlan, plan, vergissPlan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
@@ -163,6 +163,7 @@ async function lade(token, hinweis = "") {
         throw e;
       }),
       ladeBefinden(token),
+      ladePlan(token),
     ]);
     zu.daten = schlank(d, de);
     zu.demo = false;
@@ -194,6 +195,7 @@ $("demo").addEventListener("click", () => {
   zu.demo = true;
   zu.daten = beispieldaten();
   zu.befinden = beispielBefinden(ms(zu.daten.bis));
+  zu.plan = beispielPlan(ms(zu.daten.bis));
   melde("");
   zeigeApp();
 });
@@ -239,6 +241,7 @@ function trenne() {
     vergissDaten();
   }
   vergissBefinden();
+  vergissPlan();
   zu.demo = false;
   zu.daten = null;
   melde("");
@@ -267,6 +270,7 @@ $("fuss").append(versionsListe());
   if (!t) return zeigeSetup();
   // Der gemerkte Stand des Befindens ist schon vor dem ersten await gesetzt
   ladeBefinden(t);
+  ladePlan(t);
   zu.daten = await gemerkteDaten();
   if (zu.daten) zeigeApp();
   lade(t);
