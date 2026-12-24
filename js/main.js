@@ -18,7 +18,7 @@ import { anstiege, form } from "./form.js";
 import { erhol, tagesformKarte } from "./erholung.js";
 import { gesund } from "./gesundheit.js";
 import { touren } from "./touren.js";
-import { beispielPlan, ladePlan, plan, vergissPlan } from "./plan.js";
+import { beispielPlan, heutePlanKarte, ladePlan, plan, vergissPlan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
@@ -30,7 +30,7 @@ const TAB_INHALT = {
     const gewaehlt = fi.sport;
     fi.sport = "radzwift";
     try {
-      tagesformKarte();
+      heutePlanKarte(tagesformKarte());
       heuteUebersicht();
     } finally {
       fi.sport = gewaehlt;

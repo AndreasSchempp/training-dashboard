@@ -1,7 +1,7 @@
 import { TAG, WT, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
-import { abschnitt } from "./diagramme.js";
-import { schwelle } from "./daten.js";
+import { abschnitt, legende, linie, plot, tabelle } from "./diagramme.js";
+import { fitness, schwelle } from "./daten.js";
 import { melde, zeichne } from "./main.js";
 import { speicherHinweis } from "./erholung.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
@@ -14,7 +14,10 @@ import {
   einheit,
   einheitenDesPlans,
   montag,
+  offeneLast,
+  prognose,
   summe,
+  tauschVorschlag,
   woche,
   wocheAm,
 } from "./block.js";
@@ -640,5 +643,182 @@ function hilfe() {
       { class: "neben" },
       "Zwift rechnet die Prozente mit der FTP aus deinem Zwift-Profil in Watt um. Der Plan liegt im Repo „training“ unter eingaben/plan.json und gilt so auf jedem Gerät; zum Speichern braucht der Token „Contents: Lesen und Schreiben“.",
     ),
+  );
+}
+
+/* ---------- Heute im Plan (Tab Heute) ---------- */
+
+const blockEnde = (stand) => iso(ms(montag(stand.block.start)) + (WOCHEN_IM_BLOCK * 7 - 1) * TAG);
+
+/** Die Einheit von heute, mit Vorschlag passend zur Tagesform (bewertung aus tagesform.js). */
+export function heutePlanKarte(bewertung) {
+  const stand = zu.plan || {};
+  if (!stand.block?.start) return;
+  const tag = heute(),
+    start = montag(stand.block.start);
+  if (tag > blockEnde(stand)) return;
+  const nummer = wocheAm(stand, tag);
+  if (!nummer) {
+    abschnitt("Heute im Plan", `Dein Block startet am ${tagLang(start)}.`);
+    return;
+  }
+  const { einheiten } = abhaken(einheitenDesPlans(stand), zu.daten.akt, tag),
+    montagIso = iso(ms(start) + (nummer - 1) * 7 * TAG),
+    tage = Array.from({ length: 7 }, (_, i) => iso(ms(montagIso) + i * TAG)),
+    heutige = einheiten.filter((e) => e.tag === tag),
+    w = woche(nummer),
+    sektion = abschnitt(
+      "Heute im Plan",
+      `Woche ${nummer} von ${WOCHEN_IM_BLOCK} · ${w.phase}${w.leicht ? " · leichte Woche" : ""}`,
+    );
+  sektion.classList.add("heuteplan");
+  if (!heutige.length) {
+    const naechste = einheiten.find((e) => e.tag > tag && !e.aus);
+    sektion.append(
+      el("p", { class: "ruhetag" }, "Heute ist Ruhetag."),
+      naechste
+        ? el(
+            "p",
+            { class: "neben" },
+            `Als Nächstes: ${einheit(naechste.v).name} am ${tagLang(naechste.tag)}.`,
+          )
+        : "",
+    );
+  }
+  for (const e of heutige) {
+    const offen = e.status === "heute",
+      getauscht = !e.extra && e.v !== e.plan,
+      vorschlag = offen && !e.extra && !getauscht ? tauschVorschlag(e.v, bewertung?.s) : null;
+    if (vorschlag) sektion.append(tauschKasten(e, vorschlag));
+    else if (offen && !getauscht && bewertung && bewertung.s <= 2)
+      sektion.append(
+        el(
+          "p",
+          { class: "neben" },
+          bewertung.s <= 1 ? "Passt zu deiner Tagesform." : "Passt, fahr nach Gefühl.",
+        ),
+      );
+    if (getauscht)
+      sektion.append(
+        el(
+          "p",
+          { class: "neben" },
+          `Getauscht: ${einheit(e.v).name} statt ${einheit(e.plan).name}.`,
+        ),
+      );
+    sektion.append(einheitKarte(e, tage));
+  }
+  sektion.append(speicherHinweis("plan") || "");
+}
+
+function tauschKasten(e, vorschlag) {
+  const name = einheit(e.v).name;
+  return el(
+    "div",
+    { class: "tausch" },
+    el("p", {}, vorschlag.text),
+    el(
+      "div",
+      { class: "plankn" },
+      vorschlag.v
+        ? el(
+            "button",
+            {
+              type: "button",
+              class: "knopf",
+              auf: () =>
+                aenderePlan(
+                  (p) => aendere(p, e.orig, { v: vorschlag.v }),
+                  `Plan: ${einheit(vorschlag.v).name} statt ${name}`,
+                ),
+            },
+            `${einheit(vorschlag.v).name} fahren`,
+          )
+        : null,
+      vorschlag.aus
+        ? el(
+            "button",
+            {
+              type: "button",
+              class: "knopf leise",
+              auf: () =>
+                aenderePlan((p) => aendere(p, e.orig, { aus: true }), `Plan: ${name} ausgelassen`),
+            },
+            "Heute frei",
+          )
+        : null,
+    ),
+  );
+}
+
+/* ---------- Prognose (Tab Training) ---------- */
+
+/** Fitness und Form bis zum Ende des Blocks, wenn du ihn fährst wie geplant. */
+export function prognoseAbschnitt() {
+  const stand = zu.plan || {};
+  if (!stand.block?.start) return;
+  const ende = blockEnde(stand),
+    rad = zu.daten.akt.filter((a) => a.art === "rad" || a.art === "indoor"),
+    letzter = fitness(rad).at(-1),
+    von = iso(ms(zu.daten.bis));
+  if (!letzter || von >= ende) return;
+  const { einheiten } = abhaken(einheitenDesPlans(stand), zu.daten.akt, von),
+    tage = prognose(letzter, offeneLast(einheiten), von, ende),
+    test = einheiten.filter((e) => e.v === "test" && e.tag > von && !e.aus).at(-1),
+    amTest = test && tage.find((t) => t.tag === test.tag),
+    form = (t) => t.f - t.e,
+    mitVorzeichen = (wert) => (wert >= 0.5 ? "+" : "") + zahl(wert).replace("-", "−"),
+    kurz = (tagIso) => dat(ms(tagIso), { day: "numeric", month: "numeric" });
+  const sektion = abschnitt(
+    "Prognose bis zum Blockende",
+    "Fitness und Form, wenn du den Block fährst wie geplant. Nur Rennrad und Zwift; die Belastung der geplanten Einheiten ist geschätzt. Der letzte FTP-Test ist markiert als „Form beim Test“.",
+  );
+  sektion.append(
+    el(
+      "div",
+      { class: "werte", css: "grid-template-columns:repeat(3,1fr);margin-top:8px" },
+      [
+        ["Fitness jetzt", zahl(letzter.f)],
+        [`Fitness am ${kurz(ende)}`, zahl(tage.at(-1).f)],
+        amTest ? ["Form beim Test", mitVorzeichen(form(amTest))] : null,
+      ]
+        .filter(Boolean)
+        .map(([name, wert]) => el("div", {}, el("span", {}, name), el("b", {}, wert))),
+    ),
+  );
+  const reihen = [
+      { n: "Fitness", f: "var(--rad)" },
+      { n: "Form", f: "#c3d0dc" },
+    ],
+    punkte = tage.map((t) => ({
+      kurz: kurz(t.tag),
+      lang: tagLang(t.tag),
+      w: [t.f, form(t)],
+      ex: `Ermüdung: ${zahl(t.e)}`,
+    }));
+  sektion.append(legende(reihen, 1));
+  linie(plot(sektion), {
+    pk: punkte,
+    re: reihen,
+    f: (wert) => zahl(wert),
+    label: "Prognose von Fitness und Form",
+    H: 200,
+  });
+  const zuwachs = tage.at(-1).f - letzter.f;
+  sektion.append(
+    el(
+      "p",
+      { class: "neben", css: "margin-top:8px" },
+      zuwachs < 3
+        ? "Der Block hält deine Fitness etwa und setzt auf Qualität: Schwelle und VO2max. Für deutlich mehr Fitness bräuchte es mehr Umfang. Form unter −20 heißt: gerade sehr müde."
+        : `Der Block bringt dir etwa ${zahl(zuwachs)} Punkte Fitness. Form unter −20 heißt: gerade sehr müde.`,
+    ),
+  );
+  tabelle(
+    sektion,
+    ["Woche bis", "Fitness", "Form"],
+    tage
+      .filter((t) => new Date(ms(t.tag)).getUTCDay() === 0)
+      .map((t) => [tagLang(t.tag), zahl(t.f), mitVorzeichen(form(t))]),
   );
 }

@@ -322,6 +322,7 @@ function befindenWahl(heute) {
   return box;
 }
 
+/** Zeichnet die Tagesform-Karte und gibt die Bewertung zurück (null ohne Werte). */
 export function tagesformKarte() {
   const stand = ms(zu.daten.bis),
     heute = heuteOrt();
@@ -339,7 +340,7 @@ export function tagesformKarte() {
     ergebnis ? tagesformDatum(tagDerKarte) : "Noch keine Werte für eine Einschätzung",
   );
   sektion.append(befindenWahl(heute), alkoholWahl(heute));
-  if (!ergebnis) return;
+  if (!ergebnis) return null;
   const stufe = STUFEN[ergebnis.s];
   sektion.append(
     el(
@@ -446,4 +447,6 @@ export function tagesformKarte() {
       "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
     ),
   );
+  // Für „Heute im Plan“: Stufe der Tagesform
+  return ergebnis;
 }

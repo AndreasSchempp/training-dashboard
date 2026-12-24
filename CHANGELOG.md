@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.23.0] – 2026-12-24
+
+### Neu
+- Heute: Karte „Heute im Plan“ mit der Einheit des Tages (oder Ruhetag und nächster Einheit).
+  Passt sie nicht zur Tagesform, steht ein Vorschlag mit leichterer Einheit oder freiem Tag
+  dabei; ein Tipp tauscht sie im Plan.
+- Training: „Prognose bis zum Blockende“ für Fitness und Form (nur Rennrad und Zwift), mit
+  Form beim letzten FTP-Test und Tabelle je Woche.
+
 ## [1.22.0] – 2026-12-24
 
 ### Neu

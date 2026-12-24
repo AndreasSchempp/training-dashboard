@@ -2243,3 +2243,21 @@ details.aufklapp > summary h2 {
   margin-top: 12px;
   width: 100%;
 }
+
+/* ---------- Heute im Plan ---------- */
+.heuteplan .einheit {
+  margin-top: 10px;
+}
+.tausch {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tf-orange) 14%, var(--flaeche));
+  border-left: 4px solid var(--tf-orange);
+}
+.tausch p {
+  margin: 0;
+}
+.tausch .plankn {
+  grid-template-columns: 1fr;
+}
