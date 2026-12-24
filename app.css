@@ -436,6 +436,69 @@ section > .neben {
 .ampelreihe i.leer {
   box-shadow: inset 0 0 0 1.5px var(--achse);
 }
+.ampelreihe i.symbol {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 14px;
+  border-radius: 0;
+}
+/* Befinden zum Antippen */
+.befinden {
+  margin-top: 10px;
+}
+.befindenknoepfe {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.befindenknoepfe button {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--linie);
+  background: var(--flaeche);
+  color: var(--tinte2);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+}
+.befindenknoepfe button span {
+  font-size: 22px;
+  line-height: 1;
+}
+.befindenknoepfe button[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: var(--hoch);
+  color: var(--tinte);
+  font-weight: 600;
+}
+.notizknopf {
+  min-height: 44px;
+  color: var(--tinte2);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.notizzeile {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.notizzeile input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.ampel .warnung {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tf-orange) 14%, transparent);
+  font-size: 15px;
+}
 .hinweis {
   margin-top: 14px;
   font-size: 15px;

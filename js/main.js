@@ -1,5 +1,6 @@
 import { $, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
+import { beispielBefinden, ladeBefinden, vergissBefinden } from "./befinden.js";
 import {
   beispieldaten,
   holeDatei,
@@ -118,7 +119,7 @@ function zeigeSetup() {
   $("app").hidden = $("nav").hidden = $("neu").hidden = true;
   $("titel").textContent = "Training";
 }
-function melde(t) {
+export function melde(t) {
   $("meldung").hidden = !t;
   $("meldung").textContent = t || "";
 }
@@ -131,6 +132,7 @@ async function lade(token, hinweis = "") {
         if (e.status === 404) return {};
         throw e;
       }),
+      ladeBefinden(token),
     ]);
     zu.daten = schlank(d, de);
     zu.demo = false;
@@ -161,6 +163,7 @@ $("form").addEventListener("submit", (e) => {
 $("demo").addEventListener("click", () => {
   zu.demo = true;
   zu.daten = beispieldaten();
+  zu.befinden = beispielBefinden(ms(zu.daten.bis));
   melde("");
   zeigeApp();
 });
@@ -205,6 +208,7 @@ function trenne() {
     speicher.del(T);
     vergissDaten();
   }
+  vergissBefinden();
   zu.demo = false;
   zu.daten = null;
   melde("");
@@ -231,6 +235,8 @@ $("fuss").append(versionsListe());
 (async () => {
   const t = speicher.get(T);
   if (!t) return zeigeSetup();
+  // Der gemerkte Stand des Befindens ist schon vor dem ersten await gesetzt
+  ladeBefinden(t);
   zu.daten = await gemerkteDaten();
   if (zu.daten) zeigeApp();
   lade(t);

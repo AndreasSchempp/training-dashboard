@@ -1,7 +1,17 @@
-import { TAG, WT, dat, el, mittel, ms, tag, wtag, zahl, zeit } from "./basis.js";
+import { TAG, WT, dat, el, iso, mittel, ms, tag, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { imZeitraum } from "./daten.js";
-import { STUFEN, bewerte, nachschlagen, signalFarbe, tagMitWert } from "./tagesform.js";
+import {
+  BEFINDEN,
+  STUFEN,
+  bewerte,
+  istKrank,
+  nachschlagen,
+  signalFarbe,
+  tagMitWert,
+} from "./tagesform.js";
+import { speichereBefinden } from "./befinden.js";
+import { melde, zeichne } from "./main.js";
 import { abschnitt, querbalken } from "./diagramme.js";
 
 /* ---------- Erholung: Tagesform und wie Training, Schlaf und Ruhepuls zusammenhängen ---------- */
@@ -158,26 +168,122 @@ const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${-p}`);
 
 // „Heute“ nur, wenn die Werte wirklich vom heutigen Kalendertag (Ortszeit) stammen,
 // nicht schon, wenn sie vom letzten Tag im Datenstand sind
+// Heutiger Kalendertag in Ortszeit, als Mitternacht UTC wie alle Tage in den Daten
+function heuteOrt() {
+  const jetzt = new Date();
+  return Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+}
 function tagesformDatum(t) {
-  const jetzt = new Date(),
-    heute = Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+  const heute = heuteOrt();
   if (t === heute) return `Heute, ${tag(t)}`;
   if (t === heute - TAG) return `Gestern, ${tag(t)} · Werte von heute fehlen noch`;
   return `Stand ${tag(t)} · neuere Werte fehlen noch`;
 }
 
+// „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
+function befindenWahl(heute) {
+  const tagIso = iso(heute),
+    eintrag = zu.befinden?.[tagIso];
+  const setze = async (neu) => {
+    const laeuft = speichereBefinden(tagIso, neu);
+    zeichne();
+    try {
+      await laeuft;
+    } catch (e) {
+      melde(e.message);
+    }
+    zeichne();
+  };
+  const box = el(
+    "div",
+    { class: "befinden" },
+    el("p", { class: "neben" }, "Wie fühlst du dich heute?"),
+    el(
+      "div",
+      { class: "befindenknoepfe", role: "group", "aria-label": "Befinden heute" },
+      BEFINDEN.map((art) =>
+        el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(eintrag?.b === art.k),
+            auf: () => {
+              zu.befindenNotiz = false;
+              setze(
+                eintrag?.b === art.k ? null : { b: art.k, ...(eintrag?.n ? { n: eintrag.n } : {}) },
+              );
+            },
+          },
+          el("span", { "aria-hidden": "true" }, art.e),
+          art.n,
+        ),
+      ),
+    ),
+  );
+  if (!eintrag) return box;
+  if (!zu.befindenNotiz) {
+    box.append(
+      el(
+        "button",
+        {
+          type: "button",
+          class: "notizknopf",
+          auf: () => {
+            zu.befindenNotiz = true;
+            zeichne();
+            document.querySelector(".befinden input")?.focus();
+          },
+        },
+        eintrag.n ? `Notiz: ${eintrag.n} · ändern` : "+ Notiz, z. B. Halskratzen",
+      ),
+    );
+    return box;
+  }
+  const feld = el("input", {
+      type: "text",
+      maxlength: "80",
+      value: eintrag.n || "",
+      placeholder: "z. B. Halskratzen, schwere Beine",
+      "aria-label": "Notiz zum Befinden",
+      enterkeyhint: "done",
+    }),
+    fertig = () => {
+      zu.befindenNotiz = false;
+      const notiz = feld.value.trim();
+      if (notiz === (eintrag.n || "")) return zeichne();
+      setze({ b: eintrag.b, ...(notiz ? { n: notiz } : {}) });
+    };
+  feld.addEventListener("keydown", (e) => e.key === "Enter" && fertig());
+  box.append(
+    el(
+      "div",
+      { class: "notizzeile" },
+      feld,
+      el("button", { type: "button", class: "knopf", auf: fertig }, "Speichern"),
+    ),
+  );
+  return box;
+}
+
 function tagesformKarte() {
-  const stand = ms(zu.daten.bis);
-  // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen
+  const stand = ms(zu.daten.bis),
+    heute = heuteOrt();
+  // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen.
+  // Das Befinden gilt immer für heute.
   const tagMitDaten = [stand, stand - TAG].find((t) => {
       nachschlagen();
       const eintrag = tagMitWert.get(t);
       return eintrag && (eintrag.puls || eintrag.schlaf);
     }),
-    ergebnis = tagMitDaten != null ? bewerte(tagMitDaten) : null;
+    tagDerKarte = tagMitDaten ?? heute,
+    ergebnis = bewerte(tagDerKarte, heute);
+  const sektion = abschnitt(
+    "Tagesform",
+    ergebnis ? tagesformDatum(tagDerKarte) : "Noch keine Werte für eine Einschätzung",
+  );
+  sektion.append(befindenWahl(heute));
   if (!ergebnis) return;
-  const stufe = STUFEN[ergebnis.s],
-    sektion = abschnitt("Tagesform", tagesformDatum(tagMitDaten));
+  const stufe = STUFEN[ergebnis.s];
   sektion.append(
     el(
       "div",
@@ -206,6 +312,13 @@ function tagesformKarte() {
           ),
         ),
       ),
+      ergebnis.warnung &&
+        el(
+          "p",
+          { class: "warnung", role: "note" },
+          el("b", {}, `Ruhepuls seit ${ergebnis.warnung.tage} Tagen erhöht`),
+          ` (im Schnitt ${zahl(ergebnis.warnung.plus)} bpm über deinem Schnitt). So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.`,
+        ),
       // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
       el(
         "details",
@@ -214,7 +327,7 @@ function tagesformKarte() {
         el(
           "p",
           { css: "margin-bottom:8px" },
-          "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter.",
+          "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1.",
         ),
         el(
           "ol",
@@ -247,21 +360,26 @@ function tagesformKarte() {
             verlauf
               .map(
                 ([t, bewertung]) =>
-                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}`,
+                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}${istKrank(zu.befinden?.[iso(t)]) ? " (krank eingetragen)" : ""}`,
               )
               .join(", "),
         },
-        verlauf.map(([t, bewertung]) =>
-          el(
+        verlauf.map(([t, bewertung]) => {
+          // Eingetragene Krankheitstage als Symbol statt Punkt
+          const eintrag = zu.befinden?.[iso(t)],
+            symbol = istKrank(eintrag) && BEFINDEN.find((b) => b.k === eintrag.b).e;
+          return el(
             "span",
             {},
-            el("i", {
-              css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
-              class: bewertung ? null : "leer",
-            }),
+            symbol
+              ? el("i", { class: "symbol" }, symbol)
+              : el("i", {
+                  css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
+                  class: bewertung ? null : "leer",
+                }),
             WT[wtag(t)],
-          ),
-        ),
+          );
+        }),
       ),
     );
   sektion.append(
