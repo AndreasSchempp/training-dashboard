@@ -75,12 +75,12 @@ export function gesund(zeitraum) {
     zweispaltig = el("div", { class: "zwei" });
   aussen.append(zweispaltig);
   zu.ziel = zweispaltig;
-  const schnitt7 = (feld, datum) =>
-    mittel(
-      zu.daten.tage
-        .filter((tag) => tag.t <= datum && tag.t > datum - 7 * TAG && tag[feld])
-        .map((tag) => tag[feld]),
-    );
+  // Über die Tage nachschlagen statt jedes Mal alle zu durchsuchen: bei Jahren an Daten spürbar
+  const jeTag = new Map(zu.daten.tage.map((tag) => [tag.t, tag])),
+    schnitt7 = (feld, datum) =>
+      mittel(
+        Array.from({ length: 7 }, (_, d) => jeTag.get(datum - d * TAG)?.[feld]).filter(Boolean),
+      );
   const verlauf = (titel, feld, untertitel) => {
     const [, format, einheit, farbe] = kennwerte[feld],
       erfasst = tage.filter((tag) => tag[feld]).length,

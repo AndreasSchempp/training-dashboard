@@ -1,3 +1,4 @@
+import { VERSION } from "./version.js";
 import {
   API,
   C,
@@ -392,12 +393,22 @@ export async function warteAufAbruf(
   }
   return "zeit";
 }
-export async function holeDatei(datei, token) {
+async function holeDatei(datei, token, etag) {
   const antwort = await fetch(API + datei, {
-    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github.raw+json" },
+    headers: {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github.raw+json",
+      ...(etag ? { "If-None-Match": etag } : {}),
+    },
     cache: "no-store",
+  }).catch((fehler) => {
+    // Scheitert nur die bedingte Anfrage, ohne Bedingung noch einmal versuchen
+    if (etag) return null;
+    throw fehler;
   });
-  if (antwort.ok) return antwort.json();
+  if (!antwort) return holeDatei(datei, token);
+  if (antwort.status === 304) return null;
+  if (antwort.ok) return { inhalt: await antwort.json(), etag: antwort.headers.get("ETag") };
   const fehler = new Error(
     {
       401: "Der Token ist ungültig oder abgelaufen.",
@@ -407,6 +418,31 @@ export async function holeDatei(datei, token) {
   );
   fehler.status = antwort.status;
   throw fehler;
+}
+/*
+ * Beide Dateien laden und umformen. Hat sich seit dem gemerkten Stand nichts geändert (GitHub
+ * antwortet mit 304), kommt null zurück: kein Herunterladen, kein Umformen, kein Neuzeichnen.
+ * Nach einem Update der App wird immer ganz geladen, weil schlank() sich geändert haben kann.
+ */
+export async function holeDaten(token, gemerkt) {
+  const marken = gemerkt?.marken?.version === VERSION ? gemerkt.marken : {},
+    ohneDetails = (fehler) => {
+      if (fehler.status === 404) return { inhalt: {}, etag: null };
+      throw fehler;
+    };
+  let [daten, details] = await Promise.all([
+    holeDatei("training_daten.json", token, marken.daten),
+    holeDatei("details.json", token, marken.details).catch(ohneDetails),
+  ]);
+  if (!daten && (!details || (!marken.details && !details.etag))) return null;
+  [daten, details] = await Promise.all([
+    daten || holeDatei("training_daten.json", token),
+    details || holeDatei("details.json", token).catch(ohneDetails),
+  ]);
+  return {
+    ...schlank(daten.inhalt, details.inhalt),
+    marken: { version: VERSION, daten: daten.etag, details: details.etag },
+  };
 }
 // Erfundene Orte für die Beispieldaten (Koordinaten frei gewählt)
 const BEISPIELORTE = {

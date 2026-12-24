@@ -343,6 +343,8 @@ export function zeiger(behaelter, diagramm, anzahl, xVon, indexBei, tipInhalt, m
   diagramm.s.addEventListener("pointerleave", (ereignis) => {
     if (ereignis.pointerType === "mouse") verstecke();
   });
+  // Wird aus dem Tippen ein Scrollen, verschwindet der Tooltip wieder
+  diagramm.s.addEventListener("pointercancel", verstecke);
   diagramm.s.addEventListener("blur", verstecke);
   diagramm.s.addEventListener("keydown", (ereignis) => {
     const richtung = { ArrowLeft: -1, ArrowRight: 1 }[ereignis.key];

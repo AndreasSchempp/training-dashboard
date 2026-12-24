@@ -95,8 +95,13 @@ async function anmeldung(browser, server, fehler) {
   // Eigene Dateien unter eingaben/ (befinden, plan): Inhalt als Text, null = gibt es nicht
   const dateien = { befinden: null, plan: null };
   const geschrieben = [];
+  let stand = '"stand1"',
+    unveraendert = 0,
+    langsam = false;
   kontext.on("request", (anfrage) => anfragen.push(anfrage));
-  await kontext.route("https://api.github.com/**", (route) => {
+  await kontext.route("https://api.github.com/**", async (route) => {
+    // Beim zweiten Stand etwas langsamer, damit der gemerkte zuerst zu sehen ist
+    if (langsam) await new Promise((fertig) => setTimeout(fertig, 800));
     const auth = route.request().headers().authorization || "";
     if (auth !== `Bearer ${TOKEN}`) return route.fulfill({ status: 401, body: "{}" });
     const adresse = route.request().url();
@@ -140,9 +145,19 @@ async function anmeldung(browser, server, fehler) {
             }),
       });
     }
+    // Unveränderte Daten schickt GitHub nicht noch einmal
+    if (route.request().headers()["if-none-match"] === stand) {
+      unveraendert++;
+      return route.fulfill({ status: 304, headers: { "access-control-allow-origin": "*" } });
+    }
     return route.fulfill({
       status: 200,
       contentType: "application/json",
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "ETag",
+        ETag: stand,
+      },
       body: JSON.stringify(ROHDATEN),
     });
   });
@@ -178,6 +193,28 @@ async function anmeldung(browser, server, fehler) {
   await seite.reload();
   await seite.locator("#app:not([hidden])").waitFor();
   notiere(`Nach Neuladen: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
+
+  await seite.waitForTimeout(500);
+  notiere(`Unverändert: ${unveraendert}× nicht neu geladen`);
+
+  // Neue Daten kommen, während ein Finger auf dem Bildschirm liegt: erst danach neu zeichnen
+  stand = '"stand2"';
+  langsam = true;
+  await seite.reload();
+  await seite.locator("#app:not([hidden])").waitFor();
+  await seite.evaluate(() => {
+    window.vorher = document.querySelector("#inhalt").firstElementChild;
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  });
+  await seite.waitForTimeout(1500);
+  langsam = false;
+  const gleich = () => seite.evaluate(() => window.vorher.isConnected);
+  notiere(`Finger liegt auf: Knöpfe bleiben stehen ${await gleich()}`);
+  await seite.evaluate(() =>
+    document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true })),
+  );
+  await seite.waitForFunction(() => !window.vorher.isConnected);
+  notiere("Finger weg: neu gezeichnet");
 
   // Tipp auf „Aktualisieren“: frischer Abruf über GitHub Actions, danach neu laden
   await seite.click("#neu");

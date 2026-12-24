@@ -2,7 +2,7 @@ import { TAG, WT, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { abschnitt, legende, linie, plot, tabelle } from "./diagramme.js";
 import { fitness, schwelle } from "./daten.js";
-import { melde, zeichne } from "./main.js";
+import { melde, wennRuhig, zeichne } from "./main.js";
 import { speicherHinweis } from "./erholung.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
 import { VORLAGEN, ablauf, abschnitte, belastung, dauer, zwo } from "./workouts.js";
@@ -105,10 +105,12 @@ async function aenderePlan(aendern, nachricht) {
     stand.s = "ok";
     setTimeout(() => zu.speicherStand === stand && (zu.speicherStand = null), 3000);
   } catch (e) {
+    await wennRuhig();
     zu.plan = vorher;
     if (zu.speicherStand === stand) zu.speicherStand = null;
     melde(e.message);
   }
+  await wennRuhig();
   zeichne();
 }
 

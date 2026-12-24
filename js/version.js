@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.24.0";
+export const VERSION = "1.24.1";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.24.1",
+    datum: "2026-12-24",
+    punkte: [
+      "Tippen klappt zuverlässiger: Nach dem Öffnen verschwindet kein Knopf mehr unter dem Finger.",
+      "Knöpfe zeigen sofort, dass dein Tipp angekommen ist, und die Auswahlknöpfe sind höher.",
+      "Im Kalender sind die Tage größer und leichter zu treffen.",
+    ],
+  },
   {
     version: "1.24.0",
     datum: "2026-12-24",
