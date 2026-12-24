@@ -133,7 +133,10 @@ test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
   // Rund 300 Belastung je Woche halten eine Fitness um 43; am Ende der harten Wochen am höchsten
   const am = (tag) => mit.find((t) => t.tag === tag);
   assert.ok(mit.at(-1).f > 40 && mit.at(-1).f < 48, `Fitness am Ende ${mit.at(-1).f}`);
-  assert.ok(am("2027-03-14").f > am("2027-01-24").f, "höher nach der Spitze als nach der Grundlage");
+  assert.ok(
+    am("2027-03-14").f > am("2027-01-24").f,
+    "höher nach der Spitze als nach der Grundlage",
+  );
   // Am Testtag nach der leichten Woche ist die Form positiv
   const testtag = mit.find((t) => t.tag === "2027-03-20");
   assert.ok(testtag.f - testtag.e > 0, `Form am Testtag ${testtag.f - testtag.e}`);
