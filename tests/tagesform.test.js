@@ -90,3 +90,50 @@ test("Fünf Stufen aus der Summe der Punkte", async () => {
   ])
     assert.strictEqual(stufeAus(punkte), erwartet, `Punkte ${punkte}`);
 });
+
+test("Schlafscore: unter 60 mindestens −1, ab 90 bei genug Schlaf +1", async () => {
+  const { bewerte, zu } = await laden();
+  for (const [schlaf, score, erwartet] of [
+    [7.5, 55, -1],
+    [7.5, 75, 0],
+    [7.5, 92, 1],
+    [6.8, 92, 0],
+    [4.5, 55, -2],
+  ]) {
+    zu.daten = daten({ puls: 50, schlaf, score });
+    assert.strictEqual(stufen(bewerte(HEUTE)).Schlaf, erwartet, `Schlaf ${schlaf} Score ${score}`);
+  }
+});
+
+test("Frühwarnung: Ruhepuls an 4 Tagen in Folge mindestens 2 bpm erhöht", async () => {
+  const { bewerte, zu } = await laden();
+  const mitErhoehung = (tage) => {
+    const d = daten({ puls: 53, schlaf: 7.5 });
+    for (let i = 1; i < tage; i++) d.tage[d.tage.length - 1 - i].puls = 52.5;
+    return d;
+  };
+  zu.daten = mitErhoehung(3);
+  assert.strictEqual(bewerte(HEUTE).warnung, null);
+  zu.daten = mitErhoehung(4);
+  assert.strictEqual(bewerte(HEUTE).warnung.tage, 4);
+});
+
+test("Befinden: Krank setzt auf Erholung und wirkt 2 Tage nach, Neues beendet das", async () => {
+  const { bewerte, zu } = await laden();
+  zu.daten = daten({ puls: 50, schlaf: 7.5 });
+  const tag = (minus) => new Date(HEUTE - minus * TAG).toISOString().slice(0, 10);
+  zu.befinden = { [tag(0)]: { b: "super" } };
+  assert.strictEqual(stufen(bewerte(HEUTE)).Befinden, 1);
+  zu.befinden = { [tag(2)]: { b: "krank", n: "Halskratzen" } };
+  const ergebnis = bewerte(HEUTE);
+  assert.strictEqual(ergebnis.s, 4);
+  assert.match(ergebnis.signale[0].text, /krank eingetragen.*Halskratzen/);
+  zu.befinden = { [tag(3)]: { b: "krank" } };
+  assert.strictEqual(stufen(bewerte(HEUTE)).Befinden, undefined);
+  zu.befinden = { [tag(2)]: { b: "krank" }, [tag(1)]: { b: "gut" } };
+  assert.strictEqual(stufen(bewerte(HEUTE)).Befinden, undefined);
+  // Befinden von heute zählt auch, wenn die Messwerte noch vom Vortag sind
+  zu.befinden = { [tag(0)]: { b: "muede" } };
+  assert.strictEqual(stufen(bewerte(HEUTE - TAG, HEUTE)).Befinden, -1);
+  zu.befinden = {};
+});
