@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.20.2] – 2026-12-24
+
+### Geändert
+- Befinden und Alkohol brauchen weniger Platz: Mit Eintrag nur eine Zeile (`kompaktZeile` in
+  `erholung.js`) mit „ändern“; nach einer Wahl klappt es wieder zu. Alkohol zeigt gestern und heute,
+  ab 15 Uhr ohne Eintrag für heute „heute eintragen“. Knöpfe etwas flacher (mindestens 44 px).
+
 ## [1.20.1] – 2026-12-24
 
 ### Geändert
