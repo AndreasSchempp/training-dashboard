@@ -218,10 +218,38 @@ export function speicherHinweis(wo) {
 }
 
 // „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
+// Eine Zeile statt der Knöpfe, sobald etwas eingetragen ist; „ändern“ klappt wieder auf
+export function kompaktZeile(name, inhalt, knopfText, auf, wo, klasse = "") {
+  return el(
+    "div",
+    { class: `befinden ${klasse}` },
+    el(
+      "div",
+      { class: "kompakt" },
+      el("span", {}, el("span", { class: "neben" }, name), " ", inhalt),
+      el("button", { type: "button", class: "aendern", auf }, knopfText),
+    ),
+    speicherHinweis(wo),
+  );
+}
+
 function befindenWahl(heute) {
   const tagIso = iso(heute),
     eintrag = zu.befinden?.[tagIso];
   const setze = (neu) => speichereUndZeichne(tagIso, neu, "befinden");
+  if (eintrag?.b && !zu.befindenOffen && !zu.befindenNotiz) {
+    const art = BEFINDEN.find((b) => b.k === eintrag.b) || BEFINDEN[1];
+    return kompaktZeile(
+      "Befinden",
+      el("b", {}, `${art.e} ${art.n}`, eintrag.n ? ` · ${eintrag.n}` : ""),
+      "ändern",
+      () => {
+        zu.befindenOffen = true;
+        zeichne();
+      },
+      "befinden",
+    );
+  }
   const box = el(
     "div",
     { class: "befinden" },
@@ -236,7 +264,9 @@ function befindenWahl(heute) {
             type: "button",
             "aria-pressed": String(eintrag?.b === art.k),
             auf: () => {
+              // Nach der Wahl wieder zusammenklappen
               zu.befindenNotiz = false;
+              zu.befindenOffen = false;
               setze(eintrag?.b === art.k ? { b: null, n: null } : { b: art.k });
             },
           },
@@ -276,6 +306,7 @@ function befindenWahl(heute) {
     }),
     fertig = () => {
       zu.befindenNotiz = false;
+      zu.befindenOffen = false;
       const notiz = feld.value.trim();
       if (notiz === (eintrag.n || "")) return zeichne();
       setze({ n: notiz || null });

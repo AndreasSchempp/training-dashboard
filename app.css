@@ -453,7 +453,7 @@ section > .neben {
   margin-top: 6px;
 }
 .befindenknoepfe button {
-  min-height: 56px;
+  min-height: 50px;
   border-radius: 14px;
   border: 1px solid var(--linie);
   background: var(--flaeche);
@@ -466,7 +466,7 @@ section > .neben {
   padding: 4px 2px;
 }
 .befindenknoepfe button span {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
 }
 .befindenknoepfe button[aria-pressed="true"] {
@@ -476,7 +476,35 @@ section > .neben {
   font-weight: 600;
 }
 .alkohol {
-  margin-top: 14px;
+  margin-top: 12px;
+}
+/* Zusammengeklappt: eine Zeile mit „ändern“ */
+.kompakt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 2px 2px 2px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 14px;
+  background: var(--flaeche);
+  font-size: 15px;
+}
+.befinden + .befinden:has(.kompakt) {
+  margin-top: 8px;
+}
+.kompakt b {
+  font-weight: 600;
+}
+.aendern {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--tinte2);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .alkoholkopf {
   display: flex;
@@ -504,7 +532,7 @@ section > .neben {
   grid-template-columns: repeat(6, 1fr);
 }
 .getraenke button {
-  min-height: 48px;
+  min-height: 44px;
   font-size: 11px;
 }
 .getraenke button b {

@@ -186,9 +186,7 @@ async function anmeldung(browser, server, fehler) {
   notiere("## Befinden speichern");
   await seite.locator("#nav button", { hasText: "Erholung" }).click();
   await seite.locator(".befindenknoepfe button", { hasText: "Müde" }).click();
-  await seite.waitForFunction(() =>
-    document.querySelector(".befindenknoepfe button[aria-pressed=true]"),
-  );
+  await seite.waitForFunction(() => document.querySelector(".befinden .kompakt"));
   await seite.waitForTimeout(300);
   const ersterSchreib = geschrieben.at(-1);
   notiere(
@@ -196,6 +194,8 @@ async function anmeldung(browser, server, fehler) {
   );
   notiere(`Rückmeldung: ${await seite.locator(".befinden .gespeichert").innerText()}`);
   notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
+  notiere(`Eingeklappt: ${await seite.locator(".befinden .kompakt").first().innerText()}`);
+  await seite.locator(".befinden .aendern").first().click();
   await seite.locator(".notizknopf").click();
   await seite.fill(".befinden input", "Schwere Beine");
   await seite.keyboard.press("Enter");
@@ -211,14 +211,16 @@ async function anmeldung(browser, server, fehler) {
   );
   notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
   notiere(`Rückmeldung Alkohol: ${await seite.locator(".alkohol .gespeichert").innerText()}`);
+  notiere(`Eingeklappt: ${(await seite.locator(".kompakt").allInnerTexts()).join(" | ")}`);
   schreibenErlaubt = false;
+  await seite.locator(".befinden .aendern").first().click();
   await seite.locator(".befindenknoepfe button", { hasText: "Super" }).click();
   await seite.waitForFunction(() =>
     document.getElementById("meldung").textContent.includes("Contents"),
   );
   notiere(`Rückmeldung ohne Schreibrecht: ${await seite.locator(".gespeichert").count()}`);
   notiere(
-    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gewählt: ${await seite.locator(".befindenknoepfe:not(.getraenke) button[aria-pressed=true]").innerText()}`,
+    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gilt: ${await seite.locator(".befinden .kompakt").first().innerText()}`,
   );
   schreibenErlaubt = true;
 
