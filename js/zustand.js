@@ -12,6 +12,8 @@ export const zu = {
   abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
   befinden: {}, // selbst eingetragenes Befinden je Tag (befinden.js)
   befindenNotiz: false, // Notizfeld beim Befinden offen?
+  befindenOffen: false, // Befinden trotz Eintrag aufgeklappt?
+  alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
   alkoholHeute: null, // Alkohol für heute statt gestern Abend eintragen? null: nach Uhrzeit
 };

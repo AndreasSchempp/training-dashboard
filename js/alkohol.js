@@ -3,7 +3,7 @@ import { zu } from "./zustand.js";
 import { faecher } from "./daten.js";
 import { getraenkeText } from "./tagesform.js";
 import { abschnitt, balken, plot, tabelle } from "./diagramme.js";
-import { speicherHinweis, speichereUndZeichne } from "./erholung.js";
+import { kompaktZeile, speicherHinweis, speichereUndZeichne } from "./erholung.js";
 import { zeichne } from "./main.js";
 
 /*
@@ -17,7 +17,28 @@ export const alkoholAm = (t) => zu.befinden?.[iso(t)]?.a ?? null;
 
 // Eingabe in der Tagesform: morgens für gestern Abend, ab 15 Uhr für heute
 export function alkoholWahl(heute) {
-  if (zu.alkoholHeute == null) zu.alkoholHeute = new Date().getHours() >= 15;
+  const nachmittags = new Date().getHours() >= 15,
+    gestern = alkoholAm(heute - TAG),
+    heuteGetrunken = alkoholAm(heute);
+  // Schon etwas eingetragen: nur eine Zeile, aufklappen per „ändern“
+  if ((gestern != null || heuteGetrunken != null) && !zu.alkoholOffen) {
+    const kurz = (anzahl) =>
+        anzahl == null ? "–" : anzahl === 0 ? "keiner" : anzahl >= 5 ? "5+" : String(anzahl),
+      heuteFehlt = nachmittags && heuteGetrunken == null;
+    return kompaktZeile(
+      "Alkohol",
+      el("b", {}, `gestern ${kurz(gestern)} · heute ${kurz(heuteGetrunken)}`),
+      heuteFehlt ? "heute eintragen" : "ändern",
+      () => {
+        zu.alkoholOffen = true;
+        zu.alkoholHeute = heuteFehlt ? true : null;
+        zeichne();
+      },
+      "alkohol",
+      "alkohol",
+    );
+  }
+  if (zu.alkoholHeute == null) zu.alkoholHeute = nachmittags;
   const t = zu.alkoholHeute ? heute : heute - TAG,
     jetzt = alkoholAm(t);
   const tagKnopf = (heuteGewaehlt, text) =>
@@ -61,8 +82,11 @@ export function alkoholWahl(heute) {
             type: "button",
             "aria-pressed": String(jetzt === anzahl),
             "aria-label": getraenkeText(anzahl),
-            auf: () =>
-              speichereUndZeichne(iso(t), { a: jetzt === anzahl ? null : anzahl }, "alkohol"),
+            auf: () => {
+              zu.alkoholOffen = false;
+              zu.alkoholHeute = null;
+              speichereUndZeichne(iso(t), { a: jetzt === anzahl ? null : anzahl }, "alkohol");
+            },
           },
           el("b", {}, anzahl === 5 ? "5+" : String(anzahl)),
           anzahl === 0 ? "keiner" : "",
