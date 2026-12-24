@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.20.0";
+export const VERSION = "1.20.1";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.20.1",
+    datum: "2026-12-24",
+    punkte: [
+      "Nach einem Tipp bei Befinden oder Alkohol steht kurz „✓ Gespeichert“ unter den Knöpfen, solange es dauert „Speichert …“.",
+    ],
+  },
   {
     version: "1.20.0",
     datum: "2026-12-24",

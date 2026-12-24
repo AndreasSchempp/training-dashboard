@@ -3,7 +3,7 @@ import { zu } from "./zustand.js";
 import { faecher } from "./daten.js";
 import { getraenkeText } from "./tagesform.js";
 import { abschnitt, balken, plot, tabelle } from "./diagramme.js";
-import { speichereUndZeichne } from "./erholung.js";
+import { speicherHinweis, speichereUndZeichne } from "./erholung.js";
 import { zeichne } from "./main.js";
 
 /*
@@ -61,13 +61,15 @@ export function alkoholWahl(heute) {
             type: "button",
             "aria-pressed": String(jetzt === anzahl),
             "aria-label": getraenkeText(anzahl),
-            auf: () => speichereUndZeichne(iso(t), { a: jetzt === anzahl ? null : anzahl }),
+            auf: () =>
+              speichereUndZeichne(iso(t), { a: jetzt === anzahl ? null : anzahl }, "alkohol"),
           },
           el("b", {}, anzahl === 5 ? "5+" : String(anzahl)),
           anzahl === 0 ? "keiner" : "",
         ),
       ),
     ),
+    speicherHinweis("alkohol"),
     el(
       "p",
       { class: "neben klein" },

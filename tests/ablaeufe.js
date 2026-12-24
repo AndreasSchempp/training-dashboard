@@ -194,6 +194,7 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(befindenDatei)))}`,
   );
+  notiere(`Rückmeldung: ${await seite.locator(".befinden .gespeichert").innerText()}`);
   notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
   await seite.locator(".notizknopf").click();
   await seite.fill(".befinden input", "Schwere Beine");
@@ -209,11 +210,13 @@ async function anmeldung(browser, server, fehler) {
     `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(befindenDatei))}`,
   );
   notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
+  notiere(`Rückmeldung Alkohol: ${await seite.locator(".alkohol .gespeichert").innerText()}`);
   schreibenErlaubt = false;
   await seite.locator(".befindenknoepfe button", { hasText: "Super" }).click();
   await seite.waitForFunction(() =>
     document.getElementById("meldung").textContent.includes("Contents"),
   );
+  notiere(`Rückmeldung ohne Schreibrecht: ${await seite.locator(".gespeichert").count()}`);
   notiere(
     `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gewählt: ${await seite.locator(".befindenknoepfe:not(.getraenke) button[aria-pressed=true]").innerText()}`,
   );

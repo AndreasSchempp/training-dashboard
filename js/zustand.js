@@ -12,6 +12,7 @@ export const zu = {
   abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
   befinden: {}, // selbst eingetragenes Befinden je Tag (befinden.js)
   befindenNotiz: false, // Notizfeld beim Befinden offen?
+  speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
   alkoholHeute: null, // Alkohol für heute statt gestern Abend eintragen? null: nach Uhrzeit
 };
 export const fi = Object.assign(

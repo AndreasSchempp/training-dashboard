@@ -12,10 +12,13 @@ Abruf fertig: Aktualisieren · Stand 14. Dezember, Meldung „“
 Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
 ## Befinden speichern
 Gespeichert: Eintrag 2026-12-15, ohne sha true, Inhalt [{"b":"muede"}]
+Rückmeldung: ✓ Gespeichert
 Signal: Befinden😐 Müde −1
 Mit Notiz: sha abc, Inhalt [{"b":"muede","n":"Schwere Beine"}]
 Alkohol gestern: Eintrag 2026-12-14, Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine"}}
 Signal: Alkoholgestern Abend 2 Getränke ±0
+Rückmeldung Alkohol: ✓ Gespeichert
+Rückmeldung ohne Schreibrecht: 0
 Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gewählt: 😐 Müde
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
@@ -183,6 +186,6 @@ Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Sweet Spot 3 × 10, Grundlage, VO2max 5 × 3
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 51 Punkte
+Update von 1.0.0: Hinweis true, 52 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

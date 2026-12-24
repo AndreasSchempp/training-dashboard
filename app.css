@@ -525,6 +525,33 @@ section > .neben {
   font-size: 12px;
   margin-top: 4px;
 }
+/* Rückmeldung nach dem Speichern: bleibt kurz stehen und blendet sich dann selbst aus */
+.gespeichert {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--tinte2);
+}
+.gespeichert.ok,
+.gespeichert.geloescht {
+  color: var(--gut);
+  font-weight: 600;
+  animation: ausblenden 3s ease-in forwards;
+}
+@keyframes ausblenden {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gespeichert.ok,
+  .gespeichert.geloescht {
+    animation: ausblenden 0.01s 2.5s step-end forwards;
+  }
+}
 .notizknopf {
   min-height: 44px;
   color: var(--tinte2);

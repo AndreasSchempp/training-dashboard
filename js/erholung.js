@@ -182,23 +182,46 @@ function tagesformDatum(t) {
   return `Stand ${tag(t)} · neuere Werte fehlen noch`;
 }
 
-// Sofort zeigen, dann speichern; schlägt das fehl, gilt wieder der alte Stand
-export async function speichereUndZeichne(tagIso, felder) {
+// Sofort zeigen, dann speichern; schlägt das fehl, gilt wieder der alte Stand.
+// Unter den Knöpfen steht währenddessen „Speichert …“, danach kurz „✓ Gespeichert“.
+export async function speichereUndZeichne(tagIso, felder, wo) {
+  const loescht = Object.values(felder).every((wert) => wert == null),
+    stand = { wo, s: "laeuft" };
+  zu.speicherStand = stand;
   const laeuft = speichereBefinden(tagIso, felder);
   zeichne();
   try {
     await laeuft;
+    stand.s = loescht ? "geloescht" : "ok";
+    // Nur ausblenden, nicht neu zeichnen: Die Anzeige verschwindet per CSS von selbst
+    setTimeout(() => zu.speicherStand === stand && (zu.speicherStand = null), 3000);
   } catch (e) {
+    if (zu.speicherStand === stand) zu.speicherStand = null;
     melde(e.message);
   }
   zeichne();
+}
+export function speicherHinweis(wo) {
+  const stand = zu.speicherStand;
+  if (stand?.wo !== wo) return null;
+  return el(
+    "p",
+    { class: `gespeichert ${stand.s}`, role: "status" },
+    stand.s === "laeuft"
+      ? "Speichert …"
+      : stand.s === "geloescht"
+        ? "✓ Eintrag gelöscht"
+        : zu.demo
+          ? "✓ Gespeichert (nur in der Beispielansicht)"
+          : "✓ Gespeichert",
+  );
 }
 
 // „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
 function befindenWahl(heute) {
   const tagIso = iso(heute),
     eintrag = zu.befinden?.[tagIso];
-  const setze = (neu) => speichereUndZeichne(tagIso, neu);
+  const setze = (neu) => speichereUndZeichne(tagIso, neu, "befinden");
   const box = el(
     "div",
     { class: "befinden" },
@@ -222,6 +245,7 @@ function befindenWahl(heute) {
         ),
       ),
     ),
+    speicherHinweis("befinden"),
   );
   if (!eintrag?.b) return box;
   if (!zu.befindenNotiz) {

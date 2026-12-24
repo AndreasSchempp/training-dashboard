@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.20.1] – 2026-12-24
+
+### Geändert
+- Rückmeldung beim Speichern von Befinden und Alkohol direkt unter den Knöpfen: „Speichert …“,
+  dann „✓ Gespeichert“ bzw. „✓ Eintrag gelöscht“, blendet sich nach 3 s per CSS aus
+  (`speicherHinweis` in `erholung.js`). Fehler weiter als Meldung oben.
+
 ## [1.20.0] – 2026-12-24
 
 ### Neu
