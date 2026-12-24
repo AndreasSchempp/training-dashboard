@@ -5,6 +5,31 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.24.0] – 2026-12-24
+
+### Neu
+- Jahre: „Bestmarken je Jahr“ (weiteste Tour, Höhenmeter, Schnitt, beste 5 und 20 Minuten,
+  stärkste Woche, längste Serie), das beste Jahr hervorgehoben, ein Tipp öffnet die Tour.
+- Jahre: „Jahr für Jahr“ als Balkenliste zum Jahresvergleich.
+- Training: Sportart „Alle“, Zwischenüberschriften je Monat mit Summen, Suche auch nach Start und Ziel.
+
+### Geändert
+- Fünf Tabs mit neuer Aufteilung: Heute (Tagesform, Plan, Schritte, Körper), Training (alle
+  Touren als Feed, Orte, Anstiege), Plan, Leistung (Fitness, Form, Entwicklung, Labor,
+  Schätzung, Intensität) und Jahre (Vergleich, Bestmarken, Umfang, Kalender, Jahresziel).
+- Fitness: eine Linie mit dem Vorjahr zum Vergleich; Form als eigene Balken über und unter null
+  statt der Ermüdungslinie.
+- Entwicklung: Durchschnitt je Woche, Monat oder Jahr und Sportart statt Punktwolke.
+- „Im Labor gemessen“ und „Aus Fahrten geschätzt“ sind getrennte Abschnitte; die VO2max der Uhr
+  steht bei den Schätzungen.
+- Umfang: Werte direkt über den Balken. Das Panorama mit einem Balken je Fahrt ist entfallen.
+- Die Zeitraum-Auswahl steht dort, ab wo sie gilt. Jeder Tab merkt sich seine Sportart.
+- Flache Fahrten haben im Feed ein niedrigeres Höhenprofil.
+
+### Behoben
+- Die Leiste unten nutzt wieder die ganze Breite.
+- Knöpfe wie „Ändern“ und „Heute frei“ waren gequetscht und unterstrichen.
+
 ## [1.23.0] – 2026-12-24
 
 ### Neu
@@ -201,7 +226,7 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 - Orte aus der GPS-Spur (vom Abruf im Datenrepo bestimmt): Ort am Start und am weitesten
   Punkt mit Region und Land, dazu eine grobe Spur ohne ersten und letzten Kilometer.
 - Aktivitäten mit nichtssagendem Namen („Morning Ride“, „Lunch Walk“ …) heißen nach Start und
-  weitestem Punkt, z. B. „München – Egling“. Eigene Namen bleiben.
+  weitestem Punkt, z. B. „Musterstadt – Testtal“. Eigene Namen bleiben.
 - Abschnitt „Orte“ oben im Tab Touren: Sätze zu Orten, Regionen, Ländern, häufigstem Start und
   Ziel, dem entferntesten Ort und neuen Orten im Zeitraum; Streckenbild je Gebiet (Starts
   innerhalb von 60 km), umschaltbar; häufigste Ziele und Länder als Balken.

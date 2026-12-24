@@ -170,10 +170,10 @@ async function anmeldung(browser, server, fehler) {
   await seite.locator("#nav button", { hasText: "Training" }).click();
   notiere(
     `Richtiger Token: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`,
-    `Training: ${await seite.textContent("#inhalt .gross")}`,
+    `Training: ${await seite.locator(".feedmonat small").first().innerText()}`,
   );
   await seite.locator("#sport button[data-s=radzwift]").click();
-  notiere(`Rennrad + Zwift: ${await seite.textContent("#inhalt .gross")}`);
+  notiere(`Rennrad + Zwift: ${await seite.locator(".feedmonat small").first().innerText()}`);
 
   await seite.reload();
   await seite.locator("#app:not([hidden])").waitFor();
@@ -265,7 +265,7 @@ async function anmeldung(browser, server, fehler) {
     );
     notiere(`Danach: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
   }
-  await seite.locator("#nav button", { hasText: "Training" }).click();
+  await seite.locator("#nav button", { hasText: "Leistung" }).click();
   const prognose = seite.locator("section", { hasText: "Prognose bis zum Blockende" }).first();
   notiere(`Prognose: ${(await prognose.locator(".werte").innerText()).replace(/\s*\n\s*/g, " ")}`);
   await seite.locator("#nav button", { hasText: "Plan" }).click();
@@ -319,7 +319,7 @@ async function anmeldung(browser, server, fehler) {
 
 /* ---------- Diagramme: Tooltips mit Maus und Tastatur ---------- */
 async function tooltips(seite) {
-  for (const tab of ["Training", "Körper"]) {
+  for (const tab of ["Leistung", "Jahre", "Heute"]) {
     notiere(`## Tooltips ${tab}`);
     await nav(seite, tab);
     const diagramme = seite.locator("#inhalt svg[tabindex='0']");
@@ -348,21 +348,22 @@ async function tooltips(seite) {
   }
 
   notiere("## Schwelle und Tooltip schließen");
-  await nav(seite, "Training");
-  const kurve = seite.locator("#inhalt section:has(h2:text-is('Leistungskurve'))");
-  const knoepfe = kurve.locator(".chips button");
+  await nav(seite, "Leistung");
+  const kurve = seite.locator("#inhalt section:has(h2:text-is('Aus Fahrten geschätzt'))");
+  const wahl = seite.locator("#inhalt section:has(h2:text-is('Deine Schwelle'))");
+  const knoepfe = wahl.locator(".chips button");
   notiere(`Auswahl: ${(await knoepfe.allInnerTexts()).join(" | ")}`);
   await knoepfe.nth(1).click();
   await kurve.locator("svg text", { hasText: "Schwelle" }).waitFor();
   notiere(
-    `Nach Wahl: ${await kurve.locator("svg text", { hasText: "Schwelle" }).textContent()}, gewählt ${await kurve.locator(".chips [aria-pressed=true]").innerText()}`,
+    `Nach Wahl: ${await kurve.locator("svg text", { hasText: "Schwelle" }).textContent()}, gewählt ${await wahl.locator(".chips [aria-pressed=true]").innerText()}`,
   );
   await nav(seite, "Plan");
   notiere(
     `Plan: ${(await seite.locator("#inhalt").textContent()).match(/bei [\d.]+ W Schwelle/)?.[0]}`,
   );
-  await nav(seite, "Training");
-  await kurve.locator(".chips button").first().click();
+  await nav(seite, "Leistung");
+  await knoepfe.first().click();
   const svg = kurve.locator("svg[tabindex='0']").first();
   await svg.focus();
   await seite.keyboard.press("ArrowRight");
@@ -383,20 +384,12 @@ async function tourDetail(seite) {
     );
   };
 
-  notiere("## Panorama");
-  await nav(seite, "Training");
-  const pano = seite.locator("#inhalt .pano svg[tabindex='0']");
-  await pano.focus();
-  await seite.keyboard.press("ArrowRight");
-  await seite.keyboard.press("ArrowLeft");
-  notiere(`Markiert: ${await seite.textContent("#inhalt .auswahl")}`);
-  await seite.keyboard.press("Enter");
-  await beschreibe("Enter öffnet");
-  await seite.keyboard.press("Escape");
-
   notiere("## Feed");
-  await nav(seite, "Heute");
-  const karten = seite.locator("#inhalt .feed:not(.frueher) > li");
+  await nav(seite, "Training");
+  const karten = seite.locator("#inhalt .feed:not(.frueher) > li:not(.feedmonat)");
+  notiere(
+    `Monate: ${(await seite.locator(".feedmonat").allInnerTexts()).join(" | ").replace(/\n/g, ": ")}`,
+  );
   notiere(`Karten: ${await karten.count()}`);
   notiere(`Erste: ${(await karten.first().innerText()).replace(/\s+/g, " ")}`);
   await seite.locator("#inhalt button", { hasText: "Ältere anzeigen" }).click();
@@ -412,12 +405,47 @@ async function tourDetail(seite) {
     `An diesem Tag: ${(await seite.locator("#inhalt .feed.frueher .feedkopf small").allInnerTexts()).join(" | ") || "keine"}`,
   );
 
+  notiere("## Suchen und sortieren");
+  await seite.fill("#inhalt input[type=search]", "Muster");
+  notiere(`Suche „Muster“: ${await seite.locator(".feedteil [role=status]").innerText()}`);
+  await seite.fill("#inhalt input[type=search]", "Nirgendwo");
+  notiere(`Suche „Nirgendwo“: ${await seite.locator(".feedteil [role=status]").innerText()}`);
+  await seite.fill("#inhalt input[type=search]", "");
+  await seite.locator(".feedsuche select").selectOption("km");
+  notiere(
+    `Weiteste zuerst: ${(await karten.first().innerText()).replace(/\s+/g, " ")}, Monate ${await seite.locator(".feedmonat").count()}`,
+  );
+  await seite.locator(".feedsuche select").selectOption("t");
+  for (const sport of ["zwift", "wandern", "alle"]) {
+    await seite.locator(`#sport button[data-s=${sport}]`).click();
+    notiere(`${sport}: ${(await karten.first().innerText()).replace(/\s+/g, " ")}`);
+  }
+
+  notiere("## Bestmarken je Jahr");
+  await nav(seite, "Jahre");
+  const marken = seite.locator("#inhalt section:has(h2:text-is('Bestmarken je Jahr'))");
+  for (const name of await marken.locator(".chips button").allInnerTexts()) {
+    await marken.locator(".chips button", { hasText: name }).click();
+    notiere(
+      `${name}: ${(await marken.locator(".jahresliste li").allInnerTexts()).join(" | ").replace(/\s+/g, " ")}`,
+    );
+  }
+  await marken.locator(".chips button").first().click();
+  await marken.locator(".jahresliste button").first().click();
+  await beschreibe("Jahr öffnet");
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Unterster Abschnitt: ${await seite.locator("#inhalt > *").last().locator("h2").innerText()}`,
+  );
+
   notiere("## Schritte");
+  await nav(seite, "Heute");
   const schritte = seite.locator("#inhalt .schrittkarte");
   notiere(`Schritte: ${(await schritte.locator(".schrittkopf").innerText()).replace(/\s+/g, " ")}`);
   notiere(`Woche: ${await schritte.locator(".schrittwoche .geschafft").count()} von 7 geschafft`);
 
   notiere("## Jahresziel");
+  await nav(seite, "Jahre");
   const ziel = seite.locator("#inhalt .zielkarte");
   notiere(`Vorher: ${(await ziel.locator(".zielzahl").innerText()).replace(/\s+/g, " ")}`);
   await ziel.locator("button", { hasText: "Ändern" }).click();
@@ -484,7 +512,7 @@ async function tourDetail(seite) {
   );
 
   notiere("## Schwerste Anstiege");
-  await nav(seite, "Touren");
+  await nav(seite, "Training");
   const anstiege = seite
     .locator("#inhalt section", { hasText: "Schwerste Anstiege" })
     .locator("li button");
@@ -496,8 +524,8 @@ async function tourDetail(seite) {
   }
 
   notiere("## Touren");
-  await nav(seite, "Touren");
-  const orte = seite.locator("#inhalt section", { hasText: "Orte" }).first();
+  await nav(seite, "Training");
+  const orte = seite.locator("#inhalt section", { has: seite.locator("h2:text-is('Orte')") });
   notiere(`Orte: ${await orte.locator("p:not(.neben)").first().innerText()}`);
   const gebiete = orte.locator(".chips button");
   notiere(`Gebiete: ${(await gebiete.allInnerTexts()).join(" | ")}`);
@@ -505,20 +533,8 @@ async function tourDetail(seite) {
     await gebiete.nth(1).click();
     notiere(`Streckenbild: ${await orte.locator("svg.strecken").getAttribute("aria-label")}`);
   }
-  const liste = seite
-    .locator("#inhalt section", { hasText: "Fahrten" })
-    .first()
-    .locator(".liste > li");
-  notiere(`Liste: ${await liste.count()} Einträge`);
-  const mehr = seite.locator("#inhalt button", { hasText: "Mehr anzeigen" });
-  if (await mehr.count()) {
-    await mehr.click();
-    notiere(`Nach „Mehr anzeigen“: ${await liste.count()} Einträge`);
-  }
-  await seite.fill("#inhalt input[type=search]", "Muster");
-  notiere(`Suche „Muster“: ${await liste.count()} Einträge`);
-  await seite.fill("#inhalt input[type=search]", "");
-  await seite.locator(".liste button").first().click();
+  await seite.locator("#sport button[data-s=rad]").click();
+  await karten.first().locator("button").click();
   await beschreibe("Erste Tour");
   notiere(`Orte im Detail: ${await dialog.locator(".tourorte p").first().innerText()}`);
   // Das Profil im Tour-Detail ist nur mit Maus oder Finger bedienbar
@@ -554,13 +570,15 @@ async function tourDetail(seite) {
 /* ---------- Zeitraum, Blutwerte, Plan ---------- */
 async function weitere(seite) {
   notiere("## Zeitraum Datum");
-  await nav(seite, "Training");
+  await nav(seite, "Jahre");
   await seite.locator("#zeit button", { hasText: "Datum" }).click();
   await seite.fill("#von", "2026-06-01");
   await seite.dispatchEvent("#von", "change");
   await seite.fill("#bis", "2026-06-30");
   await seite.dispatchEvent("#bis", "change");
-  notiere(`Juni 2026: ${await seite.textContent("#inhalt .gross")}`);
+  notiere(
+    `Juni 2026: ${(await seite.locator("#inhalt section:has(h2:text-is('Umfang')) .werte").innerText()).replace(/\s+/g, " ")}`,
+  );
   await seite.locator("#zeit button", { hasText: "1 Jahr" }).click();
 
   notiere("## Tagesform");
@@ -572,7 +590,7 @@ async function weitere(seite) {
       `Signal: ${await signal.innerText()} (${await signal.locator("i").getAttribute("style")})`,
     );
   notiere(`Verlauf: ${await tagesform.locator(".ampelreihe").getAttribute("aria-label")}`);
-  await nav(seite, "Körper");
+  await seite.locator("details.aufklapp summary", { hasText: "Was zusammenhängt" }).click();
   for (const titel of ["Am Tag nach dem Training", "Schlaf und Ruhepuls"])
     notiere(
       `${titel}: ${await seite
@@ -583,9 +601,9 @@ async function weitere(seite) {
     );
 
   notiere("## Schritte über alle Jahre");
-  await nav(seite, "Körper");
-  notiere(`Schritte zugeklappt: ${await seite.locator("details.aufklapp[open]").count()}`);
-  await seite.locator("details.aufklapp summary").click();
+  await nav(seite, "Heute");
+  notiere(`Aufgeklappt: ${await seite.locator("details.aufklapp[open]").count()}`);
+  await seite.locator("details.aufklapp summary", { hasText: "Schritte im Detail" }).click();
   await seite.locator("#inhalt section:has(.schrittwerte)").waitFor();
   const historie = seite.locator("#inhalt section:has(.schrittwerte)");
   notiere(`Titel: ${await historie.locator("h2").innerText()}`);
@@ -603,7 +621,7 @@ async function weitere(seite) {
   );
 
   notiere("## Blutwerte");
-  await nav(seite, "Körper");
+  await seite.locator("details.aufklapp summary", { hasText: "Blutwerte" }).click();
   const knopf = seite.locator(".infoknopf").first();
   await knopf.click();
   notiere(

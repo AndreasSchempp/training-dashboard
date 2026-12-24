@@ -175,7 +175,7 @@ export function gewaehlterZeitraum() {
 }
 // Gibt es Indoor-Fahrten? Nicht an der Quelle festmachen: Hochgeladene Zwift-Dateien
 // kommen von intervals.icu mit der Quelle „UPLOAD“, nicht „ZWIFT“.
-// Mögliche Schwellen (FTP) für Leistungskurve und Plan. Gewählt wird im Form-Tab (fi.schwelle).
+// Mögliche Schwellen (FTP) für Leistungskurve und Plan. Gewählt wird im Tab Leistung (fi.schwelle).
 // Labor: IANS bzw. ANS des neuesten Laktattests; intervals.icu: FTP der letzten Fahrt;
 // Test: 95 % der besten 20 Minuten aus den letzten 365 Tagen (übliche Faustregel).
 export function schwellen() {
@@ -456,7 +456,12 @@ function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
           : sportart === "wandern"
             ? 8 + zufall() * 9
             : 4 + zufall() * 4,
-    stunden = km / (zuFuss ? 4 : 27),
+    // Tempo schwankt über das Jahr und von Tag zu Tag, ohne eine Zufallszahl zu verbrauchen
+    tempo =
+      (sportart === "indoor" ? 30 : 26) +
+      1.5 * Math.sin(tageZurueck / 58) +
+      ((tageZurueck * 7) % 11) / 5,
+    stunden = km / (zuFuss ? 4 : tempo),
     phase = zufall() * 6,
     wellen = 2 + zufall() * 4,
     grundhoehe = sportart === "wandern" ? 900 : 450,

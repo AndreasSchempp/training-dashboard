@@ -112,14 +112,14 @@ function eingetragen(zeitraum) {
   return liste.sort((a, b) => a[0] - b[0]);
 }
 
-// Karte im Gesundheit-Tab
+// Karte im Tab Heute
 export function alkoholKarte(zeitraum) {
   const tage = eingetragen(zeitraum),
     gesamtTage = Math.round((zeitraum.b - zeitraum.a) / TAG) + 1;
   if (!tage.length) {
     abschnitt(
-      "Alkohol",
-      "Noch nichts eingetragen. Bei Erholung kannst du unter der Tagesform jeden Abend antippen, wie viel du getrunken hast.",
+      "Getränke",
+      "Noch nichts eingetragen. Oben bei der Tagesform kannst du jeden Abend antippen, wie viel du getrunken hast.",
     );
     return;
   }
@@ -135,7 +135,7 @@ export function alkoholKarte(zeitraum) {
     vorher = a === 0 ? t : null;
   }
   const sektion = abschnitt(
-    "Alkohol",
+    "Getränke",
     `Getränke am Abend, ${tage.length} von ${gesamtTage} Tagen eingetragen. Tage ohne Eintrag zählen nicht mit.`,
   );
   sektion.append(

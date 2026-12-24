@@ -12,17 +12,23 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `zustand.js`: `fi` (Filter, gespeichert) und `zu` (veränderlicher Zustand: `daten`, `demo`,
     `ziel` …). Module können importierte Variablen nicht neu zuweisen, daher immer `zu.x = …`.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
-  - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `wolke`, `zeiger` …)
-  - Tabs (seit 1.21.0, zusammengesetzt in `TAB_INHALT` in `main.js`): **Heute** (Tagesform mit
-    Befinden/Alkohol, Jahresziel, Schritte, neueste Fahrten; immer Rennrad + Zwift, ohne Sportart- und
-    Zeitraum-Leiste), **Training** (`ueber()` + `form()`), **Plan** (`plan.js`), **Touren** (`touren()`,
-    `anstiege()`, `wannUndWo()`), **Körper** (`erhol()` + `gesund()`, Schritte im Detail zum Aufklappen,
-    `vo2max()`). Die Bausteine liegen weiter in `ueberblick.js`, `form.js`, `erholung.js`,
-    `gesundheit.js`, `touren.js`. Gespeicherte alte Tab-Namen bildet `zustand.js` ab.
+  - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `jahresListe`, `aufklapp`, `zeiger` …)
+  - Tabs (seit 1.24.0, zusammengesetzt in `TAB_INHALT` in `main.js`), jeder beantwortet eine Frage:
+    - **Heute** „Wie geht es mir, was steht an?“: Tagesform, Heute im Plan, Schritte, darunter Körper
+      im Verlauf (`gesundheit.js`, `erholung.js`; Seltenes mit `aufklapp()`). Keine Fahrten.
+    - **Training** „Was bin ich gefahren?“: `feed.js` (alle Touren, Suche, Sortierung, Monate), dann
+      Orte, `anstiege()`, `wannUndWo()`.
+    - **Plan** „Was kommt?“: `plan.js`.
+    - **Leistung** „Wie fit bin ich?“: `form.js`. Labor (gemessen) und Schätzung bleiben getrennt.
+    - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `bestmarken.js` (Regeln ohne DOM in `marken.js`,
+      getestet in `tests/marken.test.js`); das Jahresziel steht ganz unten.
+    Gespeicherte alte Tab-Namen bildet `zustand.js` ab. Jeder Tab merkt sich seine Sportart
+    (`fi.sportJe`; `fi.sport` ist die gerade gültige). Die Zeitraum-Leiste gibt es nur einmal, sie
+    wandert mit `zeitWahl()` an die Stelle im Inhalt, ab der sie gilt.
   - `orte.js`: Orte aus der GPS-Spur (Sätze, Streckenbild mit Raster und Maßstab, Hinweise),
     ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
   - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
-    Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Körper, Schritte im Detail)
+    Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Heute, Schritte im Detail)
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
   - `tagesform.js`: Regeln der Tagesform-Ampel (ohne DOM, getestet in `tests/tagesform.test.js`)
@@ -35,7 +41,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     `plan.js`: Plan-Tab, gespeichert in `eingaben/plan.json` (`training.plandatei`);
     `workouts.js`: Vorlagen, Belastung und Zwift-Datei (.zwo)
   - `alkohol.js`: Alkohol (Getränke am Abend, Feld `a` in derselben Datei): Eingabe in der Tagesform,
-    Karte im Gesundheit-Tab, Vergleich „Nach Alkohol“ bei Erholung
+    Karte und Vergleich „Nach Alkohol“ im Tab Heute
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
 - Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
@@ -105,7 +111,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   2 × 15; angeschlagen hart → Locker 45, Grundlage/Rennrad über 60 min → Grundlage 60; Erholung →
   frei oder Locker 30. Gezeigt bei „Heute im Plan“, gespeichert als `v` der Änderung.
   Prognose (`prognose`): Fitness/Ermüdung wie `fitness()` mit der geschätzten Last offener
-  Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Training unter Fitness.
+  Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Leistung unter Form.
 - Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
@@ -122,15 +128,14 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Heute, Plan und Tour-Detail (749 Zustände) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Heute, Plan und Tour-Detail (1090 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
-- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Schritte, Jahresziel,
-  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Panorama, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Download, Versionshinweis)
+- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
+  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
-  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal um 0,2 s; am langsamsten Touren und Training,
-  weil sie mehrere frühere Tabs bündeln) und prüft, dass
+  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal um 0,1 s) und prüft, dass
   der Zwischenspeicher ganz in IndexedDB landet (siehe `merkeDaten`).
   Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der

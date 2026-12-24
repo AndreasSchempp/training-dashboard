@@ -4,9 +4,9 @@ import { F, SORT, SPORT, TABS, VERL, ZEIT, speicher } from "./basis.js";
 export const zu = {
   daten: null,
   demo: false,
-  erst: true,
   suche: "",
-  mehr: 15,
+  mehr: 10, // so viele Karten zeigt der Feed
+  alleJahre: false, // Jahreslisten ganz zeigen, nicht nur die neuesten
   ziel: undefined,
   gid: 0,
   abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
@@ -18,7 +18,7 @@ export const zu = {
   planOffen: null, // aufgeklappte Einheit
   planBeenden: false, // „Block beenden“ einmal angetippt
   planVerwalten: false, // „Block verwalten“ aufgeklappt
-  schritteOffen: false, // „Schritte im Detail“ bei Körper aufgeklappt?
+  offen: {}, // aufgeklappte Abschnitte, z. B. { schritte: true }
   alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
   alkoholHeute: null, // Alkohol für heute statt gestern Abend eintragen? null: nach Uhrzeit
@@ -26,7 +26,8 @@ export const zu = {
 export const fi = Object.assign(
   {
     tab: "heute",
-    sport: "rad",
+    sport: "alle", // die gerade gültige Sportart, je Tab gemerkt in sportJe
+    sportJe: {},
     zeit: "12m",
     von: "",
     bis: "",
@@ -35,6 +36,7 @@ export const fi = Object.assign(
     verl: "tempo",
     sort: "t",
     diag: "laktat",
+    marke: "km",
   },
   (() => {
     try {
@@ -44,9 +46,18 @@ export const fi = Object.assign(
     }
   })(),
 );
-// Tabs bis Version 1.20: auf die neue Aufteilung abbilden
+// Tabs früherer Versionen auf die heutige Aufteilung abbilden
 fi.tab =
-  { ueber: "heute", form: "training", erhol: "koerper", gesund: "koerper" }[fi.tab] || fi.tab;
+  {
+    ueber: "heute",
+    erhol: "heute",
+    gesund: "heute",
+    koerper: "heute",
+    form: "leistung",
+    touren: "training",
+  }[fi.tab] || fi.tab;
+// Der Feed zeigt zuerst alles, Leistung und Jahre zuerst Rennrad und Zwift zusammen
+fi.sportJe = { training: "alle", leistung: "radzwift", jahre: "radzwift", ...fi.sportJe };
 for (const [k, o] of [
   ["tab", TABS],
   ["sport", SPORT],

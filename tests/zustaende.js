@@ -12,50 +12,82 @@ const { starteServer } = require("./server");
 
 const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz", "zustaende.txt");
-const SPORTARTEN = ["rad", "radzwift", "zwift", "wandern", "sonst"];
+const SPORTARTEN = ["alle", "rad", "radzwift", "zwift", "wandern", "sonst"];
 const ZEITRAEUME = ["4 Wo", "3 Mon", "6 Mon", "1 Jahr", "Seit Jan", "Alles"];
-// Heute hängt weder von Sportart noch Zeitraum ab, Körper nicht von der Sportart
-const TABS = ["Training", "Touren", "Körper"];
+const TABS = ["Training", "Leistung", "Jahre"];
 
 async function main() {
   const server = await starteServer();
   const browser = await chromium.launch();
-  const seite = await browser.newPage({ viewport: { width: 390, height: 900 } });
   const fehler = [];
-  seite.on("pageerror", (e) => fehler.push(e.message));
-  seite.on("console", (m) => m.type() === "error" && fehler.push(m.text()));
-  await seite.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
-  await seite.goto(server.url);
-  await seite.click("#demo");
-
-  const hash = crypto.createHash("sha1");
-  let anzahl = 0;
-  const merke = async (wo) => {
-    hash.update(await seite.locator(wo).innerHTML());
-    anzahl++;
+  // Jeder Teil läuft in einem eigenen Browserprofil und liefert seine Prüfsumme. So laufen
+  // vier nebeneinander, und das Ergebnis hängt trotzdem nicht von der Reihenfolge ab.
+  const teil = async (klicks) => {
+    const kontext = await browser.newContext({ viewport: { width: 390, height: 900 } });
+    const seite = await kontext.newPage();
+    seite.on("pageerror", (e) => fehler.push(e.message));
+    seite.on("console", (m) => m.type() === "error" && fehler.push(m.text()));
+    await seite.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
+    await seite.goto(server.url);
+    await seite.click("#demo");
+    const hash = crypto.createHash("sha1");
+    let anzahl = 0;
+    await klicks(seite, async (wo) => {
+      hash.update(await seite.locator(wo).innerHTML());
+      anzahl++;
+    });
+    await kontext.close();
+    return { hash: hash.digest("hex"), anzahl };
   };
-  for (const sport of SPORTARTEN)
+  const jeSport = (sport) => async (seite, merke) => {
     for (const zeit of ZEITRAEUME)
       for (const tab of TABS) {
         await seite.locator("#nav button", { hasText: tab }).click();
-        if (tab !== "Körper") await seite.locator(`#sport button[data-s=${sport}]`).click();
+        await seite.locator(`#sport button[data-s=${sport}]`).click();
         await seite.locator("#zeit button", { hasText: zeit }).click();
         for (const knopf of await seite
-          .locator("#inhalt .seg button, #inhalt .chips button")
+          .locator("#inhalt .seg button, #inhalt .chips:not(#zeit) button")
           .all()) {
           await knopf.click();
           await merke("#inhalt");
         }
         await merke("#inhalt");
       }
-  // Heute und Plan hängen nicht von Sportart und Zeitraum ab
-  await seite.locator("#nav button", { hasText: "Heute" }).click();
-  await merke("#inhalt");
-  await seite.locator("#nav button", { hasText: "Plan" }).click();
-  await merke("#inhalt");
-  await seite.locator("#nav button", { hasText: "Touren" }).click();
-  await seite.locator(".liste button").first().click();
-  await merke("#tour");
+  };
+  const uebrige = async (seite, merke) => {
+    // Heute hängt nicht von der Sportart ab, hat aber Abschnitte zum Aufklappen
+    await seite.locator("#nav button", { hasText: "Heute" }).click();
+    for (const zeit of ZEITRAEUME) {
+      await seite.locator("#zeit button", { hasText: zeit }).click();
+      await merke("#inhalt");
+    }
+    for (const titel of ["Was zusammenhängt", "Alkohol", "Schritte im Detail", "Blutwerte"]) {
+      await seite.locator("details.aufklapp summary", { hasText: titel }).click();
+      // Erst nach dem Aufklappen wird gezeichnet: auf den Inhalt warten, nicht nur auf „open“
+      await seite
+        .locator("details.aufklapp[open]:has(> .zwei) summary", { hasText: titel })
+        .waitFor();
+      await merke("#inhalt");
+    }
+    await seite.locator("#nav button", { hasText: "Plan" }).click();
+    await merke("#inhalt");
+    await seite.locator("#nav button", { hasText: "Training" }).click();
+    await seite.locator(".feed button").first().click();
+    await merke("#tour");
+  };
+  const aufgaben = [...SPORTARTEN.map(jeSport), uebrige],
+    ergebnisse = [];
+  let naechste = 0;
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      while (naechste < aufgaben.length) {
+        const nr = naechste++;
+        ergebnisse[nr] = await teil(aufgaben[nr]);
+      }
+    }),
+  );
+  const hash = crypto.createHash("sha1").update(ergebnisse.map((e) => e.hash).join());
+  const anzahl = ergebnisse.reduce((n, e) => n + e.anzahl, 0);
   await browser.close();
   await server.schliessen();
 

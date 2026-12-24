@@ -157,26 +157,28 @@ p {
 /* Sportart */
 .sport {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
   margin: 8px 0 12px;
 }
 .sport button {
   display: grid;
   justify-items: center;
-  align-content: start;
-  gap: 4px;
-  padding: 10px 2px 9px;
-  border-radius: 14px;
+  align-content: center;
+  gap: 2px;
+  padding: 7px 1px 6px;
+  border-radius: 12px;
   color: var(--tinte2);
-  font-size: 13px;
+  font-size: 11.5px;
   line-height: 1.2;
-  min-height: 78px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  min-height: 56px;
   background: var(--flaeche);
 }
 .sport svg {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
 }
 .sport button[aria-pressed="true"] {
   background: var(--f);
@@ -247,87 +249,6 @@ input {
   font-size: 14px;
   white-space: nowrap;
 }
-/* Panorama */
-.pano {
-  position: relative;
-  margin: 14px -16px 0;
-  background: var(--himmel);
-  overflow: hidden;
-}
-.pano .kopf {
-  padding: 20px 16px 0;
-  position: relative;
-  z-index: 1;
-}
-.pano .gross {
-  font:
-    400 clamp(60px, 19vw, 104px)/0.95 Bib,
-    sans-serif;
-  letter-spacing: -0.005em;
-}
-.pano .gross small {
-  font-size: 0.42em;
-  margin-left: 0.18em;
-}
-.pano .satz {
-  font-size: 16px;
-  margin-top: 8px;
-  max-width: 34em;
-}
-.pano svg {
-  display: block;
-  width: 100%;
-  touch-action: pan-y;
-  margin-top: 6px;
-}
-.pano text {
-  fill: #fff;
-  font-size: 13px;
-}
-.pano text.achse {
-  fill-opacity: 0.65;
-  font-size: 12px;
-}
-.neu svg .lauf {
-  animation: auf 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@keyframes auf {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .neu svg .lauf {
-    animation: none;
-  }
-}
-.auswahl {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  background: var(--flaeche);
-  margin: 0 -16px;
-  padding: 8px 16px;
-  text-align: left;
-  width: calc(100% + 32px);
-  font-size: 15px;
-}
-.auswahl b {
-  display: block;
-  font-weight: 600;
-}
-.auswahl .mehr {
-  color: var(--tinte);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  flex: none;
-}
-/* Abschnitte */
 section {
   margin-top: 38px;
   min-width: 0;
@@ -916,6 +837,40 @@ section > .neben {
   border-radius: 16px;
   border-left: 4px solid var(--f);
 }
+/* Suche und Sortierung über dem Feed, Monate als Zwischenüberschrift */
+section.feedteil {
+  margin-top: 4px;
+}
+.feedsuche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.feedsuche select {
+  min-height: 48px;
+  min-width: 0;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--achse);
+  background: var(--flaeche);
+  color: inherit;
+  font: inherit;
+  padding: 0 10px;
+}
+.feedmonat {
+  margin-top: 14px;
+}
+.feedmonat:first-child {
+  margin-top: 2px;
+}
+.feedmonat h2 {
+  margin: 0;
+}
+.feedmonat small {
+  color: var(--tinte2);
+  font-size: 14px;
+}
 .feedkopf {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
@@ -963,7 +918,6 @@ section > .neben {
 .feed svg[preserveAspectRatio] {
   display: block;
   width: 100%;
-  height: 56px;
 }
 .feedwerte {
   display: flex;
@@ -1091,7 +1045,8 @@ nav {
 }
 nav div {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   max-width: 600px;
   margin: 0 auto;
 }
@@ -1103,7 +1058,6 @@ nav button {
   color: var(--tinte2);
   font-size: 12px;
 }
-/* Sechs Reiter: auf schmalen Handys etwas kleinere Schrift, damit „Gesundheit“ passt */
 @media (max-width: 400px) {
   nav button {
     font-size: 11px;
@@ -1258,18 +1212,6 @@ dialog::backdrop {
     grid-template-columns: 1fr 1fr;
     gap: 0 44px;
   }
-  .pano,
-  .auswahl {
-    margin-left: 0;
-    margin-right: 0;
-    width: 100%;
-  }
-  .pano {
-    border-radius: 20px 20px 0 0;
-  }
-  .auswahl {
-    border-radius: 0 0 20px 20px;
-  }
   .sport {
     max-width: 560px;
   }
@@ -1300,7 +1242,7 @@ dialog::backdrop {
     font-size: 12.5px;
   }
   .sport button {
-    font-size: 12px;
+    font-size: 10.5px;
   }
   .werte span {
     font-size: 12px;
@@ -1469,16 +1411,6 @@ tr.diese td {
 .version h3 small {
   font-weight: 400;
   color: var(--tinte2);
-}
-.leise {
-  background: none;
-  color: var(--tinte2);
-  font-weight: 400;
-  font-size: 14px;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--achse);
 }
 .frage {
   padding: 24px 18px 26px;
@@ -1952,17 +1884,6 @@ tr.diese td {
   justify-self: start;
 }
 
-.kartenpaar {
-  display: grid;
-  gap: 0 16px;
-  align-items: start;
-}
-@media (min-width: 900px) {
-  .kartenpaar:has(> :nth-child(2)) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .schritttop {
   margin: 12px 0 0;
   padding-left: 26px;
@@ -2260,4 +2181,87 @@ details.aufklapp > summary h2 {
 }
 .tausch .plankn {
   grid-template-columns: 1fr;
+}
+
+/* ---------- Zeitraum: steht im Inhalt, ab wo er gilt ---------- */
+#zeitwahl {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linie);
+}
+#zeitwahl:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+#zeittitel {
+  margin: 0 0 12px;
+}
+
+/* ---------- Ein Wert je Jahr als Liste mit Balken ---------- */
+.jahresliste {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.jahresliste li > * {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 88px;
+  gap: 0 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--linie);
+}
+.jahresliste b {
+  font-weight: 600;
+}
+.jbalken i {
+  display: block;
+  height: 12px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--f) 50%, var(--nacht));
+}
+.jahresliste .beste .jbalken i {
+  background: var(--f);
+}
+.jahresliste small {
+  display: block;
+  color: var(--tinte2);
+  font-size: 13px;
+  line-height: 1.3;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jwert {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.jahresliste .beste .jwert {
+  font-weight: 600;
+}
+.jwert small {
+  font-weight: 400;
+}
+svg .balkenwert {
+  fill: var(--tinte);
+  font-size: 11px;
+}
+.werte b small {
+  font: inherit;
+  font-size: 0.6em;
+}
+/* Umschalter über die ganze Breite, alle Knöpfe gleich breit */
+.seg.voll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+}
+.seg.voll button {
+  padding: 0 6px;
 }

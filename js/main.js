@@ -3,6 +3,7 @@ import { fi, zu } from "./zustand.js";
 import { beispielBefinden, ladeBefinden, vergissBefinden } from "./befinden.js";
 import {
   beispieldaten,
+  derSportartImZeitraum,
   holeDatei,
   gewaehlterZeitraum,
   gemerkteDaten,
@@ -13,51 +14,60 @@ import {
   warteAufAbruf,
 } from "./daten.js";
 import { chips, setzeFilter, inhaltAlsZiel, schliesseTooltips } from "./diagramme.js";
-import { heuteUebersicht, ueber, wannUndWo } from "./ueberblick.js";
+import { feed } from "./feed.js";
+import { jahre, wannUndWo } from "./jahre.js";
 import { anstiege, form } from "./form.js";
-import { erhol, tagesformKarte } from "./erholung.js";
+import { tagesformKarte } from "./erholung.js";
 import { gesund } from "./gesundheit.js";
-import { touren } from "./touren.js";
+import { orteAbschnitt } from "./orte.js";
+import { schritteKarte } from "./schritte.js";
 import { beispielPlan, heutePlanKarte, ladePlan, plan, vergissPlan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
-// Was auf welchem Tab steht: Heute für den Tag, Training für Leistung und Umfang,
-// Touren für Fahrten und Orte, Körper für Erholung und Gesundheit
+// Jeder Tab beantwortet eine Frage: Heute „Wie geht es mir, was steht an?“, Training „Was bin
+// ich gefahren?“, Plan „Was kommt?“, Leistung „Wie fit bin ich?“, Jahre „Wie viel, im Vergleich?“
 const TAB_INHALT = {
-  // Heute ohne Sportart-Leiste: Jahresziel und Fahrten immer für Rennrad und Zwift zusammen
-  heute: () => {
-    const gewaehlt = fi.sport;
-    fi.sport = "radzwift";
-    try {
-      heutePlanKarte(tagesformKarte());
-      heuteUebersicht();
-    } finally {
-      fi.sport = gewaehlt;
-    }
+  heute: (z) => {
+    heutePlanKarte(tagesformKarte());
+    const schritte = schritteKarte();
+    if (schritte) zu.ziel.append(schritte);
+    zeitWahl("Körper im Verlauf");
+    gesund(z);
   },
   training: (z) => {
-    ueber(z);
-    form(z);
-  },
-  plan,
-  touren: (z) => {
-    touren(z);
+    feed();
+    zeitWahl("Orte und Anstiege");
+    orteAbschnitt(derSportartImZeitraum(z), z);
     anstiege(z);
     wannUndWo(z);
   },
-  koerper: (z) => {
-    erhol(z);
-    gesund(z);
+  plan,
+  leistung: (z) => {
+    zeitWahl();
+    form(z);
   },
+  jahre,
 };
+const MIT_SPORT = ["training", "leistung", "jahre"];
+// Die Zeitraum-Leiste steht genau dort im Inhalt, ab wo sie gilt. Es gibt sie nur einmal;
+// beim Zeichnen wandert sie an die Stelle des Aufrufs.
+const zeitBox = $("zeitwahl");
+export function zeitWahl(titel = "") {
+  $("zeittitel").textContent = titel;
+  $("zeittitel").hidden = !titel;
+  zeitBox.hidden = false;
+  zu.ziel.append(zeitBox);
+}
 export function zeichne() {
+  // Jeder Tab merkt sich seine Sportart
+  fi.sport = SPORT[fi.sportJe[fi.tab]] ? fi.sportJe[fi.tab] : "radzwift";
+  // Vor dem Leeren des Inhalts herausnehmen, sonst findet $() die Leiste nicht mehr
+  zeitBox.hidden = true;
+  $("inhalt").before(zeitBox);
   const z = gewaehlterZeitraum(),
-    S = SPORT[fi.tab === "heute" ? "radzwift" : fi.sport],
-    w = document.documentElement.style,
-    // Sportart nur, wo sie etwas ändert; Zeitraum nicht bei Heute und Plan
-    ohneSport = fi.tab !== "training" && fi.tab !== "touren",
-    ohneZeit = fi.tab === "heute" || fi.tab === "plan";
+    S = SPORT[fi.sport],
+    w = document.documentElement.style;
   w.setProperty("--acc", S.acc);
   w.setProperty("--himmel", S.himmel);
   $("titel").textContent = TABS[fi.tab];
@@ -86,7 +96,7 @@ export function zeichne() {
         ]),
   );
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
-  $("sport").hidden = ohneSport;
+  $("sport").hidden = !MIT_SPORT.includes(fi.tab);
   $("sport").replaceChildren(
     ...Object.entries(SPORT).map(([k, s]) =>
       el(
@@ -94,22 +104,22 @@ export function zeichne() {
         {
           type: "button",
           "data-s": k,
+          "aria-label": s.n,
           "aria-pressed": k === fi.sport,
           css: `--f:${s.f}`,
           auf: () => {
-            zu.mehr = 15;
+            zu.mehr = 10;
             fi.mass = "";
-            setzeFilter("sport", k);
+            setzeFilter("sportJe", { ...fi.sportJe, [fi.tab]: k });
           },
         },
         icon(k, 30),
-        k === "radzwift" ? el("span", {}, "Rennrad", el("br"), "+ Zwift") : s.n,
+        el("span", {}, s.k || s.n),
       ),
     ),
   );
   chips("zeit", ZEIT, $("zeit"));
-  $("zeit").hidden = ohneZeit;
-  $("datum").hidden = ohneZeit || fi.zeit !== "frei";
+  $("datum").hidden = fi.zeit !== "frei";
   for (const i of ["von", "bis"]) {
     $(i).min = iso(z.mi);
     $(i).max = zu.daten.bis;
@@ -125,6 +135,8 @@ export function zeichne() {
           type: "button",
           "aria-current": k === fi.tab ? "page" : null,
           auf: () => {
+            zu.mehr = 10;
+            fi.mass = "";
             setzeFilter("tab", k);
             scrollTo(0, 0);
           },
