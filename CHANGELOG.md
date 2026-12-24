@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.21.0] – 2026-12-24
+
+### Geändert
+- Tabs neu aufgeteilt, Inhalte nur verschoben: **Heute** (Tagesform, Befinden, Alkohol, Jahresziel,
+  Schritte, neueste Fahrten; immer Rennrad + Zwift, ohne Sportart- und Zeitraum-Leiste),
+  **Training** (bisher Überblick ohne Feed + Form ohne Anstiege und VO2max), **Plan**, **Touren**
+  (mit Schwersten Anstiegen, Wann und Wo du startest) und **Körper** (Erholung + Gesundheit,
+  VO2max; Schritte im Detail zum Aufklappen). Gespeicherte alte Tab-Namen werden umgestellt.
+- Jahresziel merkt sich die Sportart beim Zeichnen, damit es auf „Heute“ unter Rennrad + Zwift speichert.
+
 ## [1.20.2] – 2026-12-24
 
 ### Geändert

@@ -2,9 +2,11 @@ import { TAG, WT, dat, el, mittel, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { achse, faecher, imZeitraum } from "./daten.js";
-import { schritteKarte, schrittZiel, zielKalender } from "./schritte.js";
+import { schrittZiel, zielKalender } from "./schritte.js";
 import { schrittHistorie } from "./schrittjahre.js";
 import { alkoholKarte } from "./alkohol.js";
+import { vo2max } from "./form.js";
+import { zeichne } from "./main.js";
 import { abschnitt, balken, leer, linie, plot, querbalken, tabelle } from "./diagramme.js";
 
 /* ---------- Gesundheit: Ruhepuls, Schlaf, Schritte und Blutwerte ---------- */
@@ -22,8 +24,6 @@ export function gesund(zeitraum) {
       const werte = liste.map((tag) => tag[feld]).filter(Boolean);
       return werte.length > 2 ? mittel(werte) : null;
     };
-  const schritte = schritteKarte();
-  if (schritte) zu.ziel.append(schritte);
   let sektion = abschnitt("Im Schnitt");
   sektion.append(
     el(
@@ -144,25 +144,6 @@ export function gesund(zeitraum) {
         : einteilung.g === "woche"
           ? " Wochenschnitt."
           : " Monatsschnitt.";
-  const zielSchritte = schrittZiel(),
-    mitSchritten = tage.filter((tag) => tag.schritte),
-    erreicht = mitSchritten.filter((tag) => tag.schritte >= zielSchritte).length;
-  balkenJe(
-    "Schritte im Verlauf",
-    "schritte",
-    `Pro Tag.${schnittHinweis} An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(zielSchritte)} geschafft (${mitSchritten.length ? zahl((erreicht / mitSchritten.length) * 100) : 0} %).`,
-    { v: zielSchritte, n: `Ziel ${zahl(zielSchritte)}` },
-  );
-  const kalender = zielKalender(tage, zielSchritte);
-  if (kalender) {
-    const sektionKalender = abschnitt(
-      "Schrittziel im Kalender",
-      "Jeder Tag ein Kästchen, höchstens das letzte Jahr.",
-    );
-    sektionKalender.append(kalender);
-  }
-  // Die ganze Geschichte, unabhängig vom Zeitraum
-  schrittHistorie();
   verlauf("Ruhepuls", "puls", "Schnitt über 7 Tage.");
   balkenJe(
     "Schlafdauer",
@@ -185,7 +166,44 @@ export function gesund(zeitraum) {
   });
   jeWochentag.some((eintrag) => eintrag.v) ? querbalken(sektion, jeWochentag) : leer(sektion);
   zu.ziel = aussen;
+  // Schritte im Detail zum Aufklappen; die Schritte-Karte selbst steht bei „Heute“
+  // Zugeklappt messen Diagramme keine Breite: Inhalt erst beim Aufklappen zeichnen
+  const schritteDetails = el(
+    "details",
+    { class: "aufklapp", open: zu.schritteOffen || null },
+    el("summary", {}, el("h2", {}, "Schritte im Detail")),
+  );
+  schritteDetails.addEventListener("toggle", () => {
+    if (schritteDetails.open === zu.schritteOffen) return;
+    zu.schritteOffen = schritteDetails.open;
+    zeichne();
+  });
+  aussen.append(schritteDetails);
+  const innen = el("div", { class: "zwei" });
+  if (zu.schritteOffen) schritteDetails.append(innen);
+  zu.ziel = innen;
+  const zielSchritte = schrittZiel(),
+    mitSchritten = tage.filter((tag) => tag.schritte),
+    erreicht = mitSchritten.filter((tag) => tag.schritte >= zielSchritte).length;
+  balkenJe(
+    "Schritte im Verlauf",
+    "schritte",
+    `Pro Tag.${schnittHinweis} An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(zielSchritte)} geschafft (${mitSchritten.length ? zahl((erreicht / mitSchritten.length) * 100) : 0} %).`,
+    { v: zielSchritte, n: `Ziel ${zahl(zielSchritte)}` },
+  );
+  const kalender = zielKalender(tage, zielSchritte);
+  if (kalender) {
+    const sektionKalender = abschnitt(
+      "Schrittziel im Kalender",
+      "Jeder Tag ein Kästchen, höchstens das letzte Jahr.",
+    );
+    sektionKalender.append(kalender);
+  }
+  // Die ganze Geschichte, unabhängig vom Zeitraum
+  schrittHistorie();
+  zu.ziel = aussen;
   alkoholKarte(zeitraum);
+  vo2max(zeitraum);
   blutwerte();
 }
 const lage = (eintrag) =>

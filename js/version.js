@@ -6,10 +6,20 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.20.2";
+export const VERSION = "1.21.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.21.0",
+    datum: "2026-12-24",
+    punkte: [
+      "Neue Aufteilung in fünf Tabs: Heute, Training, Plan, Touren und Körper.",
+      "Heute zeigt auf einen Blick Tagesform, Befinden, Alkohol, Jahresziel, Schritte und die neuesten Fahrten.",
+      "Training bündelt Umfang, Bestmarken, Fitness und Leistung. Anstiege und Startorte stehen jetzt bei Touren.",
+      "Körper fasst Erholung und Gesundheit zusammen. Die Schritte im Detail klappst du bei Bedarf auf.",
+    ],
+  },
   {
     version: "1.20.2",
     datum: "2026-12-24",

@@ -54,7 +54,9 @@ export function jahreszielKarte() {
     bisher = summeIm(jahr),
     vorjahr = summeIm(jahr - 1),
     ziele = gespeicherteZiele(),
-    eigenes = ziele[`${jahr}/${fi.sport}`],
+    // Beim Zeichnen festhalten: „Heute“ zeichnet mit Rennrad + Zwift, auch wenn sonst anderes gewählt ist
+    schluessel = `${jahr}/${fi.sport}`,
+    eigenes = ziele[schluessel],
     ziel = eigenes || vorschlag(vorjahr, mass);
   if (!ziel) return null;
   const s = zielStand(ziel, bisher, stand),
@@ -79,7 +81,7 @@ export function jahreszielKarte() {
               type: "button",
               class: "knopf leise",
               auf: () => {
-                delete ziele[`${jahr}/${fi.sport}`];
+                delete ziele[schluessel];
                 speicher.set(SCHLUESSEL, JSON.stringify(ziele));
                 neuZeichnen();
               },
@@ -92,7 +94,7 @@ export function jahreszielKarte() {
     ereignis.preventDefault();
     const wert = Math.round(Number(eingabe.value));
     if (!(wert > 0)) return;
-    ziele[`${jahr}/${fi.sport}`] = wert;
+    ziele[schluessel] = wert;
     speicher.set(SCHLUESSEL, JSON.stringify(ziele));
     neuZeichnen();
   });

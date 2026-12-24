@@ -18,7 +18,6 @@ import { abschnitt, querbalken } from "./diagramme.js";
 /* ---------- Erholung: Tagesform und wie Training, Schlaf und Ruhepuls zusammenhängen ---------- */
 export function erhol(zeitraum) {
   const tage = imZeitraum(zu.daten.tage, zeitraum);
-  tagesformKarte();
   alkoholVergleich(zeitraum);
   const aussen = zu.ziel,
     zweispaltig = el("div", { class: "zwei" });
@@ -323,7 +322,7 @@ function befindenWahl(heute) {
   return box;
 }
 
-function tagesformKarte() {
+export function tagesformKarte() {
   const stand = ms(zu.daten.bis),
     heute = heuteOrt();
   // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen.
