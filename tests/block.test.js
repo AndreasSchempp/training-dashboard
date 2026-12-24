@@ -102,3 +102,39 @@ test("Woche zu einem Tag", async () => {
   assert.strictEqual(wocheAm(PLAN, "2027-03-22"), null);
   assert.strictEqual(wocheAm({}, "2027-01-04"), null);
 });
+
+test("Tauschvorschlag je nach Tagesform", async () => {
+  const { tauschVorschlag } = await laden();
+  assert.strictEqual(tauschVorschlag("vo-5x3", 0), null);
+  assert.strictEqual(tauschVorschlag("vo-5x3", 1), null);
+  assert.strictEqual(tauschVorschlag("vo-5x3", 2).v, "ss-2x15");
+  assert.strictEqual(tauschVorschlag("ss-3x15", 2), null);
+  assert.strictEqual(tauschVorschlag("ga-90", 2), null);
+  assert.strictEqual(tauschVorschlag("sw-2x15", 3).v, "lo-45");
+  assert.strictEqual(tauschVorschlag("ga-90", 3).v, "ga-60");
+  assert.strictEqual(tauschVorschlag("rad-120", 3).v, "ga-60");
+  assert.strictEqual(tauschVorschlag("ga-60", 3), null);
+  assert.deepStrictEqual(
+    [tauschVorschlag("test", 4).v, tauschVorschlag("test", 4).aus],
+    ["lo-30", true],
+  );
+  assert.strictEqual(tauschVorschlag("lo-30", 4).v, undefined);
+  assert.strictEqual(tauschVorschlag("lo-45", null), null);
+});
+
+test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
+  const { prognose, offeneLast, einheitenDesPlans, abhaken } = await laden();
+  const ohne = prognose({ f: 42, e: 50 }, new Map(), "2026-12-27", "2027-03-21");
+  assert.strictEqual(ohne.length, 85);
+  assert.ok(ohne.at(-1).f < 42 * Math.exp(-83 / 42));
+  assert.ok(ohne.at(-1).f - ohne.at(-1).e > 0, "ohne Training wird die Form positiv");
+  const { einheiten } = abhaken(einheitenDesPlans(PLAN), [], "2026-12-27");
+  const mit = prognose({ f: 42, e: 42 }, offeneLast(einheiten), "2026-12-27", "2027-03-21");
+  // Rund 300 Belastung je Woche halten eine Fitness um 43; am Ende der harten Wochen am höchsten
+  const am = (tag) => mit.find((t) => t.tag === tag);
+  assert.ok(mit.at(-1).f > 40 && mit.at(-1).f < 48, `Fitness am Ende ${mit.at(-1).f}`);
+  assert.ok(am("2027-03-14").f > am("2027-01-24").f, "höher nach der Spitze als nach der Grundlage");
+  // Am Testtag nach der leichten Woche ist die Form positiv
+  const testtag = mit.find((t) => t.tag === "2027-03-20");
+  assert.ok(testtag.f - testtag.e > 0, `Form am Testtag ${testtag.f - testtag.e}`);
+});

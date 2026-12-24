@@ -254,3 +254,74 @@ export function aendere(plan, orig, aenderung) {
   else delete aenderungen[orig];
   return { ...plan, aenderungen };
 }
+
+/**
+ * Vorschlag zur Tagesform (Stufe 0 = top … 4 = Erholung) für eine Einheit:
+ * { text, v?, aus? } mit einer leichteren Einheit (v) oder dem Rat auszulassen; null = passt.
+ */
+export function tauschVorschlag(schluessel, stufe) {
+  const v = einheit(schluessel);
+  if (!v || stufe == null || stufe <= 1) return null;
+  const lang = /^(ga|rad)-(\d+)$/.exec(schluessel),
+    minuten = lang ? +lang[2] : 0;
+  if (stufe === 4)
+    return v.hart || minuten > 30
+      ? {
+          text: "Erholung hat heute Vorrang: lieber frei oder nur 30 Minuten locker rollen.",
+          v: "lo-30",
+          aus: true,
+        }
+      : { text: "Locker rollen geht, frei sein auch.", aus: true };
+  if (stufe === 3) {
+    if (v.hart)
+      return {
+        text: `Etwas angeschlagen: statt ${v.name} heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben.`,
+        v: "lo-45",
+      };
+    if (minuten > 60)
+      return lang[1] === "rad"
+        ? {
+            text: "Etwas angeschlagen: kürzer fahren, höchstens eine Stunde und ganz ruhig.",
+            v: "ga-60",
+          }
+        : { text: "Etwas angeschlagen: heute kürzer, eine Stunde Grundlage reicht.", v: "ga-60" };
+    return null;
+  }
+  // Okay: Schwelle, VO2max und Test lieber als Sweet Spot
+  if (v.hart && !/^ss-/.test(schluessel))
+    return {
+      text: `Nur okay: Statt ${v.name} passt Sweet Spot besser. Oder fahr nach Gefühl und hör nach dem ersten Block auf, wenn es zäh wird.`,
+      v: "ss-2x15",
+    };
+  return null;
+}
+
+/**
+ * Fitness und Ermüdung weiterrechnen wie in daten.js (42 bzw. 7 Tage), ab dem Stand
+ * { f, e } am Tag vonIso bis bisIso, mit der geplanten Last je Tag (Map ISO-Tag → Last).
+ * Die Last am Tag vonIso selbst kommt obendrauf (heute noch nicht gefahren).
+ */
+export function prognose(stand, lastJeTag, vonIso, bisIso) {
+  const abfall42 = Math.exp(-1 / 42),
+    abfall7 = Math.exp(-1 / 7),
+    heute = lastJeTag.get(vonIso) || 0;
+  let f = stand.f + heute * (1 - abfall42),
+    e = stand.e + heute * (1 - abfall7);
+  const tage = [{ tag: vonIso, f, e }];
+  for (let t = ms(vonIso) + TAG; t <= ms(bisIso); t += TAG) {
+    const last = lastJeTag.get(iso(t)) || 0;
+    f = f * abfall42 + last * (1 - abfall42);
+    e = e * abfall7 + last * (1 - abfall7);
+    tage.push({ tag: iso(t), f, e });
+  }
+  return tage;
+}
+
+/** Geplante Last je Tag für Einheiten, die noch nicht gefahren oder ausgelassen sind. */
+export function offeneLast(einheiten) {
+  const jeTag = new Map();
+  for (const e of einheiten)
+    if (e.status === "offen" || e.status === "heute")
+      jeTag.set(e.tag, (jeTag.get(e.tag) || 0) + belastung(einheit(e.v)));
+  return jeTag;
+}
