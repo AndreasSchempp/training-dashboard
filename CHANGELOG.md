@@ -5,6 +5,22 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.20.0] – 2026-12-24
+
+### Neu
+- Befinden eintragen (Super, Gut, Müde, Erkältet, Krank, optional Notiz) über der Tagesform.
+  Gespeichert im Repo `training` unter `eingaben/befinden.json` (`befinden.js`), im Browser gemerkt.
+  Zählt als Signal (+1 bis −2), Erkältet/Krank wirkt 2 Tage nach. Krankheitstage als Symbol in der
+  14-Tage-Reihe und als rote Striche im Fitness-Diagramm (`linie` mit `marken`).
+- Alkohol (`alkohol.js`): Getränke am Abend (0 bis 5+), für gestern Abend oder heute. Signal in der
+  Tagesform (3–4 −1, ab 5 −2), Karte im Gesundheit-Tab (Getränke, pro Woche, Tage ohne, längste
+  Pause, Balken), Vergleich „Nach Alkohol“ bei Erholung (ab je 3 Abenden mit und ohne).
+- Frühwarnung: Ruhepuls an 4 Tagen in Folge mindestens 2 bpm über dem Schnitt.
+
+### Geändert
+- Schlafscore zählt in der Tagesform mit (unter 60 höchstens −1, ab 90 bei mindestens 7 h +1).
+- Token optional mit „Contents: Lesen und Schreiben“, nur für `eingaben/befinden.json`.
+
 ## [1.19.1] – 2026-12-23
 
 ### Behoben

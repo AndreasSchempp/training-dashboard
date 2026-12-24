@@ -6,10 +6,20 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.19.1";
+export const VERSION = "1.20.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.20.0",
+    datum: "2026-12-24",
+    punkte: [
+      "Bei Erholung trägst du jetzt dein Befinden ein (Super bis Krank, mit Notiz). Erkältet oder krank setzt die Tagesform auf Erholung und ist im Fitness-Diagramm markiert.",
+      "Alkohol: Tippe an, wie viel du am Abend getrunken hast. Gesundheit zeigt Getränke pro Woche und Pausen, Erholung, wie Ruhepuls und Schlaf danach ausfallen.",
+      "Der Schlafscore zählt jetzt in der Tagesform mit, und ein mehrere Tage erhöhter Ruhepuls löst eine Frühwarnung aus.",
+      "Befinden und Alkohol liegen in deinem privaten Repo „training“. Zum Speichern braucht der Token „Contents: Lesen und Schreiben“.",
+    ],
+  },
   {
     version: "1.19.1",
     datum: "2026-12-23",
