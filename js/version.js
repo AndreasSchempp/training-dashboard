@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.22.0";
+export const VERSION = "1.23.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.23.0",
+    datum: "2026-12-24",
+    punkte: [
+      "Heute zeigt deine Einheit aus dem Plan, direkt zum Laden für Zwift.",
+      "Passt sie nicht zur Tagesform, schlägt das Dashboard eine leichtere vor. Ein Tipp tauscht sie im Plan.",
+      "Neu unter Training: die Prognose, wohin Fitness und Form bis zum Ende des Blocks laufen.",
+    ],
+  },
   {
     version: "1.22.0",
     datum: "2026-12-24",

@@ -1,6 +1,7 @@
 import { ART, SPORT, TAG, VERL, dat, el, lang, max, ms, tag, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { istKrank } from "./tagesform.js";
+import { prognoseAbschnitt } from "./plan.js";
 import {
   achse,
   derSportart,
@@ -131,6 +132,8 @@ export function form(zeitraum) {
         zahl(punkt.w[0] - punkt.w[1]),
       ]),
   );
+  // Mit einem Trainingsblock: wohin Fitness und Form bis zu seinem Ende laufen
+  if (sport.a.includes("rad") || sport.a.includes("indoor")) prognoseAbschnitt();
   const bereiche = zeitInBereichen(aktivitaeten);
   if (bereiche) {
     sektion = abschnitt(

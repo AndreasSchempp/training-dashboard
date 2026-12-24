@@ -101,6 +101,11 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Woche rund 250 → 370. Gespeichert werden nur Startdatum, Änderungen
   je ursprünglichem Tag (`auf`, `aus`, `v`) und eigene Einheiten (`extra`). Abhaken: eine Rad- oder
   Zwift-Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal.
+  Tausch zur Tagesform (`tauschVorschlag`): Top/Gut nichts; Okay Schwelle/VO2max/Test → Sweet Spot
+  2 × 15; angeschlagen hart → Locker 45, Grundlage/Rennrad über 60 min → Grundlage 60; Erholung →
+  frei oder Locker 30. Gezeigt bei „Heute im Plan“, gespeichert als `v` der Änderung.
+  Prognose (`prognose`): Fitness/Ermüdung wie `fitness()` mit der geschätzten Last offener
+  Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Training unter Fitness.
 - Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und

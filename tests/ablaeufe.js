@@ -250,6 +250,25 @@ async function anmeldung(browser, server, fehler) {
     `Alter Plan im Browser: ${await seite.evaluate(() => localStorage.getItem("training.plan"))}`,
   );
   notiere(`Rückmeldung: ${await seite.locator(".planwochensektion .gespeichert").innerText()}`);
+
+  notiere("## Heute im Plan");
+  await seite.locator("#nav button", { hasText: "Heute" }).click();
+  const heutePlan = seite.locator(".heuteplan");
+  notiere(`Tagesform: ${await seite.locator(".ampelkopf").innerText()}`);
+  notiere(`Karte: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
+  const tauschen = heutePlan.locator(".tausch .knopf:not(.leise)");
+  if (await tauschen.count()) {
+    await tauschen.click();
+    await seite.waitForTimeout(300);
+    notiere(
+      `Getauscht: ${geschrieben.at(-1).message}, Änderungen ${JSON.stringify(JSON.parse(dateien.plan).aenderungen)}`,
+    );
+    notiere(`Danach: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
+  }
+  await seite.locator("#nav button", { hasText: "Training" }).click();
+  const prognose = seite.locator("section", { hasText: "Prognose bis zum Blockende" }).first();
+  notiere(`Prognose: ${(await prognose.locator(".werte").innerText()).replace(/\s*\n\s*/g, " ")}`);
+  await seite.locator("#nav button", { hasText: "Plan" }).click();
   await seite.locator(".einheit summary").first().click();
   await seite.locator(".einheit[open] button", { hasText: "Auslassen" }).click();
   await seite.waitForTimeout(300);
