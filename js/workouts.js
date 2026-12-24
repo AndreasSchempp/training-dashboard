@@ -9,6 +9,7 @@ import { zahl } from "./basis.js";
  *   { rampe: s, von, bis }                      gleichmäßig steigend oder fallend
  *   { konstant: s, p }                          gleichbleibend
  *   { wdh: n, an: s, anP, aus: s, ausP }        Intervalle
+ *   { frei: s, p }                              freie Fahrt (FTP-Test), p nur für Profil und Belastung
  */
 export const VORLAGEN = {
   locker: {
@@ -74,12 +75,14 @@ export function abschnitte(vorlage) {
   return vorlage.bausteine.flatMap((b) =>
     b.rampe
       ? [{ s: b.rampe, von: b.von, bis: b.bis }]
-      : b.konstant
-        ? [{ s: b.konstant, von: b.p, bis: b.p }]
-        : Array.from({ length: b.wdh }, () => [
-            { s: b.an, von: b.anP, bis: b.anP },
-            { s: b.aus, von: b.ausP, bis: b.ausP },
-          ]).flat(),
+      : b.frei
+        ? [{ s: b.frei, von: b.p, bis: b.p, frei: true }]
+        : b.konstant
+          ? [{ s: b.konstant, von: b.p, bis: b.p }]
+          : Array.from({ length: b.wdh }, () => [
+              { s: b.an, von: b.anP, bis: b.anP },
+              { s: b.aus, von: b.ausP, bis: b.ausP },
+            ]).flat(),
   );
 }
 
@@ -117,6 +120,7 @@ export function zwo(vorlage) {
               : "Ramp";
         return `    <${art} Duration="${b.rampe}" PowerLow="${anteil(b.von)}" PowerHigh="${anteil(b.bis)}"/>`;
       }
+      if (b.frei) return `    <FreeRide Duration="${b.frei}" FlatRoadMode="1"/>`;
       if (b.konstant) return `    <SteadyState Duration="${b.konstant}" Power="${anteil(b.p)}"/>`;
       return `    <IntervalsT Repeat="${b.wdh}" OnDuration="${b.an}" OffDuration="${b.aus}" OnPower="${anteil(b.anP)}" OffPower="${anteil(b.ausP)}"/>`;
     });
@@ -144,8 +148,10 @@ export function ablauf(vorlage) {
   return vorlage.bausteine.map((b) =>
     b.rampe
       ? `${minuten(b.rampe)} von ${prozent(b.von)} auf ${prozent(b.bis)}`
-      : b.konstant
-        ? `${minuten(b.konstant)} bei ${prozent(b.p)}`
-        : `${b.wdh} × ${minuten(b.an)} bei ${prozent(b.anP)}, dazwischen ${minuten(b.aus)} bei ${prozent(b.ausP)}`,
+      : b.frei
+        ? `${minuten(b.frei)} so hart, wie du es gleichmäßig durchhältst (freie Fahrt)`
+        : b.konstant
+          ? `${minuten(b.konstant)} bei ${prozent(b.p)}`
+          : `${b.wdh} × ${minuten(b.an)} bei ${prozent(b.anP)}, dazwischen ${minuten(b.aus)} bei ${prozent(b.ausP)}`,
   );
 }
