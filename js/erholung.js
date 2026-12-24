@@ -18,11 +18,6 @@ import { abschnitt, querbalken } from "./diagramme.js";
 /* ---------- Erholung: Tagesform und wie Training, Schlaf und Ruhepuls zusammenhängen ---------- */
 export function erhol(zeitraum) {
   const tage = imZeitraum(zu.daten.tage, zeitraum);
-  alkoholVergleich(zeitraum);
-  const aussen = zu.ziel,
-    zweispaltig = el("div", { class: "zwei" });
-  aussen.append(zweispaltig);
-  zu.ziel = zweispaltig;
   const sektion = abschnitt(
     "Am Tag nach dem Training",
     "Ruhepuls und Schlaf nach der Belastung des Vortags, über alle Sportarten. Das zeigt nur, was zusammen auftritt, keine Ursache.",
@@ -111,7 +106,6 @@ export function erhol(zeitraum) {
     ),
   );
   schlafUndPuls(tage);
-  zu.ziel = aussen;
 }
 
 // Ruhepuls am Morgen nach kurzen, mittleren und langen Nächten

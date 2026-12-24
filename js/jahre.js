@@ -31,6 +31,7 @@ import {
   abschnitt,
   balken,
   chips,
+  jahresListe,
   legende,
   linie,
   plot,
@@ -39,425 +40,35 @@ import {
   tabelle,
 } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
-import { neuerOrt } from "./orte.js";
-import { schritteKarte } from "./schritte.js";
-import { rueckblickKarte } from "./rueckblick.js";
+import { bestmarkenJeJahr } from "./bestmarken.js";
+import { zeitWahl } from "./main.js";
+import { rueckblickKarte, zeigeRueckblick } from "./rueckblick.js";
 import { jahreszielKarte } from "./jahresziel.js";
 
-/* ---------- Überblick ---------- */
-// Kopf mit großer Zahl, darunter jede Aktivität als Balken auf der Zeitachse
-function panorama(aktivitaeten, zeitraum) {
-  const sport = SPORT[fi.sport],
-    hauptmass = sport.gross,
-    box = el("div", { class: "pano" + (zu.erst ? " neu" : "") });
-  zu.erst = false;
-  const summeVon = (mass) => summe(aktivitaeten.map((aktivitaet) => wert(aktivitaet, mass)));
-  const teile = [
-    hauptmass === "km" ? null : `${zahl(summeVon("km"))} Kilometer`,
-    hauptmass === "hm" ? null : `${zahl(summeVon("hm"))} Höhenmeter`,
-  ].filter(Boolean);
-  box.append(
-    el(
-      "div",
-      { class: "kopf" },
-      el("div", { class: "gross" }, zahl(summeVon(hauptmass)), el("small", {}, hauptmass)),
-      el(
-        "p",
-        { class: "satz" },
-        aktivitaeten.length
-          ? `${aktivitaeten.length} ${aktivitaeten.length === 1 ? sport.ein : sport.me} in ${zahl(summeVon("h"))} Stunden, dazu ${teile.join(" und ")}`
-          : `Keine ${sport.me} in diesem Zeitraum`,
-      ),
-    ),
-  );
-  zu.ziel.append(box);
-  const mitWert = aktivitaeten.filter((aktivitaet) => wert(aktivitaet, hauptmass) > 0);
-  if (!mitWert.length) {
-    box.append(el("div", { css: "height:28px" }));
-    return;
-  }
-  const breite = Math.max(300, box.clientWidth),
-    hoehe = breite > 700 ? 220 : 180,
-    rand = 12,
-    unten = hoehe - 26,
-    oben = 34,
-    von = Math.min(zeitraum.a, mitWert[0].t),
-    bis = Math.max(zeitraum.b + TAG, mitWert.at(-1).t + TAG),
-    xVon = (t) => rand + ((t - von) / (bis - von)) * (breite - 2 * rand),
-    groesste = max(mitWert, (aktivitaet) => wert(aktivitaet, hauptmass)),
-    hoechstwert = wert(groesste, hauptmass),
-    yVon = (betrag) => unten - (betrag / hoechstwert) * (unten - oben),
-    // Breite je Balken: ein Tag, mindestens 2 bis 3 und höchstens 10 Pixel. Nachbarn dürfen
-    // sich überlappen; bei vielen Balken sind sie durchscheinender, damit Dichte sichtbar bleibt
-    dicht = (mitWert.length * 4) / breite > 1,
-    balkenBreite = Math.max(dicht ? 2 : 3, Math.min(10, (xVon(von + TAG) - xVon(von)) * 0.7)),
-    mehrereArten = sport.a.length > 1,
-    svg = el("svg", {
-      viewBox: `0 0 ${breite} ${hoehe}`,
-      height: hoehe,
-      tabindex: "0",
-      role: "img",
-      "aria-label": `${mitWert.length} ${sport.me} als Balken über die Zeit, die größte mit ${mit(hoechstwert, hauptmass)}`,
-    }),
-    lauf = el("g", { class: "lauf" }),
-    stuecke = mitWert.map((aktivitaet) => {
-      const mitte = xVon(aktivitaet.t + TAG / 2),
-        y = yVon(wert(aktivitaet, hauptmass));
-      lauf.append(
-        el("rect", {
-          x: (mitte - balkenBreite / 2).toFixed(1),
-          y: y.toFixed(1),
-          width: balkenBreite.toFixed(1),
-          height: Math.max(1, unten - y).toFixed(1),
-          rx: balkenBreite / 2,
-          fill: "#fff",
-          // Zwift-Fahrten blasser, wenn sie neben Fahrten draußen stehen
-          "fill-opacity":
-            (mehrereArten && aktivitaet.art === "indoor" ? 0.45 : 0.9) * (dicht ? 0.6 : 1),
-        }),
-      );
-      return { a: aktivitaet, x: mitte, y };
-    });
-  svg.append(
-    el("line", {
-      x1: rand,
-      x2: breite - rand,
-      y1: unten + 0.5,
-      y2: unten + 0.5,
-      stroke: "#fff",
-      "stroke-opacity": 0.35,
-    }),
-    lauf,
-    el(
-      "text",
-      { x: rand, y: hoehe - 7, class: "achse" },
-      dat(von, { month: "short", year: "numeric" }),
-    ),
-    el(
-      "text",
-      { x: breite - rand, y: hoehe - 7, "text-anchor": "end", class: "achse" },
-      dat(bis - TAG, { month: "short", year: "numeric" }),
-    ),
-  );
-  const spitze = stuecke.find((stueck) => stueck.a === groesste),
-    ausrichtung = spitze.x < 90 ? "start" : spitze.x > breite - 90 ? "end" : "middle";
-  svg.append(
-    el(
-      "text",
-      {
-        x:
-          ausrichtung === "start"
-            ? Math.max(rand, spitze.x - 4)
-            : ausrichtung === "end"
-              ? Math.min(breite - rand, spitze.x + 4)
-              : spitze.x,
-        y: spitze.y - 10,
-        "text-anchor": ausrichtung,
-        css: "font-weight:600",
-      },
-      `${mit(hoechstwert, hauptmass)}, ${groesste.ort}`,
-    ),
-  );
-  const markierung = el("rect", {
-    y: oben - 8,
-    height: unten - oben + 8,
-    width: Math.max(10, balkenBreite + 6),
-    rx: 4,
-    fill: "#fff",
-    "fill-opacity": 0.18,
-    visibility: "hidden",
-  });
-  svg.prepend(markierung);
-  box.append(svg);
-  const auswahl = el(
-    "button",
-    { class: "auswahl", type: "button" },
-    el(
-      "span",
-      {},
-      `Jede ${sport.ein} ist ein Balken, so hoch wie ihre ${MASS[hauptmass].n}. Tippe darauf.`,
-    ),
-  );
-  zu.ziel.append(auswahl);
-  let aktiv = -1;
-  const zeige = (index) => {
-    aktiv = index;
-    const stueck = stuecke[index];
-    markierung.setAttribute("x", (stueck.x - Math.max(10, balkenBreite + 6) / 2).toFixed(1));
-    markierung.setAttribute("visibility", "visible");
-    auswahl.replaceChildren(
-      el(
-        "span",
-        {},
-        el("b", {}, `${stueck.a.ort}, ${tag(stueck.a.t)}`),
-        `${zahl(stueck.a.km)} km und ${zahl(stueck.a.hm)} hm in ${zeit(stueck.a.h)} h`,
-      ),
-      el("span", { class: "mehr" }, "Öffnen"),
-    );
-  };
-  const beiZeiger = (ereignis) => {
-    const rechteck = svg.getBoundingClientRect(),
-      xPos = ((ereignis.clientX - rechteck.left) * breite) / rechteck.width;
-    // Nächster Balken; bei gleichem Abstand der höhere
-    let bester = 0;
-    stuecke.forEach((stueck, index) => {
-      const abstand = Math.abs(stueck.x - xPos),
-        bisher = Math.abs(stuecke[bester].x - xPos);
-      if (abstand < bisher - 0.5 || (abstand <= bisher + 0.5 && stueck.y < stuecke[bester].y))
-        bester = index;
-    });
-    zeige(bester);
-  };
-  svg.addEventListener("mousedown", (ereignis) => ereignis.preventDefault());
-  svg.addEventListener("pointerdown", beiZeiger);
-  svg.addEventListener("pointermove", beiZeiger);
-  svg.addEventListener("keydown", (ereignis) => {
-    const richtung = { ArrowLeft: -1, ArrowRight: 1 }[ereignis.key];
-    if (richtung) {
-      ereignis.preventDefault();
-      zeige(
-        aktiv < 0
-          ? stuecke.length - 1
-          : Math.max(0, Math.min(stuecke.length - 1, aktiv + richtung)),
-      );
-    }
-    if (ereignis.key === "Enter" && aktiv >= 0) {
-      // Sonst löst derselbe Tastendruck im geöffneten Dialog „Schließen“ aus
-      ereignis.preventDefault();
-      zeigeTour(stuecke[aktiv].a);
-    }
-  });
-  auswahl.addEventListener("click", () => {
-    if (aktiv >= 0) zeigeTour(stuecke[aktiv].a);
-  });
-}
+/* ---------- Jahre: Vergleich, Bestmarken je Jahr, Umfang, Kalender, Jahresziel ---------- */
+const jahrVon = (t) => new Date(t).getUTCFullYear();
 
-/* ---------- Neueste Aktivitäten als Feed ---------- */
-const ICON_JE_ART = { rad: "rad", indoor: "zwift", wandern: "wandern", sonst: "sonst" };
-
-// „Heute“, „Gestern“, Wochentag in der letzten Woche, sonst das Datum
-function wannText(t) {
-  const tage = Math.round((ms(zu.daten.bis) - t) / TAG);
-  if (tage <= 0) return "Heute";
-  if (tage === 1) return "Gestern";
-  if (tage < 7) return dat(t, { weekday: "long" });
-  return dat(t, { weekday: "short", day: "numeric", month: "long" });
-}
-
-// Hinweise wie „Längste Fahrt seit Mai 2025“ oder „Erste Fahrt nach 12 Tagen“
-function feedHinweise(aktivitaet, alle, index, sport) {
-  const hinweise = [neuerOrt(aktivitaet)].filter(Boolean),
-    seitWann = (t) => dat(t, { month: "long", year: "numeric" });
-  for (const [feld, wort] of [
-    ["km", `Längste ${sport.ein}`],
-    ["hm", "Meiste Höhenmeter"],
-  ]) {
-    if (!(aktivitaet[feld] > 0) || index < 10) continue;
-    let j = index - 1;
-    while (j >= 0 && alle[j][feld] < aktivitaet[feld]) j--;
-    if (j < 0) hinweise.push(`${wort} überhaupt`);
-    else if (aktivitaet.t - alle[j].t >= 60 * TAG)
-      hinweise.push(`${wort} seit ${seitWann(alle[j].t)}`);
-  }
-  const vorher = alle[index - 1];
-  if (vorher) {
-    const pause = Math.round((aktivitaet.t - vorher.t) / TAG);
-    if (pause >= 10) hinweise.push(`Erste ${sport.ein} nach ${pause} Tagen`);
-  }
-  return hinweise.slice(0, 2);
-}
-
-// Breites Höhenprofil für eine Karte
-function feedProfil(aktivitaet, farbe) {
-  const breite = 300,
-    hoehe = 56,
-    svg = el("svg", {
-      viewBox: `0 0 ${breite} ${hoehe}`,
-      preserveAspectRatio: "none",
-      "aria-hidden": "true",
-    });
-  if (!aktivitaet.ho?.length) return null;
-  const tiefster = aktivitaet.ho.reduce((m, h) => Math.min(m, h), Infinity),
-    hoechster = aktivitaet.ho.reduce((m, h) => Math.max(m, h), -Infinity),
-    spanne = Math.max(150, hoechster - tiefster),
-    anzahl = aktivitaet.ho.length,
-    pfad = aktivitaet.ho
-      .map(
-        (h, i) =>
-          `${i ? "L" : "M"}${((i / Math.max(1, anzahl - 1)) * breite).toFixed(1)} ${(hoehe - 4 - ((h - tiefster) / spanne) * (hoehe - 10)).toFixed(1)}`,
-      )
-      .join("");
-  svg.append(
-    el("path", { d: `${pfad}L${breite} ${hoehe}L0 ${hoehe}Z`, fill: farbe, opacity: 0.25 }),
-    el("path", {
-      d: pfad,
-      fill: "none",
-      stroke: farbe,
-      "stroke-width": 2,
-      "vector-effect": "non-scaling-stroke",
-      "stroke-linejoin": "round",
-    }),
-  );
-  return svg;
-}
-
-function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
-  const farbe = ART[aktivitaet.art].f,
-    kennzahlen = [
-      aktivitaet.km > 0 ? [zahl(aktivitaet.km, 1), "km"] : null,
-      aktivitaet.hm > 0 ? [zahl(aktivitaet.hm), "hm"] : null,
-      aktivitaet.h ? [zeit(aktivitaet.h), "h"] : null,
-      aktivitaet.np || aktivitaet.w ? [zahl(aktivitaet.np || aktivitaet.w), "W"] : null,
-      !(aktivitaet.np || aktivitaet.w) && aktivitaet.hf ? [zahl(aktivitaet.hf), "bpm"] : null,
-    ].filter(Boolean);
-  return el(
-    "li",
-    {},
-    el(
-      "button",
-      { type: "button", css: `--f:${farbe}`, auf: () => zeigeTour(aktivitaet) },
-      el(
-        "span",
-        { class: "feedkopf" },
-        el("span", { class: "feedicon" }, icon(ICON_JE_ART[aktivitaet.art] || "sonst", 30)),
-        el(
-          "span",
-          {},
-          el("b", {}, aktivitaet.ort),
-          el(
-            "small",
-            {},
-            `${wann}${aktivitaet.uhr ? `, ${aktivitaet.uhr} Uhr` : ""} · ${ART[aktivitaet.art].n}`,
-          ),
-        ),
-      ),
-      hinweise.length
-        ? el(
-            "span",
-            { class: "feedhinweise" },
-            hinweise.map((text) => el("span", {}, text)),
-          )
-        : null,
-      feedProfil(aktivitaet, farbe),
-      el(
-        "span",
-        { class: "feedwerte" },
-        kennzahlen.map(([zahlText, einheit]) =>
-          el("span", {}, el("b", {}, zahlText), el("small", {}, einheit)),
-        ),
-      ),
-    ),
-  );
-}
-
-function feed(aktivitaeten) {
-  if (!aktivitaeten.length) return;
-  const sport = SPORT[fi.sport],
-    alle = derSportart(),
-    position = new Map(alle.map((aktivitaet, index) => [aktivitaet, index])),
-    sektion = abschnitt(`Neueste ${sport.me}`),
-    liste = el("ul", { class: "feed" }),
-    neueste = aktivitaeten.slice().reverse();
-  let anzahl = 0;
-  const mehrKnopf = el(
-    "button",
-    { type: "button", class: "knopf", css: "margin-top:14px" },
-    "Ältere anzeigen",
-  );
-  const zeigeMehr = () => {
-    const bis = Math.min(neueste.length, anzahl + (anzahl ? 5 : 3));
-    for (; anzahl < bis; anzahl++) {
-      const aktivitaet = neueste[anzahl];
-      liste.append(
-        feedKarte(aktivitaet, feedHinweise(aktivitaet, alle, position.get(aktivitaet), sport)),
-      );
-    }
-    mehrKnopf.hidden = anzahl >= neueste.length;
-  };
-  mehrKnopf.addEventListener("click", zeigeMehr);
-  sektion.append(liste, mehrKnopf);
-  zeigeMehr();
-  // Erinnerungen über alle Sportarten, nicht nur die gewählte
-  const frueher = heuteVorJahren(zu.daten.akt);
-  if (frueher.length)
-    sektion.append(
-      el("h3", {}, "An diesem Tag"),
-      el(
-        "ul",
-        { class: "feed frueher" },
-        frueher.map(({ aktivitaet, jahre }) =>
-          feedKarte(
-            aktivitaet,
-            [],
-            `Heute vor ${jahre === 1 ? "einem Jahr" : `${jahre} Jahren`}, ${dat(aktivitaet.t, { year: "numeric" })}`,
-          ),
-        ),
-      ),
-    );
-}
-
-// Aktivitäten am selben Kalendertag in früheren Jahren, je Jahr die längste, höchstens drei
-export function heuteVorJahren(alle, stand = ms(zu.daten.bis)) {
-  const heute = new Date(stand),
-    jeJahr = new Map();
-  for (const aktivitaet of alle) {
-    const tag = new Date(aktivitaet.t);
-    if (
-      tag.getUTCMonth() !== heute.getUTCMonth() ||
-      tag.getUTCDate() !== heute.getUTCDate() ||
-      tag.getUTCFullYear() >= heute.getUTCFullYear()
-    )
-      continue;
-    const bisher = jeJahr.get(tag.getUTCFullYear());
-    if (!bisher || (aktivitaet.km || 0) > (bisher.km || 0))
-      jeJahr.set(tag.getUTCFullYear(), aktivitaet);
-  }
-  return [...jeJahr.entries()]
-    .sort((a, b) => b[0] - a[0])
-    .slice(0, 3)
-    .map(([jahr, aktivitaet]) => ({ aktivitaet, jahre: heute.getUTCFullYear() - jahr }));
-}
-
-// Im Dezember und Januar steht der Jahresrückblick bei „Heute“, sonst am Ende von Training
+// Im Dezember und Januar steht der Jahresrückblick oben, sonst vor dem Jahresziel
 const rueckblickOben = () => [0, 11].includes(new Date(ms(zu.daten.bis)).getUTCMonth());
 
-// Oben im Tab „Heute“: Jahresrückblick (Dez./Jan.), Jahresziel und Schritte, neueste Aktivitäten
-export function heuteUebersicht() {
-  if (rueckblickOben()) {
-    const rueckblick = rueckblickKarte();
-    if (rueckblick) zu.ziel.append(rueckblick);
-  }
-  const ziel = jahreszielKarte(),
-    schritte = schritteKarte();
-  // Auf breiten Bildschirmen nebeneinander, auf dem Handy untereinander
-  if (ziel || schritte) zu.ziel.append(el("div", { class: "kartenpaar" }, ziel, schritte));
-  feed(derSportart());
+export function jahre(zeitraum) {
+  const mass = MASS[fi.mass] ? fi.mass : SPORT[fi.sport].gross,
+    rueckblick = rueckblickKarte(),
+    ziel = jahreszielKarte();
+  if (rueckblick && rueckblickOben()) zu.ziel.append(rueckblick);
+  jahresvergleich(mass);
+  bestmarkenJeJahr();
+  zeitWahl();
+  umfang(zeitraum, mass);
+  if (rueckblick && !rueckblickOben()) zu.ziel.append(rueckblick);
+  if (ziel) zu.ziel.append(ziel);
 }
 
-// Umfang, Jahre im Vergleich, Bestmarken und Kalender (im Tab Training)
-export function ueber(zeitraum) {
+// Mengen im Zeitraum, Rekorde und Kalender
+function umfang(zeitraum, mass) {
   const sport = SPORT[fi.sport],
     aktivitaeten = derSportartImZeitraum(zeitraum),
     davor = zeitraum.vor ? derSportartImZeitraum(zeitraum.vor) : null;
-  panorama(aktivitaeten, zeitraum);
-  const mass = MASS[fi.mass] ? fi.mass : sport.gross;
-  const letzte = derSportart().at(-1);
-  if ((fi.sport === "radzwift" || fi.sport === "zwift") && !hatZwift())
-    zu.ziel.append(
-      el(
-        "p",
-        { class: "hinweis" },
-        "Deine Zwift-Fahrten fehlen noch. Sobald sie geladen sind, erscheinen sie hier in Orange.",
-      ),
-    );
-  else if (letzte && ms(zu.daten.bis) - letzte.t >= 14 * TAG && fi.sport === "rad")
-    zu.ziel.append(
-      el(
-        "p",
-        { class: "neben", css: "margin-top:14px" },
-        `Letzte Fahrt draußen: ${tag(letzte.t)} in ${letzte.ort}`,
-      ),
-    );
   const sektion = abschnitt("Umfang");
   const einteilung = faecher(zeitraum, fi.gruppe);
   sektion.append(
@@ -481,7 +92,9 @@ export function ueber(zeitraum) {
             schluessel === "n"
               ? fi.sport === "wandern"
                 ? "Touren"
-                : sport.me
+                : fi.sport === "alle" || fi.sport === "sonst"
+                  ? "Anzahl"
+                  : sport.me
               : MASS[schluessel].n,
           ),
           el("b", {}, zahl(summeJetzt)),
@@ -525,6 +138,7 @@ export function ueber(zeitraum) {
     pk: punkte,
     re: reihen.length > 1 ? reihen : [{ n: mass === "n" ? sport.me : MASS[mass].n, f: sport.acc }],
     f: (betrag) => mit(betrag, mass),
+    kf: (betrag) => zahl(betrag),
     label: `${MASS[mass].n} ${einteilung.je}`,
   });
   sektion.append(
@@ -543,10 +157,9 @@ export function ueber(zeitraum) {
       .reverse()
       .map((punkt) => [punkt.lang, mit(summe(punkt.w), mass)]),
   );
-  jahresvergleich(mass);
   if (!aktivitaeten.length) return;
 
-  const bestmarken = abschnitt("Bestmarken"),
+  const bestmarken = abschnitt("Rekorde im Zeitraum"),
     kacheln = [],
     kachel = (zahlText, einheit, titel, untertitel, aktivitaet) =>
       kacheln.push(
@@ -649,13 +262,9 @@ export function ueber(zeitraum) {
     `${zeitraum.n > 400 ? "Die letzten 12 Monate. " : ""}Je größer der Punkt, desto mehr ${mass === "n" ? sport.me : MASS[mass].n}. Tippe auf einen Punkt für die Tour.`,
   );
   kalender(kalenderSektion, kalenderZeitraum, imZeitraum(aktivitaeten, kalenderZeitraum), mass);
-  if (!rueckblickOben()) {
-    const rueckblick = rueckblickKarte();
-    if (rueckblick) zu.ziel.append(rueckblick);
-  }
 }
 
-// Wann und wo du startest (im Tab Touren)
+// Wann und wo du startest (im Tab Training)
 export function wannUndWo(zeitraum) {
   const sport = SPORT[fi.sport],
     aktivitaeten = derSportartImZeitraum(zeitraum);
@@ -698,16 +307,14 @@ export function wannUndWo(zeitraum) {
 }
 
 // Jahre übereinander: aufsummiert vom 1. Januar an, unabhängig vom gewählten Zeitraum.
-// Erscheint erst, wenn die Sportart Daten aus mindestens zwei Kalenderjahren hat.
 const JAHRESFARBEN = ["var(--acc)", "var(--tinte)", "var(--tinte2)", "#5d6f86"];
 function jahresvergleich(mass) {
   const sport = SPORT[fi.sport],
     alle = derSportart(),
     stand = ms(zu.daten.bis),
     diesesJahr = new Date(stand).getUTCFullYear(),
-    jahrVon = (t) => new Date(t).getUTCFullYear(),
     jahre = [...new Set(alle.map((aktivitaet) => jahrVon(aktivitaet.t)))].sort((a, b) => b - a);
-  if (jahre.length < 2 || !alle.length) return;
+  if (!alle.length) return;
   const massName = mass === "n" ? sport.me : MASS[mass].n,
     tagImJahr = (t) => Math.round((t - Date.UTC(jahrVon(t), 0, 1)) / TAG),
     heuteImJahr = tagImJahr(stand),
@@ -726,10 +333,24 @@ function jahresvergleich(mass) {
       jahre.includes(diesesJahr - 1) && abTag(diesesJahr - 1) === 0
         ? bisTag(diesesJahr - 1, heuteImJahr)
         : null,
-    sektion = abschnitt(
-      "Jahre im Vergleich",
-      `${massName} vom 1. Januar an aufsummiert, über alle Daten, unabhängig vom Zeitraum oben.`,
-    );
+    sektion = abschnitt("Jahre im Vergleich", `${massName} vom 1. Januar an aufsummiert.`);
+  sektion.append(
+    el(
+      "div",
+      { class: "seg voll", role: "group", "aria-label": "Was verglichen wird" },
+      Object.keys(MASS).map((schluessel) =>
+        el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": schluessel === mass,
+            auf: () => setzeFilter("mass", schluessel),
+          },
+          MASS[schluessel].n,
+        ),
+      ),
+    ),
+  );
   if (vorjahr != null)
     sektion.append(
       el(
@@ -769,6 +390,23 @@ function jahresvergleich(mass) {
     f: (betrag) => mit(betrag, mass),
     label: `${massName} pro Jahr aufsummiert`,
   });
+  sektion.append(el("h3", {}, "Jahr für Jahr"));
+  jahresListe(
+    sektion,
+    jahre.map((jahr) => ({
+      jahr,
+      v: bisTag(jahr, 365),
+      t: mit(bisTag(jahr, 365), mass),
+      u:
+        jahr === diesesJahr
+          ? `bis ${tag(stand)}`
+          : abTag(jahr)
+            ? `ab ${tag(erster)}`
+            : `bis ${tag(stand)}: ${mit(bisTag(jahr, heuteImJahr), mass)}`,
+      auf: () => zeigeRueckblick(jahr, fi.sport),
+    })),
+    sport.acc,
+  );
   tabelle(
     sektion,
     ["Jahr", massName, "Bis zum selben Tag"],
@@ -814,9 +452,7 @@ function kalender(sektion, zeitraum, aktivitaeten, mass) {
             cx: x,
             cy: y,
             r: Math.max(2.6, 7.2 * Math.sqrt(menge / groesster)),
-            fill: anTag.some((aktivitaet) => aktivitaet.art === "indoor")
-              ? "var(--zwift)"
-              : "var(--acc)",
+            fill: ART[(anTag.find((aktivitaet) => aktivitaet.art === "indoor") || anTag[0]).art].f,
           }),
         );
         punkte.push({ x, y, a: anTag[0] });
@@ -890,7 +526,7 @@ function wann(behaelter, aktivitaeten, farbe) {
         el(
           "text",
           {
-            x: links + (stunde - ersteStunde + 0.5) * spalte,
+            x: Math.min(breite - 20, links + (stunde - ersteStunde + 0.5) * spalte),
             y: 7 * zeile + 16,
             "text-anchor": "middle",
           },

@@ -14,7 +14,7 @@ const AKTUELL = path.join(__dirname, "aktuell");
 // Feste Uhrzeit, weil die Beispieldaten vom heutigen Datum abhängen.
 const JETZT = new Date("2026-12-15T12:00:00Z");
 const BREITEN = [390, 1080];
-const TABS = ["Heute", "Training", "Plan", "Touren", "Körper"];
+const TABS = ["Heute", "Training", "Plan", "Leistung", "Jahre"];
 
 async function main() {
   const ziel = NEU ? REFERENZ : AKTUELL;
@@ -60,23 +60,24 @@ async function main() {
       bilder.push(name);
     }
 
-    // Sichtbarer Ausschnitt mit Navigation im Tab Touren
-    await seite.locator("#nav button", { hasText: "Touren" }).click();
+    // Sichtbarer Ausschnitt mit Navigation im Tab Training
+    await seite.locator("#nav button", { hasText: "Training" }).click();
     const nav = `${breite}-0-ansicht.png`;
     await seite.evaluate(() => scrollTo(0, 0));
     await seite.screenshot({ path: path.join(ziel, nav) });
     bilder.push(nav);
 
-    // Tour-Detail: erste Tour der Liste öffnen
-    await seite.locator(".liste button").first().click();
+    // Tour-Detail: erste Rennradfahrt im Feed öffnen (mit Karte)
+    await seite.locator("#sport button[data-s=rad]").click();
+    await seite.locator(".feed button").first().click();
     await seite.locator("#tour[open]").waitFor();
     const name = `${breite}-6-tour.png`;
     await seite.locator("#tour").screenshot({ path: path.join(ziel, name) });
     bilder.push(name);
     await seite.keyboard.press("Escape");
 
-    // Jahresrückblick: im Dezember oben bei Heute
-    await seite.locator("#nav button", { hasText: "Heute" }).click();
+    // Jahresrückblick: im Dezember oben bei Jahre
+    await seite.locator("#nav button", { hasText: "Jahre" }).click();
     await seite.locator(".rueckblickkarte").click();
     await seite.locator("#rueckblick[open]").waitFor();
     const rueckblick = `${breite}-7-rueckblick.png`;

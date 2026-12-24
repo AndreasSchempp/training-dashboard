@@ -43,7 +43,7 @@ export function jahresWerte(jahr, auswahl = gewaehlt) {
   };
 }
 
-// Kleiner Hinweis im Überblick, der den Rückblick öffnet
+// Kleiner Hinweis im Tab Jahre, der den Rückblick öffnet
 export function rueckblickKarte() {
   const jahre = jahreMitDaten();
   if (!jahre.length) return null;

@@ -751,7 +751,7 @@ function tauschKasten(e, vorschlag) {
   );
 }
 
-/* ---------- Prognose (Tab Training) ---------- */
+/* ---------- Prognose (Tab Leistung) ---------- */
 
 /** Fitness und Form bis zum Ende des Blocks, wenn du ihn fährst wie geplant. */
 export function prognoseAbschnitt() {

@@ -90,14 +90,27 @@ const IC = {
   heute:
     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   training: '<path d="M3 18l5-6 4 3 8-10M15 5h5v5"/>',
-  koerper:
-    '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/><path d="M3 13h4l1.500-2.500 2 4.500 1.500-2h2"/>',
-  touren: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  alle: '<path d="M5 8h20M5 15h20M5 22h20"/>',
+  leistung: '<path d="M4 18a8.5 8.5 0 1 1 16 0M12 15l4-5"/><circle cx="12" cy="15.5" r="1.200"/>',
+  jahre: '<path d="M4 20h16M6.500 20v-6M12 20V9M17.500 20V4"/>',
+  suche: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>',
   plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',
   neu: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
   zu: '<path d="M6 6l12 12M18 6 6 18"/>',
 };
 export const SPORT = {
+  // k: kurzer Name für die Leiste mit sechs Knöpfen
+  alle: {
+    n: "Alle Sportarten",
+    k: "Alle",
+    f: "#4a6079",
+    acc: "var(--rad)",
+    a: ["rad", "indoor", "wandern", "sonst"],
+    ein: "Aktivität",
+    me: "Aktivitäten",
+    gross: "km",
+    himmel: "linear-gradient(180deg,#0e1621,#1b4a82 46%,#4b97e6 78%)",
+  },
   rad: {
     n: "Rennrad",
     f: "#2a78cf",
@@ -110,6 +123,7 @@ export const SPORT = {
   },
   radzwift: {
     n: "Rennrad + Zwift",
+    k: "Rad+Zwift",
     f: "#2a78cf",
     acc: "var(--rad)",
     a: ["rad", "indoor"],
@@ -183,14 +197,14 @@ export const ZEIT = {
     heute: "Heute",
     training: "Training",
     plan: "Plan",
-    touren: "Touren",
-    koerper: "Körper",
+    leistung: "Leistung",
+    jahre: "Jahre",
   },
   SORT = {
     t: "Neueste",
-    km: "Längste",
+    km: "Weiteste",
     hm: "Meiste Höhenmeter",
-    h: "Dauer",
+    h: "Längste Dauer",
     tempo: "Schnellste",
     last: "Härteste",
   };

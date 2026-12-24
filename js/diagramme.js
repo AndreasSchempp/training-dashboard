@@ -26,6 +26,89 @@ export function abschnitt(titel, untertitel) {
   zu.ziel.append(sektion);
   return sektion;
 }
+// Abschnitt zum Aufklappen. Zugeklappt messen Diagramme keine Breite, deshalb wird der
+// Inhalt erst beim Aufklappen gezeichnet.
+export function aufklapp(schluessel, titel, zeichneInhalt) {
+  const offen = Boolean(zu.offen[schluessel]),
+    details = el(
+      "details",
+      { class: "aufklapp", open: offen || null },
+      el("summary", {}, el("h2", {}, titel)),
+    ),
+    aussen = zu.ziel;
+  details.addEventListener("toggle", () => {
+    if (details.open === Boolean(zu.offen[schluessel])) return;
+    zu.offen[schluessel] = details.open;
+    neuZeichnen();
+  });
+  aussen.append(details);
+  if (!offen) return;
+  zu.ziel = el("div", { class: "zwei" });
+  details.append(zu.ziel);
+  zeichneInhalt();
+  zu.ziel = aussen;
+}
+/*
+ * Eine Zeile je Jahr: Jahr, Balken mit Erklärung darunter, Wert. Der beste Wert ist
+ * hervorgehoben, die anderen sind blasser. Antippen öffnet z. B. die Tour dazu.
+ *   zeilen  [{ jahr, v, t, u, auf }], v = null heißt: kein Wert
+ */
+const JAHRE_KURZ = 6;
+export function jahresListe(sektion, zeilen, farbe) {
+  const groesster = zeilen.reduce((m, zeile) => Math.max(m, zeile.v || 0), 0),
+    gezeigt = zu.alleJahre
+      ? zeilen
+      : zeilen.filter(
+          // Das beste Jahr bleibt auch in der kurzen Liste sichtbar
+          (zeile, index) => index < JAHRE_KURZ || (zeile.v > 0 && zeile.v === groesster),
+        );
+  sektion.append(
+    el(
+      "ul",
+      { class: "jahresliste", css: `--f:${farbe}` },
+      gezeigt.map((zeile) => {
+        const beste = zeile.v > 0 && zeile.v === groesster;
+        return el(
+          "li",
+          { class: beste ? "beste" : null },
+          el(
+            zeile.auf ? "button" : "div",
+            { type: zeile.auf ? "button" : null, auf: zeile.auf || null },
+            el("b", {}, String(zeile.jahr)),
+            el(
+              "span",
+              { class: "jbalken" },
+              el("i", { css: `width:${groesster ? ((zeile.v || 0) / groesster) * 100 : 0}%` }),
+              zeile.u ? el("small", {}, zeile.u) : null,
+            ),
+            el(
+              "span",
+              { class: "jwert" },
+              zeile.v ? zeile.t : "–",
+              beste ? el("small", {}, "Bestes Jahr") : null,
+            ),
+          ),
+        );
+      }),
+    ),
+  );
+  if (zeilen.length > JAHRE_KURZ)
+    sektion.append(
+      el(
+        "button",
+        {
+          type: "button",
+          class: "knopf leise",
+          css: "margin-top:12px",
+          auf: () => {
+            zu.alleJahre = !zu.alleJahre;
+            neuZeichnen();
+          },
+        },
+        zu.alleJahre ? "Weniger Jahre" : `Alle ${zeilen.length} Jahre`,
+      ),
+    );
+}
 export function chips(schluessel, optionen, behaelter, klasse = "chips") {
   const leiste = behaelter || el("div", { class: klasse, role: "group" });
   leiste.replaceChildren(
@@ -290,7 +373,16 @@ export const tipZeile = (reihe, text, mitFarbe) =>
   );
 export function balken(
   behaelter,
-  { pk: punkte, re: reihen, f: format, label, ref: referenz, alleL: alleBeschriften, yf: yFormat },
+  {
+    pk: punkte,
+    re: reihen,
+    f: format,
+    kf: kurzFormat, // kurze Zahl über jedem Balken, wenn sie hineinpasst
+    label,
+    ref: referenz,
+    alleL: alleBeschriften,
+    yf: yFormat,
+  },
 ) {
   const summen = punkte.map((punkt) => summe(punkt.w.map((wert) => wert || 0)));
   if (!summen.some((wert) => wert > 0)) return leer(behaelter);
@@ -304,6 +396,9 @@ export function balken(
     ),
     xMitte = (index) => diagramm.L + (diagramm.iw * (index + 0.5)) / anzahl,
     balkenBreite = Math.max(2, Math.min(24, diagramm.iw / anzahl - 3)),
+    passtJeBalken =
+      kurzFormat &&
+      Math.max(...summen.map((wert) => kurzFormat(wert).length)) * 6.4 + 3 <= diagramm.iw / anzahl,
     schrittweite = alleBeschriften
       ? 1
       : Math.ceil(anzahl / Math.max(2, Math.floor(diagramm.iw / 52)));
@@ -356,6 +451,24 @@ export function balken(
         referenz.n,
       ),
     );
+  // Passen die Zahlen über die Balken, steht über jedem sein Wert (die Einheit nennt der Text)
+  else if (kurzFormat && passtJeBalken)
+    summen.forEach(
+      (wert, index) =>
+        wert > 0 &&
+        diagramm.s.append(
+          el(
+            "text",
+            {
+              x: xMitte(index),
+              y: diagramm.y(wert) - 5,
+              "text-anchor": "middle",
+              class: "balkenwert",
+            },
+            kurzFormat(wert),
+          ),
+        ),
+    );
   else
     diagramm.s.append(
       el(
@@ -402,6 +515,7 @@ export function linie(
     flaeche: mitFlaeche,
     H: hoehe,
     marken,
+    punkte: mitPunkten, // jeder Wert ein Punkt; Lücken dazwischen überbrückt die Linie
   },
 ) {
   const alleWerte = punkte.flatMap((punkt) => punkt.w).filter((wert) => wert != null);
@@ -438,7 +552,7 @@ export function linie(
     punkte.forEach((punkt, index) => {
       const wert = punkt.w[nr];
       if (wert == null) {
-        stueck = null;
+        if (!mitPunkten) stueck = null;
         return;
       }
       if (!stueck) stuecke.push((stueck = []));
@@ -482,9 +596,14 @@ export function linie(
               "stroke-width": 2,
               "stroke-linejoin": "round",
               "stroke-linecap": "round",
+              // Vergleichslinie, z. B. das Vorjahr
+              "stroke-dasharray": reihe.g ? "2 6" : null,
             })
           : el("circle", { cx: koordinaten[0][0], cy: koordinaten[0][1], r: 2, fill: reihe.f }),
       ),
+      ...(mitPunkten
+        ? stuecke.flat().map(([cx, cy]) => el("circle", { cx, cy, r: 3, fill: reihe.f }))
+        : []),
       el("circle", {
         cx: xVon(letzter),
         cy: diagramm.y(punkte[letzter].w[nr]),
@@ -548,90 +667,6 @@ export function linie(
       ),
       ...(punkte[index].ex ? [el("div", {}, punkte[index].ex)] : []),
     ],
-  );
-}
-export function wolke(behaelter, { pk: punkte, xt: xAchse, yt: yAchse, label, trend }) {
-  if (!punkte.length) return leer(behaelter, "Für diese Auswahl gibt es keine Werte.");
-  const diagramm = rahmen(behaelter, yAchse, label, 220),
-    xMin = xAchse[0].v,
-    xMax = xAchse[xAchse.length - 1].v,
-    xPos = (wert) =>
-      diagramm.L + 6 + (diagramm.iw - 12) * (xMax > xMin ? (wert - xMin) / (xMax - xMin) : 0.5);
-  let letzteBeschriftung = -99;
-  xAchse.forEach((markierung, index) => {
-    const pos = xPos(markierung.v);
-    if (
-      (pos - letzteBeschriftung >= 52 || !index) &&
-      !(index < xAchse.length - 1 && xPos(xMax) - pos < 46)
-    ) {
-      diagramm.x(pos, markierung.t);
-      letzteBeschriftung = pos;
-    }
-  });
-  if (trend && punkte.length >= 6) {
-    const pfad = punkte
-      .map((punkt, index) => {
-        const nachbarn = punkte.slice(Math.max(0, index - 2), index + 3);
-        return `${index ? "L" : "M"}${xPos(punkt.x).toFixed(1)} ${diagramm.y(mittel(nachbarn.map((nachbar) => nachbar.y))).toFixed(1)}`;
-      })
-      .join("");
-    diagramm.s.append(
-      el("path", {
-        d: pfad,
-        fill: "none",
-        stroke: "var(--tinte2)",
-        "stroke-width": 2,
-        "stroke-linejoin": "round",
-      }),
-    );
-  }
-  for (const punkt of punkte)
-    diagramm.s.append(
-      el("circle", {
-        cx: xPos(punkt.x),
-        cy: diagramm.y(punkt.y),
-        r: 5.5,
-        fill: punkt.f,
-        stroke: "var(--nacht)",
-        "stroke-width": 2,
-      }),
-    );
-  const ring = el("circle", {
-    r: 9,
-    fill: "none",
-    stroke: "var(--tinte)",
-    "stroke-width": 2,
-    visibility: "hidden",
-  });
-  diagramm.s.append(ring);
-  zeiger(
-    behaelter,
-    diagramm,
-    punkte.length,
-    (index) => xPos(punkte[index].x),
-    (px, py) => {
-      let naechster = -1,
-        abstand = 1e9;
-      punkte.forEach((punkt, index) => {
-        const quadrat = (xPos(punkt.x) - px) ** 2 + (diagramm.y(punkt.y) - py) ** 2;
-        if (quadrat < abstand) {
-          abstand = quadrat;
-          naechster = index;
-        }
-      });
-      return naechster;
-    },
-    (index) => [
-      el("b", {}, punkte[index].a.ort),
-      ...punkte[index].z.map((zeile) => el("div", {}, zeile)),
-    ],
-    (index) => {
-      if (index < 0) return ring.setAttribute("visibility", "hidden");
-      ring.setAttribute("cx", xPos(punkte[index].x));
-      ring.setAttribute("cy", diagramm.y(punkte[index].y));
-      ring.setAttribute("visibility", "visible");
-    },
-    (index) => zeigeTour(punkte[index].a),
   );
 }
 export const querbalken = (sektion, zeilen) => {

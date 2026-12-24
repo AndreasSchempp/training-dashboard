@@ -1,9 +1,10 @@
-import { ART, SPORT, TAG, VERL, dat, el, lang, max, ms, tag, zahl, zeit } from "./basis.js";
+import { ART, SPORT, TAG, VERL, dat, el, max, mittel, ms, tag, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { istKrank } from "./tagesform.js";
 import { prognoseAbschnitt } from "./plan.js";
 import {
   achse,
+  faecher,
   derSportart,
   hatZwift,
   fitness,
@@ -18,6 +19,7 @@ import {
   bereichsBand,
   zeitInBereichen,
   chips,
+  leer,
   legende,
   linie,
   plot,
@@ -26,50 +28,95 @@ import {
   tabelle,
   ticks,
   miniProfil,
-  wolke,
   tipZeile,
   zeiger,
 } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
 
-/* ---------- Form ---------- */
+/* ---------- Leistung ---------- */
 export function form(zeitraum) {
   const sport = SPORT[fi.sport],
-    alleDerSportart = derSportart(),
     aktivitaeten = derSportartImZeitraum(zeitraum),
-    { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
-    fitnessTage = imZeitraum(fitness(alleDerSportart), zeitraum),
-    quelle = fi.sport === "radzwift" ? "Rennrad und Zwift" : sport.n,
-    letzter = fitnessTage.at(-1);
-  let sektion = abschnitt(
-    "Fitness",
-    `Deine Trainingslast aus ${quelle}, geglättet über 42 Tage (Fitness) und 7 Tage (Ermüdung)`,
-  );
-  if (letzter)
-    sektion.append(
-      el(
-        "div",
-        { class: "werte", css: "grid-template-columns:repeat(3,1fr);margin-top:8px" },
-        [
-          ["Fitness", letzter.f],
-          ["Ermüdung", letzter.e],
-          ["Form", letzter.f - letzter.e],
-        ].map(([name, wert]) =>
-          el(
-            "div",
-            {},
-            el("span", {}, name),
-            el("b", {}, (name === "Form" && wert >= 0.5 ? "+" : "") + zahl(wert).replace("-", "−")),
-          ),
-        ),
+    mitRad = sport.a.includes("rad") || sport.a.includes("indoor");
+  fitnessUndForm(zeitraum);
+  // Mit einem Trainingsblock: wohin Fitness und Form bis zu seinem Ende laufen
+  if (mitRad) prognoseAbschnitt();
+  entwicklung(zeitraum);
+  // Gemessen und geschätzt bewusst getrennt: Die Werte sind nicht gleich verlässlich
+  if (mitRad) diagnostik();
+  geschaetzt(zeitraum);
+  if (mitRad) schwellenWahl();
+  const bereiche = zeitInBereichen(aktivitaeten);
+  if (bereiche)
+    bereichsBand(
+      abschnitt(
+        "Intensität nach Puls",
+        `Zeit je Pulsbereich, aus ${aktivitaeten.filter((aktivitaet) => aktivitaet.ph).length} Aufzeichnungen`,
       ),
+      bereiche,
     );
-  const reihen = [
-      { n: "Fitness", f: sport.acc },
-      { n: "Ermüdung", f: "#c3d0dc" },
-    ],
-    // Über Jahre ist ein Punkt pro Tag nur Rauschen: dann ein Punkt pro Woche, der letzte ist heute
-    wochenweise = zeitraum.n > 400,
+  const leistungsBereiche = zeitInBereichen(aktivitaeten, "watt");
+  if (leistungsBereiche)
+    bereichsBand(
+      abschnitt(
+        "Intensität nach Watt",
+        `Zeit je Wattbereich aus der Leistungsdiagnostik, nur Zeit mit Tritt, aus ${aktivitaeten.filter((aktivitaet) => aktivitaet.pw).length} Fahrten mit Leistungsmesser`,
+      ),
+      leistungsBereiche,
+    );
+}
+
+const mitVorzeichen = (wert, stellen = 0) => {
+    const text = zahl(Math.abs(wert), stellen);
+    return text === zahl(0, stellen) ? text : `${wert > 0 ? "+" : "−"}${text}`;
+  },
+  // Dieselben Grenzen wie bei der Tagesform (tagesform.js)
+  FORMSTUFEN = [
+    { n: "Frisch, ab +5", w: "frisch", f: "var(--gut)", passt: (v) => v >= 5 },
+    { n: "Im Training", w: "im Training", f: "#8194a8", passt: (v) => v >= -15 },
+    { n: "Müde, unter −15", w: "müde", f: "var(--schlecht)", passt: () => true },
+  ],
+  formStufe = (wert) => FORMSTUFEN.find((stufe) => stufe.passt(Math.round(wert)));
+
+function fitnessUndForm(zeitraum) {
+  const sport = SPORT[fi.sport],
+    alleDerSportart = derSportart(),
+    { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
+    alleTage = fitness(alleDerSportart),
+    fitnessTage = imZeitraum(alleTage, zeitraum),
+    letzter = fitnessTage.at(-1);
+  if (!letzter) return;
+  const jeTag = new Map(alleTage.map((eintrag) => [eintrag.t, eintrag])),
+    // In den ersten 42 Tagen ist die Fitness zu niedrig: kein ehrlicher Vergleich
+    am = (t) => (t - zeitraum.mi >= 42 * TAG ? jeTag.get(t)?.f : undefined),
+    vorVierWochen = am(letzter.t - 28 * TAG),
+    vorEinemJahr = am(letzter.t - 365 * TAG),
+    form = letzter.f - letzter.e,
+    sektion = abschnitt(
+      "Fitness",
+      `Wie viel Training du gewohnt bist: deine Belastung der letzten 6 Wochen${fi.sport === "alle" ? " aus allen Sportarten" : fi.sport === "radzwift" ? " aus Rennrad und Zwift" : ""}.`,
+    );
+  sektion.append(
+    el(
+      "div",
+      { class: "werte", css: "grid-template-columns:repeat(3,1fr);margin-top:8px" },
+      [
+        [
+          "Fitness",
+          zahl(letzter.f),
+          vorVierWochen == null
+            ? ""
+            : `${mitVorzeichen(Math.round(letzter.f) - Math.round(vorVierWochen))} in 4 Wochen`,
+        ],
+        ["Vor einem Jahr", vorEinemJahr == null ? "–" : zahl(vorEinemJahr), ""],
+        ["Form", mitVorzeichen(form), formStufe(form).w],
+      ].map(([name, wert, unter]) =>
+        el("div", {}, el("span", {}, name), el("b", {}, wert), el("span", {}, unter)),
+      ),
+    ),
+  );
+  // Über Jahre ist ein Punkt pro Tag nur Rauschen: dann ein Punkt pro Woche, der letzte ist heute
+  const wochenweise = zeitraum.n > 400,
     // Eingetragene Krankheitstage; bei Wochenpunkten zählt die ganze Woche bis zum Punkt
     krank = new Set(
       Object.entries(zu.befinden || {})
@@ -78,6 +125,13 @@ export function form(zeitraum) {
     ),
     warKrank = (t) =>
       Array.from({ length: wochenweise ? 7 : 1 }, (_, d) => t - d * TAG).some((d) => krank.has(d)),
+    // Das Vorjahr nur, solange sich der Zeitraum nicht selbst damit überschneidet
+    mitVorjahr =
+      zeitraum.n <= 366 && fitnessTage.some((eintrag) => am(eintrag.t - 365 * TAG) != null),
+    reihen = [
+      { n: "Fitness", f: sport.acc },
+      ...(mitVorjahr ? [{ n: "Ein Jahr davor", f: "var(--tinte2)", g: 1 }] : []),
+    ],
     punkte = (
       wochenweise
         ? fitnessTage.filter((_, index) => (fitnessTage.length - 1 - index) % 7 === 0)
@@ -85,40 +139,35 @@ export function form(zeitraum) {
     ).map((eintrag) => ({
       kurz: kurzDatum(eintrag.t),
       lang: langDatum(eintrag.t),
-      w: [eintrag.f, eintrag.e],
-      ex: `Form: ${zahl(eintrag.f - eintrag.e)}${warKrank(eintrag.t) ? " · krank eingetragen" : ""}`,
+      w: [eintrag.f, ...(mitVorjahr ? [am(eintrag.t - 365 * TAG) ?? null] : [])],
+      e: eintrag.e,
+      ex: warKrank(eintrag.t) ? "krank eingetragen" : "",
       krank: warKrank(eintrag.t),
     }));
-  sektion.append(legende(reihen, 1));
+  if (reihen.length > 1) sektion.append(legende(reihen, 1));
   linie(plot(sektion), {
     pk: punkte,
     re: reihen,
     f: (wert) => zahl(wert),
-    label: "Fitness und Ermüdung",
+    label: "Fitness",
     flaeche: 1,
-    H: 220,
+    H: 210,
     marken: punkte.map((punkt) => punkt.krank),
   });
-  if (punkte.some((punkt) => punkt.krank))
-    sektion.append(
-      el(
-        "p",
-        { class: "neben", css: "margin-top:6px" },
-        "Rote Striche unten: Tage, an denen du krank oder erkältet eingetragen hast.",
-      ),
-    );
   const hinweise = [];
+  if (punkte.some((punkt) => punkt.krank))
+    hinweise.push("Rote Striche unten: Tage, an denen du krank oder erkältet eingetragen hast.");
   if (zeitraum.a - zeitraum.mi < 42 * TAG)
     hinweise.push("Die ersten Wochen sind zu niedrig, weil ältere Daten fehlen.");
   const ftp = alleDerSportart.filter((aktivitaet) => aktivitaet.ftp).at(-1)?.ftp,
     meineSchwelle = schwelle();
   if (meineSchwelle && ftp && Math.abs(ftp - meineSchwelle.v) > 8 && sport.a.includes("rad"))
     hinweise.push(
-      `Die Last rechnet intervals.icu mit ${ftp} W Schwelle, gewählt hast du ${meineSchwelle.v} W (${meineSchwelle.n}).`,
+      `Die Belastung rechnet intervals.icu mit ${ftp} W Schwelle, gewählt hast du ${meineSchwelle.v} W (${meineSchwelle.n}).`,
     );
   if (sport.a.includes("rad") && !hatZwift()) hinweise.push("Zwift fehlt noch.");
   if (hinweise.length)
-    sektion.append(el("p", { class: "neben", css: "margin-top:10px" }, hinweise.join(" ")));
+    sektion.append(el("p", { class: "neben", css: "margin-top:8px" }, hinweise.join(" ")));
   tabelle(
     sektion,
     ["Tag", "Fitness", "Ermüdung", "Form"],
@@ -128,34 +177,208 @@ export function form(zeitraum) {
       .map((punkt) => [
         punkt.lang,
         zahl(punkt.w[0]),
-        zahl(punkt.w[1]),
-        zahl(punkt.w[0] - punkt.w[1]),
+        zahl(punkt.e),
+        mitVorzeichen(punkt.w[0] - punkt.e),
       ]),
   );
-  // Mit einem Trainingsblock: wohin Fitness und Form bis zu seinem Ende laufen
-  if (sport.a.includes("rad") || sport.a.includes("indoor")) prognoseAbschnitt();
-  const bereiche = zeitInBereichen(aktivitaeten);
-  if (bereiche) {
-    sektion = abschnitt(
-      "Intensität",
-      `Zeit nach Pulsbereich, ausgewertet aus ${aktivitaeten.filter((aktivitaet) => aktivitaet.ph).length} Aufzeichnungen`,
+  formBalken(zeitraum, fitnessTage);
+}
+
+// Form als Balken über und unter null, je nach Zeitraum pro Tag, Woche oder Monat gemittelt
+function formBalken(zeitraum, fitnessTage) {
+  const einteilung = faecher(
+      zeitraum,
+      zeitraum.n <= 35 ? "tag" : zeitraum.n <= 400 ? "woche" : "auto",
+    ),
+    wort = { tag: "Ein Balken je Tag", woche: "Ein Balken je Woche", monat: "Ein Balken je Monat" },
+    punkte = einteilung.r
+      .map((fach) => ({
+        ...fach,
+        v: mittel(imZeitraum(fitnessTage, fach).map((eintrag) => eintrag.f - eintrag.e)),
+      }))
+      .filter((punkt) => punkt.v != null);
+  if (!punkte.length) return;
+  const sektion = abschnitt(
+    "Form",
+    `Fitness minus Ermüdung der letzten 7 Tage. Über null bist du ausgeruht, unter null steckt dir Training in den Beinen. ${wort[einteilung.g] || "Ein Balken je Jahr"}.`,
+  );
+  sektion.append(legende(FORMSTUFEN));
+  const werte = punkte.map((punkt) => punkt.v),
+    achsenWerte = ticks(Math.min(-10, ...werte), Math.max(10, ...werte)),
+    behaelter = plot(sektion),
+    diagramm = rahmen(behaelter, achsenWerte, "Form", 170, (wert) => mitVorzeichen(wert)),
+    xMitte = (index) => diagramm.L + (diagramm.iw * (index + 0.5)) / punkte.length,
+    breite = Math.max(2, Math.min(18, diagramm.iw / punkte.length - 2)),
+    schritt = Math.ceil(punkte.length / Math.max(2, Math.floor(diagramm.iw / 62))),
+    { kurz: kurzDatum } = achse(zeitraum);
+  for (let index = punkte.length - 1; index >= 0; index -= schritt)
+    diagramm.x(xMitte(index), kurzDatum(punkte[index].a));
+  punkte.forEach((punkt, index) => {
+    const y0 = diagramm.y(0),
+      y1 = diagramm.y(punkt.v);
+    diagramm.s.append(
+      el("rect", {
+        x: (xMitte(index) - breite / 2).toFixed(1),
+        y: Math.min(y0, y1).toFixed(1),
+        width: breite.toFixed(1),
+        height: Math.max(1, Math.abs(y1 - y0)).toFixed(1),
+        rx: Math.min(2, breite / 2),
+        fill: formStufe(punkt.v).f,
+      }),
     );
-    bereichsBand(sektion, bereiche);
-  }
-  const leistungsBereiche = zeitInBereichen(aktivitaeten, "watt");
-  if (leistungsBereiche) {
+  });
+  zeiger(
+    behaelter,
+    diagramm,
+    punkte.length,
+    xMitte,
+    (xPos) =>
+      Math.max(
+        0,
+        Math.min(
+          punkte.length - 1,
+          Math.floor(((xPos - diagramm.L) / diagramm.iw) * punkte.length),
+        ),
+      ),
+    (index) => [
+      el("b", {}, punkte[index].lang),
+      el("div", {}, `Form ${mitVorzeichen(punkte[index].v)}, ${formStufe(punkte[index].v).w}`),
+    ],
+  );
+}
+
+/* ---------- Entwicklung: Mittelwerte je Woche, Monat oder Jahr, je Sportart eine Linie ---------- */
+function entwicklung(zeitraum) {
+  const sport = SPORT[fi.sport],
+    alle = derSportart(),
+    optionen = Object.fromEntries(
+      Object.entries(VERL)
+        .filter(([, definition]) => alle.some((aktivitaet) => definition[3](aktivitaet) != null))
+        .map(([schluessel, definition]) => [schluessel, definition[0]]),
+    ),
+    [name, einheit, stellen, wertVon] = optionen[fi.verl] ? VERL[fi.verl] : VERL.tempo,
+    mitEinheit = (wert) => `${zahl(wert, stellen)} ${einheit}`,
+    werteIn = (raum, art) =>
+      imZeitraum(alle, raum)
+        .filter((aktivitaet) => aktivitaet.art === art)
+        .map(wertVon)
+        .filter((wert) => wert != null && isFinite(wert)),
+    // Einzelne Tage schwanken zu sehr: frühestens Wochen, ab einem halben Jahr Monate
+    einteilung = faecher(
+      zeitraum,
+      zeitraum.n <= 200 ? "woche" : zeitraum.n <= 1100 ? "monat" : "jahr",
+    ),
+    // Sportarten nicht mischen: Mehr Zwift im Winter sähe sonst wie eine Veränderung aus
+    arten = sport.a.filter(
+      (art) => (sport.a.length < 3 || art !== "sonst") && werteIn(zeitraum, art).length,
+    ),
     sektion = abschnitt(
-      "Leistungsbereiche",
-      `Zeit nach deinen Wattzonen aus der Leistungsdiagnostik, nur Zeit mit Tritt, aus ${aktivitaeten.filter((aktivitaet) => aktivitaet.pw).length} Fahrten mit Leistungsmesser`,
+      "Entwicklung",
+      `Durchschnitt aller Fahrten je ${{ woche: "Woche", monat: "Monat", jahr: "Jahr" }[einteilung.g]}, jede Sportart für sich.`,
     );
-    bereichsBand(sektion, leistungsBereiche);
-  }
-  if (sport.a.includes("rad")) diagnostik();
-  const mitKurve = aktivitaeten.filter((aktivitaet) => aktivitaet.ku);
+  sektion.append(el("div", { css: "margin-top:12px" }, chips("verl", optionen)));
+  if (!arten.length) return leer(sektion, "Für diese Auswahl gibt es keine Werte.");
+  sektion.append(
+    el(
+      "div",
+      {
+        class: "werte",
+        css: `grid-template-columns:repeat(${Math.max(2, arten.length)},1fr);margin-top:14px`,
+      },
+      arten.map((art) => {
+        const jetzt = mittel(werteIn(zeitraum, art)),
+          davor = zeitraum.vor ? werteIn(zeitraum.vor, art) : [],
+          differenz = davor.length >= 3 ? jetzt - mittel(davor) : null;
+        return el(
+          "div",
+          { css: `border-color:${ART[art].f}` },
+          el("span", {}, ART[art].n),
+          el("b", {}, zahl(jetzt, stellen), el("small", {}, ` ${einheit}`)),
+          differenz == null
+            ? null
+            : el("span", {}, `${mitVorzeichen(differenz, stellen)} zum Zeitraum davor`),
+        );
+      }),
+    ),
+  );
+  const punkte = einteilung.r.map((fach) => {
+      const jeArt = arten.map((art) => werteIn(fach, art)),
+        anzahl = jeArt.reduce((n, werte) => n + werte.length, 0);
+      return {
+        ...fach,
+        w: jeArt.map(mittel),
+        ex: anzahl ? `aus ${anzahl} ${anzahl === 1 ? sport.ein : sport.me}` : "",
+      };
+    }),
+    reihen = arten.map((art) => ({ n: ART[art].n, f: ART[art].f }));
+  if (reihen.length > 1) sektion.append(legende(reihen, 1));
+  linie(plot(sektion), {
+    pk: punkte,
+    re: reihen,
+    f: mitEinheit,
+    label: `${name} im Durchschnitt`,
+    null0: false,
+    punkte: 1,
+    H: 210,
+  });
+  tabelle(
+    sektion,
+    ["Zeitraum", ...reihen.map((reihe) => reihe.n)],
+    punkte
+      .slice()
+      .reverse()
+      .map((punkt) => [
+        punkt.lang,
+        ...punkt.w.map((wert) => (wert == null ? "–" : mitEinheit(wert))),
+      ]),
+  );
+}
+
+/* ---------- Aus Fahrten geschätzt: Schwelle, Leistungskurve, VO2max der Uhr ---------- */
+function geschaetzt(zeitraum) {
+  const sport = SPORT[fi.sport],
+    alleDerSportart = derSportart(),
+    mitKurve = derSportartImZeitraum(zeitraum).filter((aktivitaet) => aktivitaet.ku),
+    { test, ftp } = schwellen(),
+    vo2 = zu.daten.tage.filter((eintrag) => eintrag.vo2).at(-1)?.vo2,
+    mitRad = sport.a.includes("rad") || sport.a.includes("indoor"),
+    labor = zu.daten.profil.diagnostik?.length;
+  if (!mitKurve.length && !vo2) return;
+  const sektion = abschnitt(
+      "Aus Fahrten geschätzt",
+      `Berechnet aus deinen Aufzeichnungen und Zwift-Fahrten${vo2 ? ", die VO2max von deiner Uhr" : ""}. Weniger genau als ${labor ? "das Labor" : "ein Labortest"}, dafür immer aktuell.`,
+    ),
+    kg = alleDerSportart.filter((aktivitaet) => aktivitaet.kg).at(-1)?.kg,
+    kacheln = [
+      mitRad && test ? ["Schwelle", `${zahl(test.v)} W`, "95 % der besten 20 min"] : null,
+      mitRad && test && kg ? ["Watt pro kg", zahl(test.v / kg, 2), "Schwelle aus 20 min"] : null,
+      mitRad && ftp ? ["Schwelle", `${zahl(ftp.v)} W`, "von intervals.icu"] : null,
+      vo2 ? ["VO2max", zahl(vo2), "von der Uhr"] : null,
+    ].filter(Boolean);
+  if (kacheln.length)
+    sektion.append(
+      el(
+        "div",
+        { class: "tw", css: "grid-template-columns:1fr 1fr" },
+        kacheln.map(([titel, wert, unter]) =>
+          el(
+            "div",
+            {},
+            el("b", {}, wert),
+            el("span", {}, titel),
+            el("span", { css: "display:block" }, unter),
+          ),
+        ),
+      ),
+    );
   if (mitKurve.length) {
-    sektion = abschnitt(
-      "Leistungskurve",
-      "Deine beste Durchschnittsleistung über die jeweilige Dauer. Tippe für die Fahrt dazu.",
+    sektion.append(
+      el("h3", {}, "Leistungskurve"),
+      el(
+        "p",
+        { class: "neben" },
+        "Deine beste Durchschnittsleistung über die jeweilige Dauer. Tippe für die Fahrt dazu.",
+      ),
     );
     const DAUERN = [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600],
       dauerText = (sekunden) =>
@@ -176,8 +399,7 @@ export function form(zeitraum) {
         ...(gleich ? [] : [{ n: "Gesamte Daten", f: "var(--tinte2)" }]),
       ];
     if (!gleich) sektion.append(legende(kurvenReihen, 1));
-    const gewaehlt = schwelle(),
-      optionen = schwellen();
+    const gewaehlt = schwelle();
     linie(plot(sektion), {
       pk: DAUERN.map((sekunden, index) => ({
         kurz: dauerText(sekunden),
@@ -193,18 +415,6 @@ export function form(zeitraum) {
       flaeche: 1,
       ref: gewaehlt ? { v: gewaehlt.v, n: `Schwelle ${gewaehlt.v} W`, r: 1 } : null,
     });
-    // Welche Schwelle gilt: hier wählbar, gilt auch für den Plan
-    if (Object.keys(optionen).length > 1)
-      sektion.append(
-        el("h3", {}, "Deine Schwelle"),
-        chips(
-          "schwelle",
-          Object.fromEntries(
-            Object.entries(optionen).map(([id, o]) => [id, `${o.n} · ${zahl(o.v)} W`]),
-          ),
-        ),
-        el("p", { class: "neben" }, "Gilt für die Linie oben und für die Watt im Plan."),
-      );
     tabelle(
       sektion,
       ["Dauer", ...kurvenReihen.map((reihe) => reihe.n)],
@@ -215,49 +425,29 @@ export function form(zeitraum) {
       ]),
     );
   }
-  const gewaehlt = VERL[fi.verl],
-    optionen = Object.fromEntries(
-      Object.entries(VERL)
-        .filter(([, definition]) =>
-          derSportart().some((aktivitaet) => definition[3](aktivitaet) != null),
-        )
-        .map(([schluessel, definition]) => [schluessel, definition[0]]),
+  vo2max(zeitraum, sektion);
+}
+
+// Welche Schwelle gilt: hier wählbar, gilt auch für den Plan
+function schwellenWahl() {
+  const optionen = schwellen();
+  if (Object.keys(optionen).length < 2) return;
+  if (!optionen[fi.schwelle]) fi.schwelle = Object.keys(optionen)[0];
+  const gewaehlt = schwelle();
+  abschnitt(
+    "Deine Schwelle",
+    `Womit gerechnet wird: gilt für die Linie in der Leistungskurve und für die Watt im Plan. Gerade ${zahl(gewaehlt.v)} W (${gewaehlt.n}).`,
+  ).append(
+    el(
+      "div",
+      { css: "margin-top:12px" },
+      chips(
+        "schwelle",
+        Object.fromEntries(
+          Object.entries(optionen).map(([id, o]) => [id, `${o.n} · ${zahl(o.v)} W`]),
+        ),
+      ),
     ),
-    verlauf = optionen[fi.verl] ? gewaehlt : VERL.tempo,
-    werte = aktivitaeten
-      .map((aktivitaet) => ({ a: aktivitaet, y: verlauf[3](aktivitaet) }))
-      .filter((eintrag) => eintrag.y != null && isFinite(eintrag.y)),
-    mitEinheit = (wert) => `${zahl(wert, verlauf[2])} ${verlauf[1]}`,
-    xAchse = Array.from({ length: 6 }, (_, index) => {
-      const datum = zeitraum.a + Math.round(((zeitraum.n - 1) * index) / 5) * TAG;
-      return { v: datum, t: kurzDatum(datum) };
-    }),
-    yWerte = werte.map((eintrag) => eintrag.y);
-  sektion = abschnitt(
-    "Entwicklung",
-    `${verlauf[0]} in ${verlauf[1]}. Jeder Punkt ist eine ${sport.ein}, die Linie zeigt den Trend.`,
-  );
-  sektion.append(el("div", { css: "margin-top:12px" }, chips("verl", optionen)));
-  wolke(plot(sektion), {
-    pk: werte.map((eintrag) => ({
-      x: eintrag.a.t,
-      y: eintrag.y,
-      a: eintrag.a,
-      f: ART[eintrag.a.art].f,
-      z: [lang(eintrag.a.t), mitEinheit(eintrag.y)],
-    })),
-    xt: xAchse,
-    yt: yWerte.length ? ticks(Math.min(...yWerte), Math.max(...yWerte)) : [0, 1],
-    label: verlauf[0],
-    trend: 1,
-  });
-  tabelle(
-    sektion,
-    ["Tag", "Ort", verlauf[0]],
-    werte
-      .slice()
-      .reverse()
-      .map((eintrag) => [lang(eintrag.a.t), eintrag.a.ort, mitEinheit(eintrag.y)]),
   );
 }
 
@@ -269,7 +459,7 @@ function diagnostik() {
   const neuester = tests.at(-1),
     vorheriger = tests.at(-2),
     sektion = abschnitt(
-      "Leistungsdiagnostik",
+      "Im Labor gemessen",
       `Laktattest vom ${dat(ms(neuester.datum), { day: "numeric", month: "long", year: "numeric" })}${vorheriger ? `, verglichen mit ${vorheriger.datum.slice(0, 4)}` : ""}`,
     ),
     jahr = (test) => test.datum.slice(0, 4);
@@ -443,7 +633,7 @@ function diagnostik() {
     );
 }
 
-// Schwerste Anstiege im Zeitraum (im Tab Touren)
+// Schwerste Anstiege im Zeitraum (im Tab Training)
 export function anstiege(zeitraum) {
   const sport = SPORT[fi.sport],
     aktivitaeten = derSportartImZeitraum(zeitraum);
@@ -494,30 +684,25 @@ export function anstiege(zeitraum) {
   }
 }
 
-// VO2max-Schätzung der Uhr (im Tab Körper, unabhängig von der Sportart)
-export function vo2max(zeitraum) {
-  const { kurz: kurzDatum, lang: langDatum } = achse(zeitraum);
-  let sektion;
-  {
-    const tage = imZeitraum(zu.daten.tage, zeitraum);
-    let letzterWert = null;
-    const punkte = tage.map((eintrag) => ({
+// Verlauf der VO2max-Schätzung der Uhr, unabhängig von der Sportart
+function vo2max(zeitraum, sektion) {
+  const { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
+    tage = imZeitraum(zu.daten.tage, zeitraum);
+  if (tage.filter((eintrag) => eintrag.vo2).length <= 3) return;
+  let letzterWert = null;
+  sektion.append(
+    el("h3", {}, "VO2max der Uhr"),
+    el("p", { class: "neben" }, "In ml/kg/min, aus allen Sportarten."),
+  );
+  linie(plot(sektion), {
+    pk: tage.map((eintrag) => ({
       kurz: kurzDatum(eintrag.t),
       lang: langDatum(eintrag.t),
       w: [(letzterWert = eintrag.vo2 || letzterWert)],
-    }));
-    if (tage.filter((eintrag) => eintrag.vo2).length > 3) {
-      sektion = abschnitt(
-        "VO2max",
-        "Schätzung deiner Garmin-Uhr in ml/kg/min, unabhängig von der Sportart",
-      );
-      linie(plot(sektion), {
-        pk: punkte,
-        re: [{ n: "VO2max", f: "var(--tuerkis)" }],
-        f: (v) => zahl(v),
-        label: "VO2max",
-        null0: false,
-      });
-    }
-  }
+    })),
+    re: [{ n: "VO2max", f: "var(--tuerkis)" }],
+    f: (v) => zahl(v),
+    label: "VO2max",
+    null0: false,
+  });
 }

@@ -182,18 +182,15 @@ function rohdaten() {
       return Math.round(performance.now() - anfang);
     }, selektor);
   const zeiten = [];
-  // Zeitraum und Sportart gibt es nicht bei Heute: erst zu Training
+  // Die Sportart merkt sich jeder Tab selbst, daher in jedem Tab wählen
   await miss({ liste: "#nav button", text: "Training" });
   await miss({ liste: "#zeit button", text: "Alles" });
-  for (const sport of ["Rennrad", "Rennrad+ Zwift", "Zwift", "Wandern"]) {
-    await miss({ liste: "#sport button", text: sport });
-    // Mit Touren enden: Dort ist die Sportart-Leiste für die nächste Runde sichtbar
-    for (const tab of ["Heute", "Körper", "Training", "Touren"]) {
-      const dauer = await miss({ liste: "#nav button", text: tab });
+  for (const sport of ["Alle", "Rennrad", "Rad+Zwift", "Zwift", "Wandern"]) {
+    for (const tab of ["Heute", "Training", "Leistung", "Jahre"]) {
+      let dauer = await miss({ liste: "#nav button", text: tab });
+      if (tab !== "Heute") dauer = await miss({ liste: "#sport button", text: sport });
       zeiten.push(dauer);
-      console.log(
-        `  ${sport.replace("+ ", " + ").padEnd(16)} ${tab.padEnd(10)} ${String(dauer).padStart(5)} ms`,
-      );
+      console.log(`  ${sport.padEnd(16)} ${tab.padEnd(10)} ${String(dauer).padStart(5)} ms`);
       if (dauer > GRENZE_MS) fehler.push(`${sport} / ${tab}: ${dauer} ms (Grenze ${GRENZE_MS} ms)`);
     }
   }

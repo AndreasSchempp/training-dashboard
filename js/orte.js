@@ -266,7 +266,7 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", e
   return svg;
 }
 
-// Abschnitt „Orte“ im Tab Touren
+// Abschnitt „Orte“ im Tab Training
 export function orteAbschnitt(aktivitaeten, zeitraum) {
   const mitOrt = aktivitaeten.filter((aktivitaet) => aktivitaet.start);
   if (!mitOrt.length) return;

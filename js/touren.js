@@ -4,105 +4,7 @@ import { derSportartImZeitraum } from "./daten.js";
 import { abschnitt, bereichsBand, zeitInBereichen, chips, miniProfil } from "./diagramme.js";
 import { orteAbschnitt, tourOrte } from "./orte.js";
 
-/* ---------- Touren ---------- */
-export function touren(zeitraum) {
-  const aktivitaeten = derSportartImZeitraum(zeitraum),
-    sport = SPORT[fi.sport];
-  orteAbschnitt(aktivitaeten, zeitraum);
-  const sektion = abschnitt(sport.me.replace("Aktivitäten", "Touren")),
-    suchfeld = el("input", {
-      type: "search",
-      placeholder: "Ort suchen, z. B. Garmisch",
-      "aria-label": "Ort suchen",
-      autocomplete: "off",
-      css: "margin:12px 0",
-    }),
-    ergebnis = el("div");
-  suchfeld.value = zu.suche;
-  sektion.append(suchfeld, chips("sort", SORT), ergebnis);
-  const sortierwert = {
-    t: (aktivitaet) => aktivitaet.t,
-    km: (aktivitaet) => aktivitaet.km,
-    hm: (aktivitaet) => aktivitaet.hm,
-    h: (aktivitaet) => aktivitaet.h,
-    tempo: (aktivitaet) => (aktivitaet.h && aktivitaet.km >= 5 ? aktivitaet.km / aktivitaet.h : 0),
-    last: (aktivitaet) => aktivitaet.last,
-  }[fi.sort];
-  const zeigeListe = () => {
-    const treffer = aktivitaeten
-      .filter((aktivitaet) => aktivitaet.ort.toLowerCase().includes(zu.suche.toLowerCase()))
-      .sort((a, b) => sortierwert(b) - sortierwert(a) || b.t - a.t);
-    ergebnis.replaceChildren(
-      el(
-        "p",
-        { class: "neben", role: "status", css: "margin-top:14px" },
-        treffer.length
-          ? `${treffer.length} ${treffer.length === 1 ? sport.ein : sport.me} mit ${zahl(summe(treffer.map((aktivitaet) => aktivitaet.km)))} km und ${zahl(summe(treffer.map((aktivitaet) => aktivitaet.hm)))} hm`
-          : "Nichts gefunden. Ändere den Ort oder den Zeitraum.",
-      ),
-      el(
-        "ul",
-        { class: "liste" },
-        treffer
-          .slice(0, zu.mehr)
-          .map((aktivitaet) =>
-            el(
-              "li",
-              {},
-              el(
-                "button",
-                { type: "button", auf: () => zeigeTour(aktivitaet) },
-                miniProfil(aktivitaet, ART[aktivitaet.art].f),
-                el(
-                  "span",
-                  {},
-                  el("b", {}, aktivitaet.ort),
-                  el("small", {}, lang(aktivitaet.t)),
-                  el("small", {}, `${zahl(aktivitaet.hm)} hm, ${zeit(aktivitaet.h)} h`),
-                ),
-                el(
-                  "span",
-                  { class: "r" },
-                  el("b", {}, zahl(aktivitaet.km, 1) + " km"),
-                  el(
-                    "small",
-                    {},
-                    fi.sort === "tempo" && aktivitaet.h
-                      ? zahl(aktivitaet.km / aktivitaet.h, 1) + " km/h"
-                      : fi.sort === "last"
-                        ? "Last " + zahl(aktivitaet.last)
-                        : aktivitaet.hf
-                          ? `Ø ${zahl(aktivitaet.hf)} bpm`
-                          : "",
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ),
-      treffer.length > zu.mehr
-        ? el(
-            "button",
-            {
-              class: "knopf",
-              css: "margin-top:16px",
-              auf: () => {
-                zu.mehr += 30;
-                zeigeListe();
-              },
-            },
-            "Mehr anzeigen",
-          )
-        : "",
-    );
-  };
-  suchfeld.addEventListener("input", () => {
-    zu.suche = suchfeld.value;
-    zu.mehr = 15;
-    zeigeListe();
-  });
-  zeigeListe();
-}
+/* ---------- Detail einer Tour ---------- */
 // Kurze Erklärungen zu den Kennzahlen im Tour-Detail (Name muss am Anfang der Zeile stehen).
 const ERKLAERUNGEN = [
   [
@@ -232,7 +134,7 @@ export function zeigeTour(aktivitaet) {
   const orte = tourOrte(aktivitaet);
   if (orte) kopf.append(orte);
   kopf.style.background = Object.values(SPORT).find(
-    (sport) => sport.a.at(-1) === aktivitaet.art,
+    (sport) => sport.a.length < 3 && sport.a.at(-1) === aktivitaet.art,
   ).himmel;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
