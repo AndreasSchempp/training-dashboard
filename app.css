@@ -1663,6 +1663,77 @@ tr.diese td {
   }
 }
 
+/* Orte: Kennzahlen, Streckenbild, Fakten und Listen in einer Karte */
+.ortekarte {
+  background: var(--flaeche);
+  border-radius: 16px;
+  padding: 8px 16px;
+  margin-top: 16px;
+}
+.ortekarte .werte {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ortekarte .werte > * {
+  border-bottom: 0;
+}
+.ortekarte .chips {
+  margin-top: 4px;
+}
+.ortekarte .streckenrahmen {
+  margin-top: 12px;
+}
+.ortfakten {
+  margin: 12px 0 0;
+}
+.ortfakten > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--linie);
+}
+.ortfakten dt {
+  font-size: 13px;
+  color: var(--tinte2);
+}
+.ortfakten dd {
+  margin: 0;
+  color: var(--tinte2);
+}
+.ortfakten b {
+  color: var(--tinte);
+  font-weight: 600;
+}
+.ortliste {
+  border-top: 1px solid var(--linie);
+}
+.ortliste > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  color: var(--tinte);
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+.ortliste > summary::-webkit-details-marker {
+  display: none;
+}
+.ortliste > summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin: 0 4px 5px 0;
+  border-right: 2px solid var(--tinte2);
+  border-bottom: 2px solid var(--tinte2);
+  transform: rotate(45deg);
+}
+.ortliste[open] > summary::after {
+  margin-bottom: -5px;
+  transform: rotate(-135deg);
+}
+.ortliste[open] {
+  padding-bottom: 12px;
+}
+
 /* Schritte */
 .schrittkarte {
   background: var(--flaeche);

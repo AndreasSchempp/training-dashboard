@@ -604,8 +604,14 @@ async function tourDetail(seite) {
 
   notiere("## Touren");
   await nav(seite, "Training");
-  const orte = seite.locator("#inhalt section", { has: seite.locator("h2:text-is('Orte')") });
-  notiere(`Orte: ${await orte.locator("p:not(.neben)").first().innerText()}`);
+  const orte = seite.locator("#inhalt .ortekarte");
+  notiere(
+    `Orte: ${(await orte.locator(".werte > div, .ortfakten > div").allInnerTexts()).map((x) => x.replace(/\s+/g, " ")).join(" | ")}`,
+  );
+  for (const liste of await orte.locator("details").all()) {
+    await liste.locator("summary").click();
+    notiere(`Aufgeklappt: ${(await liste.innerText()).replace(/\s+/g, " ")}`);
+  }
   const gebiete = orte.locator(".chips button");
   notiere(`Gebiete: ${(await gebiete.allInnerTexts()).join(" | ")}`);
   if ((await gebiete.count()) > 1) {

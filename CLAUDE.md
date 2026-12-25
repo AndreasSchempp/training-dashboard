@@ -26,7 +26,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     Gespeicherte alte Tab-Namen bildet `zustand.js` ab. Jeder Tab merkt sich seine Sportart
     (`fi.sportJe`; `fi.sport` ist die gerade gültige). Die Zeitraum-Leiste gibt es nur einmal, sie
     wandert mit `zeitWahl()` an die Stelle im Inhalt, ab der sie gilt.
-  - `orte.js`: Orte aus der GPS-Spur (Sätze, Streckenbild mit Raster und Maßstab, Hinweise),
+  - `orte.js`: Orte aus der GPS-Spur (Karte mit Kennzahlen, Fakten, Streckenbild mit Raster und Maßstab, Hinweise),
     ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
   - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
     Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Heute, Schritte im Detail)
