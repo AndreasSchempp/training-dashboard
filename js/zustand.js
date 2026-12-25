@@ -21,7 +21,6 @@ export const zu = {
   offen: {}, // aufgeklappte Abschnitte, z. B. { schritte: true }
   alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
-  alkoholHeute: null, // Alkohol für heute statt gestern Abend eintragen? null: nach Uhrzeit
 };
 export const fi = Object.assign(
   {

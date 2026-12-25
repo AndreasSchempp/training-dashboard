@@ -132,9 +132,24 @@ test("Befinden: Krank setzt auf Erholung und wirkt 2 Tage nach, Neues beendet da
   assert.strictEqual(stufen(bewerte(HEUTE)).Befinden, undefined);
   zu.befinden = { [tag(2)]: { b: "krank" }, [tag(1)]: { b: "gut" } };
   assert.strictEqual(stufen(bewerte(HEUTE)).Befinden, undefined);
-  // Befinden von heute zählt auch, wenn die Messwerte noch vom Vortag sind
+  zu.befinden = {};
+});
+
+test("Fehlende Messwerte: nur Werte von heute zählen, nie die vom Vortag", async () => {
+  const { bewerte, zu } = await laden();
+  const tag = (minus) => new Date(HEUTE - minus * TAG).toISOString().slice(0, 10);
+  zu.daten = daten({}, [{ t: HEUTE - 3 * TAG, last: 100 }]);
+  zu.befinden = {};
+  assert.strictEqual(bewerte(HEUTE), null, "Belastung allein reicht nicht");
+  zu.befinden = { [tag(1)]: { a: 5 } };
+  assert.strictEqual(bewerte(HEUTE), null, "Alkohol allein auch nicht");
   zu.befinden = { [tag(0)]: { b: "muede" } };
-  assert.strictEqual(stufen(bewerte(HEUTE - TAG, HEUTE)).Befinden, -1);
+  const vorlaeufig = bewerte(HEUTE);
+  assert.strictEqual(stufen(vorlaeufig).Befinden, -1);
+  assert.strictEqual(stufen(vorlaeufig).Ruhepuls, undefined);
+  assert.deepStrictEqual(vorlaeufig.fehlt, ["Ruhepuls", "Schlaf"]);
+  zu.daten = daten({ puls: 50, schlaf: 7.5 });
+  assert.deepStrictEqual(bewerte(HEUTE).fehlt, []);
   zu.befinden = {};
 });
 

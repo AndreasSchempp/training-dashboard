@@ -244,3 +244,8 @@ export const icon = (n, v = 24) => {
   s.innerHTML = IC[n];
   return s;
 };
+// Heutiger Kalendertag in Ortszeit, als Mitternacht UTC wie alle Tage in den Daten
+export function heuteOrt() {
+  const jetzt = new Date();
+  return Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+}

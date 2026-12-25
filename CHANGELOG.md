@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.29.0] – 2026-12-25
+
+### Geändert
+- Tagesform gilt immer für heute und mischt keine Tage mehr. Bisher zählten morgens Ruhepuls und
+  Schlaf vom Vortag zusammen mit Befinden und Alkohol der letzten Nacht. Fehlende Messwerte machen
+  die Einschätzung „Vorläufig“; ohne Messwerte und Befinden gibt es keine.
+- Alkohol wird nur noch für „gestern Abend“ eingetragen, die Auswahl „Heute“ entfällt.
+- Schritte: „Noch … bis zu deinem Ziel“ steht nur noch bei Schritten von heute.
+
 ## [1.28.0] – 2026-12-25
 
 ### Geändert

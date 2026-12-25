@@ -298,6 +298,10 @@ section > .neben {
   font-size: 15px;
   color: var(--tinte2);
 }
+.ampel .vorlaeufig {
+  color: var(--tinte2);
+  font-size: 15px;
+}
 .ampel li {
   display: flex;
   gap: 10px;
@@ -436,28 +440,6 @@ section > .neben {
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.alkoholkopf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.alkoholtag {
-  display: flex;
-  gap: 4px;
-}
-.alkoholtag button {
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 22px;
-  font-size: 13px;
-  color: var(--tinte2);
-}
-.alkoholtag button[aria-pressed="true"] {
-  background: var(--hoch);
-  color: var(--tinte);
-  font-weight: 600;
 }
 .befindenknoepfe.getraenke {
   grid-template-columns: repeat(6, 1fr);

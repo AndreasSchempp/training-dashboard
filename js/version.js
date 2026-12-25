@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.28.0";
+export const VERSION = "1.29.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.29.0",
+    datum: "2026-12-25",
+    punkte: [
+      "Die Tagesform gilt jetzt immer für heute. Fehlen Ruhepuls und Schlaf der letzten Nacht noch, steht das da. Alte Werte zählen nicht mehr mit.",
+      "Eintragen musst du nur einmal, am besten morgens: wie du dich heute fühlst und wie viel Alkohol es gestern Abend war.",
+    ],
+  },
   {
     version: "1.28.0",
     datum: "2026-12-25",

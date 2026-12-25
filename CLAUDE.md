@@ -92,8 +92,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Sportarten, gerundet (über +5 → +1, unter −15 → −1, unter −30 → −2). Stufe: ein −2 oder Summe ≤ −3
   Erholung, Summe ≤ −1 angeschlagen, sonst mit Minus okay, ohne Minus ab +2 top, sonst gut.
   Schlafscore: unter 60 höchstens −1, ab 90 bei mindestens 7 h und sonst ±0 → +1. Befinden: Super +1,
-  Gut ±0, Müde −1, Erkältet/Krank −2 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Das Befinden
-  von heute zählt auch, wenn die Messwerte noch vom Vortag sind. Alkohol am Abend davor: bis 2 Getränke
+  Gut ±0, Müde −1, Erkältet/Krank −2 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Es zählen
+  nur Werte des Tages selbst; fehlen Ruhepuls und Schlaf noch, ist die Stufe „Vorläufig“, ohne Messwerte
+  und Befinden gibt es keine. Eingetragen wird morgens: Befinden heute, Alkohol gestern Abend. Alkohol am Abend davor: bis 2 Getränke
   ±0, 3–4 −1, ab 5 −2. Tage ohne Eintrag gelten als unbekannt, nicht als alkoholfrei. Frühwarnung ohne Punkte: Ruhepuls
   an mindestens 4 Tagen in Folge ≥ 2 bpm über dem Schnitt der 28 Tage davor (bei echten Daten etwa
   8-mal im Jahr; mit 3 Tagen wären es 14, zu oft für einen ernst genommenen Hinweis).

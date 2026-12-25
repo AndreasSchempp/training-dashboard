@@ -15,17 +15,19 @@ Abruf läuft: Lädt … · dauert 1 bis 3 Minuten
 Abruf fertig: Aktualisieren · Stand 14. Dezember, Meldung „“
 Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
 ## Befinden speichern
+Ohne Eintrag: Noch keine Einschätzung · Ruhepuls und Schlaf der letzten Nacht sind noch nicht da. Trag oben ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.
 Gespeichert: Eintrag 2026-12-15, ohne sha true, Inhalt [{"b":"muede"}]
 Rückmeldung: ✓ Gespeichert
 Signal: Befinden😐 Müde −1
-Eingeklappt: Befinden 😐 Müde ändern
+Eingeklappt: Befinden heute 😐 Müde ändern
 Mit Notiz: sha abc, Inhalt [{"b":"muede","n":"Schwere Beine"}]
 Alkohol gestern: Eintrag 2026-12-14, Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine"}}
 Signal: Alkoholgestern Abend 2 Getränke ±0
+Vorläufig: Ruhepuls und Schlaf der letzten Nacht fehlen noch. Gleiche deine Uhr ab und tippe dann oben auf „Aktualisieren“.
 Rückmeldung Alkohol: ✓ Gespeichert
-Eingeklappt: Befinden 😐 Müde · Schwere Beine ändern | Alkohol gestern 2 · heute – ändern
+Eingeklappt: Befinden heute 😐 Müde · Schwere Beine ändern | Alkohol gestern Abend 2 ändern
 Rückmeldung ohne Schreibrecht: 0
-Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden 😐 Müde · Schwere Beine ändern
+Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden heute 😐 Müde · Schwere Beine ändern
 ## Plan speichern
 Ohne Block: 12 Wochen Zwift-Winter, eigene: Kurz und knackig 30/30
 Block gestartet: Plan: Block ab 2026-12-14, Inhalt {"extra":[{"id":"alt1","tag":"2026-12-20","v":"kurz"}],"block":{"start":"2026-12-14"},"aenderungen":{}}
@@ -220,6 +222,6 @@ Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. ○ Locker 45 min | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 60 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 79 Punkte
+Update von 1.0.0: Hinweis true, 81 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
