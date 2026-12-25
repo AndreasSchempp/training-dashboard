@@ -132,7 +132,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   `await wennRuhig()`, sonst verschwindet der Knopf unter dem Finger.
 
 - „Aktualisieren“ startet den Workflow bei GitHub; der läuft ohne die App weiter. Der Start steht in
-  `training.abruf` (gilt 60 Minuten), beim Öffnen setzt `frischerAbruf()` das Warten fort. Ergebnis als
+  `training.abruf` (gilt 60 Minuten), beim Öffnen setzt `frischerAbruf()` das Warten fort.
+  Einmal am Tag startet die App ihn selbst (`sollAbrufen()`, gemerkt in `training.abruftag`), nicht bei
+  jedem Öffnen: Jeder Lauf kostet etwa 4 Actions-Minuten. Ergebnis als
   Einblendung `#kurz` (`neuesSeit()`), Fehler weiter in `#meldung`.
 
 ## Referenz-Screenshots
