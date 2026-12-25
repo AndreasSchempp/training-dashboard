@@ -25,7 +25,7 @@ export const speicher = {
   },
 };
 export const T = "training.token",
-  C = "training.daten6",
+  C = "training.daten7",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -78,6 +78,8 @@ export const ART = {
   wandern: { n: "Wandern", f: "var(--berg)" },
   sonst: { n: "Sonstiges", f: "var(--lila)" },
 };
+// Kleine Touren (siehe art.js) in der Mehrzahl
+export const KLEIN = { Spaziergang: "Spaziergänge", "Kurze Fahrt": "kurze Fahrten" };
 const IC = {
   rad: '<circle cx="6" cy="20" r="5"/><circle cx="24" cy="20" r="5"/><path d="M6 20 11 11h10l3 9M11 11l5 9h-10M16 20l5-9M9 8h4M20 8l3-1"/>',
   radzwift:
@@ -87,6 +89,8 @@ const IC = {
   wandern: '<path d="M2 25 12 7l6 10 3-4 7 12zM8.500 13.500l3.500 2.500 3-3"/>',
   sonst:
     '<circle cx="17" cy="5" r="2.500"/><path d="M15 11l-3 8 5 3 1 6M12 19l-3 9M15 11l4 4 4 1M15 11l-5 2-1 5"/>',
+  spaziergang:
+    '<ellipse cx="10" cy="10" rx="3.500" ry="5"/><circle cx="10.500" cy="19" r="2"/><ellipse cx="20" cy="15" rx="3.500" ry="5"/><circle cx="19.500" cy="24" r="2"/>',
   heute:
     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   training: '<path d="M3 18l5-6 4 3 8-10M15 5h5v5"/>',

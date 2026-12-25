@@ -240,7 +240,8 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
       groesste = (liste, feld) =>
         liste.reduce((a, b) => ((b[feld] || 0) > (a?.[feld] || 0) ? b : a), null),
       fruehste = akt
-        .filter((aktivitaet) => aktivitaet.uhr)
+        // Der Weg zur Arbeit soll nicht jedes Jahr gewinnen
+        .filter((aktivitaet) => aktivitaet.uhr && !aktivitaet.klein)
         .reduce((a, b) => (!a || b.uhr < a.uhr ? b : a), null);
     h3("Höhepunkte");
     leib.append(

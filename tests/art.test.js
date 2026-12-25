@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { SPORT } from "../js/basis.js";
+import { einordnen } from "../js/art.js";
+import { abhaken } from "../js/block.js";
+import { markeJeJahr } from "../js/marken.js";
+
+const pruefe = (type, km, hm, art, klein = null, mehr = {}) =>
+  assert.deepEqual(
+    einordnen({ type, distance: km * 1000, total_elevation_gain: hm, ...mehr }),
+    { art, klein },
+    `${type} ${km} km ${hm} hm`,
+  );
+
+test("Zu Fuß: Wanderung, Spaziergang ab 3 km, darunter Sonstiges", () => {
+  pruefe("Walk", 8, 200, "wandern");
+  pruefe("Walk", 2, 250, "wandern");
+  pruefe("Hike", 5, 50, "wandern");
+  pruefe("Walk", 3, 199, "wandern", "Spaziergang");
+  pruefe("Walk", 2.9, 50, "sonst");
+});
+
+test("Rad: unter 15 km ist eine kurze Fahrt, unter 1 km Sonstiges", () => {
+  pruefe("Ride", 15, 100, "rad");
+  pruefe("Ride", 14.9, 100, "rad", "Kurze Fahrt");
+  pruefe("Ride", 0, 0, "sonst");
+  pruefe("VirtualRide", 8, 50, "indoor");
+  pruefe("Ride", 20, 0, "indoor", null, { trainer: true });
+});
+
+test("Läufe: Sonstiges, mit viel Anstieg eine Wanderung, nie Zwift", () => {
+  pruefe("Run", 5, 20, "sonst");
+  pruefe("Run", 7, 800, "wandern");
+  pruefe("VirtualRun", 3, 0, "sonst");
+});
+
+test("Kleine Touren haken nichts im Plan ab und verlängern keine Serie", () => {
+  const fahrt = (tag, klein) => ({
+    t: Date.parse(`${tag}T00:00:00Z`),
+    art: "rad",
+    km: klein ? 5 : 50,
+    h: 1,
+    klein,
+  });
+  const plan = [{ tag: "2026-12-01", v: "rennrad" }];
+  assert.equal(
+    abhaken(plan, [fahrt("2026-12-01", "Kurze Fahrt")], "2026-12-05").einheiten[0].status,
+    "verpasst",
+  );
+  const akt = [
+    fahrt("2026-06-01", null),
+    fahrt("2026-06-08", "Kurze Fahrt"),
+    fahrt("2026-06-15", null),
+  ];
+  assert.equal(markeJeJahr(akt, "serie", SPORT.rad)[0].v, 1);
+});

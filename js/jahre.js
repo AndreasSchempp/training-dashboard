@@ -174,6 +174,8 @@ function umfang(zeitraum, mass) {
           untertitel ? el("span", {}, untertitel) : null,
         ),
       ),
+    // Spaziergänge und kurze Fahrten würden Schnitt und Serie verfälschen
+    richtige = aktivitaeten.filter((aktivitaet) => !aktivitaet.klein),
     laengste = max(aktivitaeten, (aktivitaet) => aktivitaet.km),
     meisteHm = max(aktivitaeten, (aktivitaet) => aktivitaet.hm);
   if (laengste.km)
@@ -214,7 +216,7 @@ function umfang(zeitraum, mass) {
     besteSerie = 0,
     serienEnde = 0;
   wochen.forEach((woche, index) => {
-    serie = woche.v > 0 ? serie + 1 : 0;
+    serie = imZeitraum(richtige, woche.b).length ? serie + 1 : 0;
     if (serie > besteSerie) {
       besteSerie = serie;
       serienEnde = index;
@@ -236,16 +238,17 @@ function umfang(zeitraum, mass) {
     if (eddington > 2)
       kachel(eddington, "", "Eddington-Zahl", `an ${eddington} Tagen mindestens ${eddington} km`);
   }
-  kachel(
-    zahl(
-      summe(
-        aktivitaeten.map((aktivitaet) => (sport.gross === "hm" ? aktivitaet.hm : aktivitaet.km)),
-      ) / aktivitaeten.length,
-    ),
-    sport.gross,
-    `Im Schnitt pro ${sport.ein}`,
-    `${zeit(summe(aktivitaeten.map((aktivitaet) => aktivitaet.h)) / aktivitaeten.length)} h in Bewegung`,
-  );
+  if (richtige.length)
+    kachel(
+      zahl(
+        summe(
+          richtige.map((aktivitaet) => (sport.gross === "hm" ? aktivitaet.hm : aktivitaet.km)),
+        ) / richtige.length,
+      ),
+      sport.gross,
+      `Im Schnitt pro ${sport.ein}`,
+      `${zeit(summe(richtige.map((aktivitaet) => aktivitaet.h)) / richtige.length)} h in Bewegung${richtige.length < aktivitaeten.length ? ", ohne kleine Touren" : ""}`,
+    );
   bestmarken.append(el("div", { class: "rek" }, kacheln));
 
   // Über Jahre würde der Kalender endlos lang: dann nur die letzten 12 Monate des Zeitraums

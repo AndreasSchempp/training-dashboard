@@ -1,4 +1,18 @@
-import { ART, SPORT, TAG, VERL, dat, el, max, mittel, ms, tag, zahl, zeit } from "./basis.js";
+import {
+  ART,
+  KLEIN,
+  SPORT,
+  TAG,
+  VERL,
+  dat,
+  el,
+  max,
+  mittel,
+  ms,
+  tag,
+  zahl,
+  zeit,
+} from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { istKrank } from "./tagesform.js";
 import { prognoseAbschnitt } from "./plan.js";
@@ -247,6 +261,12 @@ function formBalken(zeitraum, fitnessTage) {
   );
 }
 
+const kleineName = () =>
+  [...new Set(derSportart().map((aktivitaet) => aktivitaet.klein))]
+    .filter(Boolean)
+    .map((name) => KLEIN[name])
+    .join(" und ");
+
 /* ---------- Entwicklung: Mittelwerte je Woche, Monat oder Jahr, je Sportart eine Linie ---------- */
 function entwicklung(zeitraum) {
   const sport = SPORT[fi.sport],
@@ -260,7 +280,7 @@ function entwicklung(zeitraum) {
     mitEinheit = (wert) => `${zahl(wert, stellen)} ${einheit}`,
     werteIn = (raum, art) =>
       imZeitraum(alle, raum)
-        .filter((aktivitaet) => aktivitaet.art === art)
+        .filter((aktivitaet) => aktivitaet.art === art && !aktivitaet.klein)
         .map(wertVon)
         .filter((wert) => wert != null && isFinite(wert)),
     // Einzelne Tage schwanken zu sehr: frühestens Wochen, ab einem halben Jahr Monate
@@ -274,7 +294,7 @@ function entwicklung(zeitraum) {
     ),
     sektion = abschnitt(
       "Entwicklung",
-      `Durchschnitt aller Fahrten je ${{ woche: "Woche", monat: "Monat", jahr: "Jahr" }[einteilung.g]}, jede Sportart für sich.`,
+      `Durchschnitt aller Fahrten je ${{ woche: "Woche", monat: "Monat", jahr: "Jahr" }[einteilung.g]}, jede Sportart für sich.${alle.some((aktivitaet) => aktivitaet.klein) ? ` Ohne ${kleineName()}.` : ""}`,
     );
   sektion.append(el("div", { css: "margin-top:12px" }, chips("verl", optionen)));
   if (!arten.length) return leer(sektion, "Für diese Auswahl gibt es keine Werte.");

@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.24.1";
+export const VERSION = "1.25.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.25.0",
+    datum: "2026-12-25",
+    punkte: [
+      "Spaziergänge ab 3 km stehen jetzt unter Wandern, mit eigenem Symbol und Namen.",
+      "Radfahrten unter 15 km zählen zum Rennrad und heißen „Kurze Fahrt“.",
+      "Beide zählen bei Summen mit, aber nicht bei Durchschnitten und Serien und nicht im Plan.",
+    ],
+  },
   {
     version: "1.24.1",
     datum: "2026-12-24",

@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.25.0] – 2026-12-25
+
+### Geändert
+- Spaziergänge ab 3 km (unter 200 hm) zählen zu Wandern, Radfahrten von 1 bis 15 km zum Rennrad.
+  Beide sind gekennzeichnet („Spaziergang“, „Kurze Fahrt“) und zählen bei Summen und Anzahl mit,
+  nicht aber bei Durchschnitten, Serien, Ranglisten und beim Abhaken im Plan.
+
+### Behoben
+- Läufe ab 400 hm zählen als Wanderung, Läufe auf dem Laufband nicht mehr als Zwift.
+
 ## [1.24.1] – 2026-12-24
 
 ### Behoben
