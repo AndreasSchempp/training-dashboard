@@ -20,7 +20,7 @@ import { feed } from "./feed.js";
 import { jahre, wannUndWo } from "./jahre.js";
 import { anstiege, form } from "./form.js";
 import { tagesformKarte } from "./erholung.js";
-import { gesund, schritteOben } from "./gesundheit.js";
+import { gesund, schritteAbschnitt } from "./gesundheit.js";
 import { orteAbschnitt } from "./orte.js";
 import { beispielPlan, heutePlanKarte, ladePlan, plan, vergissPlan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
@@ -30,8 +30,8 @@ import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 // ich gefahren?“, Plan „Was kommt?“, Leistung „Wie fit bin ich?“, Jahre „Wie viel, im Vergleich?“
 const TAB_INHALT = {
   heute: (z) => {
-    schritteOben();
     heutePlanKarte(tagesformKarte());
+    schritteAbschnitt();
     zeitWahl("Körper im Verlauf");
     gesund(z);
   },

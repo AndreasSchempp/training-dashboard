@@ -60,9 +60,9 @@ function balkenJe(zeitraum, titel, feld, untertitel, referenz) {
   );
 }
 
-// Ganz oben im Tab Heute: Schritte-Karte und aufgeklappt alle Details. Feste Zeiträume, weil die
+// Im Tab Heute nach Tagesform und Plan: Schritte-Karte und zum Aufklappen alle Details. Feste Zeiträume, weil die
 // Zeitraum-Leiste erst weiter unten steht.
-export function schritteOben() {
+export function schritteAbschnitt() {
   const karte = schritteKarte();
   if (!karte) return;
   zu.ziel.append(karte);
