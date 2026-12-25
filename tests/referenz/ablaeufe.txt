@@ -189,7 +189,7 @@ Signal: Alkohol gestern Abend (Mo) keiner ändern ±0 (background: var(--gut);)
 Signal: Schlafscore 73 von 100 8:20 h geschlafen, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
 Signal: Ruhepuls 62 bpm 2 über deinem Schnitt von 60 ±0 (background: var(--gut);)
 Signal: Belastung bis gestern Form +4 im Rahmen ±0 (background: var(--gut);)
-Verlauf: Tagesform der letzten 14 Tage: 2.12. Okay, 3.12. Okay, 4.12. Gut erholt, 5.12. Erholung hat Vorrang (krank eingetragen), 6.12. Erholung hat Vorrang (krank eingetragen), 7.12. Erholung hat Vorrang, 8.12. Okay, 9.12. Okay, 10.12. Gut erholt, 11.12. Etwas angeschlagen, 12.12. Etwas angeschlagen, 13.12. Erholung hat Vorrang, 14.12. Etwas angeschlagen, 15.12. Gut erholt
+Verlauf: Tagesform der letzten 14 Tage: 2.12. Okay, Spaziergang; 3.12. Okay, Rennrad; 4.12. Gut erholt, Rennrad; 5.12. Erholung hat Vorrang (krank eingetragen); 6.12. Erholung hat Vorrang (krank eingetragen); 7.12. Erholung hat Vorrang, Rennrad; 8.12. Okay, Rennrad; 9.12. Okay; 10.12. Gut erholt; 11.12. Etwas angeschlagen; 12.12. Etwas angeschlagen; 13.12. Erholung hat Vorrang; 14.12. Etwas angeschlagen, Rennrad; 15.12. Gut erholt, Zwift
 Tag: Dienstag, 15. Dezember · Deine Tagesform heute, weiter gesperrt true
 Nach rechts gewischt: Montag, 14. Dezember · Deine Tagesform gestern
 Werte: Alkohol am Abend davor (So) keiner ändern ±0 | Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst −1 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Belastung bis zum Vortag Form +11 ausgeruht +1
@@ -236,6 +236,6 @@ Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. Ruhetag | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 45 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 92 Punkte
+Update von 1.0.0: Hinweis true, 93 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

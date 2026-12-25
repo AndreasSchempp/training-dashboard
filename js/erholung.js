@@ -1,5 +1,20 @@
-import { TAG, WT, dat, el, iso, mittel, ms, wtag, zahl, zeit, heuteOrt } from "./basis.js";
+import {
+  ART,
+  TAG,
+  WT,
+  dat,
+  el,
+  iso,
+  mittel,
+  ms,
+  sportIcon,
+  wtag,
+  zahl,
+  zeit,
+  heuteOrt,
+} from "./basis.js";
 import { zu } from "./zustand.js";
+import { zaehlt } from "./art.js";
 import { ersterTag, imZeitraum } from "./daten.js";
 import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe, tagMitWert } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
@@ -600,6 +615,16 @@ function tagesformVerlauf(sektion, heute, gewaehlt, gehe) {
   const verlauf = [],
     ende = gewaehlt < heute - 13 * TAG ? gewaehlt : heute;
   for (let t = ende - 13 * TAG; t <= ende; t += TAG) verlauf.push([t, bewerte(t)]);
+  // Je Sportart des Tages ein Symbol, höchstens zwei, die mit der meisten Belastung zuerst.
+  // Kurze Fahrten zählen auch hier nicht.
+  const sportAm = (t) => {
+    const jeArt = new Map();
+    for (const aktivitaet of zu.daten.akt
+      .filter((a) => a.t === t && zaehlt(a))
+      .sort((a, b) => b.last - a.last))
+      if (!jeArt.has(aktivitaet.art)) jeArt.set(aktivitaet.art, aktivitaet);
+    return [...jeArt.values()].slice(0, 2);
+  };
   if (verlauf.filter(([, bewertung]) => bewertung).length >= 5)
     sektion.append(
       el(
@@ -619,9 +644,13 @@ function tagesformVerlauf(sektion, heute, gewaehlt, gehe) {
             verlauf
               .map(
                 ([t, bewertung]) =>
-                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}${istKrank(zu.befinden?.[iso(t)]) ? " (krank eingetragen)" : ""}`,
+                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}${istKrank(zu.befinden?.[iso(t)]) ? " (krank eingetragen)" : ""}${sportAm(
+                    t,
+                  )
+                    .map((a) => `, ${a.klein || ART[a.art].n}`)
+                    .join("")}`,
               )
-              .join(", "),
+              .join("; "),
           // Abkürzung zum Tippen; die Pfeile oben erreichen dieselben Tage
           auf: (e) => {
             const feld = e.target.closest("[data-t]");
@@ -642,6 +671,8 @@ function tagesformVerlauf(sektion, heute, gewaehlt, gehe) {
                   class: bewertung ? null : "leer",
                 }),
             t === heute ? el("b", {}, "Heute") : WT[wtag(t)],
+            // Ohne Sportfarbe, sonst sähe es aus wie eine Stufe
+            sportAm(t).map(sportIcon),
           );
         }),
       ),
