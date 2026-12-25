@@ -1,4 +1,4 @@
-import { $, SPORT, T, TABS, ZEIT, el, icon, iso, ms, speicher, tag } from "./basis.js";
+import { $, SPORT, T, TABS, ZEIT, el, heuteOrt, icon, iso, ms, speicher, tag } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { beispielBefinden, ladeBefinden, vergissBefinden } from "./befinden.js";
 import {
@@ -8,7 +8,9 @@ import {
   gewaehlterZeitraum,
   gemerkteDaten,
   merkeDaten,
+  abrufTag,
   neuesSeit,
+  sollAbrufen,
   starteAbruf,
   vergissDaten,
   warteAufAbruf,
@@ -85,8 +87,8 @@ function zeichneStand() {
         ]),
   );
 }
-// Befinden und Plan, wie sie gerade auf dem Bildschirm stehen
-const eingaben = () => JSON.stringify([zu.befinden, zu.plan]);
+// Befinden, Plan und Tag, wie sie gerade auf dem Bildschirm stehen
+const eingaben = () => JSON.stringify([zu.befinden, zu.plan, heuteOrt()]);
 let gezeichnet = "";
 export function zeichne() {
   gezeichnet = eingaben();
@@ -250,8 +252,9 @@ function zeigeKurz(text) {
 // beim nächsten Öffnen weiter wartet und das Ergebnis zeigt.
 // Fehlt dem Token das Recht dazu, wird nur der letzte Stand aus dem Repo geladen.
 const ABRUF = "training.abruf",
+  ABRUF_TAG = "training.abruftag",
   ABRUF_GILT = 60 * 60000;
-async function frischerAbruf(token, laeuftSeit = 0) {
+async function frischerAbruf(token, { laeuftSeit = 0, vonSelbst = false } = {}) {
   let hinweis = "";
   zu.abruf = true;
   zeichneStand();
@@ -260,7 +263,12 @@ async function frischerAbruf(token, laeuftSeit = 0) {
     if (!laeuftSeit) {
       await starteAbruf(token);
       speicher.set(ABRUF, String(seit));
-      zeigeKurz("Abruf gestartet. Du kannst die App schließen, er läuft weiter.");
+      speicher.set(ABRUF_TAG, abrufTag());
+      zeigeKurz(
+        vonSelbst
+          ? "Holt die Werte von heute. Das dauert 1 bis 3 Minuten."
+          : "Abruf gestartet. Du kannst die App schließen, er läuft weiter.",
+      );
     }
     const ergebnis = await warteAufAbruf(token, seit);
     if (ergebnis === "zeit")
@@ -268,10 +276,18 @@ async function frischerAbruf(token, laeuftSeit = 0) {
     else if (ergebnis !== "success")
       hinweis = "Der Abruf bei intervals.icu hat nicht geklappt. Du siehst den letzten Stand.";
   } catch (e) {
-    hinweis =
-      e.status === 403 || e.status === 404
-        ? "Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand."
-        : "Frische Daten ließen sich nicht anfordern. Geladen ist der letzte Stand.";
+    const ohneRecht = e.status === 403 || e.status === 404;
+    // Der Abruf von selbst soll nicht jeden Morgen mit derselben Meldung stören
+    if (vonSelbst) {
+      if (ohneRecht) speicher.set(ABRUF_TAG, abrufTag());
+      speicher.del(ABRUF);
+      zu.abruf = false;
+      if (zu.daten) zeichneStand();
+      return;
+    }
+    hinweis = ohneRecht
+      ? "Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand."
+      : "Frische Daten ließen sich nicht anfordern. Geladen ist der letzte Stand.";
   }
   speicher.del(ABRUF);
   zu.abruf = false;
@@ -299,6 +315,7 @@ function trenne() {
   if (!zu.demo) {
     speicher.del(T);
     speicher.del(ABRUF);
+    speicher.del(ABRUF_TAG);
     vergissDaten();
   }
   vergissBefinden();
@@ -336,7 +353,19 @@ $("fuss").append(versionsListe());
   if (zu.daten) zeigeApp();
   // Läuft noch ein Abruf vom letzten Mal? Dann darauf warten und das Ergebnis zeigen
   const seit = +speicher.get(ABRUF) || 0;
-  if (zu.daten && seit && Date.now() - seit < ABRUF_GILT) return frischerAbruf(t, seit);
+  if (zu.daten && seit && Date.now() - seit < ABRUF_GILT)
+    return frischerAbruf(t, { laeuftSeit: seit });
   speicher.del(ABRUF);
-  lade(t);
+  ladeUndAbrufen(t);
 })();
+// Erst den Stand aus dem Repo laden, dann einmal am Tag von selbst frische Daten holen
+async function ladeUndAbrufen(token) {
+  if (!(await lade(token)) || zu.abruf || zu.demo) return;
+  if (sollAbrufen(zu.daten, speicher.get(ABRUF_TAG))) frischerAbruf(token, { vonSelbst: true });
+}
+// Auf dem Handy bleibt die App oft im Hintergrund offen: Am neuen Tag beim Zurückkommen nachladen
+document.addEventListener("visibilitychange", () => {
+  const t = speicher.get(T);
+  if (document.hidden || !t || !zu.daten || zu.demo || zu.abruf) return;
+  if (speicher.get(ABRUF_TAG) !== abrufTag() || eingaben() !== gezeichnet) ladeUndAbrufen(t);
+});

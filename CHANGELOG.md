@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.30.0] – 2026-12-25
+
+### Neu
+- Einmal am Tag startet die App beim Öffnen selbst einen Abruf, wenn Ruhepuls oder Schlaf von heute
+  noch fehlen. Der Tag beginnt um 4 Uhr. Fehlt dem Token das Recht dazu, bleibt es still.
+
+### Behoben
+- Bleibt die App über Nacht im Hintergrund offen, zeigt „Heute“ beim Zurückkommen den neuen Tag.
+
 ## [1.29.0] – 2026-12-25
 
 ### Neu

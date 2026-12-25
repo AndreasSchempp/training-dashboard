@@ -88,6 +88,8 @@ async function anmeldung(browser, server, fehler) {
   // Bis 1.21 lagen eigene Einheiten nur im Browser: Sie wandern beim ersten Speichern ins Repo
   const { kontext, seite } = await neueSeite(browser, fehler, {
     "training.plan": JSON.stringify([{ id: "alt1", tag: "2026-12-20", vorlage: "kurz" }]),
+    // Der Abruf von selbst wird weiter unten eigens geprüft
+    "training.abruftag": "2026-12-15",
   });
   const anfragen = [];
   let actionsErlaubt = true,
@@ -230,7 +232,26 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Abruf fertig: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}, Meldung „${await seite.textContent("#meldung")}“`,
   );
+
+  // Erstes Öffnen am Tag: Die App ruft von selbst ab, danach nicht noch einmal
+  const abrufe = () => anfragen.filter((a) => a.url().endsWith("/dispatches")).length,
+    oeffne = async (gestern) => {
+      if (gestern)
+        await seite.evaluate(() => localStorage.setItem("training.abruftag", "2026-12-14"));
+      await seite.reload();
+      await seite.locator("#app:not([hidden])").waitFor();
+      await seite.waitForTimeout(800);
+    };
+  let bisher = abrufe();
+  await oeffne(true);
+  notiere(`Erstes Öffnen am Tag: ${abrufe() - bisher} Abruf, „${await seite.innerText("#kurz")}“`);
+  await seite.waitForFunction(() => !document.getElementById("neu").classList.contains("laeuft"));
+  bisher = abrufe();
+  await oeffne(false);
+  notiere(`Noch einmal geöffnet: ${abrufe() - bisher} Abrufe`);
   actionsErlaubt = false;
+  await oeffne(true);
+  notiere(`Von selbst ohne Recht: Meldung „${await seite.textContent("#meldung")}“`);
   await seite.click("#neu");
   await seite.waitForFunction(() =>
     document.getElementById("meldung").textContent.includes("Actions"),

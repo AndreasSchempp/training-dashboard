@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { neuesSeit, warteAufAbruf } from "../js/daten.js";
+import { abrufTag, neuesSeit, sollAbrufen, warteAufAbruf } from "../js/daten.js";
 
 const stand = (ids, tage) => ({ akt: ids.map((id) => ({ id })), tage });
 const alt = stand(["1", "2"], [{ t: 1, puls: 50 }]);
@@ -47,4 +47,17 @@ test("Warten übersteht kurze Netzausfälle, gibt aber nach dreien auf", async (
   };
   await assert.rejects(warteAufAbruf("x", 0, sofort));
   globalThis.fetch = original;
+});
+
+test("Von selbst abrufen: einmal am Tag und nur, wenn Werte von heute fehlen", () => {
+  const jetzt = new Date(2026, 11, 25, 7, 40),
+    t = Date.UTC(2026, 11, 25),
+    fehlt = { tage: [{ t: t - 864e5, puls: 50, schlaf: 7 }, { t }] };
+  assert.equal(abrufTag(jetzt), "2026-12-25");
+  assert.equal(abrufTag(new Date(2026, 11, 25, 1, 0)), "2026-12-24", "nachts gilt noch der Vortag");
+  assert.equal(sollAbrufen(fehlt, null, jetzt), true);
+  assert.equal(sollAbrufen(fehlt, "2026-12-24", jetzt), true);
+  assert.equal(sollAbrufen(fehlt, "2026-12-25", jetzt), false);
+  assert.equal(sollAbrufen({ tage: [{ t, puls: 50 }] }, null, jetzt), true);
+  assert.equal(sollAbrufen({ tage: [{ t, puls: 50, schlaf: 7 }] }, null, jetzt), false);
 });
