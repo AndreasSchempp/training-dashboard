@@ -127,7 +127,7 @@ test("Befinden: Krank setzt auf Erholung und wirkt 2 Tage nach, Neues beendet da
   zu.befinden = { [tag(2)]: { b: "krank", n: "Halskratzen" } };
   const ergebnis = bewerte(HEUTE);
   assert.strictEqual(ergebnis.s, 4);
-  assert.match(ergebnis.signale[0].text, /krank eingetragen.*Halskratzen/);
+  assert.match(ergebnis.signale[0].z, /krank eingetragen.*Halskratzen/);
   zu.befinden = { [tag(3)]: { b: "krank" } };
   assert.strictEqual(stufen(bewerte(HEUTE)).Befinden, undefined);
   zu.befinden = { [tag(2)]: { b: "krank" }, [tag(1)]: { b: "gut" } };

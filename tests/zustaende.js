@@ -61,7 +61,7 @@ async function main() {
       await seite.locator("#zeit button", { hasText: zeit }).click();
       await merke("#inhalt");
     }
-    for (const titel of ["Was zusammenhängt", "Alkohol", "Schritte im Detail", "Blutwerte"]) {
+    for (const titel of ["Was zusammenhängt", "Alkohol", "Blutwerte"]) {
       await seite.locator("details.aufklapp summary", { hasText: titel }).click();
       // Erst nach dem Aufklappen wird gezeichnet: auf den Inhalt warten, nicht nur auf „open“
       await seite
@@ -69,6 +69,12 @@ async function main() {
         .waitFor();
       await merke("#inhalt");
     }
+    // Die Schritte sind von Anfang an offen: hier zugeklappt
+    await seite.locator("details.aufklapp summary", { hasText: "Schritte im Detail" }).click();
+    await seite
+      .locator("details.aufklapp:not([open])", { hasText: "Schritte im Detail" })
+      .waitFor();
+    await merke("#inhalt");
     await seite.locator("#nav button", { hasText: "Plan" }).click();
     await merke("#inhalt");
     await seite.locator("#nav button", { hasText: "Training" }).click();

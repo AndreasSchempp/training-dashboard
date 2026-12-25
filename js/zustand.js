@@ -18,7 +18,8 @@ export const zu = {
   planOffen: null, // aufgeklappte Einheit
   planBeenden: false, // „Block beenden“ einmal angetippt
   planVerwalten: false, // „Block verwalten“ aufgeklappt
-  offen: {}, // aufgeklappte Abschnitte, z. B. { schritte: true }
+  // Aufgeklappte Abschnitte. Die Schritte sind offen, bis man sie zuklappt (gemerkt).
+  offen: { schritte: speicher.get("training.schritte") !== "zu" },
   alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
 };

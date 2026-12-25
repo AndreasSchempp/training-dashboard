@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.32.0] – 2026-12-25
+
+### Geändert
+- Tagesform: Wochentag und Datum als Überschrift, darunter jeder Wert genau einmal, gruppiert nach
+  „Von dir“, „Von deiner Uhr“ und „Aus deinem Training“, jeweils mit Status. Fehlende Werte wie der
+  Schlafscore stehen als „fehlt noch“ da, statt wegzufallen.
+- Schritte stehen im Tab Heute ganz oben, „Schritte im Detail“ ist aufgeklappt. Zugeklappt wird
+  gemerkt. Der Verlauf zeigt dort fest die letzten 4 Wochen.
+
 ## [1.31.0] – 2026-12-25
 
 ### Geändert

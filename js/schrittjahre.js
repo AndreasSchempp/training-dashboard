@@ -47,10 +47,7 @@ export function schrittHistorie() {
     erde = km / ERDUMFANG;
 
   // Kopf: die großen Zahlen
-  let sektion = abschnitt(
-    `Deine Schritte seit ${seit}`,
-    `${zahl(stat.n)} Tage mit Werten, unabhängig vom gewählten Zeitraum.`,
-  );
+  let sektion = abschnitt(`Deine Schritte seit ${seit}`, `${zahl(stat.n)} Tage mit Werten.`);
   const kachel = (name, wert, unten) =>
     el(
       "div",

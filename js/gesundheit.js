@@ -1,8 +1,8 @@
 import { TAG, WT, dat, el, mittel, ms, wtag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
-import { achse, faecher, imZeitraum } from "./daten.js";
-import { schrittZiel, zielKalender } from "./schritte.js";
+import { achse, ersterTag, faecher, imZeitraum } from "./daten.js";
+import { schritteKarte, schrittZiel, zielKalender } from "./schritte.js";
 import { schrittHistorie } from "./schrittjahre.js";
 import { alkoholKarte, alkoholVergleich } from "./alkohol.js";
 import { erhol } from "./erholung.js";
@@ -18,16 +18,82 @@ import {
 } from "./diagramme.js";
 
 /* ---------- Gesundheit: Ruhepuls, Schlaf, Schritte und Blutwerte ---------- */
+const KENNWERTE = {
+  puls: ["Ruhepuls", (wert) => zahl(wert, wert % 1 ? 1 : 0), "bpm", "var(--rosa)"],
+  schlaf: ["Schlaf", (wert) => zeit(wert), "h", "var(--lila)"],
+  score: ["Schlafscore", (wert) => zahl(wert), "", "var(--lila)"],
+  schritte: ["Schritte", (wert) => zahl(wert), "", "var(--tuerkis)"],
+};
+const schnittHinweis = (zeitraum) =>
+  ({ tag: "", woche: " Wochenschnitt." })[faecher(zeitraum, "auto").g] ?? " Monatsschnitt.";
+
+// Balken je Tag, Woche oder Monat für einen Kennwert, dazu die Tabelle
+function balkenJe(zeitraum, titel, feld, untertitel, referenz) {
+  const [name, format, einheit, farbe] = KENNWERTE[feld],
+    einteilung = faecher(zeitraum, "auto"),
+    sektion = abschnitt(titel, untertitel),
+    mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : ""),
+    punkte = einteilung.r.map((fach) => {
+      const werte = imZeitraum(zu.daten.tage, fach)
+        .map((tag) => tag[feld])
+        .filter(Boolean);
+      return {
+        ...fach,
+        w: [mittel(werte)],
+        ex: einteilung.g === "tag" ? "" : `aus ${werte.length} Tagen`,
+      };
+    });
+  balken(plot(sektion), {
+    pk: punkte,
+    re: [{ n: name, f: farbe }],
+    f: mitEinheit,
+    label: titel,
+    ref: referenz,
+  });
+  tabelle(
+    sektion,
+    ["Zeitraum", name],
+    punkte
+      .slice()
+      .reverse()
+      .map((punkt) => [punkt.lang, punkt.w[0] == null ? "–" : mitEinheit(punkt.w[0])]),
+  );
+}
+
+// Ganz oben im Tab Heute: Schritte-Karte und aufgeklappt alle Details. Feste Zeiträume, weil die
+// Zeitraum-Leiste erst weiter unten steht.
+export function schritteOben() {
+  const karte = schritteKarte();
+  if (!karte) return;
+  zu.ziel.append(karte);
+  aufklapp("schritte", "Schritte im Detail", () => {
+    const b = ms(zu.daten.bis),
+      a = Math.max(ersterTag(), b - 27 * TAG),
+      zeitraum = { a, b, n: Math.round((b - a) / TAG) + 1 },
+      ziel = schrittZiel(),
+      mitSchritten = imZeitraum(zu.daten.tage, zeitraum).filter((tag) => tag.schritte),
+      erreicht = mitSchritten.filter((tag) => tag.schritte >= ziel).length;
+    balkenJe(
+      zeitraum,
+      "Die letzten 4 Wochen",
+      "schritte",
+      `Schritte pro Tag. An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(ziel)} geschafft.`,
+      { v: ziel, n: `Ziel ${zahl(ziel)}` },
+    );
+    const kalender = zielKalender(zu.daten.tage, ziel);
+    if (kalender)
+      abschnitt(
+        "Schrittziel im Kalender",
+        "Jeder Tag ein Kästchen, höchstens das letzte Jahr.",
+      ).append(kalender);
+    schrittHistorie();
+  });
+}
+
 export function gesund(zeitraum) {
   const tage = imZeitraum(zu.daten.tage, zeitraum),
     { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
     tageDavor = zeitraum.vor ? imZeitraum(zu.daten.tage, zeitraum.vor) : null,
-    kennwerte = {
-      puls: ["Ruhepuls", (wert) => zahl(wert, wert % 1 ? 1 : 0), "bpm", "var(--rosa)"],
-      schlaf: ["Schlaf", (wert) => zeit(wert), "h", "var(--lila)"],
-      score: ["Schlafscore", (wert) => zahl(wert), "", "var(--lila)"],
-      schritte: ["Schritte", (wert) => zahl(wert), "", "var(--tuerkis)"],
-    },
     mittelwert = (liste, feld) => {
       const werte = liste.map((tag) => tag[feld]).filter(Boolean);
       return werte.length > 2 ? mittel(werte) : null;
@@ -37,7 +103,7 @@ export function gesund(zeitraum) {
     el(
       "div",
       { class: "werte", css: "margin-top:8px" },
-      Object.entries(kennwerte).map(([feld, [name, format, , farbe]]) => {
+      Object.entries(KENNWERTE).map(([feld, [name, format, , farbe]]) => {
         const jetzt = mittelwert(tage, feld),
           davor =
             tageDavor && tageDavor.filter((tag) => tag[feld]).length >= tageDavor.length / 2
@@ -82,7 +148,7 @@ export function gesund(zeitraum) {
         Array.from({ length: 7 }, (_, d) => jeTag.get(datum - d * TAG)?.[feld]).filter(Boolean),
       );
   const verlauf = (titel, feld, untertitel) => {
-    const [, format, einheit, farbe] = kennwerte[feld],
+    const [, format, einheit, farbe] = KENNWERTE[feld],
       erfasst = tage.filter((tag) => tag[feld]).length,
       sektion = abschnitt(titel, `${untertitel} ${erfasst} von ${tage.length} Tagen erfasst.`),
       schnitt = mittelwert(tage, feld),
@@ -115,48 +181,12 @@ export function gesund(zeitraum) {
         ]),
     );
   };
-  const einteilung = faecher(zeitraum, "auto"),
-    balkenJe = (titel, feld, untertitel, referenz) => {
-      const [name, format, einheit, farbe] = kennwerte[feld],
-        sektion = abschnitt(titel, untertitel),
-        mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : ""),
-        punkte = einteilung.r.map((fach) => {
-          const werte = imZeitraum(tage, fach)
-            .map((tag) => tag[feld])
-            .filter(Boolean);
-          return {
-            ...fach,
-            w: [mittel(werte)],
-            ex: einteilung.g === "tag" ? "" : `aus ${werte.length} Tagen`,
-          };
-        });
-      balken(plot(sektion), {
-        pk: punkte,
-        re: [{ n: name, f: farbe }],
-        f: mitEinheit,
-        label: titel,
-        ref: referenz,
-      });
-      tabelle(
-        sektion,
-        ["Zeitraum", name],
-        punkte
-          .slice()
-          .reverse()
-          .map((punkt) => [punkt.lang, punkt.w[0] == null ? "–" : mitEinheit(punkt.w[0])]),
-      );
-    },
-    schnittHinweis =
-      einteilung.g === "tag"
-        ? ""
-        : einteilung.g === "woche"
-          ? " Wochenschnitt."
-          : " Monatsschnitt.";
   verlauf("Ruhepuls", "puls", "Schnitt über 7 Tage.");
   balkenJe(
+    zeitraum,
     "Schlafdauer",
     "schlaf",
-    `Stunden pro Nacht.${schnittHinweis} ${tage.filter((tag) => tag.schlaf).length} von ${tage.length} Nächten erfasst.`,
+    `Stunden pro Nacht.${schnittHinweis(zeitraum)} ${tage.filter((tag) => tag.schlaf).length} von ${tage.length} Nächten erfasst.`,
   );
   verlauf("Schlafscore", "score", "Bewertung von Garmin, 0 bis 100.");
   zu.ziel = aussen;
@@ -167,28 +197,6 @@ export function gesund(zeitraum) {
   aufklapp("alkohol", "Alkohol", () => {
     alkoholKarte(zeitraum);
     alkoholVergleich(zeitraum);
-  });
-  // Die Schritte-Karte selbst steht oben, hier Verlauf, Kalender und alle Jahre
-  aufklapp("schritte", "Schritte im Detail", () => {
-    const zielSchritte = schrittZiel(),
-      mitSchritten = tage.filter((tag) => tag.schritte),
-      erreicht = mitSchritten.filter((tag) => tag.schritte >= zielSchritte).length;
-    balkenJe(
-      "Schritte im Verlauf",
-      "schritte",
-      `Pro Tag.${schnittHinweis} An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(zielSchritte)} geschafft (${mitSchritten.length ? zahl((erreicht / mitSchritten.length) * 100) : 0} %).`,
-      { v: zielSchritte, n: `Ziel ${zahl(zielSchritte)}` },
-    );
-    const kalender = zielKalender(tage, zielSchritte);
-    if (kalender) {
-      const sektionKalender = abschnitt(
-        "Schrittziel im Kalender",
-        "Jeder Tag ein Kästchen, höchstens das letzte Jahr.",
-      );
-      sektionKalender.append(kalender);
-    }
-    // Die ganze Geschichte, unabhängig vom Zeitraum
-    schrittHistorie();
   });
   if (zu.daten.profil.blut) aufklapp("blut", "Blutwerte", blutwerte);
 }

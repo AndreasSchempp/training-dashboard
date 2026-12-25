@@ -14,7 +14,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `jahresListe`, `aufklapp`, `zeiger` …)
   - Tabs (seit 1.24.0, zusammengesetzt in `TAB_INHALT` in `main.js`), jeder beantwortet eine Frage:
-    - **Heute** „Wie geht es mir, was steht an?“: Tagesform, Heute im Plan, Schritte, darunter Körper
+    - **Heute** „Wie geht es mir, was steht an?“: Schritte mit Details (offen, `schritteOben()`),
+      Tagesform, Heute im Plan, darunter Körper
       im Verlauf (`gesundheit.js`, `erholung.js`; Seltenes mit `aufklapp()`). Keine Fahrten.
     - **Training** „Was bin ich gefahren?“: `feed.js` (alle Touren, Suche, Sortierung, Monate), dann
       Orte, `anstiege()`, `wannUndWo()`.
@@ -86,6 +87,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   und in dieser Datei dokumentieren.
 - Fitness läuft über jeden Kalendertag vom ersten Datenpunkt (`ersterTag()`) bis zum Stand,
   nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
+- Die Tagesform-Karte zeigt jeden Wert genau einmal (`werteListe()`), nach Herkunft gruppiert, mit
+  Status. Fehlende Werte als „fehlt noch“ zeigen, nie weglassen und nie durch ältere ersetzen.
 - Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2).
   Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, +3 → −1, +5 → −2), Schlaf (ab 7,5 h und ½ h
   über Schnitt +1; unter 6 h oder über 1 h unter Schnitt −1; unter 5 h −2), Form am Vortag über alle

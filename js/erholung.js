@@ -1,7 +1,7 @@
-import { TAG, WT, dat, el, iso, mittel, ms, tag, wtag, zahl, zeit, heuteOrt } from "./basis.js";
+import { TAG, WT, dat, el, iso, mittel, ms, wtag, zahl, zeit, heuteOrt } from "./basis.js";
 import { zu } from "./zustand.js";
 import { imZeitraum } from "./daten.js";
-import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe } from "./tagesform.js";
+import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe, tagMitWert } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
 import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
@@ -190,43 +190,63 @@ export function speicherHinweis(wo) {
   );
 }
 
-// „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
-// Eine Zeile statt der Knöpfe, sobald etwas eingetragen ist; „ändern“ klappt wieder auf
-export function kompaktZeile(name, inhalt, knopfText, auf, wo, klasse = "") {
+// Eine Zeile der Werteliste: Farbpunkt, Name, Wert, Zusatz, Punkte und bei eigenen Einträgen
+// „ändern“. Ohne Signal: Der Wert fehlt noch (hohler Punkt).
+export function wertZeile(name, signal, { aendern, wo, fehlt = "fehlt noch" } = {}) {
   return el(
-    "div",
-    { class: `befinden ${klasse}` },
+    "li",
+    { class: signal ? "" : "fehlt" },
     el(
       "div",
       { class: "kompakt" },
-      el("span", {}, el("span", { class: "neben" }, name), " ", inhalt),
-      el("button", { type: "button", class: "aendern", auf }, knopfText),
+      el("i", {
+        css: signal?.p != null ? `background:${signalFarbe(signal.p)}` : "",
+        "aria-hidden": "true",
+      }),
+      el(
+        "span",
+        {},
+        el("span", { class: "neben" }, name),
+        " ",
+        el("b", {}, signal ? signal.w : fehlt),
+        signal?.z ? el("small", {}, signal.z) : "",
+      ),
+      aendern &&
+        el(
+          "button",
+          { type: "button", class: "aendern", "aria-label": `${name} ändern`, auf: aendern },
+          "ändern",
+        ),
+      signal?.p != null &&
+        el(
+          "em",
+          { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
+          punkteText(signal.p),
+        ),
     ),
-    speicherHinweis(wo),
+    wo ? speicherHinweis(wo) : "",
   );
 }
 
-function befindenWahl(heute) {
+// „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
+function befindenWahl(heute, signal) {
   const tagIso = iso(heute),
     eintrag = zu.befinden?.[tagIso];
   const setze = (neu) => speichereUndZeichne(tagIso, neu, "befinden");
-  if (eintrag?.b && !zu.befindenOffen && !zu.befindenNotiz) {
-    const art = BEFINDEN.find((b) => b.k === eintrag.b) || BEFINDEN[1];
-    return kompaktZeile(
-      "Befinden heute",
-      el("b", {}, `${art.e} ${art.n}`, eintrag.n ? ` · ${eintrag.n}` : ""),
-      "ändern",
-      () => {
+  if (eintrag?.b && !zu.befindenOffen && !zu.befindenNotiz)
+    return wertZeile("Befinden heute", signal, {
+      wo: "befinden",
+      aendern: () => {
         zu.befindenOffen = true;
         zeichne();
       },
-      "befinden",
-    );
-  }
+    });
   const box = el(
-    "div",
+    "li",
     { class: "befinden" },
-    el("p", { class: "neben" }, "Wie fühlst du dich heute?"),
+    el("p", {}, "Wie fühlst du dich heute?"),
+    // Eine Erkältung von gestern oder vorgestern zählt noch mit
+    !eintrag?.b && signal && el("p", { class: "neben" }, signal.z),
     el(
       "div",
       { class: "befindenknoepfe", role: "group", "aria-label": "Befinden heute" },
@@ -301,22 +321,11 @@ export function tagesformKarte() {
   // Immer der heutige Tag. Fehlen Werte noch, steht das da, statt alte Werte zu zeigen.
   const heute = heuteOrt(),
     ergebnis = bewerte(heute),
-    sektion = abschnitt("Tagesform", `Heute, ${tag(heute)}`);
-  sektion.append(befindenWahl(heute), alkoholWahl(heute));
-  if (!ergebnis)
-    sektion.append(
-      el(
-        "div",
-        { class: "ampel", css: "border-color:var(--achse)" },
-        el("div", { class: "ampelkopf" }, el("b", {}, "Noch keine Einschätzung")),
-        el(
-          "p",
-          {},
-          "Ruhepuls und Schlaf der letzten Nacht sind noch nicht da. Trag oben ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
-        ),
-      ),
+    sektion = abschnitt(
+      dat(heute, { weekday: "long", day: "numeric", month: "long" }),
+      "Deine Tagesform heute",
     );
-  else sektion.append(ampelKarte(ergebnis));
+  sektion.append(ampelKarte(ergebnis, heute));
   tagesformVerlauf(sektion, heute);
   sektion.append(
     el(
@@ -329,43 +338,80 @@ export function tagesformKarte() {
   return ergebnis;
 }
 
-function ampelKarte(ergebnis) {
-  const stufe = STUFEN[ergebnis.s];
+// Alle Werte, die heute zählen, nach Herkunft: selbst eingetragen, von der Uhr, aus dem Training.
+// Jeder Wert steht genau einmal da, auch wenn er noch fehlt.
+function werteListe(ergebnis, heute) {
+  const signal = (name) => ergebnis?.signale.find((s) => s.n === name),
+    werte = tagMitWert.get(heute) || {},
+    kurz = (t) => dat(t, { weekday: "short" }).replace(".", ""),
+    offen = [zu.befinden?.[iso(heute)]?.b, zu.befinden?.[iso(heute - TAG)]?.a].filter(
+      (wert) => wert == null,
+    ).length,
+    ohneUhr = !werte.puls || !werte.schlaf,
+    gruppe = (titel, status, fertig, zeilen, hinweis) =>
+      el(
+        "div",
+        { class: "wertegruppe" },
+        el(
+          "p",
+          { class: "gruppenkopf" },
+          el("b", {}, titel),
+          status && el("span", { class: fertig ? "fertig" : "offen" }, status),
+        ),
+        el("ul", {}, zeilen),
+        hinweis && el("p", { class: "neben klein" }, hinweis),
+      ),
+    belastung = signal("Belastung");
+  return [
+    gruppe("Von dir", offen ? `noch ${offen} offen` : "✓ eingetragen", !offen, [
+      befindenWahl(heute, signal("Befinden")),
+      alkoholWahl(heute, `Alkohol gestern Abend (${kurz(heute - TAG)})`),
+    ]),
+    gruppe(
+      `Von deiner Uhr, Nacht auf ${kurz(heute)}`,
+      ohneUhr ? "fehlt noch" : "✓ da",
+      !ohneUhr,
+      [
+        wertZeile(werte.schlaf && !werte.score ? "Schlaf" : "Schlafscore", signal("Schlaf")),
+        // Unter 7 Vergleichswerten gibt es noch kein Signal, aber den Wert
+        wertZeile(
+          "Ruhepuls",
+          signal("Ruhepuls") || (werte.puls && { w: `${zahl(werte.puls)} bpm` }),
+        ),
+      ],
+      ohneUhr &&
+        "Öffne Garmin Connect, damit deine Uhr die Nacht überträgt. Tippe danach hier oben auf „Aktualisieren“.",
+    ),
+    belastung &&
+      gruppe("Aus deinem Training", "", true, [wertZeile("Belastung bis gestern", belastung)]),
+  ];
+}
+
+function ampelKarte(ergebnis, heute) {
+  const stufe = ergebnis && STUFEN[ergebnis.s];
   return el(
     "div",
-    { class: "ampel", css: `border-color:${stufe.f}` },
+    { class: "ampel", css: `border-color:${stufe?.f || "var(--achse)"}` },
     el(
       "div",
       { class: "ampelkopf" },
-      el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
-      el("b", {}, stufe.n),
+      stufe && el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
+      el("b", {}, stufe?.n || "Noch keine Einschätzung"),
     ),
-    el("p", {}, stufe.rat),
-    ergebnis.fehlt.length > 0 &&
+    el(
+      "p",
+      {},
+      stufe?.rat || "Trag ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
+    ),
+    ergebnis?.fehlt.length > 0 &&
       el(
         "p",
         { class: "vorlaeufig" },
         el("b", {}, "Vorläufig: "),
-        `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch. Gleiche deine Uhr ab und tippe dann oben auf „Aktualisieren“.`,
+        `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch.`,
       ),
-    el(
-      "ul",
-      {},
-      ergebnis.signale.map((signal) =>
-        el(
-          "li",
-          {},
-          el("i", { css: `background:${signalFarbe(signal.p)}`, "aria-hidden": "true" }),
-          el("span", {}, el("b", {}, signal.n), signal.text),
-          el(
-            "em",
-            { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
-            punkteText(signal.p),
-          ),
-        ),
-      ),
-    ),
-    ergebnis.warnung &&
+    werteListe(ergebnis, heute),
+    ergebnis?.warnung &&
       el(
         "p",
         { class: "warnung", role: "note" },
@@ -432,7 +478,7 @@ function tagesformVerlauf(sektion, heute) {
                   css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
                   class: bewertung ? null : "leer",
                 }),
-            WT[wtag(t)],
+            t === heute ? el("b", {}, "Heute") : WT[wtag(t)],
           );
         }),
       ),

@@ -1,9 +1,9 @@
 import { TAG, el, iso, mittel, ms, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { faecher } from "./daten.js";
-import { getraenkeText } from "./tagesform.js";
+import { alkoholPunkte, getraenkeText } from "./tagesform.js";
 import { abschnitt, balken, plot, tabelle } from "./diagramme.js";
-import { kompaktZeile, speicherHinweis, speichereUndZeichne } from "./erholung.js";
+import { speicherHinweis, speichereUndZeichne, wertZeile } from "./erholung.js";
 import { zeichne } from "./main.js";
 
 /*
@@ -16,26 +16,26 @@ const ANZAHLEN = [0, 1, 2, 3, 4, 5];
 export const alkoholAm = (t) => zu.befinden?.[iso(t)]?.a ?? null;
 
 // Eingabe in der Tagesform: immer für gestern Abend, zusammen mit dem Befinden von heute
-export function alkoholWahl(heute) {
+export function alkoholWahl(heute, name) {
   const t = heute - TAG,
     jetzt = alkoholAm(t);
   // Schon etwas eingetragen: nur eine Zeile, aufklappen per „ändern“
   if (jetzt != null && !zu.alkoholOffen)
-    return kompaktZeile(
-      "Alkohol gestern Abend",
-      el("b", {}, jetzt === 0 ? "keiner" : jetzt >= 5 ? "5+" : String(jetzt)),
-      "ändern",
-      () => {
-        zu.alkoholOffen = true;
-        zeichne();
+    return wertZeile(
+      name,
+      { w: getraenkeText(jetzt), p: alkoholPunkte(jetzt) },
+      {
+        wo: "alkohol",
+        aendern: () => {
+          zu.alkoholOffen = true;
+          zeichne();
+        },
       },
-      "alkohol",
-      "alkohol",
     );
   return el(
-    "div",
+    "li",
     { class: "befinden alkohol" },
-    el("p", { class: "neben" }, "Wie viel Alkohol hattest du gestern Abend?"),
+    el("p", {}, "Wie viel Alkohol hattest du gestern Abend?"),
     el(
       "div",
       {
