@@ -286,7 +286,31 @@ section > .neben {
   margin-top: 4px;
   max-width: 60ch;
 }
-/* Tagesform */
+/* Tagesform. Waagerecht wischen blättert durch die Tage, senkrecht scrollt die Seite. */
+.tagesform {
+  touch-action: pan-y;
+  overflow-x: clip;
+}
+.zuheute {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ampel.von-links {
+    animation: hereinschieben 0.18s ease-out;
+    --her: -40px;
+  }
+  .ampel.von-rechts {
+    animation: hereinschieben 0.18s ease-out;
+    --her: 40px;
+  }
+}
+@keyframes hereinschieben {
+  from {
+    transform: translateX(var(--her));
+    opacity: 0.3;
+  }
+}
 .ampel {
   margin-top: 12px;
   padding: 16px;
@@ -380,6 +404,14 @@ section > .neben {
   font-size: 12px;
   color: var(--tinte2);
 }
+.ampelreihe span {
+  padding: 8px 0;
+  border-radius: 10px;
+}
+.ampelreihe .gewaehlt {
+  background: var(--hoch);
+  color: var(--tinte);
+}
 .ampelreihe i {
   display: block;
   width: 14px;
@@ -429,27 +461,63 @@ section > .neben {
   color: var(--tinte);
   font-weight: 600;
 }
-.alkohol {
-  margin-top: 12px;
+/* Werteliste der Tagesform: je Wert eine Zeile, nach Herkunft gruppiert */
+.wertegruppe {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
 }
-/* Zusammengeklappt: eine Zeile mit „ändern“ */
+.gruppenkopf {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.gruppenkopf .fertig {
+  color: var(--gut);
+}
+.gruppenkopf .offen {
+  color: var(--mittel);
+}
+.ampel .wertegruppe ul {
+  margin-top: 4px;
+  gap: 4px;
+}
+.ampel .wertegruppe li {
+  display: block;
+}
 .kompakt {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   min-height: 48px;
-  padding: 2px 2px 2px 12px;
-  border: 1px solid var(--linie);
-  border-radius: 14px;
-  background: var(--flaeche);
-  font-size: 15px;
 }
-.befinden + .befinden:has(.kompakt) {
-  margin-top: 8px;
+.kompakt > span {
+  flex: 1;
+  min-width: 0;
+}
+.kompakt .neben,
+.kompakt b,
+.kompakt small {
+  display: block;
+}
+.kompakt .neben,
+.kompakt small {
+  font-size: 13px;
 }
 .kompakt b {
-  font-weight: 600;
+  font-size: 17px;
+}
+.ampel li.fehlt i {
+  box-shadow: inset 0 0 0 1.5px var(--achse);
+}
+.ampel li.fehlt b {
+  color: var(--tinte2);
+  font-weight: 400;
+}
+.kompakt .punkte {
+  min-width: 28px;
+  text-align: right;
 }
 .aendern {
   flex: none;

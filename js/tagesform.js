@@ -82,6 +82,8 @@ export const getraenkeText = (anzahl) =>
       ? "5 oder mehr Getränke"
       : `${anzahl} ${anzahl === 1 ? "Getränk" : "Getränke"}`;
 
+export const alkoholPunkte = (anzahl) => (anzahl >= 5 ? -2 : anzahl >= 3 ? -1 : 0);
+
 // Farbe eines einzelnen Signals nach seinen Punkten
 export const signalFarbe = (punkte) =>
   STUFEN[punkte > 0 ? 0 : punkte === 0 ? 1 : punkte === -1 ? 2 : 4].f;
@@ -134,7 +136,7 @@ export function fruehwarnung(t) {
 
 // Bewertung für einen Tag. Es zählen nur Werte dieses Tages: Ruhepuls und Schlaf vom Morgen,
 // Befinden vom selben Tag, Alkohol vom Abend davor. Fehlen Messwerte noch, stehen sie in
-// `fehlt`. null, wenn weder Messwerte noch Befinden da sind: Belastung allein sagt zu wenig.
+// `fehlt`. Je Signal: Name n, Punkte p, Wert w und Zusatz z zum Anzeigen. null, wenn weder Messwerte noch Befinden da sind: Belastung allein sagt zu wenig.
 export function bewerte(t) {
   nachschlagen();
   const heute = tagMitWert.get(t) || {},
@@ -147,18 +149,19 @@ export function bewerte(t) {
     signale.push({
       n: "Befinden",
       p: art.p,
-      text:
+      w: `${art.e} ${art.n}`,
+      z:
         (nachwirkend
-          ? `${dat(befinden.am, { day: "numeric", month: "numeric" })} ${art.n.toLowerCase()} eingetragen, gilt noch, bis du etwas Neues einträgst`
-          : `${art.e} ${art.n}`) + (befinden.n ? ` · ${befinden.n}` : ""),
+          ? `Am ${dat(befinden.am, { day: "numeric", month: "numeric" })} ${art.n.toLowerCase()} eingetragen, gilt noch, bis du etwas Neues einträgst. `
+          : "") + (befinden.n || ""),
     });
   }
   const getraenke = zu.befinden?.[iso(t - TAG)]?.a;
   if (getraenke != null)
     signale.push({
       n: "Alkohol",
-      p: getraenke >= 5 ? -2 : getraenke >= 3 ? -1 : 0,
-      text: `gestern Abend ${getraenkeText(getraenke)}`,
+      p: alkoholPunkte(getraenke),
+      w: getraenkeText(getraenke),
     });
   const puls = heute.puls,
     pulsSchnitt = schnittDavor(t, "puls");
@@ -167,10 +170,11 @@ export function bewerte(t) {
     signale.push({
       n: "Ruhepuls",
       p: abweichung >= 5 ? -2 : abweichung >= 3 ? -1 : abweichung <= -3 ? 1 : 0,
-      text:
+      w: `${zahl(puls)} bpm`,
+      z:
         Math.abs(abweichung) < 1
-          ? `${zahl(puls)} bpm, wie dein Schnitt`
-          : `${zahl(puls)} bpm, ${zahl(Math.abs(abweichung))} ${abweichung > 0 ? "über" : "unter"} deinem Schnitt von ${zahl(pulsSchnitt)}`,
+          ? "wie dein Schnitt"
+          : `${zahl(Math.abs(abweichung))} ${abweichung > 0 ? "über" : "unter"} deinem Schnitt von ${zahl(pulsSchnitt)}`,
     });
   }
   const schlaf = heute.schlaf,
@@ -191,9 +195,9 @@ export function bewerte(t) {
     signale.push({
       n: "Schlaf",
       p: punkte,
-      text:
-        `${zeit(schlaf)} h` +
-        (score ? ` · Score ${zahl(score)}` : "") +
+      w: score ? `${zahl(score)} von 100` : `${zeit(schlaf)} h`,
+      z:
+        (score ? `${zeit(schlaf)} h geschlafen` : "ohne Schlafscore") +
         (schlafSchnitt && Math.abs(weniger) >= 0.25
           ? `, ${zeit(Math.abs(weniger))} h ${weniger > 0 ? "weniger" : "mehr"} als sonst`
           : ""),
@@ -206,12 +210,13 @@ export function bewerte(t) {
     signale.push({
       n: "Belastung",
       p: form < -30 ? -2 : form < -15 ? -1 : form > 5 ? 1 : 0,
-      text:
+      w: `Form ${form > 0 ? "+" : ""}${zahl(form).replace("-", "−")}`,
+      z:
         form < -15
-          ? `Form ${zahl(form).replace("-", "−")}: Du hast zuletzt deutlich mehr trainiert als gewohnt`
+          ? "zuletzt deutlich mehr trainiert als gewohnt"
           : form > 5
-            ? `Form +${zahl(form)}: ausgeruht`
-            : `Form ${form >= 0.5 ? "+" : ""}${zahl(form).replace("-", "−")}: im Rahmen`,
+            ? "ausgeruht"
+            : "im Rahmen",
     });
   }
   if (!signale.length) return null;

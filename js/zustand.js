@@ -11,6 +11,7 @@ export const zu = {
   gid: 0,
   abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
   befinden: {}, // selbst eingetragenes Befinden je Tag (befinden.js)
+  formTag: null, // Tagesform eines früheren Tages: { t, am: Tag der Wahl }
   befindenNotiz: false, // Notizfeld beim Befinden offen?
   befindenOffen: false, // Befinden trotz Eintrag aufgeklappt?
   plan: {}, // Trainingsplan aus eingaben/plan.json (plan.js)
@@ -18,7 +19,8 @@ export const zu = {
   planOffen: null, // aufgeklappte Einheit
   planBeenden: false, // „Block beenden“ einmal angetippt
   planVerwalten: false, // „Block verwalten“ aufgeklappt
-  offen: {}, // aufgeklappte Abschnitte, z. B. { schritte: true }
+  // Aufgeklappte Abschnitte. Die Schritte sind offen, bis man sie zuklappt (gemerkt).
+  offen: { schritte: speicher.get("training.schritte") !== "zu" },
   alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
 };

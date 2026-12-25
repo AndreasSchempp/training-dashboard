@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.31.0";
+export const VERSION = "1.32.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.32.0",
+    datum: "2026-12-25",
+    punkte: [
+      "Tagesform: Das Datum steht jetzt groß darüber. Darunter siehst du, was du schon eingetragen hast und was von deiner Uhr da ist oder noch fehlt, auch der Schlafscore.",
+      "Wische auf der Tagesform nach rechts oder links, um durch die Tage zu gehen. Vergessene Einträge kannst du dort nachholen.",
+      "Heute beginnt mit den Schritten, die Details sind aufgeklappt. Klappst du sie zu, bleibt das so.",
+    ],
+  },
   {
     version: "1.31.0",
     datum: "2026-12-25",

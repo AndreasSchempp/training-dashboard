@@ -1,7 +1,7 @@
-import { TAG, WT, dat, el, iso, mittel, ms, tag, wtag, zahl, zeit, heuteOrt } from "./basis.js";
+import { TAG, WT, dat, el, iso, mittel, ms, wtag, zahl, zeit, heuteOrt } from "./basis.js";
 import { zu } from "./zustand.js";
-import { imZeitraum } from "./daten.js";
-import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe } from "./tagesform.js";
+import { ersterTag, imZeitraum } from "./daten.js";
+import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe, tagMitWert } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
 import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
@@ -190,46 +190,67 @@ export function speicherHinweis(wo) {
   );
 }
 
-// „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
-// Eine Zeile statt der Knöpfe, sobald etwas eingetragen ist; „ändern“ klappt wieder auf
-export function kompaktZeile(name, inhalt, knopfText, auf, wo, klasse = "") {
+// Eine Zeile der Werteliste: Farbpunkt, Name, Wert, Zusatz, Punkte und bei eigenen Einträgen
+// „ändern“. Ohne Signal: Der Wert fehlt noch (hohler Punkt).
+export function wertZeile(name, signal, { aendern, wo, fehlt = "fehlt noch" } = {}) {
   return el(
-    "div",
-    { class: `befinden ${klasse}` },
+    "li",
+    { class: signal ? "" : "fehlt" },
     el(
       "div",
       { class: "kompakt" },
-      el("span", {}, el("span", { class: "neben" }, name), " ", inhalt),
-      el("button", { type: "button", class: "aendern", auf }, knopfText),
+      el("i", {
+        css: signal?.p != null ? `background:${signalFarbe(signal.p)}` : "",
+        "aria-hidden": "true",
+      }),
+      el(
+        "span",
+        {},
+        el("span", { class: "neben" }, name),
+        " ",
+        el("b", {}, signal ? signal.w : fehlt),
+        signal?.z ? el("small", {}, signal.z) : "",
+      ),
+      aendern &&
+        el(
+          "button",
+          { type: "button", class: "aendern", "aria-label": `${name} ändern`, auf: aendern },
+          "ändern",
+        ),
+      signal?.p != null &&
+        el(
+          "em",
+          { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
+          punkteText(signal.p),
+        ),
     ),
-    speicherHinweis(wo),
+    wo ? speicherHinweis(wo) : "",
   );
 }
 
-function befindenWahl(heute) {
-  const tagIso = iso(heute),
+// „Wie fühlst du dich heute?“: ein Tipp speichert, ein zweiter Tipp auf dasselbe löscht
+function befindenWahl(t, signal, istHeute) {
+  const tagIso = iso(t),
+    name = istHeute ? "Befinden heute" : "Befinden",
     eintrag = zu.befinden?.[tagIso];
   const setze = (neu) => speichereUndZeichne(tagIso, neu, "befinden");
-  if (eintrag?.b && !zu.befindenOffen && !zu.befindenNotiz) {
-    const art = BEFINDEN.find((b) => b.k === eintrag.b) || BEFINDEN[1];
-    return kompaktZeile(
-      "Befinden heute",
-      el("b", {}, `${art.e} ${art.n}`, eintrag.n ? ` · ${eintrag.n}` : ""),
-      "ändern",
-      () => {
+  if (eintrag?.b && !zu.befindenOffen && !zu.befindenNotiz)
+    return wertZeile(name, signal, {
+      wo: "befinden",
+      aendern: () => {
         zu.befindenOffen = true;
         zeichne();
       },
-      "befinden",
-    );
-  }
+    });
   const box = el(
-    "div",
+    "li",
     { class: "befinden" },
-    el("p", { class: "neben" }, "Wie fühlst du dich heute?"),
+    el("p", {}, istHeute ? "Wie fühlst du dich heute?" : "Wie hast du dich gefühlt?"),
+    // Eine Erkältung von gestern oder vorgestern zählt noch mit
+    !eintrag?.b && signal && el("p", { class: "neben" }, signal.z),
     el(
       "div",
-      { class: "befindenknoepfe", role: "group", "aria-label": "Befinden heute" },
+      { class: "befindenknoepfe", role: "group", "aria-label": name },
       BEFINDEN.map((art) =>
         el(
           "button",
@@ -296,81 +317,212 @@ function befindenWahl(heute) {
   return box;
 }
 
-/** Zeichnet die Tagesform-Karte und gibt die Bewertung zurück (null ohne Werte). */
-export function tagesformKarte() {
-  // Immer der heutige Tag. Fehlen Werte noch, steht das da, statt alte Werte zu zeigen.
-  const heute = heuteOrt(),
-    ergebnis = bewerte(heute),
-    sektion = abschnitt("Tagesform", `Heute, ${tag(heute)}`);
-  sektion.append(befindenWahl(heute), alkoholWahl(heute));
-  if (!ergebnis)
-    sektion.append(
-      el(
-        "div",
-        { class: "ampel", css: "border-color:var(--achse)" },
-        el("div", { class: "ampelkopf" }, el("b", {}, "Noch keine Einschätzung")),
-        el(
-          "p",
-          {},
-          "Ruhepuls und Schlaf der letzten Nacht sind noch nicht da. Trag oben ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
-        ),
-      ),
-    );
-  else sektion.append(ampelKarte(ergebnis));
-  tagesformVerlauf(sektion, heute);
-  sektion.append(
-    el(
-      "p",
-      { class: "neben", css: "margin-top:12px" },
-      "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
-    ),
-  );
-  // Für „Heute im Plan“: Stufe der Tagesform
-  return ergebnis;
+// Gewählter Tag der Tagesform. Die Wahl gilt nur an dem Tag, an dem sie getroffen wurde:
+// Am nächsten Morgen zeigt die Karte wieder den neuen Tag.
+function gewaehlterTag(heute) {
+  return zu.formTag?.am === heute ? zu.formTag.t : heute;
 }
 
-function ampelKarte(ergebnis) {
-  const stufe = STUFEN[ergebnis.s];
+/**
+ * Zeichnet die Tagesform mit Pfeilen und Wischen durch die Tage. Gibt immer die Bewertung von
+ * heute zurück (null ohne Werte), auch wenn ein früherer Tag gewählt ist.
+ */
+export function tagesformKarte() {
+  const heute = heuteOrt(),
+    frueh = Math.min(ersterTag(), heute),
+    sektion = el("section", { class: "tagesform" });
+  zu.ziel.append(sektion);
+  // Nur diese Karte neu zeichnen, damit das Blättern sofort reagiert
+  const gehe = (t, fokus) => {
+    const vorher = gewaehlterTag(heute);
+    t = Math.max(frueh, Math.min(heute, t));
+    if (t === vorher) return;
+    zu.formTag = t === heute ? null : { t, am: heute };
+    zu.befindenOffen = zu.befindenNotiz = zu.alkoholOffen = false;
+    fuelle(t < vorher ? "von-links" : "von-rechts");
+    if (fokus)
+      (
+        sektion.querySelector(`${fokus}:not(:disabled)`) || sektion.querySelector(".wochenknopf")
+      ).focus();
+  };
+  const fuelle = (richtung = "") => {
+    const t = gewaehlterTag(heute),
+      tageHer = Math.round((heute - t) / TAG),
+      knopf = (nach, klasse, name, zeichen) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: `wochenknopf ${klasse}`,
+            disabled: nach < frueh || nach > heute || null,
+            "aria-label": `${name}, ${dat(nach, { weekday: "long", day: "numeric", month: "long" })}`,
+            auf: () => gehe(nach, `.${klasse}`),
+          },
+          zeichen,
+        );
+    sektion.replaceChildren(
+      el(
+        "div",
+        { class: "wochennav" },
+        knopf(t - TAG, "zurueck", "Vorheriger Tag", "‹"),
+        el(
+          "div",
+          {},
+          el("h2", {}, dat(t, { weekday: "long", day: "numeric", month: "long" })),
+          el(
+            "small",
+            {},
+            `Deine Tagesform ${tageHer === 0 ? "heute" : tageHer === 1 ? "gestern" : `vor ${tageHer} Tagen`}`,
+          ),
+        ),
+        knopf(t + TAG, "weiter", "Nächster Tag", "›"),
+      ),
+    );
+    const karte = ampelKarte(bewerte(t), t, t === heute);
+    if (richtung) karte.classList.add(richtung);
+    sektion.append(karte);
+    if (t !== heute)
+      sektion.append(
+        el(
+          "button",
+          { type: "button", class: "knopf zuheute", auf: () => gehe(heute, ".zurueck") },
+          "Zurück zu heute",
+        ),
+      );
+    tagesformVerlauf(sektion, heute, t, gehe);
+    sektion.append(
+      el(
+        "p",
+        { class: "neben", css: "margin-top:12px" },
+        "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
+      ),
+    );
+  };
+  fuelle();
+  wischen(sektion, (tage) => gehe(gewaehlterTag(heute) + tage * TAG));
+  // Für „Heute im Plan“: Stufe der Tagesform
+  return bewerte(heute);
+}
+
+// Waagerechtes Wischen: nach rechts zum Tag davor (−1), nach links zum nächsten (+1).
+// `touch-action: pan-y` im CSS lässt das senkrechte Scrollen dem Browser.
+function wischen(ziel, auf) {
+  let start = null;
+  ziel.addEventListener("pointerdown", (e) => {
+    start = e.isPrimary && !e.target.closest("input") ? { x: e.clientX, y: e.clientY } : null;
+  });
+  ziel.addEventListener("pointercancel", () => (start = null));
+  ziel.addEventListener("pointerup", (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) auf(dx > 0 ? -1 : 1);
+  });
+}
+
+// Alle Werte, die an dem Tag zählen, nach Herkunft: selbst eingetragen, von der Uhr, aus dem Training.
+// Jeder Wert steht genau einmal da, auch wenn er noch fehlt.
+function werteListe(ergebnis, t, istHeute) {
+  const signal = (name) => ergebnis?.signale.find((s) => s.n === name),
+    werte = tagMitWert.get(t) || {},
+    kurz = (tag) => dat(tag, { weekday: "short" }).replace(".", ""),
+    offen = [zu.befinden?.[iso(t)]?.b, zu.befinden?.[iso(t - TAG)]?.a].filter(
+      (wert) => wert == null,
+    ).length,
+    ohneUhr = !werte.puls || !werte.schlaf,
+    gruppe = (titel, status, fertig, zeilen, hinweis) =>
+      el(
+        "div",
+        { class: "wertegruppe" },
+        el(
+          "p",
+          { class: "gruppenkopf" },
+          el("b", {}, titel),
+          status && el("span", { class: fertig ? "fertig" : "offen" }, status),
+        ),
+        el("ul", {}, zeilen),
+        hinweis && el("p", { class: "neben klein" }, hinweis),
+      ),
+    // Früher: Was fehlt, kommt meist nicht mehr
+    fehlt = istHeute ? "fehlt noch" : "kein Wert",
+    belastung = signal("Belastung");
+  return [
+    gruppe(
+      "Von dir",
+      offen ? (istHeute ? `noch ${offen} offen` : `${offen} nicht eingetragen`) : "✓ eingetragen",
+      !offen,
+      [
+        befindenWahl(t, signal("Befinden"), istHeute),
+        alkoholWahl(
+          t,
+          `Alkohol ${istHeute ? "gestern Abend" : "am Abend davor"} (${kurz(t - TAG)})`,
+          istHeute,
+        ),
+      ],
+    ),
+    gruppe(
+      `Von deiner Uhr, Nacht auf ${kurz(t)}`,
+      ohneUhr ? (istHeute ? "fehlt noch" : "unvollständig") : "✓ da",
+      !ohneUhr,
+      [
+        wertZeile(werte.schlaf && !werte.score ? "Schlaf" : "Schlafscore", signal("Schlaf"), {
+          fehlt,
+        }),
+        // Unter 7 Vergleichswerten gibt es noch kein Signal, aber den Wert
+        wertZeile(
+          "Ruhepuls",
+          signal("Ruhepuls") || (werte.puls && { w: `${zahl(werte.puls)} bpm` }),
+          { fehlt },
+        ),
+      ],
+      ohneUhr &&
+        istHeute &&
+        "Öffne Garmin Connect, damit deine Uhr die Nacht überträgt. Tippe danach hier oben auf „Aktualisieren“.",
+    ),
+    belastung &&
+      gruppe("Aus deinem Training", "", true, [
+        wertZeile(istHeute ? "Belastung bis gestern" : "Belastung bis zum Vortag", belastung),
+      ]),
+  ];
+}
+
+function ampelKarte(ergebnis, t, istHeute) {
+  const stufe = ergebnis && STUFEN[ergebnis.s];
   return el(
     "div",
-    { class: "ampel", css: `border-color:${stufe.f}` },
+    { class: "ampel", css: `border-color:${stufe?.f || "var(--achse)"}` },
     el(
       "div",
       { class: "ampelkopf" },
-      el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
-      el("b", {}, stufe.n),
+      stufe && el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
+      el("b", {}, stufe?.n || (istHeute ? "Noch keine Einschätzung" : "Keine Einschätzung")),
     ),
-    el("p", {}, stufe.rat),
-    ergebnis.fehlt.length > 0 &&
+    // Der Rat gilt nur für heute
+    istHeute &&
+      el(
+        "p",
+        {},
+        stufe?.rat || "Trag ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
+      ),
+    !istHeute && !ergebnis && el("p", {}, "Für diesen Tag fehlen Ruhepuls, Schlaf und Befinden."),
+    istHeute &&
+      ergebnis?.fehlt.length > 0 &&
       el(
         "p",
         { class: "vorlaeufig" },
         el("b", {}, "Vorläufig: "),
-        `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch. Gleiche deine Uhr ab und tippe dann oben auf „Aktualisieren“.`,
+        `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch.`,
       ),
-    el(
-      "ul",
-      {},
-      ergebnis.signale.map((signal) =>
-        el(
-          "li",
-          {},
-          el("i", { css: `background:${signalFarbe(signal.p)}`, "aria-hidden": "true" }),
-          el("span", {}, el("b", {}, signal.n), signal.text),
-          el(
-            "em",
-            { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
-            punkteText(signal.p),
-          ),
-        ),
-      ),
-    ),
-    ergebnis.warnung &&
+    werteListe(ergebnis, t, istHeute),
+    ergebnis?.warnung &&
       el(
         "p",
         { class: "warnung", role: "note" },
         el("b", {}, `Ruhepuls seit ${ergebnis.warnung.tage} Tagen erhöht`),
-        ` (im Schnitt ${zahl(ergebnis.warnung.plus)} bpm über deinem Schnitt). So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.`,
+        ` (im Schnitt ${zahl(ergebnis.warnung.plus)} bpm über deinem Schnitt).`,
+        istHeute &&
+          " So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.",
       ),
     // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
     el(
@@ -398,26 +550,38 @@ function ampelKarte(ergebnis) {
   );
 }
 
-// Die letzten 14 Tage als Punktreihe, damit Ausreißer von Trends zu unterscheiden sind
-function tagesformVerlauf(sektion, heute) {
-  const verlauf = [];
-  for (let t = heute - 13 * TAG; t <= heute; t += TAG) verlauf.push([t, bewerte(t)]);
+// 14 Tage bis heute (oder bis zum gewählten älteren Tag) als Punktreihe zum Antippen, damit Ausreißer von Trends zu unterscheiden sind
+function tagesformVerlauf(sektion, heute, gewaehlt, gehe) {
+  const verlauf = [],
+    ende = gewaehlt < heute - 13 * TAG ? gewaehlt : heute;
+  for (let t = ende - 13 * TAG; t <= ende; t += TAG) verlauf.push([t, bewerte(t)]);
   if (verlauf.filter(([, bewertung]) => bewertung).length >= 5)
     sektion.append(
-      el("p", { class: "neben", css: "margin-top:14px" }, "Die letzten 14 Tage"),
+      el(
+        "p",
+        { class: "neben", css: "margin-top:14px" },
+        ende === heute
+          ? "Die letzten 14 Tage"
+          : `14 Tage bis ${dat(ende, { day: "numeric", month: "long" })}`,
+      ),
       el(
         "div",
         {
           class: "ampelreihe",
           role: "img",
           "aria-label":
-            "Tagesform der letzten 14 Tage: " +
+            `Tagesform ${ende === heute ? "der letzten 14 Tage" : "an 14 Tagen"}: ` +
             verlauf
               .map(
                 ([t, bewertung]) =>
                   `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}${istKrank(zu.befinden?.[iso(t)]) ? " (krank eingetragen)" : ""}`,
               )
               .join(", "),
+          // Abkürzung zum Tippen; die Pfeile oben erreichen dieselben Tage
+          auf: (e) => {
+            const feld = e.target.closest("[data-t]");
+            if (feld) gehe(+feld.dataset.t);
+          },
         },
         verlauf.map(([t, bewertung]) => {
           // Eingetragene Krankheitstage als Symbol statt Punkt
@@ -425,14 +589,14 @@ function tagesformVerlauf(sektion, heute) {
             symbol = istKrank(eintrag) && BEFINDEN.find((b) => b.k === eintrag.b).e;
           return el(
             "span",
-            {},
+            { "data-t": t, class: t === gewaehlt ? "gewaehlt" : null },
             symbol
               ? el("i", { class: "symbol" }, symbol)
               : el("i", {
                   css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
                   class: bewertung ? null : "leer",
                 }),
-            WT[wtag(t)],
+            t === heute ? el("b", {}, "Heute") : WT[wtag(t)],
           );
         }),
       ),

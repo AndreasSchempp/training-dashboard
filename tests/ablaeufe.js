@@ -264,16 +264,16 @@ async function anmeldung(browser, server, fehler) {
     `Ohne Eintrag: ${(await seite.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`,
   );
   await seite.locator(".befindenknoepfe button", { hasText: "Müde" }).click();
-  await seite.waitForFunction(() => document.querySelector(".befinden .kompakt"));
+  await seite.waitForFunction(() => document.querySelector(".kompakt .aendern"));
   await seite.waitForTimeout(300);
   const ersterSchreib = geschrieben.at(-1);
   notiere(
     `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
-  notiere(`Rückmeldung: ${await seite.locator(".befinden .gespeichert").innerText()}`);
+  notiere(`Rückmeldung: ${await seite.locator(".ampel .gespeichert").innerText()}`);
   notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
-  notiere(`Eingeklappt: ${await seite.locator(".befinden .kompakt").first().innerText()}`);
-  await seite.locator(".befinden .aendern").first().click();
+  notiere(`Eingeklappt: ${await seite.locator(".kompakt:has(.aendern)").first().innerText()}`);
+  await seite.locator(".kompakt .aendern").first().click();
   await seite.locator(".notizknopf").click();
   await seite.fill(".befinden input", "Schwere Beine");
   await seite.keyboard.press("Enter");
@@ -289,17 +289,19 @@ async function anmeldung(browser, server, fehler) {
   notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
   if (await seite.locator(".vorlaeufig").count())
     notiere(await seite.locator(".vorlaeufig").innerText());
-  notiere(`Rückmeldung Alkohol: ${await seite.locator(".alkohol .gespeichert").innerText()}`);
-  notiere(`Eingeklappt: ${(await seite.locator(".kompakt").allInnerTexts()).join(" | ")}`);
+  notiere(`Rückmeldung Alkohol: ${await seite.locator(".ampel .gespeichert").innerText()}`);
+  notiere(
+    `Eingeklappt: ${(await seite.locator(".kompakt:has(.aendern)").allInnerTexts()).join(" | ")}`,
+  );
   schreibenErlaubt = false;
-  await seite.locator(".befinden .aendern").first().click();
+  await seite.locator(".kompakt .aendern").first().click();
   await seite.locator(".befindenknoepfe button", { hasText: "Super" }).click();
   await seite.waitForFunction(() =>
     document.getElementById("meldung").textContent.includes("Contents"),
   );
   notiere(`Rückmeldung ohne Schreibrecht: ${await seite.locator(".gespeichert").count()}`);
   notiere(
-    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gilt: ${await seite.locator(".befinden .kompakt").first().innerText()}`,
+    `Ohne Schreibrecht: ${await seite.textContent("#meldung")} | gilt: ${await seite.locator(".kompakt:has(.aendern)").first().innerText()}`,
   );
   schreibenErlaubt = true;
 
@@ -654,13 +656,44 @@ async function weitere(seite) {
 
   notiere("## Tagesform");
   await nav(seite, "Heute");
-  const tagesform = seite.locator("#inhalt section", { hasText: "Tagesform" }).first();
+  const tagesform = seite.locator("#inhalt section:has(> .ampel)");
   notiere(`Ampel: ${await tagesform.locator(".ampelkopf").innerText()}`);
-  for (const signal of await tagesform.locator(".ampel li").all())
+  for (const signal of await tagesform.locator(".kompakt").all())
     notiere(
       `Signal: ${await signal.innerText()} (${await signal.locator("i").getAttribute("style")})`,
     );
   notiere(`Verlauf: ${await tagesform.locator(".ampelreihe").getAttribute("aria-label")}`);
+  // Durch die Tage: wischen, Pfeil, Punkt antippen, zurück zu heute
+  const kopf = async () =>
+      (await tagesform.locator(".wochennav > div").innerText()).replace(/\s*\n\s*/g, " · "),
+    wische = async (dx) => {
+      const box = await tagesform.locator(".ampelkopf").boundingBox();
+      await seite.mouse.move(195, box.y + 5);
+      await seite.mouse.down();
+      await seite.mouse.move(195 + dx, box.y + 10, { steps: 4 });
+      await seite.mouse.up();
+    };
+  await tagesform.scrollIntoViewIfNeeded();
+  notiere(
+    `Tag: ${await kopf()}, weiter gesperrt ${await tagesform.locator(".weiter").isDisabled()}`,
+  );
+  await wische(120);
+  notiere(`Nach rechts gewischt: ${await kopf()}`);
+  notiere(
+    `Werte: ${(await tagesform.locator(".kompakt").allInnerTexts()).map((x) => x.replace(/\s+/g, " ")).join(" | ")}`,
+  );
+  await wische(30);
+  notiere(`Zu kurz gewischt: ${await kopf()}`);
+  await tagesform.locator(".zurueck").click();
+  notiere(`Pfeil zurück: ${await kopf()}`);
+  await wische(-120);
+  notiere(`Nach links gewischt: ${await kopf()}`);
+  await tagesform.locator(".ampelreihe span").first().click();
+  notiere(`Punkt angetippt: ${await kopf()}`);
+  await tagesform.locator(".zurueck").click();
+  notiere(`Älter: ${await tagesform.locator("p.neben", { hasText: "14 Tage" }).innerText()}`);
+  await tagesform.locator(".zuheute").click();
+  notiere(`Zurück: ${await kopf()}`);
   await seite.locator("details.aufklapp summary", { hasText: "Was zusammenhängt" }).click();
   for (const titel of ["Am Tag nach dem Training", "Schlaf und Ruhepuls"])
     notiere(
@@ -674,7 +707,6 @@ async function weitere(seite) {
   notiere("## Schritte über alle Jahre");
   await nav(seite, "Heute");
   notiere(`Aufgeklappt: ${await seite.locator("details.aufklapp[open]").count()}`);
-  await seite.locator("details.aufklapp summary", { hasText: "Schritte im Detail" }).click();
   await seite.locator("#inhalt section:has(.schrittwerte)").waitFor();
   const historie = seite.locator("#inhalt section:has(.schrittwerte)");
   notiere(`Titel: ${await historie.locator("h2").innerText()}`);
@@ -689,6 +721,15 @@ async function weitere(seite) {
   await seite.keyboard.press("Escape");
   notiere(
     `Bestwerte: ${(await seite.locator("#inhalt .schritttop > li > b").allInnerTexts()).join(", ")}`,
+  );
+
+  const schrittDetails = seite.locator("details.aufklapp", { hasText: "Schritte im Detail" });
+  await schrittDetails.locator("summary").first().click();
+  await seite
+    .locator("details.aufklapp:not([open]):not(:has(> .zwei))", { hasText: "Schritte im Detail" })
+    .waitFor();
+  notiere(
+    `Zugeklappt gemerkt: ${await seite.evaluate(() => localStorage.getItem("training.schritte"))}`,
   );
 
   notiere("## Blutwerte");

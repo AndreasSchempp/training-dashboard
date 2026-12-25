@@ -39,6 +39,7 @@ export function aufklapp(schluessel, titel, zeichneInhalt) {
   details.addEventListener("toggle", () => {
     if (details.open === Boolean(zu.offen[schluessel])) return;
     zu.offen[schluessel] = details.open;
+    if (schluessel === "schritte") speicher.set("training.schritte", details.open ? "offen" : "zu");
     neuZeichnen();
   });
   aussen.append(details);

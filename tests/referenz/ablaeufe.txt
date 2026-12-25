@@ -20,19 +20,19 @@ Noch einmal geöffnet: 0 Abrufe
 Von selbst ohne Recht: Meldung „“
 Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
 ## Befinden speichern
-Ohne Eintrag: Noch keine Einschätzung · Ruhepuls und Schlaf der letzten Nacht sind noch nicht da. Trag oben ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.
+Ohne Eintrag: Noch keine Einschätzung · Trag ein, wie du dich fühlst, dann bekommst du schon eine vorläufige. · Von dir · noch 2 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Wie viel Alkohol hattest du gestern Abend? · 0 · keiner · 1 · 2 · 3 · 4 · 5+ · 1 Getränk ≈ ein Bier (0,33 l), ein Glas Wein (0,15 l) oder ein Schnaps · Von deiner Uhr, Nacht auf Di · fehlt noch · Schlafscore · fehlt noch · Ruhepuls · fehlt noch · Öffne Garmin Connect, damit deine Uhr die Nacht überträgt. Tippe danach hier oben auf „Aktualisieren“. · So entsteht die Stufe
 Gespeichert: Eintrag 2026-12-15, ohne sha true, Inhalt [{"b":"muede"}]
 Rückmeldung: ✓ Gespeichert
-Signal: Befinden😐 Müde −1
-Eingeklappt: Befinden heute 😐 Müde ändern
+Signal: Befinden heute 😐 Müde ändern −1 ✓ Gespeichert
+Eingeklappt: Befinden heute 😐 Müde ändern −1
 Mit Notiz: sha abc, Inhalt [{"b":"muede","n":"Schwere Beine"}]
 Alkohol gestern: Eintrag 2026-12-14, Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine"}}
-Signal: Alkoholgestern Abend 2 Getränke ±0
-Vorläufig: Ruhepuls und Schlaf der letzten Nacht fehlen noch. Gleiche deine Uhr ab und tippe dann oben auf „Aktualisieren“.
+Signal: Alkohol gestern Abend (Mo) 2 Getränke ändern ±0 ✓ Gespeichert
+Vorläufig: Ruhepuls und Schlaf der letzten Nacht fehlen noch.
 Rückmeldung Alkohol: ✓ Gespeichert
-Eingeklappt: Befinden heute 😐 Müde · Schwere Beine ändern | Alkohol gestern Abend 2 ändern
+Eingeklappt: Befinden heute 😐 Müde Schwere Beine ändern −1 | Alkohol gestern Abend (Mo) 2 Getränke ändern ±0
 Rückmeldung ohne Schreibrecht: 0
-Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden heute 😐 Müde · Schwere Beine ändern
+Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden heute 😐 Müde Schwere Beine ändern −1
 ## Plan speichern
 Ohne Block: 12 Wochen Zwift-Winter, eigene: Kurz und knackig 30/30
 Block gestartet: Plan: Block ab 2026-12-14, Inhalt {"extra":[{"id":"alt1","tag":"2026-12-20","v":"kurz"}],"block":{"start":"2026-12-14"},"aenderungen":{}}
@@ -89,6 +89,18 @@ Taste rechts: Dezember 2026 Rennrad: 345 km Zwift: 31 km 6 Fahrten
 Taste links: November 2026 Rennrad: 716 km Zwift: 82 km 11 Fahrten
 Maus Mitte: Mai 2026 Rennrad: 309 km Zwift: 91 km 7 Fahrten
 ## Tooltips Heute
+Die letzten 4 Wochen
+Taste rechts: Di., 15. Dez. Schritte: 7.034
+Taste links: Mo., 14. Dez. Schritte: 9.688
+Maus Mitte: So., 29. Nov. Schritte: 10.680
+Schritte je Tag seit 2022, ein Streifen je Jahr. Pfeiltasten wechseln
+Taste rechts: Dienstag, 15. Dezember 2026 7.034 Schritte Zwift: Testtal, 31 km
+Taste links: Montag, 14. Dezember 2026 9.688 Schritte Rennrad: Probeberg, 58 km
+Maus Mitte: -
+Schritte am Tag je Kalendermonat
+Taste rechts: Dezember Schritte: 7.978 aus 118 Tagen
+Taste links: November Schritte: 8.082 aus 114 Tagen
+Maus Mitte: Juni Schritte: 10.578 aus 84 Tagen
 Ruhepuls
 Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 62 bpm
 Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 63 bpm
@@ -181,25 +193,30 @@ Escape schließt: true
 Juni 2026: Kilometer 734 +360 Höhenmeter 6.234 +2.633 Stunden 27 +13 Fahrten 10 +4
 ## Tagesform
 Ampel: Gut erholt
-Signal: Alkoholgestern Abend keiner ±0 (background: var(--gut);)
-Signal: Ruhepuls62 bpm, 2 über deinem Schnitt von 60 ±0 (background: var(--gut);)
-Signal: Schlaf8:20 h · Score 73, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
-Signal: BelastungForm +4: im Rahmen ±0 (background: var(--gut);)
-Signal: (background: var(--tf-top);)
-Signal: (background: var(--gut);)
-Signal: (background: var(--mittel);)
-Signal: (background: var(--tf-orange);)
-Signal: (background: var(--schlecht);)
+Signal: Alkohol gestern Abend (Mo) keiner ändern ±0 (background: var(--gut);)
+Signal: Schlafscore 73 von 100 8:20 h geschlafen, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
+Signal: Ruhepuls 62 bpm 2 über deinem Schnitt von 60 ±0 (background: var(--gut);)
+Signal: Belastung bis gestern Form +4 im Rahmen ±0 (background: var(--gut);)
 Verlauf: Tagesform der letzten 14 Tage: 2.12. Okay, 3.12. Okay, 4.12. Gut erholt, 5.12. Erholung hat Vorrang (krank eingetragen), 6.12. Erholung hat Vorrang (krank eingetragen), 7.12. Erholung hat Vorrang, 8.12. Okay, 9.12. Okay, 10.12. Gut erholt, 11.12. Etwas angeschlagen, 12.12. Etwas angeschlagen, 13.12. Erholung hat Vorrang, 14.12. Etwas angeschlagen, 15.12. Gut erholt
+Tag: Dienstag, 15. Dezember · Deine Tagesform heute, weiter gesperrt true
+Nach rechts gewischt: Montag, 14. Dezember · Deine Tagesform gestern
+Werte: Alkohol am Abend davor (So) keiner ändern ±0 | Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst −1 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Belastung bis zum Vortag Form +11 ausgeruht +1
+Zu kurz gewischt: Montag, 14. Dezember · Deine Tagesform gestern
+Pfeil zurück: Sonntag, 13. Dezember · Deine Tagesform vor 2 Tagen
+Nach links gewischt: Montag, 14. Dezember · Deine Tagesform gestern
+Punkt angetippt: Mittwoch, 2. Dezember · Deine Tagesform vor 13 Tagen
+Älter: 14 Tage bis 1. Dezember
+Zurück: Dienstag, 15. Dezember · Deine Tagesform heute
 Am Tag nach dem Training: Nach harten Tagen ist dein Ruhepuls kaum anders als nach Ruhetagen. Nach harten Tagen schläfst du im Schnitt 0:18 h kürzer als nach Ruhetagen.
 Schlaf und Ruhepuls: Nach kurzen Nächten ist dein Ruhepuls kaum anders als nach langen.
 ## Schritte über alle Jahre
-Aufgeklappt: 1
+Aufgeklappt: 2
 Titel: Deine Schritte seit 2022
 Kacheln: Insgesamt 11,6 Mio. Schritte | Strecke 8.665 km bei 75 cm je Schritt | Im Schnitt 9.005 am Tag | Ziel geschafft 34 % an 439 Tagen | Längste Serie 10 Tage über 10.000 | Bester Tag 14.224 15.6.2025
 Jahre: 2026, 2025, 2024, 2023, 2022
 Tooltip letzter Tag: Dienstag, 15. Dezember 2026 · 7.034 Schritte · Zwift: Testtal, 31 km
 Bestwerte: 14.224, 14.044, 14.039, 14.037, 13.954
+Zugeklappt gemerkt: zu
 ## Blutwerte
 Info auf: true, Der rote Blutfarbstoff transportiert den Sauerstoff zu den M
 Info zu: false
@@ -227,6 +244,6 @@ Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. Ruhetag | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 45 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 84 Punkte
+Update von 1.0.0: Hinweis true, 87 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
