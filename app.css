@@ -930,7 +930,23 @@ section.feedteil {
   display: block;
   width: 100%;
 }
+/* Spur über die ganze Karte, darauf das Profil so breit wie die Tour lang ist */
+.feedlaenge {
+  display: block;
+  border-bottom: 2px solid var(--achse);
+}
+.feedlaenge > span {
+  display: block;
+  margin-bottom: -2px;
+  border-bottom: 2px solid var(--f);
+}
+.feedlaenge i {
+  display: block;
+  height: 8px;
+  background: color-mix(in srgb, var(--f) 40%, transparent);
+}
 .feedwerte {
+  align-items: baseline;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
@@ -939,6 +955,9 @@ section.feedteil {
   font:
     400 22px/1.1 Bib,
     sans-serif;
+}
+.feedwerte span:first-child b {
+  font-size: 32px;
 }
 .feedwerte small {
   color: var(--tinte2);
