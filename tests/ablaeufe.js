@@ -271,7 +271,7 @@ async function anmeldung(browser, server, fehler) {
     `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
   notiere(`Rückmeldung: ${await seite.locator(".ampel .gespeichert").innerText()}`);
-  notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
+  notiere(`Signal: ${await seite.locator(".ampel li:has(.aendern)").first().innerText()}`);
   notiere(`Eingeklappt: ${await seite.locator(".kompakt:has(.aendern)").first().innerText()}`);
   await seite.locator(".kompakt .aendern").first().click();
   await seite.locator(".notizknopf").click();
@@ -673,6 +673,8 @@ async function weitere(seite) {
     `Zugeklappt: ${(await tagesform.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`,
   );
   await tagesform.locator(".formdetails > summary").click();
+  // Beim Aufklappen wandert „Von dir“ zu den übrigen Werten: darauf warten
+  await tagesform.locator(".formdetails[open] .befindenknoepfe").first().waitFor();
   notiere(`Ampel: ${await tagesform.locator(".ampelkopf").innerText()}`);
   for (const signal of await tagesform.locator(".kompakt").all())
     notiere(

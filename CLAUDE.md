@@ -14,7 +14,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `jahresListe`, `aufklapp`, `zeiger` …)
   - Tabs (seit 1.24.0, zusammengesetzt in `TAB_INHALT` in `main.js`), jeder beantwortet eine Frage:
-    - **Heute** „Wie geht es mir, was steht an?“: Tagesform (ganz oben, Werte unter „Details“),
+    - **Heute** „Wie geht es mir, was steht an?“: Tagesform (ganz oben, zugeklappt eine Zeile, alles Weitere zum Aufklappen),
       Heute im Plan, Schritte (`schritteAbschnitt()`), darunter Körper
       im Verlauf (`gesundheit.js`, `erholung.js`; Seltenes mit `aufklapp()`). Keine Fahrten.
     - **Training** „Was bin ich gefahren?“: `feed.js` (alle Touren, Suche, Sortierung, Monate), dann

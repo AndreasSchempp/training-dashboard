@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.35.0] – 2026-12-25
+
+### Geändert
+- Tagesform kompakter: kleinere Schrift, zugeklappt nur Stufe und Kurzstatus (auch „vorläufig“ und
+  erhöhter Ruhepuls). Rat, Werte, Regeln und Hinweise stehen im aufklappbaren Teil.
+
 ## [1.34.1] – 2026-12-25
 
 ### Behoben
