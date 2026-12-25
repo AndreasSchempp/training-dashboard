@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.27.0] – 2026-12-25
+
+### Geändert
+- Feed: Die Breite des Höhenprofils zeigt die Länge der Tour, gemessen an der längsten Tour der
+  Sportart. Die Kilometer stehen größer als die übrigen Werte.
+
 ## [1.26.0] – 2026-12-25
 
 ### Geändert
