@@ -310,6 +310,8 @@ async function anmeldung(browser, server, fehler) {
   );
   await seite.fill("#blockstart", "2026-12-16");
   await seite.click("#blockform button");
+  // Nach dem Speichern wird noch einmal gezeichnet: erst danach lesen
+  await seite.waitForTimeout(300);
   await seite.locator(".wochennav").waitFor();
   await seite.waitForTimeout(300);
   notiere(
@@ -718,7 +720,8 @@ async function weitere(seite) {
           );
           const zusatz = [...li.querySelectorAll(".zusatz")].map((z) => z.textContent);
           return [
-            li.querySelector(".tag").innerText.replace("\n", " "),
+            // Nicht innerText: Das hängt davon ab, ob gerade neu gezeichnet wird
+            [...li.querySelector(".tag").childNodes].map((k) => k.textContent.trim()).join(" "),
             ...(einheiten.length ? einheiten : ["Ruhetag"]),
             ...zusatz,
           ].join(" ");
@@ -731,12 +734,14 @@ async function weitere(seite) {
   notiere(`Summe: ${await seite.locator(".planwochensektion > p.neben").innerText()}`);
   notiere(`Tage: ${await tage()}`);
   const karte = (name) => seite.locator(".einheit", { hasText: name });
-  await karte("Locker 45 min").locator("summary").click();
-  notiere(`Ablauf: ${(await karte("Locker 45 min").locator("ol li").allInnerTexts()).join(" / ")}`);
-  await karte("Locker 45 min").locator("button", { hasText: "Auslassen" }).click();
-  notiere(`Ausgelassen: ${await karte("Locker 45 min").locator(".was small").innerText()}`);
-  await karte("Locker 45 min").locator("button", { hasText: "Wie geplant" }).click();
-  await karte("Locker 45 min").locator("select").selectOption({ label: "Fr 18.12." });
+  await karte("Sweet Spot 2 × 15").locator("summary").click();
+  notiere(
+    `Ablauf: ${(await karte("Sweet Spot 2 × 15").locator("ol li").allInnerTexts()).join(" / ")}`,
+  );
+  await karte("Sweet Spot 2 × 15").locator("button", { hasText: "Auslassen" }).click();
+  notiere(`Ausgelassen: ${await karte("Sweet Spot 2 × 15").locator(".was small").innerText()}`);
+  await karte("Sweet Spot 2 × 15").locator("button", { hasText: "Wie geplant" }).click();
+  await karte("Sweet Spot 2 × 15").locator("select").selectOption({ label: "Fr 18.12." });
   // Nach dem Speichern wird noch einmal gezeichnet: erst danach lesen
   await seite.waitForTimeout(300);
   notiere(`Verschoben: ${await tage()}`);

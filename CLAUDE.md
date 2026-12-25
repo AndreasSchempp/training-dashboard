@@ -104,8 +104,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
 - Trainingsblock (`block.js`): 3 Phasen à 4 Wochen (Grundlage/Sweet Spot 88–90 %, Aufbau/Schwelle
   97–100 %, Spitze/VO2max 110–115 %), jede 4. Woche leichter, FTP-Test in Woche 1, 8, 12. Woche:
-  Mo/Fr frei, Di/Do hart, Mi locker, Sa lange Grundlage, So Rennrad (Zwift-Ersatz). Belastung je
-  Woche rund 250 → 370. Gespeichert werden nur Startdatum, Änderungen
+  4 Einheiten und 4–5 Stunden (Obergrenze des Nutzers, nicht überschreiten), leichte Wochen
+  3 Einheiten. Mo/Mi/Fr frei, Di/Do hart, Sa Grundlage, So Rennrad (Zwift-Ersatz). Belastung je
+  Woche rund 220–260. Gespeichert werden nur Startdatum, Änderungen
   je ursprünglichem Tag (`auf`, `aus`, `v`) und eigene Einheiten (`extra`). Abhaken: eine Rad- oder
   Zwift-Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal.
   Tausch zur Tagesform (`tauschVorschlag`): Top/Gut nichts; Okay Schwelle/VO2max/Test → Sweet Spot
