@@ -1,3 +1,4 @@
+import { einordnen } from "./art.js";
 import { VERSION } from "./version.js";
 import {
   API,
@@ -27,6 +28,7 @@ import { fi, zu } from "./zustand.js";
  *   id     Kennung (Text)              t      Tag als ms (UTC-Mitternacht)
  *   std    Startstunde (0–23)          uhr    Startzeit "HH:MM"
  *   ort    Name ohne Sport-Endung      art    "rad" | "indoor" | "wandern" | "sonst"
+ *   klein  "Spaziergang" | "Kurze Fahrt" | null (siehe art.js)
  *   q      Quelle ("GARMIN", "ZWIFT" …)
  *   km     Distanz in km               h      Bewegungszeit in Stunden
  *   ges    Gesamtzeit in Stunden       hm     Höhenmeter
@@ -57,15 +59,6 @@ import { fi, zu } from "./zustand.js";
  * Fächer (faecher): { g: "tag"|"woche"|"monat"|"jahr", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
  */
 
-function art(roh) {
-  const km = (roh.distance || 0) / 1000,
-    typ = roh.type || "";
-  if (/Virtual/.test(typ) || roh.trainer) return "indoor";
-  if (/Ride/.test(typ)) return km >= 15 || /rennrad/i.test(roh.name || "") ? "rad" : "sonst";
-  if (typ === "Hike" || (typ === "Walk" && (roh.total_elevation_gain || 0) >= 200))
-    return "wandern";
-  return "sonst";
-}
 export function schlank(rohdaten, details) {
   return {
     bis: rohdaten.bis,
@@ -101,7 +94,7 @@ export function schlank(rohdaten, details) {
               : ort || name,
           start,
           ziel,
-          art: art(roh),
+          ...einordnen(roh),
           q: String(roh.source || ""),
           km: (roh.distance || 0) / 1000,
           h: (roh.moving_time || 0) / 3600,
@@ -483,6 +476,7 @@ function beispielOrte(ortName, tageZurueck) {
 function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
   const wurf = zufall(),
     sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",
+    spaziergang = sportart === "sonst" && tageZurueck % 3 > 0,
     zuFuss = sportart === "wandern" || sportart === "sonst",
     km =
       sportart === "rad"
@@ -541,7 +535,9 @@ function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
     uhr: "10:00",
     ort: orte.start === BEISPIELORTE.Ferienhafen ? "Ferienhafen" : ort,
     ...orte,
-    art: sportart,
+    // Ein Teil der kurzen Runden ist ein Spaziergang, der Rest bleibt Sonstiges
+    art: spaziergang ? "wandern" : sportart,
+    klein: spaziergang ? "Spaziergang" : null,
     q: sportart === "indoor" ? "ZWIFT" : "GARMIN",
     km,
     h: stunden,

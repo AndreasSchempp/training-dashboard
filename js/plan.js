@@ -442,7 +442,11 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
     dieseWoche = einheiten.filter((e) => e.tag >= tage[0] && e.tag <= tage[6]),
     geplant = summe(dieseWoche),
     gefahren = zu.daten.akt.filter(
-      (a) => (a.art === "rad" || a.art === "indoor") && iso(a.t) >= tage[0] && iso(a.t) <= tage[6],
+      (a) =>
+        !a.klein &&
+        (a.art === "rad" || a.art === "indoor") &&
+        iso(a.t) >= tage[0] &&
+        iso(a.t) <= tage[6],
     ),
     gefahrenH = gefahren.reduce((s, a) => s + a.h, 0),
     gefahrenLast = gefahren.reduce((s, a) => s + (a.last || 0), 0),

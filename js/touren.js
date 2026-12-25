@@ -1,4 +1,4 @@
-import { $, ART, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } from "./basis.js";
+import { $, ART, KLEIN, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { derSportartImZeitraum } from "./daten.js";
 import { abschnitt, bereichsBand, zeitInBereichen, chips, miniProfil } from "./diagramme.js";
@@ -41,6 +41,7 @@ const ERKLAERUNGEN = [
 export function aehnlich(aktivitaet, andere) {
   return (
     andere.art === aktivitaet.art &&
+    andere.klein === aktivitaet.klein &&
     andere.ort === aktivitaet.ort &&
     Math.abs(andere.km - aktivitaet.km) <= aktivitaet.km * 0.1 &&
     Math.abs(andere.hm - aktivitaet.hm) <= Math.max(50, aktivitaet.hm * 0.2)
@@ -114,7 +115,9 @@ function aehnlicheFahrten(aktivitaet, inhalt) {
 
 export function zeigeTour(aktivitaet) {
   const dialog = $("tour"),
-    gleicheArt = zu.daten.akt.filter((andere) => andere.art === aktivitaet.art),
+    gleicheArt = zu.daten.akt.filter(
+      (andere) => andere.art === aktivitaet.art && andere.klein === aktivitaet.klein,
+    ),
     platz = (wertVon) =>
       1 + gleicheArt.filter((andere) => wertVon(andere) > wertVon(aktivitaet)).length,
     kopf = el(
@@ -126,7 +129,11 @@ export function zeigeTour(aktivitaet) {
         icon("zu"),
       ),
       el("h2", { id: "ttitel" }, aktivitaet.ort),
-      el("p", {}, `${ART[aktivitaet.art].n}, ${voll(aktivitaet.t)}, ${aktivitaet.uhr} Uhr`),
+      el(
+        "p",
+        {},
+        `${aktivitaet.klein || ART[aktivitaet.art].n}, ${voll(aktivitaet.t)}, ${aktivitaet.uhr} Uhr`,
+      ),
     ),
     inhalt = el("div", { class: "tleib" }),
     ablesen = el("p", { class: "ablesen", role: "status" });
@@ -384,7 +391,7 @@ export function zeigeTour(aktivitaet) {
       el(
         "p",
         { css: "margin-top:18px" },
-        `Unter deinen ${gleicheArt.length} ${aktivitaet.art === "wandern" ? "Wanderungen" : aktivitaet.art === "sonst" ? "Aktivitäten" : "Fahrten"}: ${plaetze.map(([name, rang]) => `Platz ${rang} bei ${name}`).join(", ")}.`,
+        `Unter deinen ${gleicheArt.length} ${aktivitaet.klein ? KLEIN[aktivitaet.klein] : aktivitaet.art === "wandern" ? "Wanderungen" : aktivitaet.art === "sonst" ? "Aktivitäten" : "Fahrten"}: ${plaetze.map(([name, rang]) => `Platz ${rang} bei ${name}`).join(", ")}.`,
       ),
     );
   aehnlicheFahrten(aktivitaet, inhalt);

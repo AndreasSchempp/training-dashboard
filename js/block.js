@@ -197,7 +197,8 @@ export function wocheAm(plan, tagIso) {
 export function abhaken(einheiten, aktivitaeten, heuteIso) {
   const jeTag = new Map();
   for (const a of aktivitaeten)
-    if (a.art === "rad" || a.art === "indoor") {
+    // Eine kurze Fahrt zur Arbeit ist kein Training nach Plan
+    if (!a.klein && (a.art === "rad" || a.art === "indoor")) {
       const tag = iso(a.t);
       if (!jeTag.has(tag)) jeTag.set(tag, []);
       jeTag.get(tag).push(a);

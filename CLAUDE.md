@@ -112,7 +112,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   frei oder Locker 30. Gezeigt bei „Heute im Plan“, gespeichert als `v` der Änderung.
   Prognose (`prognose`): Fitness/Ermüdung wie `fitness()` mit der geschätzten Last offener
   Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Leistung unter Form.
-- Spaziergänge (Walk unter 200 hm) zählen nach `art()` als Sonstiges, nicht als Wandern.
+- Einordnung in `art.js`: Spaziergänge (Walk unter 200 hm, ab 3 km) sind `wandern`, Radfahrten von
+  1 bis 15 km `rad`, beide mit `klein` gekennzeichnet. `klein` zählt bei Summen und Anzahl mit, nicht
+  bei Durchschnitten, Serien, Ranglisten, Hinweisen im Feed und beim Abhaken im Plan. Kein eigener
+  Filter dafür (so gewünscht).
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
   ohne ersten und letzten Kilometer). Das Dashboard zeichnet ohne Kartenkacheln, damit

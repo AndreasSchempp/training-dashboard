@@ -56,7 +56,7 @@ export const MARKEN = {
       let laenge = 0,
         bisher = { v: 0, u: "" },
         vorige = null;
-      for (const [montag] of jeWoche(l)) {
+      for (const [montag] of jeWoche(l.filter((a) => !a.klein))) {
         laenge = vorige != null && montag - vorige === 7 * TAG ? laenge + 1 : 1;
         vorige = montag;
         if (laenge > bisher.v)

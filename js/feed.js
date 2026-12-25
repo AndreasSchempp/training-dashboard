@@ -1,4 +1,4 @@
-import { ART, SORT, SPORT, TAG, dat, el, icon, ms, summe, zahl, zeit } from "./basis.js";
+import { ART, KLEIN, SORT, SPORT, TAG, dat, el, icon, ms, summe, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { derSportart } from "./daten.js";
 import { abschnitt, setzeFilter } from "./diagramme.js";
@@ -20,8 +20,10 @@ function wannText(t) {
 // Hinweise wie „Längste Fahrt seit Mai 2025“ oder „Erste Fahrt nach 12 Tagen“
 function feedHinweise(aktivitaet, alle, index) {
   const sport = SPORT[ICON_JE_ART[aktivitaet.art]] || SPORT.sonst,
-    hinweise = [neuerOrt(aktivitaet)].filter(Boolean),
-    seitWann = (t) => dat(t, { month: "long", year: "numeric" });
+    hinweise = [neuerOrt(aktivitaet)].filter(Boolean);
+  // „Längste …“ und „Erste … nach“ passen nicht zu Spaziergängen und kurzen Fahrten
+  if (aktivitaet.klein) return hinweise;
+  const seitWann = (t) => dat(t, { month: "long", year: "numeric" });
   for (const [feld, wort] of [
     ["km", `Längste ${sport.ein}`],
     ["hm", "Meiste Höhenmeter"],
@@ -95,7 +97,16 @@ function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
       el(
         "span",
         { class: "feedkopf" },
-        el("span", { class: "feedicon" }, icon(ICON_JE_ART[aktivitaet.art] || "sonst", 30)),
+        el(
+          "span",
+          { class: "feedicon" },
+          icon(
+            aktivitaet.klein === "Spaziergang"
+              ? "spaziergang"
+              : ICON_JE_ART[aktivitaet.art] || "sonst",
+            30,
+          ),
+        ),
         el(
           "span",
           {},
@@ -103,7 +114,7 @@ function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
           el(
             "small",
             {},
-            `${wann}${aktivitaet.uhr ? `, ${aktivitaet.uhr} Uhr` : ""} · ${ART[aktivitaet.art].n}`,
+            `${wann}${aktivitaet.uhr ? `, ${aktivitaet.uhr} Uhr` : ""} · ${aktivitaet.klein || ART[aktivitaet.art].n}`,
           ),
         ),
       ),
@@ -134,6 +145,7 @@ export function feed() {
     jeArt = new Map(),
     position = new Map();
   for (const aktivitaet of alle) {
+    if (aktivitaet.klein) continue;
     if (!jeArt.has(aktivitaet.art)) jeArt.set(aktivitaet.art, []);
     const liste = jeArt.get(aktivitaet.art);
     position.set(aktivitaet, liste.length);
@@ -175,8 +187,17 @@ export function feed() {
       )
     );
   };
+  // „12 Wanderungen, davon 3 Spaziergänge“; bei allen Sportarten ohne den Zusatz
+  const davon = (liste) =>
+    fi.sport === "alle"
+      ? ""
+      : Object.entries(KLEIN)
+          .map(([ein, me]) => [liste.filter((a) => a.klein === ein).length, ein, me])
+          .filter(([n]) => n)
+          .map(([n, ein, me]) => `, davon ${zahl(n)} ${n === 1 ? ein : me}`)
+          .join("");
   const summenText = (liste) =>
-    `${zahl(liste.length)} ${liste.length === 1 ? sport.ein : sport.me} · ${zahl(summe(liste.map((a) => a.km)))} km · ${zahl(summe(liste.map((a) => a.hm)))} hm`;
+    `${zahl(liste.length)} ${liste.length === 1 ? sport.ein : sport.me}${davon(liste)} · ${zahl(summe(liste.map((a) => a.km)))} km · ${zahl(summe(liste.map((a) => a.hm)))} hm`;
   const zeigeListe = () => {
     const treffer = alle
         .slice()

@@ -104,7 +104,7 @@ Monate: Dezember 2026: 7 Aktivitäten · 382 km · 3.671 hm | November 2026: 12 
 Karten: 10
 Erste: Testtal Heute, 10:00 Uhr · Zwift Erste Fahrt nach 27 Tagen 31,2km 504hm 1:02h 188W
 Nach „Ältere anzeigen“: 20
-Hinweise: Erste Fahrt nach 27 Tagen | Meiste Höhenmeter seit August 2026 | Erste Aktivität nach 47 Tagen | Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026 | Erste Fahrt nach 17 Tagen | Erste Wanderung nach 19 Tagen | Längste Fahrt seit Juli 2026 | Erste Fahrt nach 17 Tagen
+Hinweise: Erste Fahrt nach 27 Tagen | Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026 | Erste Fahrt nach 17 Tagen | Erste Wanderung nach 19 Tagen | Längste Fahrt seit Juli 2026 | Erste Fahrt nach 17 Tagen
 Karte öffnet: Testtal, 18 Kennzahlen, 3 Tabellenzeilen
 An diesem Tag: Heute vor einem Jahr, 2025, 10:00 Uhr · Wandern
 ## Suchen und sortieren
@@ -112,7 +112,7 @@ Suche „Muster“: 409 Aktivitäten · 20.662 km · 282.774 hm
 Suche „Nirgendwo“: Nichts gefunden. Ändere den Ort oder die Sportart.
 Weiteste zuerst: Beispielhausen 12. April 2024, 10:00 Uhr · Rennrad Längste Fahrt überhaupt Erste Fahrt nach 13 Tagen 114,9km 520hm 4:23h 152W, Monate 0
 zwift: Testtal Heute, 10:00 Uhr · Zwift Erste Fahrt nach 27 Tagen 31,2km 504hm 1:02h 188W
-wandern: Musterstadt Mo., 9. November, 10:00 Uhr · Wandern Erste Wanderung nach 19 Tagen 9,7km 1.302hm 2:26h 124bpm
+wandern: Probeberg Mi., 2. Dezember, 10:00 Uhr · Spaziergang 5,4km 72hm 1:21h 133bpm
 alle: Testtal Heute, 10:00 Uhr · Zwift Erste Fahrt nach 27 Tagen 31,2km 504hm 1:02h 188W
 ## Bestmarken je Jahr
 Weiteste Tour: 2026 9. Januar, Musterstadt 115 km | 2025 29. April, Beispielhausen 113 km | 2024 12. April, Beispielhausen 115 km Bestes Jahr | 2023 10. Januar, Musterstadt 115 km | 2022 18. Dezember, Musterstadt 99 km
@@ -220,6 +220,6 @@ Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. ○ Locker 45 min | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 60 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 71 Punkte
+Update von 1.0.0: Hinweis true, 74 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
