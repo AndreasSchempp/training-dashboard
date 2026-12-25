@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.34.1] – 2026-12-25
+
+### Behoben
+- Anstiege über 50 % oder über 2000 hm je Stunde und alle Anstiege beim Skifahren werden ausgelassen,
+  bei „Schwerste Anstiege“ und in der Tour (`echterAnstieg()`).
+
 ## [1.34.0] – 2026-12-25
 
 ### Geändert

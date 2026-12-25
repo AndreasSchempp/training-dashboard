@@ -24,3 +24,14 @@ export function einordnen(roh) {
   if (typ === "Walk" && km >= 3) return als("wandern", "Spaziergang");
   return als("sonst");
 }
+
+/*
+ * Aus eigener Kraft gefahren oder gegangen? Lifte und Seilbahnen sehen in der Aufzeichnung wie sehr
+ * steile oder sehr schnelle Anstiege aus, Messfehler ebenso. Grenzen: über 50 % im Schnitt oder über
+ * 2000 Höhenmeter je Stunde schafft niemand. Beim Skifahren zählt gar kein Anstieg (Lifte).
+ */
+const LIFTSPORT = ["AlpineSki", "Snowboard"];
+export const echterAnstieg = (type, anstieg) =>
+  !LIFTSPORT.includes(type) &&
+  anstieg.p <= 50 &&
+  !(anstieg.min > 0 && (anstieg.hm / anstieg.min) * 60 > 2000);

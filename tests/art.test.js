@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SPORT } from "../js/basis.js";
-import { einordnen } from "../js/art.js";
+import { echterAnstieg, einordnen } from "../js/art.js";
 import { derSportartMitKurzen, derSportart } from "../js/daten.js";
 import { fi, zu } from "../js/zustand.js";
 import { abhaken } from "../js/block.js";
@@ -73,4 +73,15 @@ test("Kurze Fahrten stehen im Feed, zählen aber nicht; Spaziergänge zählen", 
     [null, "Spaziergang"],
   );
   [zu.daten, fi.sport] = vorher;
+});
+
+test("Anstiege: Lifte, Seilbahnen und Messfehler zählen nicht", () => {
+  const echt = (type, km, hm, min) => echterAnstieg(type, { s: 0, km, hm, p: hm / km / 10, min });
+  assert.equal(echt("Ride", 20, 1500, 150), true, "langer Pass");
+  assert.equal(echt("Walk", 1.4, 580, 110), true, "sehr steiler Steig");
+  assert.equal(echt("Ride", 1, 100, 4), true, "kurz und schnell, 1500 hm/h");
+  assert.equal(echt("Walk", 0.3, 300, 60), false, "100 % Steigung");
+  assert.equal(echt("Walk", 1.2, 500, 6), false, "Seilbahn, 5000 hm/h");
+  assert.equal(echt("AlpineSki", 2, 400, 30), false, "Lift beim Skifahren");
+  assert.equal(echterAnstieg("Ride", { s: 0, km: 2, hm: 100, p: 5 }), true, "ohne Zeit");
 });
