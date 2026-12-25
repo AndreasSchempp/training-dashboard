@@ -1,4 +1,4 @@
-import { einordnen, zaehlt } from "./art.js";
+import { echterAnstieg, einordnen, zaehlt } from "./art.js";
 import { VERSION } from "./version.js";
 import {
   API,
@@ -123,7 +123,7 @@ export function schlank(rohdaten, details) {
           pw: detail.leistung || null,
           kd: detail.k || null,
           ku: detail.kurve || null,
-          an: detail.anst || [],
+          an: (detail.anst || []).filter((anstieg) => echterAnstieg(roh.type, anstieg)),
           spur: detail.spur || null,
         };
       })

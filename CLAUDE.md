@@ -119,6 +119,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   frei oder Locker 30. Gezeigt bei „Heute im Plan“, gespeichert als `v` der Änderung.
   Prognose (`prognose`): Fitness/Ermüdung wie `fitness()` mit der geschätzten Last offener
   Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Leistung unter Form.
+- Anstiege: `echterAnstieg()` (`art.js`) lässt beim Laden Lifte, Seilbahnen und Messfehler weg (über
+  50 %, über 2000 hm/h, alles beim Skifahren).
 - Einordnung in `art.js`: Spaziergänge (Walk unter 200 hm, ab 3 km) sind `wandern`, Radfahrten von
   1 bis 15 km `rad`, beide mit `klein` gekennzeichnet. Spaziergänge zählen
   bei Summen und Anzahl mit, nicht bei Durchschnitten und Serien. Kurze Fahrten zählen nirgends mit
