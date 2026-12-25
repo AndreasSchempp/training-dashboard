@@ -70,6 +70,8 @@ async function main() {
       await merke("#inhalt");
     }
     await seite.locator(".formdetails > summary").click();
+    // Beim Aufklappen wandert „Von dir“ zu den übrigen Werten: darauf warten
+    await seite.locator(".formdetails[open] .befindenknoepfe").first().waitFor();
     await merke("#inhalt");
     await seite.locator("#nav button", { hasText: "Plan" }).click();
     await merke("#inhalt");

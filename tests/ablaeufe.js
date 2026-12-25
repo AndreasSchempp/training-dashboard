@@ -673,6 +673,8 @@ async function weitere(seite) {
     `Zugeklappt: ${(await tagesform.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`,
   );
   await tagesform.locator(".formdetails > summary").click();
+  // Beim Aufklappen wandert „Von dir“ zu den übrigen Werten: darauf warten
+  await tagesform.locator(".formdetails[open] .befindenknoepfe").first().waitFor();
   notiere(`Ampel: ${await tagesform.locator(".ampelkopf").innerText()}`);
   for (const signal of await tagesform.locator(".kompakt").all())
     notiere(
