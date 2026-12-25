@@ -11,6 +11,7 @@ export const zu = {
   gid: 0,
   abruf: false, // läuft gerade ein frischer Abruf über GitHub Actions?
   befinden: {}, // selbst eingetragenes Befinden je Tag (befinden.js)
+  formTag: null, // Tagesform eines früheren Tages: { t, am: Tag der Wahl }
   befindenNotiz: false, // Notizfeld beim Befinden offen?
   befindenOffen: false, // Befinden trotz Eintrag aufgeklappt?
   plan: {}, // Trainingsplan aus eingaben/plan.json (plan.js)

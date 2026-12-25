@@ -15,9 +15,9 @@ import { zeichne } from "./main.js";
 const ANZAHLEN = [0, 1, 2, 3, 4, 5];
 export const alkoholAm = (t) => zu.befinden?.[iso(t)]?.a ?? null;
 
-// Eingabe in der Tagesform: immer für gestern Abend, zusammen mit dem Befinden von heute
-export function alkoholWahl(heute, name) {
-  const t = heute - TAG,
+// Eingabe in der Tagesform: immer für den Abend vor dem gezeigten Tag
+export function alkoholWahl(tag, name, istHeute) {
+  const t = tag - TAG,
     jetzt = alkoholAm(t);
   // Schon etwas eingetragen: nur eine Zeile, aufklappen per „ändern“
   if (jetzt != null && !zu.alkoholOffen)
@@ -35,13 +35,13 @@ export function alkoholWahl(heute, name) {
   return el(
     "li",
     { class: "befinden alkohol" },
-    el("p", {}, "Wie viel Alkohol hattest du gestern Abend?"),
+    el("p", {}, `Wie viel Alkohol hattest du ${istHeute ? "gestern Abend" : "am Abend davor"}?`),
     el(
       "div",
       {
         class: "befindenknoepfe getraenke",
         role: "group",
-        "aria-label": "Getränke gestern Abend",
+        "aria-label": name,
       },
       ANZAHLEN.map((anzahl) =>
         el(

@@ -663,6 +663,37 @@ async function weitere(seite) {
       `Signal: ${await signal.innerText()} (${await signal.locator("i").getAttribute("style")})`,
     );
   notiere(`Verlauf: ${await tagesform.locator(".ampelreihe").getAttribute("aria-label")}`);
+  // Durch die Tage: wischen, Pfeil, Punkt antippen, zurück zu heute
+  const kopf = async () =>
+      (await tagesform.locator(".wochennav > div").innerText()).replace(/\s*\n\s*/g, " · "),
+    wische = async (dx) => {
+      const box = await tagesform.locator(".ampelkopf").boundingBox();
+      await seite.mouse.move(195, box.y + 5);
+      await seite.mouse.down();
+      await seite.mouse.move(195 + dx, box.y + 10, { steps: 4 });
+      await seite.mouse.up();
+    };
+  await tagesform.scrollIntoViewIfNeeded();
+  notiere(
+    `Tag: ${await kopf()}, weiter gesperrt ${await tagesform.locator(".weiter").isDisabled()}`,
+  );
+  await wische(120);
+  notiere(`Nach rechts gewischt: ${await kopf()}`);
+  notiere(
+    `Werte: ${(await tagesform.locator(".kompakt").allInnerTexts()).map((x) => x.replace(/\s+/g, " ")).join(" | ")}`,
+  );
+  await wische(30);
+  notiere(`Zu kurz gewischt: ${await kopf()}`);
+  await tagesform.locator(".zurueck").click();
+  notiere(`Pfeil zurück: ${await kopf()}`);
+  await wische(-120);
+  notiere(`Nach links gewischt: ${await kopf()}`);
+  await tagesform.locator(".ampelreihe span").first().click();
+  notiere(`Punkt angetippt: ${await kopf()}`);
+  await tagesform.locator(".zurueck").click();
+  notiere(`Älter: ${await tagesform.locator("p.neben", { hasText: "14 Tage" }).innerText()}`);
+  await tagesform.locator(".zuheute").click();
+  notiere(`Zurück: ${await kopf()}`);
   await seite.locator("details.aufklapp summary", { hasText: "Was zusammenhängt" }).click();
   for (const titel of ["Am Tag nach dem Training", "Schlaf und Ruhepuls"])
     notiere(

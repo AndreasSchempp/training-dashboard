@@ -15,6 +15,7 @@ export const NEUIGKEITEN = [
     datum: "2026-12-25",
     punkte: [
       "Tagesform: Das Datum steht jetzt groß darüber. Darunter siehst du, was du schon eingetragen hast und was von deiner Uhr da ist oder noch fehlt, auch der Schlafscore.",
+      "Wische auf der Tagesform nach rechts oder links, um durch die Tage zu gehen. Vergessene Einträge kannst du dort nachholen.",
       "Heute beginnt mit den Schritten, die Details sind aufgeklappt. Klappst du sie zu, bleibt das so.",
     ],
   },

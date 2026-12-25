@@ -89,6 +89,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
 - Die Tagesform-Karte zeigt jeden Wert genau einmal (`werteListe()`), nach Herkunft gruppiert, mit
   Status. Fehlende Werte als „fehlt noch“ zeigen, nie weglassen und nie durch ältere ersetzen.
+  Blättern durch die Tage: `zu.formTag` (gilt nur am Tag der Wahl), `wischen()`. „Heute im Plan“ nutzt
+  immer die Tagesform von heute.
 - Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2).
   Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, +3 → −1, +5 → −2), Schlaf (ab 7,5 h und ½ h
   über Schnitt +1; unter 6 h oder über 1 h unter Schnitt −1; unter 5 h −2), Form am Vortag über alle

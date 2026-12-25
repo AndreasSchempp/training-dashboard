@@ -286,7 +286,31 @@ section > .neben {
   margin-top: 4px;
   max-width: 60ch;
 }
-/* Tagesform */
+/* Tagesform. Waagerecht wischen blättert durch die Tage, senkrecht scrollt die Seite. */
+.tagesform {
+  touch-action: pan-y;
+  overflow-x: clip;
+}
+.zuheute {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ampel.von-links {
+    animation: hereinschieben 0.18s ease-out;
+    --her: -40px;
+  }
+  .ampel.von-rechts {
+    animation: hereinschieben 0.18s ease-out;
+    --her: 40px;
+  }
+}
+@keyframes hereinschieben {
+  from {
+    transform: translateX(var(--her));
+    opacity: 0.3;
+  }
+}
 .ampel {
   margin-top: 12px;
   padding: 16px;
@@ -379,6 +403,14 @@ section > .neben {
   text-align: center;
   font-size: 12px;
   color: var(--tinte2);
+}
+.ampelreihe span {
+  padding: 8px 0;
+  border-radius: 10px;
+}
+.ampelreihe .gewaehlt {
+  background: var(--hoch);
+  color: var(--tinte);
 }
 .ampelreihe i {
   display: block;

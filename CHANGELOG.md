@@ -11,6 +11,8 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 - Tagesform: Wochentag und Datum als Überschrift, darunter jeder Wert genau einmal, gruppiert nach
   „Von dir“, „Von deiner Uhr“ und „Aus deinem Training“, jeweils mit Status. Fehlende Werte wie der
   Schlafscore stehen als „fehlt noch“ da, statt wegzufallen.
+- Tagesform: durch die Tage blättern per Wischen, Pfeil oder Tipp auf einen Punkt der 14 Tage.
+  Einträge lassen sich so nachholen. Am nächsten Tag steht wieder „heute“ da.
 - Schritte stehen im Tab Heute ganz oben, „Schritte im Detail“ ist aufgeklappt. Zugeklappt wird
   gemerkt. Der Verlauf zeigt dort fest die letzten 4 Wochen.
 
