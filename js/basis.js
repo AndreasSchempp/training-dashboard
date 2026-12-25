@@ -244,6 +244,10 @@ export const icon = (n, v = 24) => {
   s.innerHTML = IC[n];
   return s;
 };
+export const ICON_JE_ART = { rad: "rad", indoor: "zwift", wandern: "wandern", sonst: "sonst" };
+// Symbol zur Sportart einer Aktivität
+export const sportIcon = ({ art, klein }) =>
+  icon(klein === "Spaziergang" ? "spaziergang" : ICON_JE_ART[art] || "sonst", 30);
 // Heutiger Kalendertag in Ortszeit, als Mitternacht UTC wie alle Tage in den Daten
 export function heuteOrt() {
   const jetzt = new Date();

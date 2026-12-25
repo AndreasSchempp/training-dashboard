@@ -1,4 +1,18 @@
-import { ART, KLEIN, SORT, SPORT, TAG, dat, el, icon, ms, summe, zahl, zeit } from "./basis.js";
+import {
+  ART,
+  ICON_JE_ART,
+  KLEIN,
+  SORT,
+  SPORT,
+  TAG,
+  dat,
+  el,
+  ms,
+  sportIcon,
+  summe,
+  zahl,
+  zeit,
+} from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { zaehlt } from "./art.js";
 import { rekordSeit } from "./marken.js";
@@ -8,7 +22,6 @@ import { neuerOrt } from "./orte.js";
 import { zeigeTour } from "./touren.js";
 
 /* ---------- Training: alle Touren als Feed, mit Suche und Sortierung ---------- */
-const ICON_JE_ART = { rad: "rad", indoor: "zwift", wandern: "wandern", sonst: "sonst" };
 
 // „Heute“, „Gestern“, Wochentag in der letzten Woche, sonst das Datum
 function wannText(t) {
@@ -121,16 +134,7 @@ function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
       el(
         "span",
         { class: "feedkopf" },
-        el(
-          "span",
-          { class: "feedicon" },
-          icon(
-            aktivitaet.klein === "Spaziergang"
-              ? "spaziergang"
-              : ICON_JE_ART[aktivitaet.art] || "sonst",
-            30,
-          ),
-        ),
+        el("span", { class: "feedicon" }, sportIcon(aktivitaet)),
         el(
           "span",
           {},

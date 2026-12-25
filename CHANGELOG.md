@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.36.0] – 2026-12-25
+
+### Neu
+- Tagesform: unter den Punkten der 14 Tage das Symbol der Sportart, höchstens zwei je Tag und ohne
+  Sportfarbe (Farbe steht hier für die Stufe). Kurze Fahrten zählen nicht.
+
 ## [1.35.0] – 2026-12-25
 
 ### Geändert
