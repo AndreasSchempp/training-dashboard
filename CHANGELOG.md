@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.26.0] – 2026-12-25
+
+### Geändert
+- Kurze Radfahrten (1 bis 15 km) stehen nur noch im Feed. Sie zählen nicht mehr bei Summen,
+  Vergleichen, Orten, Jahresziel, Rückblick, Fitness und Prognose. Die Tagesform rechnet weiter mit
+  jeder Belastung.
+
 ## [1.25.0] – 2026-12-25
 
 ### Geändert

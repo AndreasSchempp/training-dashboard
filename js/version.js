@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.25.0";
+export const VERSION = "1.26.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.26.0",
+    datum: "2026-12-25",
+    punkte: [
+      "Kurze Radfahrten unter 15 km stehen nur noch im Feed und zählen nirgends mehr mit: nicht bei Kilometern, Vergleichen, Jahresziel oder Fitness.",
+    ],
+  },
   {
     version: "1.25.0",
     datum: "2026-12-25",

@@ -174,7 +174,7 @@ function umfang(zeitraum, mass) {
           untertitel ? el("span", {}, untertitel) : null,
         ),
       ),
-    // Spaziergänge und kurze Fahrten würden Schnitt und Serie verfälschen
+    // Spaziergänge würden Schnitt und Serie verfälschen
     richtige = aktivitaeten.filter((aktivitaet) => !aktivitaet.klein),
     laengste = max(aktivitaeten, (aktivitaet) => aktivitaet.km),
     meisteHm = max(aktivitaeten, (aktivitaet) => aktivitaet.hm);
@@ -247,7 +247,7 @@ function umfang(zeitraum, mass) {
       ),
       sport.gross,
       `Im Schnitt pro ${sport.ein}`,
-      `${zeit(summe(richtige.map((aktivitaet) => aktivitaet.h)) / richtige.length)} h in Bewegung${richtige.length < aktivitaeten.length ? ", ohne kleine Touren" : ""}`,
+      `${zeit(summe(richtige.map((aktivitaet) => aktivitaet.h)) / richtige.length)} h in Bewegung${richtige.length < aktivitaeten.length ? ", ohne Spaziergänge" : ""}`,
     );
   bestmarken.append(el("div", { class: "rek" }, kacheln));
 
