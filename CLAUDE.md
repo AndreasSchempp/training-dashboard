@@ -131,6 +131,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   App-Version); bei 304 wird nicht neu gezeichnet. Nach Antworten aus dem Netz vor `zeichne()` immer
   `await wennRuhig()`, sonst verschwindet der Knopf unter dem Finger.
 
+- „Aktualisieren“ startet den Workflow bei GitHub; der läuft ohne die App weiter. Der Start steht in
+  `training.abruf` (gilt 60 Minuten), beim Öffnen setzt `frischerAbruf()` das Warten fort. Ergebnis als
+  Einblendung `#kurz` (`neuesSeit()`), Fehler weiter in `#meldung`.
+
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
   (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).

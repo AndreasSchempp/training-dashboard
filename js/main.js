@@ -8,6 +8,7 @@ import {
   gewaehlterZeitraum,
   gemerkteDaten,
   merkeDaten,
+  neuesSeit,
   starteAbruf,
   vergissDaten,
   warteAufAbruf,
@@ -187,6 +188,7 @@ export function melde(t) {
   $("meldung").hidden = !t;
   $("meldung").textContent = t || "";
 }
+// Ergebnis: true, wenn das Laden geklappt hat
 async function lade(token, hinweis = "") {
   $("neu").disabled = true;
   try {
@@ -207,6 +209,7 @@ async function lade(token, hinweis = "") {
     );
     if (neu) zeigeApp();
     else zeichneStand();
+    return true;
   } catch (e) {
     if (e.status === 401) speicher.del(T);
     melde(
@@ -215,6 +218,7 @@ async function lade(token, hinweis = "") {
     );
     if (!zu.daten) zeigeSetup();
     else zeichneStand();
+    return false;
   }
 }
 $("form").addEventListener("submit", (e) => {
@@ -232,20 +236,33 @@ $("demo").addEventListener("click", () => {
   melde("");
   zeigeApp();
 });
+// Kurze Einblendung über der Leiste unten, verschwindet von selbst
+let kurzUhr = 0;
+function zeigeKurz(text) {
+  $("kurz").textContent = text;
+  $("kurz").hidden = false;
+  clearTimeout(kurzUhr);
+  kurzUhr = setTimeout(() => ($("kurz").hidden = true), 5000);
+}
+
 // Erst frische Daten von intervals.icu holen lassen (Workflow im Repo „training“), dann laden.
+// Der Abruf läuft bei GitHub, auch wenn die App zu ist. Der Start wird gemerkt, damit die App
+// beim nächsten Öffnen weiter wartet und das Ergebnis zeigt.
 // Fehlt dem Token das Recht dazu, wird nur der letzte Stand aus dem Repo geladen.
-$("neu").addEventListener("click", async () => {
-  const t = speicher.get(T);
-  if (!t) return zeigeSetup();
-  if (zu.abruf) return;
+const ABRUF = "training.abruf",
+  ABRUF_GILT = 60 * 60000;
+async function frischerAbruf(token, laeuftSeit = 0) {
   let hinweis = "";
   zu.abruf = true;
   zeichneStand();
   try {
-    const seit = Date.now();
-    await starteAbruf(t);
-    melde("Holt frische Daten von intervals.icu. Das dauert meist 1 bis 3 Minuten.");
-    const ergebnis = await warteAufAbruf(t, seit);
+    const seit = laeuftSeit || Date.now();
+    if (!laeuftSeit) {
+      await starteAbruf(token);
+      speicher.set(ABRUF, String(seit));
+      zeigeKurz("Abruf gestartet. Du kannst die App schließen, er läuft weiter.");
+    }
+    const ergebnis = await warteAufAbruf(token, seit);
     if (ergebnis === "zeit")
       hinweis = "Der Abruf dauert länger als üblich. Tippe später noch einmal auf „Aktualisieren“.";
     else if (ergebnis !== "success")
@@ -256,8 +273,18 @@ $("neu").addEventListener("click", async () => {
         ? "Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand."
         : "Frische Daten ließen sich nicht anfordern. Geladen ist der letzte Stand.";
   }
+  speicher.del(ABRUF);
   zu.abruf = false;
-  await lade(t, hinweis);
+  // Inzwischen abgemeldet
+  if (!speicher.get(T)) return;
+  const vorher = zu.daten;
+  if ((await lade(token, hinweis)) && !hinweis)
+    zeigeKurz(neuesSeit(vorher, zu.daten === vorher ? null : zu.daten));
+}
+$("neu").addEventListener("click", () => {
+  const t = speicher.get(T);
+  if (!t) return zeigeSetup();
+  if (!zu.abruf) frischerAbruf(t);
 });
 $("trennen").addEventListener("click", () => {
   if (zu.demo) return trenne();
@@ -271,6 +298,7 @@ $("loeschen").addEventListener("click", () => {
 function trenne() {
   if (!zu.demo) {
     speicher.del(T);
+    speicher.del(ABRUF);
     vergissDaten();
   }
   vergissBefinden();
@@ -306,5 +334,9 @@ $("fuss").append(versionsListe());
   ladePlan(t);
   zu.daten = await gemerkteDaten();
   if (zu.daten) zeigeApp();
+  // Läuft noch ein Abruf vom letzten Mal? Dann darauf warten und das Ergebnis zeigen
+  const seit = +speicher.get(ABRUF) || 0;
+  if (zu.daten && seit && Date.now() - seit < ABRUF_GILT) return frischerAbruf(t, seit);
+  speicher.del(ABRUF);
   lade(t);
 })();

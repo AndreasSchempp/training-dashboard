@@ -219,7 +219,14 @@ async function anmeldung(browser, server, fehler) {
   // Tipp auf „Aktualisieren“: frischer Abruf über GitHub Actions, danach neu laden
   await seite.click("#neu");
   notiere(`Abruf läuft: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
+  await seite.locator("#kurz", { hasText: "gestartet" }).waitFor();
+  // App schließen und wieder öffnen: Das Warten geht weiter
+  await seite.reload();
+  await seite.locator("#app:not([hidden])").waitFor();
+  notiere(`Neu geöffnet: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
   await seite.waitForFunction(() => !document.getElementById("neu").classList.contains("laeuft"));
+  await seite.locator("#kurz", { hasText: "Daten" }).waitFor();
+  notiere(`Einblendung: ${await seite.innerText("#kurz")}`);
   notiere(
     `Abruf fertig: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}, Meldung „${await seite.textContent("#meldung")}“`,
   );

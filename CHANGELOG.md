@@ -7,6 +7,10 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 
 ## [1.29.0] – 2026-12-25
 
+### Neu
+- Kurze Einblendung nach „Aktualisieren“: was neu ist oder „Keine neuen Daten gefunden“. Ein laufender
+  Abruf wird gemerkt; nach dem Schließen und Öffnen wartet die App weiter und zeigt das Ergebnis.
+
 ### Geändert
 - Tagesform gilt immer für heute und mischt keine Tage mehr. Bisher zählten morgens Ruhepuls und
   Schlaf vom Vortag zusammen mit Befinden und Alkohol der letzten Nacht. Fehlende Messwerte machen

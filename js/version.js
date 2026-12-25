@@ -16,6 +16,7 @@ export const NEUIGKEITEN = [
     punkte: [
       "Die Tagesform gilt jetzt immer für heute. Fehlen Ruhepuls und Schlaf der letzten Nacht noch, steht das da. Alte Werte zählen nicht mehr mit.",
       "Eintragen musst du nur einmal, am besten morgens: wie du dich heute fühlst und wie viel Alkohol es gestern Abend war.",
+      "Nach „Aktualisieren“ siehst du kurz, was neu ist oder dass es keine neuen Daten gibt. Auch dann, wenn du die App zwischendurch geschlossen hast.",
     ],
   },
   {

@@ -12,6 +12,8 @@ Unverändert: 1× nicht neu geladen
 Finger liegt auf: Knöpfe bleiben stehen true
 Finger weg: neu gezeichnet
 Abruf läuft: Lädt … · dauert 1 bis 3 Minuten
+Neu geöffnet: Lädt … · dauert 1 bis 3 Minuten
+Einblendung: Keine neuen Daten gefunden
 Abruf fertig: Aktualisieren · Stand 14. Dezember, Meldung „“
 Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
 ## Befinden speichern
@@ -44,7 +46,7 @@ Bleibt offen: Locker 45 min
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
-Token nur an api.github.com, nie in Adressen: geprüft (45 Anfragen)
+Token nur an api.github.com, nie in Adressen: geprüft (47 Anfragen)
 ## Tooltips Leistung
 Fitness
 Taste rechts: Di., 15. Dez. Fitness: 41 Ein Jahr davor: 19
@@ -222,6 +224,6 @@ Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. ○ Locker 45 min | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 60 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 81 Punkte
+Update von 1.0.0: Hinweis true, 82 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

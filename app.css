@@ -164,6 +164,25 @@ p {
   margin: 8px 0;
   font-size: 15px;
 }
+/* Kurze Einblendung über der Leiste unten; blockiert keine Tipps */
+.kurz {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 7;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--tinte);
+  color: #0e1621;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
 /* Sportart */
 .sport {
   display: grid;
