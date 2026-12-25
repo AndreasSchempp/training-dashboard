@@ -374,6 +374,29 @@ section > .neben {
   font-size: 14px;
   color: var(--tinte2);
 }
+.formdetails > summary {
+  gap: 12px;
+  text-decoration: none;
+  border-top: 1px solid var(--linie);
+}
+.formdetails > summary b {
+  margin-right: auto;
+  font-size: 16px;
+}
+.formdetails > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px 5px 0;
+  border-right: 2px solid var(--tinte2);
+  border-bottom: 2px solid var(--tinte2);
+  transform: rotate(45deg);
+}
+.formdetails[open] > summary::after {
+  margin-bottom: -5px;
+  transform: rotate(-135deg);
+}
 .ampel summary {
   min-height: 44px;
   display: flex;
@@ -473,9 +496,11 @@ section > .neben {
   gap: 8px;
   font-size: 14px;
 }
+.formdetails .fertig,
 .gruppenkopf .fertig {
   color: var(--gut);
 }
+.formdetails .offen,
 .gruppenkopf .offen {
   color: var(--mittel);
 }

@@ -422,7 +422,7 @@ function wischen(ziel, auf) {
 }
 
 // Alle Werte, die an dem Tag zählen, nach Herkunft: selbst eingetragen, von der Uhr, aus dem Training.
-// Jeder Wert steht genau einmal da, auch wenn er noch fehlt.
+// Jeder Wert steht genau einmal da, auch wenn er noch fehlt. Ergebnis: { vonDir, rest, offen, ohneUhr }
 function werteListe(ergebnis, t, istHeute) {
   const signal = (name) => ergebnis?.signale.find((s) => s.n === name),
     werte = tagMitWert.get(t) || {},
@@ -447,8 +447,7 @@ function werteListe(ergebnis, t, istHeute) {
     // Früher: Was fehlt, kommt meist nicht mehr
     fehlt = istHeute ? "fehlt noch" : "kein Wert",
     belastung = signal("Belastung");
-  return [
-    gruppe(
+  const vonDir = gruppe(
       "Von dir",
       offen ? (istHeute ? `noch ${offen} offen` : `${offen} nicht eingetragen`) : "✓ eingetragen",
       !offen,
@@ -461,34 +460,63 @@ function werteListe(ergebnis, t, istHeute) {
         ),
       ],
     ),
-    gruppe(
-      `Von deiner Uhr, Nacht auf ${kurz(t)}`,
-      ohneUhr ? (istHeute ? "fehlt noch" : "unvollständig") : "✓ da",
-      !ohneUhr,
-      [
-        wertZeile(werte.schlaf && !werte.score ? "Schlaf" : "Schlafscore", signal("Schlaf"), {
-          fehlt,
-        }),
-        // Unter 7 Vergleichswerten gibt es noch kein Signal, aber den Wert
-        wertZeile(
-          "Ruhepuls",
-          signal("Ruhepuls") || (werte.puls && { w: `${zahl(werte.puls)} bpm` }),
-          { fehlt },
-        ),
-      ],
-      ohneUhr &&
-        istHeute &&
-        "Öffne Garmin Connect, damit deine Uhr die Nacht überträgt. Tippe danach hier oben auf „Aktualisieren“.",
-    ),
-    belastung &&
-      gruppe("Aus deinem Training", "", true, [
-        wertZeile(istHeute ? "Belastung bis gestern" : "Belastung bis zum Vortag", belastung),
-      ]),
-  ];
+    rest = [
+      gruppe(
+        `Von deiner Uhr, Nacht auf ${kurz(t)}`,
+        ohneUhr ? (istHeute ? "fehlt noch" : "unvollständig") : "✓ da",
+        !ohneUhr,
+        [
+          wertZeile(werte.schlaf && !werte.score ? "Schlaf" : "Schlafscore", signal("Schlaf"), {
+            fehlt,
+          }),
+          // Unter 7 Vergleichswerten gibt es noch kein Signal, aber den Wert
+          wertZeile(
+            "Ruhepuls",
+            signal("Ruhepuls") || (werte.puls && { w: `${zahl(werte.puls)} bpm` }),
+            { fehlt },
+          ),
+        ],
+        ohneUhr &&
+          istHeute &&
+          "Öffne Garmin Connect, damit deine Uhr die Nacht überträgt. Tippe danach hier oben auf „Aktualisieren“.",
+      ),
+      belastung &&
+        gruppe("Aus deinem Training", "", true, [
+          wertZeile(istHeute ? "Belastung bis gestern" : "Belastung bis zum Vortag", belastung),
+        ]),
+    ];
+  return { vonDir, rest, offen, ohneUhr };
 }
 
 function ampelKarte(ergebnis, t, istHeute) {
-  const stufe = ergebnis && STUFEN[ergebnis.s];
+  const stufe = ergebnis && STUFEN[ergebnis.s],
+    { vonDir, rest, offen, ohneUhr } = werteListe(ergebnis, t, istHeute),
+    // Offene Fragen von heute bleiben sichtbar, auch die Bestätigung nach dem letzten Eintrag.
+    // Alles andere steckt in den Details.
+    sichtbar =
+      istHeute &&
+      (offen > 0 || (!zu.formDetails && ["befinden", "alkohol"].includes(zu.speicherStand?.wo))),
+    score = tagMitWert.get(t)?.score,
+    status = (fertig, text) => el("span", { class: fertig ? "fertig" : "offen" }, text),
+    details = el(
+      "details",
+      { class: "formdetails", open: zu.formDetails || null },
+      el(
+        "summary",
+        {},
+        el("b", {}, "Details"),
+        !sichtbar && status(!offen, offen ? "Einträge fehlen" : "Einträge ✓"),
+        // Ist der Schlafscore da, steht er gleich hier
+        !ohneUhr && score
+          ? el("span", {}, `Schlafscore ${zahl(score)}`)
+          : status(!ohneUhr, ohneUhr ? "Uhr fehlt" : "Uhr ✓"),
+      ),
+      !sichtbar && vonDir,
+      rest,
+      stufenRegeln(),
+    );
+  // Bleibt beim Blättern und Neuzeichnen so, wie du es gelassen hast
+  details.addEventListener("toggle", () => (zu.formDetails = details.open));
   return el(
     "div",
     { class: "ampel", css: `border-color:${stufe?.f || "var(--achse)"}` },
@@ -514,7 +542,6 @@ function ampelKarte(ergebnis, t, istHeute) {
         el("b", {}, "Vorläufig: "),
         `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch.`,
       ),
-    werteListe(ergebnis, t, istHeute),
     ergebnis?.warnung &&
       el(
         "p",
@@ -524,26 +551,31 @@ function ampelKarte(ergebnis, t, istHeute) {
         istHeute &&
           " So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.",
       ),
-    // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
+    sichtbar && vonDir,
+    details,
+  );
+}
+
+// Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
+function stufenRegeln() {
+  return el(
+    "details",
+    {},
+    el("summary", {}, "So entsteht die Stufe"),
     el(
-      "details",
+      "p",
+      { css: "margin-bottom:8px" },
+      "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1.",
+    ),
+    el(
+      "ol",
       {},
-      el("summary", {}, "So entsteht die Stufe"),
-      el(
-        "p",
-        { css: "margin-bottom:8px" },
-        "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1.",
-      ),
-      el(
-        "ol",
-        {},
-        STUFEN.map((s, i) =>
-          el(
-            "li",
-            {},
-            el("i", { css: `background:${s.f}`, "aria-hidden": "true" }),
-            el("span", {}, el("b", {}, s.n), " ", REGEL[i]),
-          ),
+      STUFEN.map((s, i) =>
+        el(
+          "li",
+          {},
+          el("i", { css: `background:${s.f}`, "aria-hidden": "true" }),
+          el("span", {}, el("b", {}, s.n), " ", REGEL[i]),
         ),
       ),
     ),

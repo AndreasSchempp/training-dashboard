@@ -286,10 +286,16 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(dateien.befinden))}`,
   );
+  notiere(`Rückmeldung Alkohol: ${await seite.locator(".ampel .gespeichert").innerText()}`);
+  // Alles eingetragen: Nach dem nächsten Zeichnen steckt es in den Details
+  await seite.waitForTimeout(3000);
+  await nav(seite, "Plan");
+  await nav(seite, "Heute");
+  notiere(`Zugeklappt: ${(await seite.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`);
+  await seite.locator(".formdetails > summary").click();
   notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
   if (await seite.locator(".vorlaeufig").count())
     notiere(await seite.locator(".vorlaeufig").innerText());
-  notiere(`Rückmeldung Alkohol: ${await seite.locator(".ampel .gespeichert").innerText()}`);
   notiere(
     `Eingeklappt: ${(await seite.locator(".kompakt:has(.aendern)").allInnerTexts()).join(" | ")}`,
   );
@@ -657,6 +663,10 @@ async function weitere(seite) {
   notiere("## Tagesform");
   await nav(seite, "Heute");
   const tagesform = seite.locator("#inhalt section:has(> .ampel)");
+  notiere(
+    `Zugeklappt: ${(await tagesform.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`,
+  );
+  await tagesform.locator(".formdetails > summary").click();
   notiere(`Ampel: ${await tagesform.locator(".ampelkopf").innerText()}`);
   for (const signal of await tagesform.locator(".kompakt").all())
     notiere(
@@ -707,6 +717,7 @@ async function weitere(seite) {
   notiere("## Schritte über alle Jahre");
   await nav(seite, "Heute");
   notiere(`Aufgeklappt: ${await seite.locator("details.aufklapp[open]").count()}`);
+  await seite.locator("details.aufklapp summary", { hasText: "Schritte im Detail" }).click();
   await seite.locator("#inhalt section:has(.schrittwerte)").waitFor();
   const historie = seite.locator("#inhalt section:has(.schrittwerte)");
   notiere(`Titel: ${await historie.locator("h2").innerText()}`);

@@ -14,8 +14,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
   - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `jahresListe`, `aufklapp`, `zeiger` …)
   - Tabs (seit 1.24.0, zusammengesetzt in `TAB_INHALT` in `main.js`), jeder beantwortet eine Frage:
-    - **Heute** „Wie geht es mir, was steht an?“: Schritte mit Details (offen, `schritteOben()`),
-      Tagesform, Heute im Plan, darunter Körper
+    - **Heute** „Wie geht es mir, was steht an?“: Tagesform (ganz oben, Werte unter „Details“),
+      Heute im Plan, Schritte (`schritteAbschnitt()`), darunter Körper
       im Verlauf (`gesundheit.js`, `erholung.js`; Seltenes mit `aufklapp()`). Keine Fahrten.
     - **Training** „Was bin ich gefahren?“: `feed.js` (alle Touren, Suche, Sortierung, Monate), dann
       Orte, `anstiege()`, `wannUndWo()`.
@@ -88,7 +88,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Fitness läuft über jeden Kalendertag vom ersten Datenpunkt (`ersterTag()`) bis zum Stand,
   nicht nur über Tage mit Erholungswerten (sonst fehlt in Lücken das Abklingen).
 - Die Tagesform-Karte zeigt jeden Wert genau einmal (`werteListe()`), nach Herkunft gruppiert, mit
-  Status. Fehlende Werte als „fehlt noch“ zeigen, nie weglassen und nie durch ältere ersetzen.
+  Status. Fehlende Werte als „fehlt noch“ zeigen, nie weglassen und nie durch ältere ersetzen. Offene Einträge von heute stehen außerhalb der Details.
   Blättern durch die Tage: `zu.formTag` (gilt nur am Tag der Wahl), `wischen()`. „Heute im Plan“ nutzt
   immer die Tagesform von heute.
 - Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2).

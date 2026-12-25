@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.33.0] – 2026-12-25
+
+### Geändert
+- Heute: Tagesform ganz oben, dann „Heute im Plan“, dann die Schritte. Die Werte der Tagesform stecken
+  unter „Details“ mit Kurzstatus (Einträge, Schlafscore); offene Einträge von heute bleiben sichtbar.
+- „Schritte im Detail“ ist zuerst zugeklappt. Aufgeklappt wird auf dem Gerät gemerkt.
+
 ## [1.32.0] – 2026-12-25
 
 ### Geändert
