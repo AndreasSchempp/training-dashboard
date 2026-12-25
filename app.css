@@ -930,20 +930,36 @@ section.feedteil {
   display: block;
   width: 100%;
 }
-/* Spur über die ganze Karte, darauf das Profil so breit wie die Tour lang ist */
-.feedlaenge {
+/* Kilometer-Marken unter dem Profil, die beschrifteten gehen als Linie hindurch */
+.feedstrecke {
   display: block;
-  border-bottom: 2px solid var(--achse);
+  position: relative;
+  padding-bottom: 18px;
 }
-.feedlaenge > span {
-  display: block;
-  margin-bottom: -2px;
-  border-bottom: 2px solid var(--f);
+.feedstrecke i {
+  position: absolute;
+  bottom: 14px;
+  height: 4px;
+  border-left: 1px solid color-mix(in srgb, var(--tinte2) 60%, transparent);
 }
-.feedlaenge i {
-  display: block;
-  height: 8px;
-  background: color-mix(in srgb, var(--f) 40%, transparent);
+.feedstrecke i.gross {
+  top: 0;
+  bottom: 12px;
+  height: auto;
+}
+.feedstrecke small {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+  color: var(--tinte2);
+}
+/* Ganz rechts würde die Zahl aus der Karte ragen */
+.feedstrecke small.rand {
+  transform: translateX(-100%);
 }
 .feedwerte {
   align-items: baseline;

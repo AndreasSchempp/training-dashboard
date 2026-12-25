@@ -5,6 +5,17 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.28.0] – 2026-12-25
+
+### Geändert
+- Feed: Kilometer-Marken im Profil statt unterschiedlicher Breite, je Sportart in festem Abstand
+  (Rennrad 10/50, Zwift 10/20, zu Fuß 1/5 km).
+- Feed: Höhenprofile haben alle denselben Höhenmaßstab, die Karte wächst mit dem Berg.
+
+### Behoben
+- „Längste Fahrt überhaupt“ stand auch an früheren, längst überbotenen Rekorden. Dort steht jetzt
+  „Damals längste Fahrt“, ebenso bei den Höhenmetern.
+
 ## [1.27.0] – 2026-12-25
 
 ### Geändert
