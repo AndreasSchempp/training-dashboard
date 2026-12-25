@@ -4,12 +4,13 @@ import { VORLAGEN, belastung, dauer } from "./workouts.js";
 /*
  * 12-Wochen-Block für den Winter auf Zwift, ohne Oberfläche (getestet in tests/block.test.js).
  *
- * Aufbau: drei Phasen zu vier Wochen, jede vierte Woche leichter (rund 60 %).
+ * Aufbau: drei Phasen zu vier Wochen, jede vierte Woche leichter.
  *   Grundlage (1–4): Sweet Spot bei 88–90 % der Schwelle
  *   Aufbau (5–8):    Schwelle bei 97–100 %
  *   Spitze (9–12):   VO2max bei 110–115 %
- * Woche: Mo frei, Di hart, Mi locker, Do hart, Fr frei, Sa lange Grundlage auf Zwift,
- * So Rennrad draußen (bei schlechtem Wetter Grundlage auf Zwift). FTP-Test in Woche 1, 8, 12.
+ * Woche: vier Einheiten, zusammen 4 bis 5 Stunden (so gewünscht). Di und Do hart, Sa Grundlage auf
+ * Zwift, So Rennrad draußen (bei schlechtem Wetter Grundlage auf Zwift), sonst frei. In der leichten
+ * Woche drei Einheiten. FTP-Test in Woche 1, 8, 12.
  *
  * Gespeichert wird nur, was sich nicht aus dem Startdatum ergibt (eingaben/plan.json):
  *   { "block": { "start": "2026-12-28" },
@@ -28,18 +29,18 @@ export const PHASEN = {
 
 // Je Woche: Phase, leichte Woche?, Einheiten Mo … So (null = Ruhetag)
 const WOCHEN = [
-  ["Grundlage", false, [null, "test", "lo-45", "ss-2x15", null, "ga-60", "rad-90"]],
-  ["Grundlage", false, [null, "ss-2x15", "lo-45", "ss-3x12", null, "ga-75", "rad-90"]],
-  ["Grundlage", false, [null, "ss-3x15", "lo-45", "ss-2x20", null, "ga-90", "rad-120"]],
-  ["Grundlage", true, [null, "ss-2x12", null, "kurz", null, "ga-60", "rad-90"]],
-  ["Aufbau", false, [null, "sw-2x15", "lo-45", "ss-3x12", null, "ga-75", "rad-120"]],
-  ["Aufbau", false, [null, "sw-3x10", "lo-45", "ss-2x20", null, "ga-90", "rad-120"]],
-  ["Aufbau", false, [null, "sw-3x12", "lo-60", "sw-2x15", null, "ga-90", "rad-150"]],
-  ["Aufbau", true, [null, "kurz", "lo-45", "test", null, "ga-60", "rad-90"]],
-  ["Spitze", false, [null, "vo-5x3", "lo-45", "sw-3x12", null, "ga-90", "rad-120"]],
-  ["Spitze", false, [null, "vo-6x3", "lo-60", "sw-2x15", null, "ga-90", "rad-150"]],
-  ["Spitze", false, [null, "vo-5x4", "lo-60", "sw-3x12", null, "ga-105", "rad-150"]],
-  ["Spitze", true, [null, "vo-4x3", "lo-45", "lo-30", null, "test", "rad-90"]],
+  ["Grundlage", false, [null, "test", null, "ss-2x15", null, "ga-45", "rad-90"]],
+  ["Grundlage", false, [null, "ss-2x15", null, "ss-3x10", null, "ga-45", "rad-90"]],
+  ["Grundlage", false, [null, "ss-3x12", null, "ss-2x15", null, "ga-60", "rad-90"]],
+  ["Grundlage", true, [null, "ss-2x10", null, "lo-45", null, null, "rad-75"]],
+  ["Aufbau", false, [null, "sw-2x10", null, "ss-3x12", null, "ga-60", "rad-90"]],
+  ["Aufbau", false, [null, "sw-3x10", null, "ss-2x20", null, "ga-60", "rad-90"]],
+  ["Aufbau", false, [null, "sw-3x12", null, "ss-2x20", null, "ga-60", "rad-90"]],
+  ["Aufbau", true, [null, "kurz", null, "test", null, null, "rad-75"]],
+  ["Spitze", false, [null, "vo-5x3", null, "sw-2x15", null, "ga-60", "rad-90"]],
+  ["Spitze", false, [null, "vo-6x3", null, "sw-3x10", null, "ga-60", "rad-90"]],
+  ["Spitze", false, [null, "vo-5x4", null, "sw-2x15", null, "ga-75", "rad-90"]],
+  ["Spitze", true, [null, "vo-4x3", null, "lo-45", null, "test", null]],
 ];
 export const woche = (nummer) => {
   const [phase, leicht, tage] = WOCHEN[nummer - 1];

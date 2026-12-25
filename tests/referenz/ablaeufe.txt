@@ -43,7 +43,7 @@ Tagesform: Etwas angeschlagen
 Karte: Heute im Plan · Woche 1 von 12 · Grundlage · Etwas angeschlagen: statt FTP-Test 20 min heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · FTP-Test 20 min · Heute · 53 min · Belastung ca. 57 · ✓ Gespeichert
 Getauscht: Plan: Locker 45 min statt FTP-Test 20 min, Änderungen {"2026-12-15":{"v":"lo-45"}}
 Danach: Heute im Plan · Woche 1 von 12 · Grundlage · Getauscht: Locker 45 min statt FTP-Test 20 min. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
-Prognose: Fitness jetzt 0 Fitness am 7.3. 38 Form beim Test −2
+Prognose: Fitness jetzt 0 Fitness am 7.3. 26 Form beim Test −3
 Ausgelassen: Plan: Locker 45 min ausgelassen, Änderungen {"2026-12-15":{"v":"lo-45","aus":true}}
 Bleibt offen: Locker 45 min
 Abmelden fragt nach: true
@@ -60,9 +60,9 @@ Taste rechts: 14.12. bis 15.12. Form +1, im Training
 Taste links: 7.12. bis 13.12. Form −4, im Training
 Maus Mitte: 1.6. bis 7.6. Form −16, müde
 Prognose von Fitness und Form
-Taste rechts: Sonntag, 21. Februar Fitness: 44 Form: 0 Ermüdung: 43
-Taste links: Samstag, 20. Februar Fitness: 43 Form: 4 Ermüdung: 39
-Maus Mitte: Freitag, 15. Januar Fitness: 42 Form: 1 Ermüdung: 41
+Taste rechts: Sonntag, 21. Februar Fitness: 33 Form: 7 Ermüdung: 26
+Taste links: Samstag, 20. Februar Fitness: 34 Form: 3 Ermüdung: 30
+Maus Mitte: Freitag, 15. Januar Fitness: 36 Form: 4 Ermüdung: 33
 Ø Tempo im Durchschnitt
 Taste rechts: Dezember 2026 Rennrad: 27,0 km/h Zwift: 30,0 km/h aus 6 Fahrten
 Taste links: November 2026 Rennrad: 27,8 km/h Zwift: 31,1 km/h aus 11 Fahrten
@@ -207,26 +207,26 @@ Verhältnis: LDL zu HDL i 2,1
 Verhältnis: Gesamtcholesterin zu HDL i 3,4
 ## Plan
 Block: Woche 3 von 12 · Grundlage · bis 21. Februar
-Fortschritt: Bisher 2 von 11 fälligen Einheiten gefahren. FTP-Test in Woche 1, 8 und 12: danach die Schwelle in Zwift anpassen.
+Fortschritt: Bisher 2 von 9 fälligen Einheiten gefahren. FTP-Test in Woche 1, 8 und 12: danach die Schwelle in Zwift anpassen.
 Woche: ‹ · Woche 3 · diese Woche · Grundlage · 14.12. bis 20.12. · ›
-Summe: Geplant 7:30 h, Belastung ca. 380. Gefahren 3:09 h, Belastung 142.
-Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 15 | Mi 16.12. ○ Locker 45 min | Do 17.12. ○ Sweet Spot 2 × 20 | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 90 min | So 20.12. ○ Rennrad 2 h
-Ablauf: 5 min von 45 % auf 58 % / 35 min bei 58 % / 5 min von 58 % auf 45 %
-Ausgelassen: Ausgelassen · 45 min · Belastung ca. 24
-Verschoben: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 15 | Mi 16.12. Ruhetag | Do 17.12. ○ Sweet Spot 2 × 20 | Fr 18.12. ○ Locker 45 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 90 min | So 20.12. ○ Rennrad 2 h
-Ersatz: 2026-12-20 Grundlage 90 min.zwo
+Summe: Geplant 5:26 h, Belastung ca. 284. Gefahren 3:09 h, Belastung 142.
+Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. ○ Sweet Spot 2 × 15 | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min | So 20.12. ○ Rennrad 1:30 h
+Ablauf: 10 min von 50 % auf 75 % / 2 × 15 min bei 90 %, dazwischen 5 min bei 55 % / 10 min von 60 % auf 45 %
+Ausgelassen: Ausgelassen · 60 min · Belastung ca. 57
+Verschoben: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. Ruhetag | Fr 18.12. ○ Sweet Spot 2 × 15 ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min | So 20.12. ○ Rennrad 1:30 h
+Ersatz: 2026-12-20 Grundlage 60 min.zwo
 Nächste: ‹ · Woche 4 · Grundlage · leichte Woche · 21.12. bis 27.12. · ›
-Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot 2 × 12 | Mi 23.12. Ruhetag | Do 24.12. ○ Kurz und knackig 30/30 | Fr 25.12. Ruhetag | Sa 26.12. ○ Grundlage 60 min | So 27.12. ○ Rennrad 1:30 h
-Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 15 | Mi 16.12. Ruhetag | Do 17.12. ○ Sweet Spot 2 × 20 | Fr 18.12. ○ Locker 45 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 90 min ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 2 h
+Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot 2 × 10 | Mi 23.12. Ruhetag | Do 24.12. ○ Locker 45 min | Fr 25.12. Ruhetag | Sa 26.12. Ruhetag | So 27.12. ○ Rennrad 1:15 h
+Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. Ruhetag | Fr 18.12. ○ Sweet Spot 2 × 15 ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:30 h
 Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
-Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 15 | Mi 16.12. Ruhetag | Do 17.12. ○ Sweet Spot 2 × 20 | Fr 18.12. ○ Locker 45 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 90 min | So 20.12. ○ Rennrad 2 h
+Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. Ruhetag | Fr 18.12. ○ Sweet Spot 2 × 15 ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min | So 20.12. ○ Rennrad 1:30 h
 Beenden fragt nach: Wirklich beenden? Nochmal tippen
 Ohne Block: 12 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
 Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
-Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. ○ Locker 45 min | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 60 min | So 3.1. ○ Rennrad 1:30 h
+Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. Ruhetag | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 45 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 83 Punkte
+Update von 1.0.0: Hinweis true, 84 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

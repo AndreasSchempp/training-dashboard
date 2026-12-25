@@ -337,7 +337,7 @@ export function plan() {
 function blockStarten(tag) {
   const sektion = abschnitt(
       "12 Wochen Zwift-Winter",
-      "Ein fertiger Block für den Winter: vier Wochen Grundlage, vier Wochen Aufbau, vier Wochen Spitze. Jede vierte Woche ist leichter.",
+      "Ein fertiger Block für den Winter: vier Wochen Grundlage, vier Wochen Aufbau, vier Wochen Spitze. Vier Einheiten und 4 bis 5 Stunden pro Woche, jede vierte Woche ist leichter.",
     ),
     naechsterMontag = montag(tag) === tag ? tag : iso(ms(montag(tag)) + 7 * TAG),
     datum = el("input", {
@@ -351,17 +351,16 @@ function blockStarten(tag) {
       "ul",
       { class: "blockwoche" },
       [
-        ["Di und Do", "hart auf Zwift, 60–80 min"],
-        ["Mi", "locker, 45–60 min"],
-        ["Sa", "lange Grundlage auf Zwift, 60–105 min"],
-        ["So", "Rennrad draußen, sonst Grundlage auf Zwift"],
-        ["Mo und Fr", "frei"],
+        ["Di und Do", "hart auf Zwift, 50–75 min"],
+        ["Sa", "Grundlage auf Zwift, 45–75 min"],
+        ["So", "Rennrad draußen 1:30 h, sonst Grundlage auf Zwift"],
+        ["Mo, Mi, Fr", "frei"],
       ].map(([wann, was]) => el("li", {}, el("b", {}, wann), " ", was)),
     ),
     el(
       "p",
       { class: "neben" },
-      "Belastung von rund 250 auf 370 pro Woche, FTP-Test in Woche 1, 8 und 12. Gefahrene Einheiten werden automatisch abgehakt.",
+      "Belastung rund 220 bis 260 pro Woche, FTP-Test in Woche 1, 8 und 12. Gefahrene Einheiten werden automatisch abgehakt.",
     ),
   );
   const formular = el(

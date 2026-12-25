@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.31.0] – 2026-12-25
+
+### Geändert
+- Trainingsblock: vier statt fünf Einheiten und 4 bis 5 Stunden pro Woche, in leichten Wochen drei
+  Einheiten und unter 3 Stunden. Mittwoch ist frei. Gilt auch für einen schon gestarteten Block.
+
 ## [1.30.0] – 2026-12-25
 
 ### Neu
