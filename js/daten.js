@@ -1,4 +1,4 @@
-import { einordnen } from "./art.js";
+import { einordnen, zaehlt } from "./art.js";
 import { VERSION } from "./version.js";
 import {
   API,
@@ -198,8 +198,10 @@ export function schwelle() {
 export const hatZwift = () => zu.daten.akt.some((aktivitaet) => aktivitaet.art === "indoor");
 export const imZeitraum = (liste, zeitraum) =>
     liste.filter((eintrag) => eintrag.t >= zeitraum.a && eintrag.t <= zeitraum.b),
-  derSportart = () =>
+  // Alles zum Ansehen (Feed). Zum Rechnen derSportart(): ohne kurze Fahrten, etwa zur Arbeit.
+  derSportartMitKurzen = () =>
     zu.daten.akt.filter((aktivitaet) => SPORT[fi.sport].a.includes(aktivitaet.art)),
+  derSportart = () => derSportartMitKurzen().filter(zaehlt),
   derSportartImZeitraum = (zeitraum) => imZeitraum(derSportart(), zeitraum);
 // Datumsangaben an Diagrammachsen und in Tooltips. Ab gut einem Jahr mit Jahreszahl,
 // sonst wäre „Okt“ mehrdeutig.

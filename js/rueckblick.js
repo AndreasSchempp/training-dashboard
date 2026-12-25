@@ -1,3 +1,4 @@
+import { zaehlt } from "./art.js";
 import { $, ART, SPORT, TAG, dat, el, icon, monat, summe, tag, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
@@ -21,7 +22,9 @@ let gewaehlt = "alle";
 
 const jahrVon = (t) => new Date(t).getUTCFullYear();
 const derAuswahl = (auswahl = gewaehlt) =>
-  zu.daten.akt.filter((aktivitaet) => AUSWAHL[auswahl].a.includes(aktivitaet.art));
+  zu.daten.akt.filter(
+    (aktivitaet) => zaehlt(aktivitaet) && AUSWAHL[auswahl].a.includes(aktivitaet.art),
+  );
 export const jahreMitDaten = (auswahl = "alle") =>
   [...new Set(derAuswahl(auswahl).map((aktivitaet) => jahrVon(aktivitaet.t)))].sort(
     (a, b) => b - a,
@@ -240,7 +243,7 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
       groesste = (liste, feld) =>
         liste.reduce((a, b) => ((b[feld] || 0) > (a?.[feld] || 0) ? b : a), null),
       fruehste = akt
-        // Der Weg zur Arbeit soll nicht jedes Jahr gewinnen
+        // Ein Morgenspaziergang soll nicht gewinnen
         .filter((aktivitaet) => aktivitaet.uhr && !aktivitaet.klein)
         .reduce((a, b) => (!a || b.uhr < a.uhr ? b : a), null);
     h3("Höhepunkte");
@@ -316,7 +319,7 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
     }
 
     // Form
-    const verlauf = fitness(alleSportarten ? zu.daten.akt : derAuswahl()),
+    const verlauf = fitness(derAuswahl()),
       formImJahr = imJahr(verlauf, jahr),
       spitze = formImJahr.reduce((a, b) => (b.f > a.f ? b : a), formImJahr[0]),
       spitzeVorjahr = imJahr(verlauf, jahr - 1).reduce((m, x) => Math.max(m, x.f), 0);

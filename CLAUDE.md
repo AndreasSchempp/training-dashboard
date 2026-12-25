@@ -113,8 +113,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Prognose (`prognose`): Fitness/Ermüdung wie `fitness()` mit der geschätzten Last offener
   Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Leistung unter Form.
 - Einordnung in `art.js`: Spaziergänge (Walk unter 200 hm, ab 3 km) sind `wandern`, Radfahrten von
-  1 bis 15 km `rad`, beide mit `klein` gekennzeichnet. `klein` zählt bei Summen und Anzahl mit, nicht
-  bei Durchschnitten, Serien, Ranglisten, Hinweisen im Feed und beim Abhaken im Plan. Kein eigener
+  1 bis 15 km `rad`, beide mit `klein` gekennzeichnet. Spaziergänge zählen
+  bei Summen und Anzahl mit, nicht bei Durchschnitten und Serien. Kurze Fahrten zählen nirgends mit
+  (`zaehlt()`), außer bei der Tagesform: zum Rechnen `derSportart()`, zum Ansehen
+  `derSportartMitKurzen()`. Beide haken im Plan nichts ab. Kein eigener
   Filter dafür (so gewünscht).
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und

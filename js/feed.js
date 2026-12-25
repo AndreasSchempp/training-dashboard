@@ -1,6 +1,7 @@
 import { ART, KLEIN, SORT, SPORT, TAG, dat, el, icon, ms, summe, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { derSportart } from "./daten.js";
+import { zaehlt } from "./art.js";
+import { derSportartMitKurzen } from "./daten.js";
 import { abschnitt, setzeFilter } from "./diagramme.js";
 import { neuerOrt } from "./orte.js";
 import { zeigeTour } from "./touren.js";
@@ -139,7 +140,7 @@ function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
 
 const SEITE = 10;
 export function feed() {
-  const alle = derSportart(),
+  const alle = derSportartMitKurzen(),
     sport = SPORT[fi.sport],
     // Hinweise wie „Längste Fahrt seit …“ vergleichen nur innerhalb derselben Sportart
     jeArt = new Map(),
@@ -187,17 +188,24 @@ export function feed() {
       )
     );
   };
-  // „12 Wanderungen, davon 3 Spaziergänge“; bei allen Sportarten ohne den Zusatz
-  const davon = (liste) =>
-    fi.sport === "alle"
-      ? ""
-      : Object.entries(KLEIN)
-          .map(([ein, me]) => [liste.filter((a) => a.klein === ein).length, ein, me])
-          .filter(([n]) => n)
-          .map(([n, ein, me]) => `, davon ${zahl(n)} ${n === 1 ? ein : me}`)
-          .join("");
-  const summenText = (liste) =>
-    `${zahl(liste.length)} ${liste.length === 1 ? sport.ein : sport.me}${davon(liste)} · ${zahl(summe(liste.map((a) => a.km)))} km · ${zahl(summe(liste.map((a) => a.hm)))} hm`;
+  // „12 Wanderungen, davon 3 Spaziergänge · …“ bzw. „12 Fahrten · … · dazu 3 kurze Fahrten“:
+  // Kurze Fahrten zählen nicht mit, Spaziergänge schon
+  const summenText = (liste) => {
+    const gezaehlt = liste.filter(zaehlt),
+      spazier = gezaehlt.filter((a) => a.klein).length,
+      kurze = liste.length - gezaehlt.length,
+      kurzeText = `${zahl(kurze)} ${kurze === 1 ? "kurze Fahrt" : KLEIN["Kurze Fahrt"]}`;
+    if (!gezaehlt.length) return kurzeText;
+    return [
+      `${zahl(gezaehlt.length)} ${gezaehlt.length === 1 ? sport.ein : sport.me}` +
+        (spazier && fi.sport !== "alle"
+          ? `, davon ${zahl(spazier)} ${spazier === 1 ? "Spaziergang" : KLEIN.Spaziergang}`
+          : ""),
+      `${zahl(summe(gezaehlt.map((a) => a.km)))} km`,
+      `${zahl(summe(gezaehlt.map((a) => a.hm)))} hm`,
+      ...(kurze ? [`dazu ${kurzeText}`] : []),
+    ].join(" · ");
+  };
   const zeigeListe = () => {
     const treffer = alle
         .slice()

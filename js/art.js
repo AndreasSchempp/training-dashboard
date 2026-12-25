@@ -1,9 +1,12 @@
 /*
  * Einordnung einer Aktivität aus dem Export (ohne DOM, getestet).
  * art: "rad" | "indoor" | "wandern" | "sonst"
- * klein: "Spaziergang" | "Kurze Fahrt" | null. Zählt bei Summen und Anzahl mit, aber nicht bei
- *   Durchschnitten, Serien, Ranglisten und beim Abhaken im Plan.
+ * klein: "Spaziergang" | "Kurze Fahrt" | null.
+ *   Spaziergänge zählen bei Summen und Anzahl mit, aber nicht bei Durchschnitten und Serien.
+ *   Kurze Fahrten (meist zur Arbeit) stehen nur im Feed und zählen nirgends mit, siehe zaehlt().
+ *   Beide haken im Plan nichts ab.
  */
+export const zaehlt = (aktivitaet) => aktivitaet.klein !== "Kurze Fahrt";
 export function einordnen(roh) {
   const km = (roh.distance || 0) / 1000,
     hm = roh.total_elevation_gain || 0,

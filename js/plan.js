@@ -1,3 +1,4 @@
+import { zaehlt } from "./art.js";
 import { TAG, WT, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { abschnitt, legende, linie, plot, tabelle } from "./diagramme.js";
@@ -764,7 +765,7 @@ export function prognoseAbschnitt() {
   const stand = zu.plan || {};
   if (!stand.block?.start) return;
   const ende = blockEnde(stand),
-    rad = zu.daten.akt.filter((a) => a.art === "rad" || a.art === "indoor"),
+    rad = zu.daten.akt.filter((a) => zaehlt(a) && (a.art === "rad" || a.art === "indoor")),
     letzter = fitness(rad).at(-1),
     von = iso(ms(zu.daten.bis));
   if (!letzter || von >= ende) return;

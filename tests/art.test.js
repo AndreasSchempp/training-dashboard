@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { SPORT } from "../js/basis.js";
 import { einordnen } from "../js/art.js";
+import { derSportartMitKurzen, derSportart } from "../js/daten.js";
+import { fi, zu } from "../js/zustand.js";
 import { abhaken } from "../js/block.js";
 import { markeJeJahr } from "../js/marken.js";
 
@@ -53,4 +55,22 @@ test("Kleine Touren haken nichts im Plan ab und verlängern keine Serie", () => 
     fahrt("2026-06-15", null),
   ];
   assert.equal(markeJeJahr(akt, "serie", SPORT.rad)[0].v, 1);
+});
+
+test("Kurze Fahrten stehen im Feed, zählen aber nicht; Spaziergänge zählen", () => {
+  const vorher = [zu.daten, fi.sport];
+  zu.daten = {
+    akt: [
+      { art: "rad", klein: null },
+      { art: "rad", klein: "Kurze Fahrt" },
+      { art: "wandern", klein: "Spaziergang" },
+    ],
+  };
+  fi.sport = "alle";
+  assert.equal(derSportartMitKurzen().length, 3);
+  assert.deepEqual(
+    derSportart().map((a) => a.klein),
+    [null, "Spaziergang"],
+  );
+  [zu.daten, fi.sport] = vorher;
 });
