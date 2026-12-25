@@ -369,18 +369,43 @@ export async function starteAbruf(token) {
   fehler.status = antwort.status;
   throw fehler;
 }
+/** Was ist seit dem alten Stand dazugekommen? Kurzer Satz für die Einblendung nach dem Abruf. */
+export function neuesSeit(alt, neu) {
+  const nichts = "Keine neuen Daten gefunden";
+  if (!neu) return nichts;
+  if (!alt) return "Daten geladen";
+  const bekannt = new Set(alt.akt.map((a) => a.id)),
+    touren = neu.akt.filter((a) => !bekannt.has(a.id)).length,
+    // Tage ohne Messwert (etwa der gerade begonnene) sind nichts Neues
+    werte = (daten) =>
+      JSON.stringify(daten.tage.filter((t) => t.puls || t.schlaf || t.schritte || t.vo2)),
+    neueWerte = werte(alt) !== werte(neu);
+  if (!touren && !neueWerte) return nichts;
+  return `Neu: ${[
+    touren && (touren === 1 ? "1 Aktivität" : `${touren} Aktivitäten`),
+    neueWerte && "Tageswerte",
+  ]
+    .filter(Boolean)
+    .join(" und ")}`;
+}
 export async function warteAufAbruf(
   token,
   seit,
   warte = (ms) => new Promise((r) => setTimeout(r, ms)),
 ) {
+  let ohneNetz = 0;
   for (let versuch = 0; versuch < 60; versuch++) {
     await warte(versuch ? 10000 : 4000);
     const antwort = await fetch(WORKFLOW + "runs?event=workflow_dispatch&per_page=5", {
       headers: kopf(token),
       cache: "no-store",
+    }).catch((fehler) => {
+      // Kommt die App aus dem Hintergrund zurück, ist das Netz oft kurz weg
+      if (++ohneNetz >= 3) throw fehler;
+      return null;
     });
-    if (!antwort.ok) continue;
+    if (!antwort?.ok) continue;
+    ohneNetz = 0;
     const lauf = ((await antwort.json()).workflow_runs || []).find(
       (eintrag) => Date.parse(eintrag.created_at) >= seit - 60000,
     );

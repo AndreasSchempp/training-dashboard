@@ -132,16 +132,18 @@ export function fruehwarnung(t) {
     : null;
 }
 
-// Bewertung für einen Tag, oder null, wenn kein Signal vorliegt. Das Befinden kann von
-// einem anderen Tag kommen (morgens sind die Messwerte oft noch vom Vortag).
-export function bewerte(t, befindenTag = t) {
+// Bewertung für einen Tag. Es zählen nur Werte dieses Tages: Ruhepuls und Schlaf vom Morgen,
+// Befinden vom selben Tag, Alkohol vom Abend davor. Fehlen Messwerte noch, stehen sie in
+// `fehlt`. null, wenn weder Messwerte noch Befinden da sind: Belastung allein sagt zu wenig.
+export function bewerte(t) {
   nachschlagen();
   const heute = tagMitWert.get(t) || {},
     signale = [];
-  const befinden = befindenAm(befindenTag);
+  const befinden = befindenAm(t);
+  if (!befinden && !heute.puls && !heute.schlaf) return null;
   if (befinden) {
     const art = BEFINDEN.find((b) => b.k === befinden.b) || BEFINDEN[1],
-      nachwirkend = befinden.am !== befindenTag;
+      nachwirkend = befinden.am !== t;
     signale.push({
       n: "Befinden",
       p: art.p,
@@ -151,7 +153,7 @@ export function bewerte(t, befindenTag = t) {
           : `${art.e} ${art.n}`) + (befinden.n ? ` · ${befinden.n}` : ""),
     });
   }
-  const getraenke = zu.befinden?.[iso(befindenTag - TAG)]?.a;
+  const getraenke = zu.befinden?.[iso(t - TAG)]?.a;
   if (getraenke != null)
     signale.push({
       n: "Alkohol",
@@ -217,6 +219,8 @@ export function bewerte(t, befindenTag = t) {
     t,
     s: stufeAus(signale.map((signal) => signal.p)),
     signale,
-    warnung: fruehwarnung(t),
+    fehlt: [!heute.puls && "Ruhepuls", !heute.schlaf && "Schlaf"].filter(Boolean),
+    // Ohne Messwert von heute gilt die Reihe bis gestern
+    warnung: fruehwarnung(heute.puls ? t : t - TAG),
   };
 }

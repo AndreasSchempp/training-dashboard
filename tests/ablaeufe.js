@@ -219,7 +219,14 @@ async function anmeldung(browser, server, fehler) {
   // Tipp auf „Aktualisieren“: frischer Abruf über GitHub Actions, danach neu laden
   await seite.click("#neu");
   notiere(`Abruf läuft: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
+  await seite.locator("#kurz", { hasText: "gestartet" }).waitFor();
+  // App schließen und wieder öffnen: Das Warten geht weiter
+  await seite.reload();
+  await seite.locator("#app:not([hidden])").waitFor();
+  notiere(`Neu geöffnet: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}`);
   await seite.waitForFunction(() => !document.getElementById("neu").classList.contains("laeuft"));
+  await seite.locator("#kurz", { hasText: "Daten" }).waitFor();
+  notiere(`Einblendung: ${await seite.innerText("#kurz")}`);
   notiere(
     `Abruf fertig: ${(await seite.innerText("#neu")).replace(/\s*\n\s*/g, " · ")}, Meldung „${await seite.textContent("#meldung")}“`,
   );
@@ -232,6 +239,9 @@ async function anmeldung(browser, server, fehler) {
 
   notiere("## Befinden speichern");
   await seite.locator("#nav button", { hasText: "Heute" }).click();
+  notiere(
+    `Ohne Eintrag: ${(await seite.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`,
+  );
   await seite.locator(".befindenknoepfe button", { hasText: "Müde" }).click();
   await seite.waitForFunction(() => document.querySelector(".befinden .kompakt"));
   await seite.waitForTimeout(300);
@@ -250,13 +260,14 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Mit Notiz: sha ${geschrieben.at(-1).sha}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
-  await seite.locator(".alkoholtag button", { hasText: "Gestern Abend" }).click();
   await seite.locator(".getraenke button", { hasText: "2" }).click();
   await seite.waitForTimeout(300);
   notiere(
     `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(dateien.befinden))}`,
   );
   notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
+  if (await seite.locator(".vorlaeufig").count())
+    notiere(await seite.locator(".vorlaeufig").innerText());
   notiere(`Rückmeldung Alkohol: ${await seite.locator(".alkohol .gespeichert").innerText()}`);
   notiere(`Eingeklappt: ${(await seite.locator(".kompakt").allInnerTexts()).join(" | ")}`);
   schreibenErlaubt = false;
@@ -705,6 +716,8 @@ async function weitere(seite) {
   notiere(`Ausgelassen: ${await karte("Locker 45 min").locator(".was small").innerText()}`);
   await karte("Locker 45 min").locator("button", { hasText: "Wie geplant" }).click();
   await karte("Locker 45 min").locator("select").selectOption({ label: "Fr 18.12." });
+  // Nach dem Speichern wird noch einmal gezeichnet: erst danach lesen
+  await seite.waitForTimeout(300);
   notiere(`Verschoben: ${await tage()}`);
   const [ersatz] = await Promise.all([
     seite.waitForEvent("download"),

@@ -1,15 +1,7 @@
-import { TAG, WT, dat, el, iso, mittel, ms, tag, wtag, zahl, zeit } from "./basis.js";
+import { TAG, WT, dat, el, iso, mittel, ms, tag, wtag, zahl, zeit, heuteOrt } from "./basis.js";
 import { zu } from "./zustand.js";
 import { imZeitraum } from "./daten.js";
-import {
-  BEFINDEN,
-  STUFEN,
-  bewerte,
-  istKrank,
-  nachschlagen,
-  signalFarbe,
-  tagMitWert,
-} from "./tagesform.js";
+import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
 import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
@@ -161,20 +153,6 @@ const REGEL = [
 // Punkte eines Signals als „+1“, „±0“, „−1“
 const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${-p}`);
 
-// „Heute“ nur, wenn die Werte wirklich vom heutigen Kalendertag (Ortszeit) stammen,
-// nicht schon, wenn sie vom letzten Tag im Datenstand sind
-// Heutiger Kalendertag in Ortszeit, als Mitternacht UTC wie alle Tage in den Daten
-function heuteOrt() {
-  const jetzt = new Date();
-  return Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-}
-function tagesformDatum(t) {
-  const heute = heuteOrt();
-  if (t === heute) return `Heute, ${tag(t)}`;
-  if (t === heute - TAG) return `Gestern, ${tag(t)} · Werte von heute fehlen noch`;
-  return `Stand ${tag(t)} · neuere Werte fehlen noch`;
-}
-
 // Sofort zeigen, dann speichern; schlägt das fehl, gilt wieder der alte Stand.
 // Unter den Knöpfen steht währenddessen „Speichert …“, danach kurz „✓ Gespeichert“.
 export async function speichereUndZeichne(tagIso, felder, wo) {
@@ -235,7 +213,7 @@ function befindenWahl(heute) {
   if (eintrag?.b && !zu.befindenOffen && !zu.befindenNotiz) {
     const art = BEFINDEN.find((b) => b.k === eintrag.b) || BEFINDEN[1];
     return kompaktZeile(
-      "Befinden",
+      "Befinden heute",
       el("b", {}, `${art.e} ${art.n}`, eintrag.n ? ` · ${eintrag.n}` : ""),
       "ändern",
       () => {
@@ -320,87 +298,110 @@ function befindenWahl(heute) {
 
 /** Zeichnet die Tagesform-Karte und gibt die Bewertung zurück (null ohne Werte). */
 export function tagesformKarte() {
-  const stand = ms(zu.daten.bis),
-    heute = heuteOrt();
-  // Morgens sind die Werte von heute oft noch nicht da: dann den Vortag nehmen.
-  // Das Befinden gilt immer für heute.
-  const tagMitDaten = [stand, stand - TAG].find((t) => {
-      nachschlagen();
-      const eintrag = tagMitWert.get(t);
-      return eintrag && (eintrag.puls || eintrag.schlaf);
-    }),
-    tagDerKarte = tagMitDaten ?? heute,
-    ergebnis = bewerte(tagDerKarte, heute);
-  const sektion = abschnitt(
-    "Tagesform",
-    ergebnis ? tagesformDatum(tagDerKarte) : "Noch keine Werte für eine Einschätzung",
-  );
+  // Immer der heutige Tag. Fehlen Werte noch, steht das da, statt alte Werte zu zeigen.
+  const heute = heuteOrt(),
+    ergebnis = bewerte(heute),
+    sektion = abschnitt("Tagesform", `Heute, ${tag(heute)}`);
   sektion.append(befindenWahl(heute), alkoholWahl(heute));
-  if (!ergebnis) return null;
-  const stufe = STUFEN[ergebnis.s];
-  sektion.append(
-    el(
-      "div",
-      { class: "ampel", css: `border-color:${stufe.f}` },
+  if (!ergebnis)
+    sektion.append(
       el(
         "div",
-        { class: "ampelkopf" },
-        el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
-        el("b", {}, stufe.n),
+        { class: "ampel", css: "border-color:var(--achse)" },
+        el("div", { class: "ampelkopf" }, el("b", {}, "Noch keine Einschätzung")),
+        el(
+          "p",
+          {},
+          "Ruhepuls und Schlaf der letzten Nacht sind noch nicht da. Trag oben ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
+        ),
       ),
-      el("p", {}, stufe.rat),
+    );
+  else sektion.append(ampelKarte(ergebnis));
+  tagesformVerlauf(sektion, heute);
+  sektion.append(
+    el(
+      "p",
+      { class: "neben", css: "margin-top:12px" },
+      "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
+    ),
+  );
+  // Für „Heute im Plan“: Stufe der Tagesform
+  return ergebnis;
+}
+
+function ampelKarte(ergebnis) {
+  const stufe = STUFEN[ergebnis.s];
+  return el(
+    "div",
+    { class: "ampel", css: `border-color:${stufe.f}` },
+    el(
+      "div",
+      { class: "ampelkopf" },
+      el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
+      el("b", {}, stufe.n),
+    ),
+    el("p", {}, stufe.rat),
+    ergebnis.fehlt.length > 0 &&
       el(
-        "ul",
-        {},
-        ergebnis.signale.map((signal) =>
+        "p",
+        { class: "vorlaeufig" },
+        el("b", {}, "Vorläufig: "),
+        `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch. Gleiche deine Uhr ab und tippe dann oben auf „Aktualisieren“.`,
+      ),
+    el(
+      "ul",
+      {},
+      ergebnis.signale.map((signal) =>
+        el(
+          "li",
+          {},
+          el("i", { css: `background:${signalFarbe(signal.p)}`, "aria-hidden": "true" }),
+          el("span", {}, el("b", {}, signal.n), signal.text),
           el(
-            "li",
-            {},
-            el("i", { css: `background:${signalFarbe(signal.p)}`, "aria-hidden": "true" }),
-            el("span", {}, el("b", {}, signal.n), signal.text),
-            el(
-              "em",
-              { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
-              punkteText(signal.p),
-            ),
+            "em",
+            { class: "punkte", "aria-label": `${punkteText(signal.p)} Punkte` },
+            punkteText(signal.p),
           ),
         ),
       ),
-      ergebnis.warnung &&
-        el(
-          "p",
-          { class: "warnung", role: "note" },
-          el("b", {}, `Ruhepuls seit ${ergebnis.warnung.tage} Tagen erhöht`),
-          ` (im Schnitt ${zahl(ergebnis.warnung.plus)} bpm über deinem Schnitt). So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.`,
-        ),
-      // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
+    ),
+    ergebnis.warnung &&
       el(
-        "details",
+        "p",
+        { class: "warnung", role: "note" },
+        el("b", {}, `Ruhepuls seit ${ergebnis.warnung.tage} Tagen erhöht`),
+        ` (im Schnitt ${zahl(ergebnis.warnung.plus)} bpm über deinem Schnitt). So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.`,
+      ),
+    // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
+    el(
+      "details",
+      {},
+      el("summary", {}, "So entsteht die Stufe"),
+      el(
+        "p",
+        { css: "margin-bottom:8px" },
+        "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1.",
+      ),
+      el(
+        "ol",
         {},
-        el("summary", {}, "So entsteht die Stufe"),
-        el(
-          "p",
-          { css: "margin-bottom:8px" },
-          "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1.",
-        ),
-        el(
-          "ol",
-          {},
-          STUFEN.map((s, i) =>
-            el(
-              "li",
-              {},
-              el("i", { css: `background:${s.f}`, "aria-hidden": "true" }),
-              el("span", {}, el("b", {}, s.n), " ", REGEL[i]),
-            ),
+        STUFEN.map((s, i) =>
+          el(
+            "li",
+            {},
+            el("i", { css: `background:${s.f}`, "aria-hidden": "true" }),
+            el("span", {}, el("b", {}, s.n), " ", REGEL[i]),
           ),
         ),
       ),
     ),
   );
-  // Die letzten 14 Tage als Punktreihe, damit Ausreißer von Trends zu unterscheiden sind
+}
+
+// Die letzten 14 Tage als Punktreihe, damit Ausreißer von Trends zu unterscheiden sind
+function tagesformVerlauf(sektion, heute) {
   const verlauf = [];
-  for (let t = tagMitDaten - 13 * TAG; t <= tagMitDaten; t += TAG) verlauf.push([t, bewerte(t)]);
+  for (let t = heute - 13 * TAG; t <= heute; t += TAG) verlauf.push([t, bewerte(t)]);
   if (verlauf.filter(([, bewertung]) => bewertung).length >= 5)
     sektion.append(
       el("p", { class: "neben", css: "margin-top:14px" }, "Die letzten 14 Tage"),
@@ -436,13 +437,4 @@ export function tagesformKarte() {
         }),
       ),
     );
-  sektion.append(
-    el(
-      "p",
-      { class: "neben", css: "margin-top:12px" },
-      "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
-    ),
-  );
-  // Für „Heute im Plan“: Stufe der Tagesform
-  return ergebnis;
 }

@@ -15,65 +15,33 @@ import { zeichne } from "./main.js";
 const ANZAHLEN = [0, 1, 2, 3, 4, 5];
 export const alkoholAm = (t) => zu.befinden?.[iso(t)]?.a ?? null;
 
-// Eingabe in der Tagesform: morgens für gestern Abend, ab 15 Uhr für heute
+// Eingabe in der Tagesform: immer für gestern Abend, zusammen mit dem Befinden von heute
 export function alkoholWahl(heute) {
-  const nachmittags = new Date().getHours() >= 15,
-    gestern = alkoholAm(heute - TAG),
-    heuteGetrunken = alkoholAm(heute);
+  const t = heute - TAG,
+    jetzt = alkoholAm(t);
   // Schon etwas eingetragen: nur eine Zeile, aufklappen per „ändern“
-  if ((gestern != null || heuteGetrunken != null) && !zu.alkoholOffen) {
-    const kurz = (anzahl) =>
-        anzahl == null ? "–" : anzahl === 0 ? "keiner" : anzahl >= 5 ? "5+" : String(anzahl),
-      heuteFehlt = nachmittags && heuteGetrunken == null;
+  if (jetzt != null && !zu.alkoholOffen)
     return kompaktZeile(
-      "Alkohol",
-      el("b", {}, `gestern ${kurz(gestern)} · heute ${kurz(heuteGetrunken)}`),
-      heuteFehlt ? "heute eintragen" : "ändern",
+      "Alkohol gestern Abend",
+      el("b", {}, jetzt === 0 ? "keiner" : jetzt >= 5 ? "5+" : String(jetzt)),
+      "ändern",
       () => {
         zu.alkoholOffen = true;
-        zu.alkoholHeute = heuteFehlt ? true : null;
         zeichne();
       },
       "alkohol",
       "alkohol",
     );
-  }
-  if (zu.alkoholHeute == null) zu.alkoholHeute = nachmittags;
-  const t = zu.alkoholHeute ? heute : heute - TAG,
-    jetzt = alkoholAm(t);
-  const tagKnopf = (heuteGewaehlt, text) =>
-    el(
-      "button",
-      {
-        type: "button",
-        "aria-pressed": String(zu.alkoholHeute === heuteGewaehlt),
-        auf: () => {
-          zu.alkoholHeute = heuteGewaehlt;
-          zeichne();
-        },
-      },
-      text,
-    );
   return el(
     "div",
     { class: "befinden alkohol" },
-    el(
-      "div",
-      { class: "alkoholkopf" },
-      el("p", { class: "neben" }, "Alkohol"),
-      el(
-        "div",
-        { class: "alkoholtag", role: "group", "aria-label": "Für welchen Abend" },
-        tagKnopf(false, "Gestern Abend"),
-        tagKnopf(true, "Heute"),
-      ),
-    ),
+    el("p", { class: "neben" }, "Wie viel Alkohol hattest du gestern Abend?"),
     el(
       "div",
       {
         class: "befindenknoepfe getraenke",
         role: "group",
-        "aria-label": `Getränke ${zu.alkoholHeute ? "heute" : "gestern Abend"}`,
+        "aria-label": "Getränke gestern Abend",
       },
       ANZAHLEN.map((anzahl) =>
         el(
@@ -84,7 +52,6 @@ export function alkoholWahl(heute) {
             "aria-label": getraenkeText(anzahl),
             auf: () => {
               zu.alkoholOffen = false;
-              zu.alkoholHeute = null;
               speichereUndZeichne(iso(t), { a: jetzt === anzahl ? null : anzahl }, "alkohol");
             },
           },
@@ -119,7 +86,7 @@ export function alkoholKarte(zeitraum) {
   if (!tage.length) {
     abschnitt(
       "Getränke",
-      "Noch nichts eingetragen. Oben bei der Tagesform kannst du jeden Abend antippen, wie viel du getrunken hast.",
+      "Noch nichts eingetragen. Oben bei der Tagesform kannst du jeden Morgen antippen, wie viel du am Abend davor getrunken hast.",
     );
     return;
   }

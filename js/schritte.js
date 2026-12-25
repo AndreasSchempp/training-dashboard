@@ -1,4 +1,4 @@
-import { TAG, WT, dat, el, ms, wtag, zahl } from "./basis.js";
+import { TAG, WT, dat, el, heuteOrt, ms, wtag, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
 
 /* ---------- Schritte: Ring für den letzten Tag, Woche, Serie ---------- */
@@ -34,10 +34,10 @@ export function laengsteSerie(karte, ziel) {
   }
   return beste;
 }
-const wannTag = (t, stand) =>
-  t === stand
+const wannTag = (t, heute) =>
+  t === heute
     ? "Heute"
-    : t === stand - TAG
+    : t === heute - TAG
       ? "Gestern"
       : dat(t, { weekday: "long", day: "numeric", month: "long" });
 
@@ -81,7 +81,7 @@ export function schritteKarte(titel = "Schritte") {
     laufend = serie(karte, schritte >= ziel ? letzter : letzter - TAG, ziel),
     beste = laengsteSerie(karte, ziel),
     hoechster = Math.max(ziel, ...woche.map((t) => karte.get(t) || 0)),
-    wannText = wannTag(letzter, stand);
+    wannText = wannTag(letzter, heuteOrt());
   const balken = el(
     "div",
     { class: "schrittwoche", role: "img", "aria-label": "Schritte der letzten 7 Tage" },
@@ -115,7 +115,9 @@ export function schritteKarte(titel = "Schritte") {
           "p",
           { class: "schrittsatz" },
           fehlen > 0
-            ? `Noch ${zahl(fehlen)} Schritte bis zu deinem Ziel von ${zahl(ziel)}.`
+            ? letzter === heuteOrt()
+              ? `Noch ${zahl(fehlen)} Schritte bis zu deinem Ziel von ${zahl(ziel)}.`
+              : `${zahl(fehlen)} Schritte haben bis zu deinem Ziel von ${zahl(ziel)} gefehlt.`
             : `Ziel von ${zahl(ziel)} geschafft${fehlen <= -ziel * 0.5 ? ", und wie" : ""}!`,
         ),
         el(
