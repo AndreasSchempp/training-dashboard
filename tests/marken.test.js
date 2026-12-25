@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SPORT } from "../js/basis.js";
-import { markeJeJahr } from "../js/marken.js";
+import { markeJeJahr, rekordSeit } from "../js/marken.js";
 
 const tour = (tag, km, mehr = {}) => ({
   t: Date.parse(`${tag}T00:00:00Z`),
@@ -47,4 +47,16 @@ test("Bestmarken: Zwift-Tempo zählt nur, wenn Zwift allein gewählt ist", () =>
 test("Bestmarken: stärkste Woche und längste Serie", () => {
   assert.equal(markeJeJahr(akt, "woche", SPORT.radzwift)[0].v, 150);
   assert.equal(markeJeJahr(akt, "serie", SPORT.radzwift)[1].v, 3);
+});
+
+test("Rekord im Feed: „überhaupt“ nur, solange er nicht überboten ist", () => {
+  const start = Date.UTC(2020, 0, 1),
+    alle = [...Array(10).fill(30), 72, 75, 40].map((km, i) => ({ t: start + i * 864e5, km }));
+  alle.push({ t: start + 100 * 864e5, km: 50 });
+  const seit = (index) => rekordSeit(alle, index, "km");
+  assert.equal(seit(5), null, "am Anfang gibt es noch nichts zu vergleichen");
+  assert.equal(seit(10), "damals");
+  assert.equal(seit(11), "heute");
+  assert.equal(seit(12), null);
+  assert.equal(seit(13), alle[11].t);
 });

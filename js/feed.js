@@ -1,6 +1,7 @@
 import { ART, KLEIN, SORT, SPORT, TAG, dat, el, icon, ms, summe, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { zaehlt } from "./art.js";
+import { rekordSeit } from "./marken.js";
 import { derSportartMitKurzen } from "./daten.js";
 import { abschnitt, setzeFilter } from "./diagramme.js";
 import { neuerOrt } from "./orte.js";
@@ -25,16 +26,14 @@ function feedHinweise(aktivitaet, alle, index) {
   // „Längste …“ und „Erste … nach“ passen nicht zu Spaziergängen und kurzen Fahrten
   if (aktivitaet.klein) return hinweise;
   const seitWann = (t) => dat(t, { month: "long", year: "numeric" });
-  for (const [feld, wort] of [
-    ["km", `Längste ${sport.ein}`],
-    ["hm", "Meiste Höhenmeter"],
+  for (const [feld, wort, damals] of [
+    ["km", `Längste ${sport.ein}`, `Damals längste ${sport.ein}`],
+    ["hm", "Meiste Höhenmeter", "Damals meiste Höhenmeter"],
   ]) {
-    if (!(aktivitaet[feld] > 0) || index < 10) continue;
-    let j = index - 1;
-    while (j >= 0 && alle[j][feld] < aktivitaet[feld]) j--;
-    if (j < 0) hinweise.push(`${wort} überhaupt`);
-    else if (aktivitaet.t - alle[j].t >= 60 * TAG)
-      hinweise.push(`${wort} seit ${seitWann(alle[j].t)}`);
+    const seit = rekordSeit(alle, index, feld);
+    if (seit === "heute") hinweise.push(`${wort} überhaupt`);
+    else if (seit === "damals") hinweise.push(damals);
+    else if (seit) hinweise.push(`${wort} seit ${seitWann(seit)}`);
   }
   const vorher = alle[index - 1];
   if (vorher) {
@@ -44,36 +43,39 @@ function feedHinweise(aktivitaet, alle, index) {
   return hinweise.slice(0, 2);
 }
 
-// Längste Tour je Sportart: Sie füllt die Karte, kürzere sind im selben Verhältnis schmaler
-function laengsteJeArt() {
-  const laengste = {};
-  for (const { art, km } of zu.daten.akt) laengste[art] = Math.max(laengste[art] || 0, km || 0);
-  return laengste;
+// Kilometer-Marken: kleine Striche und beschriftete, je Sportart immer im selben Abstand. So
+// zeigen viele Marken eine lange Tour, obwohl jedes Profil über die ganze Karte geht.
+const MARKEN_KM = { rad: [10, 50], indoor: [10, 20], wandern: [1, 5], sonst: [1, 5] };
+function feedStrecke(aktivitaet, farbe) {
+  const { km } = aktivitaet,
+    profil = feedProfil(aktivitaet, farbe);
+  if (!profil || !(km > 0)) return profil;
+  const [klein, gross] = MARKEN_KM[aktivitaet.art],
+    marken = [];
+  for (let bei = klein; bei < km; bei += klein) {
+    const anteil = bei / km,
+      beschriftet = bei % gross === 0;
+    marken.push(
+      el(
+        "i",
+        { class: beschriftet ? "gross" : null, css: `left:${(anteil * 100).toFixed(1)}%` },
+        beschriftet ? el("small", { class: anteil > 0.96 ? "rand" : null }, String(bei)) : null,
+      ),
+    );
+  }
+  return el("span", { class: "feedstrecke", "aria-hidden": "true" }, profil, marken);
 }
 
-// Höhenprofil auf einer Spur über die ganze Karte. Die Breite zeigt die Länge der Tour,
-// sonst sähen 40 km auf den ersten Blick aus wie 200 km. Ohne Höhen bleibt ein Balken.
-function feedLaenge(aktivitaet, farbe, laengste) {
-  if (!(aktivitaet.km > 0)) return null;
-  const anteil = Math.max(0.02, aktivitaet.km / laengste[aktivitaet.art]);
-  return el(
-    "span",
-    { class: "feedlaenge" },
-    el(
-      "span",
-      { css: `width:${(anteil * 100).toFixed(1)}%` },
-      feedProfil(aktivitaet, farbe) || el("i"),
-    ),
-  );
-}
+// Höhenprofil über die ganze Karte
+const PX_JE_METER = 0.06;
 function feedProfil(aktivitaet, farbe) {
   if (!aktivitaet.ho?.length) return null;
   const tiefster = aktivitaet.ho.reduce((m, h) => Math.min(m, h), Infinity),
     hoechster = aktivitaet.ho.reduce((m, h) => Math.max(m, h), -Infinity),
-    spanne = Math.max(150, hoechster - tiefster),
     breite = 300,
-    // Flache Fahrten bekommen ein niedriges Profil statt leerer Fläche
-    hoehe = Math.round(16 + 40 * ((hoechster - tiefster) / spanne)),
+    // Fester Maßstab für alle Touren, damit 300 m niedriger aussehen als 1.500 m.
+    // Dazu ein schmaler Sockel, damit auch flache Fahrten zu sehen sind.
+    hoehe = Math.round(10 + (hoechster - tiefster) * PX_JE_METER),
     svg = el("svg", {
       viewBox: `0 0 ${breite} ${hoehe}`,
       preserveAspectRatio: "none",
@@ -84,7 +86,7 @@ function feedProfil(aktivitaet, farbe) {
     pfad = aktivitaet.ho
       .map(
         (h, i) =>
-          `${i ? "L" : "M"}${((i / Math.max(1, anzahl - 1)) * breite).toFixed(1)} ${(hoehe - 4 - ((h - tiefster) / spanne) * (hoehe - 10)).toFixed(1)}`,
+          `${i ? "L" : "M"}${((i / Math.max(1, anzahl - 1)) * breite).toFixed(1)} ${(hoehe - 7 - (h - tiefster) * PX_JE_METER).toFixed(1)}`,
       )
       .join("");
   svg.append(
@@ -101,7 +103,7 @@ function feedProfil(aktivitaet, farbe) {
   return svg;
 }
 
-function feedKarte(aktivitaet, laengste, hinweise, wann = wannText(aktivitaet.t)) {
+function feedKarte(aktivitaet, hinweise, wann = wannText(aktivitaet.t)) {
   const farbe = ART[aktivitaet.art].f,
     kennzahlen = [
       aktivitaet.km > 0 ? [zahl(aktivitaet.km, 1), "km"] : null,
@@ -147,7 +149,7 @@ function feedKarte(aktivitaet, laengste, hinweise, wann = wannText(aktivitaet.t)
             hinweise.map((text) => el("span", {}, text)),
           )
         : null,
-      feedLaenge(aktivitaet, farbe, laengste),
+      feedStrecke(aktivitaet, farbe),
       el(
         "span",
         { class: "feedwerte" },
@@ -161,8 +163,7 @@ function feedKarte(aktivitaet, laengste, hinweise, wann = wannText(aktivitaet.t)
 
 const SEITE = 10;
 export function feed() {
-  const laengste = laengsteJeArt(),
-    alle = derSportartMitKurzen(),
+  const alle = derSportartMitKurzen(),
     sport = SPORT[fi.sport],
     // Hinweise wie „Längste Fahrt seit …“ vergleichen nur innerhalb derselben Sportart
     jeArt = new Map(),
@@ -190,16 +191,7 @@ export function feed() {
     ergebnis = el("div"),
     sektion = el("section", { class: "feedteil" });
   suchfeld.value = zu.suche;
-  const wort = sport.a.length === 1 && zahl(laengste[sport.a[0]] || 0);
-  sektion.append(
-    el("div", { class: "feedsuche" }, suchfeld, sortierung),
-    el(
-      "p",
-      { class: "neben" },
-      `Je länger die Tour, desto breiter das Profil. Volle Breite: ${wort ? `${wort} km, deine längste ${sport.ein}` : "deine längste Tour je Sportart"}.`,
-    ),
-    ergebnis,
-  );
+  sektion.append(el("div", { class: "feedsuche" }, suchfeld, sortierung), ergebnis);
   zu.ziel.append(sektion);
 
   const sortierwert = {
@@ -269,7 +261,6 @@ export function feed() {
       liste.append(
         feedKarte(
           aktivitaet,
-          laengste,
           feedHinweise(aktivitaet, jeArt.get(aktivitaet.art), position.get(aktivitaet)),
           nachDatum
             ? undefined
@@ -326,7 +317,6 @@ export function feed() {
         frueher.map(({ aktivitaet, jahre }) =>
           feedKarte(
             aktivitaet,
-            laengste,
             [],
             `Heute vor ${jahre === 1 ? "einem Jahr" : `${jahre} Jahren`}, ${dat(aktivitaet.t, { year: "numeric" })}`,
           ),

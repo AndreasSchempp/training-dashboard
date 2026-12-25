@@ -79,3 +79,17 @@ export function markeJeJahr(aktivitaeten, marke, sport) {
     .sort((a, b) => b[0] - a[0])
     .map(([jahr, liste]) => ({ jahr, ...(MARKEN[marke].wert(liste, sport) || { v: null }) }));
 }
+
+/**
+ * Wie besonders war eine Tour, verglichen mit den Touren davor (nach Datum sortiert)?
+ * "heute": Rekord, der bis heute gilt · "damals": Rekord, später überboten ·
+ * Zeitpunkt der letzten mindestens gleich großen Tour, wenn sie 60 Tage her ist · sonst null
+ */
+export function rekordSeit(alle, index, feld) {
+  const wert = alle[index][feld];
+  if (!(wert > 0) || index < 10) return null;
+  let j = index - 1;
+  while (j >= 0 && alle[j][feld] < wert) j--;
+  if (j < 0) return alle.slice(index + 1).some((a) => a[feld] > wert) ? "damals" : "heute";
+  return alle[index].t - alle[j].t >= 60 * TAG ? alle[j].t : null;
+}

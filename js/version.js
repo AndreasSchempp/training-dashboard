@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.27.0";
+export const VERSION = "1.28.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.28.0",
+    datum: "2026-12-25",
+    punkte: [
+      "Im Feed gehen die Profile wieder über die ganze Karte. Marken zeigen die Kilometer, beim Rennrad zum Beispiel 50, 100 und 150.",
+      "Die Höhe der Profile ist vergleichbar: Ein hoher Berg sieht höher aus als ein kleiner Hügel.",
+      "„Längste Fahrt überhaupt“ steht nur noch an deinem aktuellen Rekord. Bei früheren steht „Damals längste Fahrt“.",
+    ],
+  },
   {
     version: "1.27.0",
     datum: "2026-12-25",
