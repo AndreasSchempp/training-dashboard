@@ -5,6 +5,11 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.36.1] – 2026-12-25
+
+### Geändert
+- Seitentitel, Logo und Datum der Tagesform kleiner, Tagespfeile ohne Kreis (Tippfläche bleibt 44 px).
+
 ## [1.36.0] – 2026-12-25
 
 ### Neu
