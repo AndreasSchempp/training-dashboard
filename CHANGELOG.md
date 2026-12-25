@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.34.0] – 2026-12-25
+
+### Geändert
+- Orte im Tab Training als eine Karte: Kennzahlen, Streckenbild je Gebiet und Fakten als Zeilen statt
+  Fließtext. „Häufigste Ziele“ und „Nach Ländern“ zum Aufklappen, doppelte Überschrift entfernt.
+
 ## [1.33.0] – 2026-12-25
 
 ### Geändert

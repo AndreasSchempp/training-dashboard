@@ -163,7 +163,9 @@ Anstieg 1: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 Anstieg 2: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 Anstieg 3: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 ## Touren
-Orte: Du warst an 4 verschiedenen Orten unterwegs, in 2 Regionen und 2 Ländern. Am häufigsten startest du in Musterstadt: 114 Mal. Dein häufigstes Ziel ist Probeberg, 34 Mal, zuletzt am 14. Dezember.
+Orte: 4 Orte | 2 Regionen | 2 Länder | Häufigster Start Musterstadt 114× | Häufigstes Ziel Probeberg 34×, zuletzt 14. Dezember
+Aufgeklappt: Häufigste Ziele Probeberg Bergland 34× Testtal Musterland 25× Beispielhausen Musterland 25×
+Aufgeklappt: Nach Ländern Deutschland 114× Österreich 34×
 Gebiete:
 Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 Orte im Detail: Start: Musterstadt · weitester Punkt: Probeberg · Musterland, Deutschland
@@ -234,6 +236,6 @@ Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. Ruhetag | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 45 min | So 3.1. ○ Rennrad 1:30 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 89 Punkte
+Update von 1.0.0: Hinweis true, 90 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

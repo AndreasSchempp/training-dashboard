@@ -1,6 +1,6 @@
 import { TAG, el, land, tag, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
-import { abschnitt, querbalken } from "./diagramme.js";
+import { querbalken } from "./diagramme.js";
 
 /* ---------- Orte aus der GPS-Spur: Auswertungen, Streckenbild ---------- */
 
@@ -266,11 +266,12 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", e
   return svg;
 }
 
-// Abschnitt „Orte“ im Tab Training
+// Karte „Orte“ im Tab Training: Kennzahlen, Streckenbild je Gebiet, Fakten als Zeilen, Listen zum
+// Aufklappen. Ohne eigene Überschrift, sie steht direkt unter „Orte und Anstiege“.
 export function orteAbschnitt(aktivitaeten, zeitraum) {
   const mitOrt = aktivitaeten.filter((aktivitaet) => aktivitaet.start);
   if (!mitOrt.length) return;
-  const sektion = abschnitt("Orte", "Aus der GPS-Spur: Ort am Start und am weitesten Punkt."),
+  const sektion = el("section", { class: "ortekarte", "aria-label": "Orte" }),
     starts = zaehle(mitOrt, (aktivitaet) => [aktivitaet.start]),
     ziele = zaehle(mitOrt, (aktivitaet) => (aktivitaet.ziel ? [aktivitaet.ziel] : [])),
     alle = zaehle(mitOrt, orteVon),
@@ -286,23 +287,41 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
       ? alle.filter((eintrag) => !bekannt.has(eintrag.ort.n)).sort((a, b) => a.erst - b.erst)
       : [],
     mehrzahl = (anzahl, eins, viele) => `${zahl(anzahl)} ${anzahl === 1 ? eins : viele}`,
-    saetze = [
-      `Du warst an ${mehrzahl(alle.length, "Ort", "verschiedenen Orten")} unterwegs, in ${mehrzahl(regionen.size, "Region", "Regionen")} und ${mehrzahl(laender.size, "Land", "Ländern")}.`,
-      `Am häufigsten startest du in ${zuhause.n}: ${mehrzahl(starts[0].anzahl, "Mal", "Mal")}.`,
-      ziele.length
-        ? `Dein häufigstes Ziel ist ${ziele[0].ort.n}, ${mehrzahl(ziele[0].anzahl, "Mal", "Mal")}, zuletzt am ${tag(ziele[0].zuletzt)}.`
-        : null,
-      kmZwischen(zuhause.k, weitester.ort.k) >= 50
-        ? `Am weitesten weg von ${zuhause.n}: ${weitester.ort.n} (${[weitester.ort.r, land(weitester.ort.l)].filter(Boolean).join(", ")}), rund ${zahl(kmZwischen(zuhause.k, weitester.ort.k), 0)} km Luftlinie.`
-        : null,
-      neu.length
-        ? `Zum ersten Mal dabei: ${neu
-            .slice(0, 5)
-            .map((eintrag) => eintrag.ort.n)
-            .join(", ")}${neu.length > 5 ? ` und ${zahl(neu.length - 5)} weitere` : ""}.`
-        : null,
+    fakten = [
+      ["Häufigster Start", zuhause.n, `${zahl(starts[0].anzahl)}×`],
+      ziele.length && [
+        "Häufigstes Ziel",
+        ziele[0].ort.n,
+        `${zahl(ziele[0].anzahl)}×, zuletzt ${tag(ziele[0].zuletzt)}`,
+      ],
+      kmZwischen(zuhause.k, weitester.ort.k) >= 50 && [
+        "Am weitesten weg",
+        `${weitester.ort.n}, ${land(weitester.ort.l)}`,
+        `${zahl(kmZwischen(zuhause.k, weitester.ort.k), 0)} km Luftlinie`,
+      ],
+      neu.length && [
+        "Zum ersten Mal dabei",
+        neu
+          .slice(0, 3)
+          .map((eintrag) => eintrag.ort.n)
+          .join(", "),
+        neu.length > 3 ? `und ${zahl(neu.length - 3)} weitere` : "",
+      ],
     ].filter(Boolean);
-  sektion.append(el("p", { css: "margin-top:10px" }, saetze.join(" ")));
+  zu.ziel.append(sektion);
+  sektion.append(
+    el(
+      "div",
+      { class: "werte" },
+      [
+        [alle.length, "Ort", "Orte"],
+        [regionen.size, "Region", "Regionen"],
+        [laender.size, "Land", "Länder"],
+      ].map(([anzahl, eins, viele]) =>
+        el("div", {}, el("b", {}, zahl(anzahl)), el("span", {}, anzahl === 1 ? eins : viele)),
+      ),
+    ),
+  );
 
   // Streckenbild je Gebiet, umschaltbar
   const liste = gebiete(mitOrt).filter((gebiet) => gebiet.akt.some((a) => a.spur)),
@@ -325,7 +344,7 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
       el(
         "p",
         { class: "neben" },
-        `${mehrzahl(mitSpur.length, "Strecke", "Strecken")} rund um ${gebiet.name}, grob gezeichnet und ohne den ersten und letzten Kilometer.`,
+        `${mehrzahl(mitSpur.length, "Strecke", "Strecken")} rund um ${gebiet.name}, grob gezeichnet, ohne Anfang und Ende.`,
       ),
     );
     leiste.replaceChildren(
@@ -351,10 +370,31 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
     zeichne();
   }
 
-  if (ziele.length) {
-    sektion.append(el("h3", {}, "Häufigste Ziele"));
-    querbalken(
-      sektion,
+  sektion.append(
+    el(
+      "dl",
+      { class: "ortfakten" },
+      fakten.map(([name, wert, zusatz]) =>
+        el("div", {}, el("dt", {}, name), el("dd", {}, el("b", {}, wert), " ", zusatz)),
+      ),
+    ),
+  );
+
+  // Listen zum Aufklappen; der Zustand bleibt beim Neuzeichnen erhalten
+  const aufklappListe = (schluessel, titel, zeilen) => {
+    const details = el(
+      "details",
+      { class: "ortliste", open: zu.offen[schluessel] || null },
+      el("summary", {}, titel),
+    );
+    details.addEventListener("toggle", () => (zu.offen[schluessel] = details.open));
+    querbalken(details, zeilen);
+    sektion.append(details);
+  };
+  if (ziele.length > 1)
+    aufklappListe(
+      "ziele",
+      "Häufigste Ziele",
       ziele.slice(0, 8).map((eintrag) => ({
         n: eintrag.ort.n,
         u: eintrag.ort.r,
@@ -362,22 +402,20 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
         t: `${zahl(eintrag.anzahl)}×`,
       })),
     );
-  }
   // Jede Aktivität einmal je Land, in dem sie startet oder ihren weitesten Punkt hat
   const jeLand = zaehle(mitOrt, (aktivitaet) =>
     [...new Set(orteVon(aktivitaet).map((ort) => ort.l))].map((code) => ({ n: code, l: code })),
   );
-  if (jeLand.length > 1) {
-    sektion.append(el("h3", {}, "Nach Ländern"));
-    querbalken(
-      sektion,
+  if (jeLand.length > 1)
+    aufklappListe(
+      "laender",
+      "Nach Ländern",
       jeLand.map((eintrag) => ({
         n: land(eintrag.ort.l),
         v: eintrag.anzahl,
         t: `${zahl(eintrag.anzahl)}×`,
       })),
     );
-  }
 }
 
 // Zeile und Bild im Tour-Detail
