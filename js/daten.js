@@ -371,11 +371,11 @@ export async function starteAbruf(token) {
 }
 /**
  * Soll die App beim Öffnen selbst abrufen? Einmal je Tag, und nur, wenn Ruhepuls oder Schlaf von
- * heute noch fehlen. Der Tag beginnt um 4 Uhr, damit ein Blick nach Mitternacht nicht zählt.
+ * heute noch fehlen. Der Tag beginnt um 6 Uhr, damit ein Blick in der Nacht nicht zählt.
  * `zuletzt`: Tag des letzten Abrufs (abrufTag), `daten`: geladener Stand.
  */
 export const abrufTag = (jetzt = new Date()) => {
-  const t = new Date(jetzt.getTime() - 4 * 3600000);
+  const t = new Date(jetzt.getTime() - 6 * 3600000);
   return iso(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
 };
 export function sollAbrufen(daten, zuletzt, jetzt = new Date()) {

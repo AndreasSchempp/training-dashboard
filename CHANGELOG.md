@@ -9,7 +9,7 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 
 ### Neu
 - Einmal am Tag startet die App beim Öffnen selbst einen Abruf, wenn Ruhepuls oder Schlaf von heute
-  noch fehlen. Der Tag beginnt um 4 Uhr. Fehlt dem Token das Recht dazu, bleibt es still.
+  noch fehlen. Der Tag beginnt um 6 Uhr. Fehlt dem Token das Recht dazu, bleibt es still.
 
 ### Behoben
 - Bleibt die App über Nacht im Hintergrund offen, zeigt „Heute“ beim Zurückkommen den neuen Tag.

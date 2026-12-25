@@ -54,7 +54,12 @@ test("Von selbst abrufen: einmal am Tag und nur, wenn Werte von heute fehlen", (
     t = Date.UTC(2026, 11, 25),
     fehlt = { tage: [{ t: t - 864e5, puls: 50, schlaf: 7 }, { t }] };
   assert.equal(abrufTag(jetzt), "2026-12-25");
-  assert.equal(abrufTag(new Date(2026, 11, 25, 1, 0)), "2026-12-24", "nachts gilt noch der Vortag");
+  assert.equal(
+    abrufTag(new Date(2026, 11, 25, 5, 59)),
+    "2026-12-24",
+    "nachts gilt noch der Vortag",
+  );
+  assert.equal(abrufTag(new Date(2026, 11, 25, 6, 0)), "2026-12-25");
   assert.equal(sollAbrufen(fehlt, null, jetzt), true);
   assert.equal(sollAbrufen(fehlt, "2026-12-24", jetzt), true);
   assert.equal(sollAbrufen(fehlt, "2026-12-25", jetzt), false);
