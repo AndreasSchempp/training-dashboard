@@ -271,7 +271,7 @@ async function anmeldung(browser, server, fehler) {
     `Gespeichert: ${ersterSchreib.message}, ohne sha ${!("sha" in ersterSchreib)}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
   notiere(`Rückmeldung: ${await seite.locator(".ampel .gespeichert").innerText()}`);
-  notiere(`Signal: ${await seite.locator(".ampel li").first().innerText()}`);
+  notiere(`Signal: ${await seite.locator(".ampel li:has(.aendern)").first().innerText()}`);
   notiere(`Eingeklappt: ${await seite.locator(".kompakt:has(.aendern)").first().innerText()}`);
   await seite.locator(".kompakt .aendern").first().click();
   await seite.locator(".notizknopf").click();

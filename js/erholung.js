@@ -390,13 +390,6 @@ export function tagesformKarte() {
         ),
       );
     tagesformVerlauf(sektion, heute, t, gehe);
-    sektion.append(
-      el(
-        "p",
-        { class: "neben", css: "margin-top:12px" },
-        "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
-      ),
-    );
   };
   fuelle();
   wischen(sektion, (tage) => gehe(gewaehlterTag(heute) + tage * TAG));
@@ -488,72 +481,92 @@ function werteListe(ergebnis, t, istHeute) {
   return { vonDir, rest, offen, ohneUhr };
 }
 
+// Zugeklappt nur eine Zeile: Stufe und Kurzstatus. Rat, Werte und Erklärungen stecken darin.
 function ampelKarte(ergebnis, t, istHeute) {
   const stufe = ergebnis && STUFEN[ergebnis.s],
     { vonDir, rest, offen, ohneUhr } = werteListe(ergebnis, t, istHeute),
-    // Offene Fragen von heute bleiben sichtbar, auch die Bestätigung nach dem letzten Eintrag.
-    // Alles andere steckt in den Details.
-    sichtbar =
-      istHeute &&
-      (offen > 0 || (!zu.formDetails && ["befinden", "alkohol"].includes(zu.speicherStand?.wo))),
+    // Offene Fragen von heute bleiben auch zugeklappt sichtbar, ebenso die Bestätigung nach dem
+    // letzten Eintrag
+    sichtbar = istHeute && (offen > 0 || ["befinden", "alkohol"].includes(zu.speicherStand?.wo)),
     score = tagMitWert.get(t)?.score,
-    status = (fertig, text) => el("span", { class: fertig ? "fertig" : "offen" }, text),
+    vorlaeufig = istHeute && ergebnis?.fehlt.length > 0,
+    warnung = ergebnis?.warnung,
+    status = (klasse, text) => el("span", { class: klasse }, text),
+    kopf = el(
+      "summary",
+      {},
+      el(
+        "span",
+        { class: "ampelkopf" },
+        stufe && el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
+        el("b", {}, stufe?.n || (istHeute ? "Noch keine Einschätzung" : "Keine Einschätzung")),
+      ),
+      el(
+        "span",
+        { class: "ampelstatus" },
+        vorlaeufig && status("offen", "vorläufig"),
+        status(offen ? "offen" : "fertig", offen ? "Einträge fehlen" : "Einträge ✓"),
+        // Ist der Schlafscore da, steht er gleich hier
+        !ohneUhr && score
+          ? status("", `Schlafscore ${zahl(score)}`)
+          : status(ohneUhr ? "offen" : "fertig", ohneUhr ? "Uhr fehlt" : "Uhr ✓"),
+        warnung && status("warnt", `Ruhepuls seit ${warnung.tage} Tagen erhöht`),
+      ),
+    ),
     details = el(
       "details",
       { class: "formdetails", open: zu.formDetails || null },
-      el(
-        "summary",
-        {},
-        el("b", {}, "Details"),
-        !sichtbar && status(!offen, offen ? "Einträge fehlen" : "Einträge ✓"),
-        // Ist der Schlafscore da, steht er gleich hier
-        !ohneUhr && score
-          ? el("span", {}, `Schlafscore ${zahl(score)}`)
-          : status(!ohneUhr, ohneUhr ? "Uhr fehlt" : "Uhr ✓"),
-      ),
-      !sichtbar && vonDir,
+      kopf,
+      // Der Rat gilt nur für heute
+      istHeute &&
+        el(
+          "p",
+          {},
+          stufe?.rat || "Trag ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
+        ),
+      !istHeute && !ergebnis && el("p", {}, "Für diesen Tag fehlen Ruhepuls, Schlaf und Befinden."),
+      vorlaeufig &&
+        el(
+          "p",
+          { class: "vorlaeufig" },
+          el("b", {}, "Vorläufig: "),
+          `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch.`,
+        ),
+      warnung &&
+        el(
+          "p",
+          { class: "warnung", role: "note" },
+          el("b", {}, `Ruhepuls seit ${warnung.tage} Tagen erhöht`),
+          ` (im Schnitt ${zahl(warnung.plus)} bpm über deinem Schnitt).`,
+          istHeute &&
+            " So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.",
+        ),
       rest,
       stufenRegeln(),
-    );
-  // Bleibt beim Blättern und Neuzeichnen so, wie du es gelassen hast
-  details.addEventListener("toggle", () => (zu.formDetails = details.open));
-  return el(
-    "div",
-    { class: "ampel", css: `border-color:${stufe?.f || "var(--achse)"}` },
-    el(
-      "div",
-      { class: "ampelkopf" },
-      stufe && el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
-      el("b", {}, stufe?.n || (istHeute ? "Noch keine Einschätzung" : "Keine Einschätzung")),
+      el(
+        "p",
+        { class: "neben klein" },
+        "Grobe Einschätzung aus deinen eigenen Werten, keine medizinische Bewertung. Fühlst du dich krank, lass das Training ausfallen.",
+      ),
     ),
-    // Der Rat gilt nur für heute
-    istHeute &&
-      el(
-        "p",
-        {},
-        stufe?.rat || "Trag ein, wie du dich fühlst, dann bekommst du schon eine vorläufige.",
-      ),
-    !istHeute && !ergebnis && el("p", {}, "Für diesen Tag fehlen Ruhepuls, Schlaf und Befinden."),
-    istHeute &&
-      ergebnis?.fehlt.length > 0 &&
-      el(
-        "p",
-        { class: "vorlaeufig" },
-        el("b", {}, "Vorläufig: "),
-        `${ergebnis.fehlt.join(" und ")} der letzten Nacht ${ergebnis.fehlt.length > 1 ? "fehlen" : "fehlt"} noch.`,
-      ),
-    ergebnis?.warnung &&
-      el(
-        "p",
-        { class: "warnung", role: "note" },
-        el("b", {}, `Ruhepuls seit ${ergebnis.warnung.tage} Tagen erhöht`),
-        ` (im Schnitt ${zahl(ergebnis.warnung.plus)} bpm über deinem Schnitt).`,
-        istHeute &&
-          " So kann sich eine Erkältung ankündigen: Achte auf dich und trainiere eher locker.",
-      ),
-    sichtbar && vonDir,
-    details,
-  );
+    karte = el(
+      "div",
+      { class: "ampel", css: `border-color:${stufe?.f || "var(--achse)"}` },
+      details,
+    ),
+    // „Von dir“ steht aufgeklappt bei den übrigen Werten, zugeklappt nur bei offenen Fragen
+    setzeVonDir = () => {
+      if (details.open) rest[0].before(vonDir);
+      else if (sichtbar) karte.append(vonDir);
+      else rest[0].before(vonDir);
+    };
+  setzeVonDir();
+  // Bleibt beim Blättern und Neuzeichnen so, wie du es gelassen hast
+  details.addEventListener("toggle", () => {
+    zu.formDetails = details.open;
+    setzeVonDir();
+  });
+  return karte;
 }
 
 // Regeln zum Nachlesen per Tipp (keine Info nur per Hover)
