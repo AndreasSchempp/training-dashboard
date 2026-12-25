@@ -694,7 +694,9 @@ async function weitere(seite) {
 
   const schrittDetails = seite.locator("details.aufklapp", { hasText: "Schritte im Detail" });
   await schrittDetails.locator("summary").first().click();
-  await seite.locator("details.aufklapp:not([open])", { hasText: "Schritte im Detail" }).waitFor();
+  await seite
+    .locator("details.aufklapp:not([open]):not(:has(> .zwei))", { hasText: "Schritte im Detail" })
+    .waitFor();
   notiere(
     `Zugeklappt gemerkt: ${await seite.evaluate(() => localStorage.getItem("training.schritte"))}`,
   );

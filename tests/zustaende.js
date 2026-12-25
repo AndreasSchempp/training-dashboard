@@ -72,7 +72,7 @@ async function main() {
     // Die Schritte sind von Anfang an offen: hier zugeklappt
     await seite.locator("details.aufklapp summary", { hasText: "Schritte im Detail" }).click();
     await seite
-      .locator("details.aufklapp:not([open])", { hasText: "Schritte im Detail" })
+      .locator("details.aufklapp:not([open]):not(:has(> .zwei))", { hasText: "Schritte im Detail" })
       .waitFor();
     await merke("#inhalt");
     await seite.locator("#nav button", { hasText: "Plan" }).click();
