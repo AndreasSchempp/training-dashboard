@@ -4,7 +4,8 @@ import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 import { querbalken } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
-import { ersterBesuch, gebiete, kmZwischen, orteVon, streckenbild, zaehle } from "./orte.js";
+import { gebiete, kmZwischen, orteVon, zaehle } from "./gebiete.js";
+import { ersterBesuch, streckenbild } from "./orte.js";
 import { laengsteSerie, schrittZiel } from "./schritte.js";
 
 /* ---------- Jahresrückblick: ein Jahr, über alle oder je Sportart, als eigener Dialog ---------- */
@@ -279,7 +280,7 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
     const mitOrt = draussen.filter((aktivitaet) => aktivitaet.start);
     if (mitOrt.length) {
       const alle = zaehle(mitOrt, orteVon),
-        neu = alle.filter((eintrag) => jahrVon(ersterBesuch(eintrag.ort.n)?.t) === jahr),
+        neu = alle.filter((eintrag) => jahrVon(ersterBesuch(eintrag.ort)?.t) === jahr),
         laender = new Set(alle.map((eintrag) => eintrag.ort.l)),
         heimat = gebiete(mitOrt)[0],
         zuhause = heimat.mitte,

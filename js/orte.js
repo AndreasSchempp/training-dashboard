@@ -1,69 +1,23 @@
 import { TAG, el, land, tag, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
+import { beschriftungen, gebiete, kmZwischen, orteVon, ortSchluessel, zaehle } from "./gebiete.js";
+import { weltkarte } from "./weltkarte.js";
 import { querbalken } from "./diagramme.js";
 
 /* ---------- Orte aus der GPS-Spur: Auswertungen, Streckenbild ---------- */
 
-// Luftlinie in km zwischen zwei Punkten [Breite, Länge]
-export const kmZwischen = ([b1, l1], [b2, l2]) => {
-  const x = (((l2 - l1) * Math.PI) / 180) * Math.cos((((b1 + b2) / 2) * Math.PI) / 180),
-    y = ((b2 - b1) * Math.PI) / 180;
-  return 6371 * Math.hypot(x, y);
-};
-
-// Alle Orte einer Aktivität: Start und weitester Punkt
-export const orteVon = (aktivitaet) => [aktivitaet.start, aktivitaet.ziel].filter(Boolean);
-
-// Zählt Orte nach Name: { n: { ort, anzahl, zuletzt, erst } }
-export function zaehle(aktivitaeten, nimm) {
-  const tabelle = new Map();
-  for (const aktivitaet of aktivitaeten)
-    for (const ort of nimm(aktivitaet)) {
-      const eintrag = tabelle.get(ort.n) || { ort, anzahl: 0, erst: aktivitaet.t, zuletzt: 0 };
-      eintrag.anzahl++;
-      eintrag.zuletzt = Math.max(eintrag.zuletzt, aktivitaet.t);
-      eintrag.erst = Math.min(eintrag.erst, aktivitaet.t);
-      tabelle.set(ort.n, eintrag);
-    }
-  return [...tabelle.values()].sort((a, b) => b.anzahl - a.anzahl || b.zuletzt - a.zuletzt);
-}
-
 // Erster Besuch eines Ortes über alle Aktivitäten (für Hinweise im Feed)
 let ersteBesuche = null,
   ersteBesucheVon = null;
-export function ersterBesuch(name) {
+export function ersterBesuch(ort) {
   if (ersteBesucheVon !== zu.daten) {
     ersteBesucheVon = zu.daten;
     ersteBesuche = new Map();
     for (const aktivitaet of zu.daten.akt)
       for (const ort of orteVon(aktivitaet))
-        if (!ersteBesuche.has(ort.n)) ersteBesuche.set(ort.n, aktivitaet);
+        if (!ersteBesuche.has(ortSchluessel(ort))) ersteBesuche.set(ortSchluessel(ort), aktivitaet);
   }
-  return ersteBesuche.get(name);
-}
-
-// Gebiete: Starts, die näher als 60 km beieinander liegen, gehören zusammen
-export function gebiete(aktivitaeten) {
-  const liste = [];
-  for (const eintrag of zaehle(aktivitaeten, (aktivitaet) =>
-    aktivitaet.start ? [aktivitaet.start] : [],
-  )) {
-    const gebiet = liste.find((g) => kmZwischen(g.mitte.k, eintrag.ort.k) < 60);
-    if (gebiet) gebiet.starts.add(eintrag.ort.n);
-    else liste.push({ mitte: eintrag.ort, starts: new Set([eintrag.ort.n]) });
-  }
-  for (const gebiet of liste)
-    gebiet.akt = aktivitaeten.filter(
-      (aktivitaet) => aktivitaet.start && gebiet.starts.has(aktivitaet.start.n),
-    );
-  // Das Heimatgebiet heißt nach seinem Hauptort, die übrigen nach ihrer Region
-  return liste.map((gebiet, index) => ({
-    ...gebiet,
-    name:
-      index === 0 || liste.some((andere) => andere !== gebiet && andere.mitte.r === gebiet.mitte.r)
-        ? gebiet.mitte.n
-        : gebiet.mitte.r || gebiet.mitte.n,
-  }));
+  return ersteBesuche.get(ortSchluessel(ort));
 }
 
 /**
@@ -215,15 +169,14 @@ export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", e
       el("circle", { cx: x(ende[1]), cy: y(ende[0]), r: 4.5, class: "spurpunkt ende" }),
     );
   }
-  const belegt = [];
+  const platz = beschriftungen(breite);
   for (const ort of orte) {
     const px = x(ort.k[1]),
       py = y(ort.k[0]);
     if (px < 0 || px > breite || py < 0 || py > hoehe) continue;
     // Beschriftungen nicht übereinander setzen
-    if (belegt.some(([bx, by]) => Math.abs(bx - px) < 70 && Math.abs(by - py) < 16)) continue;
-    belegt.push([px, py]);
     const rechtsBuendig = px > breite - 90;
+    if (!platz(px, py, ort.n, rechtsBuendig) && !ort.gross) continue;
     svg.append(
       el("circle", { cx: px, cy: py, r: ort.gross ? 4.5 : 3, class: "ortpunkt" }),
       el(
@@ -282,9 +235,11 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
       kmZwischen(zuhause.k, eintrag.ort.k) > kmZwischen(zuhause.k, bester.ort.k) ? eintrag : bester,
     ),
     davor = zu.daten.akt.filter((aktivitaet) => aktivitaet.t < zeitraum.a),
-    bekannt = new Set(davor.flatMap((aktivitaet) => orteVon(aktivitaet).map((ort) => ort.n))),
+    bekannt = new Set(davor.flatMap((aktivitaet) => orteVon(aktivitaet).map(ortSchluessel))),
     neu = davor.some((aktivitaet) => aktivitaet.start)
-      ? alle.filter((eintrag) => !bekannt.has(eintrag.ort.n)).sort((a, b) => a.erst - b.erst)
+      ? alle
+          .filter((eintrag) => !bekannt.has(ortSchluessel(eintrag.ort)))
+          .sort((a, b) => a.erst - b.erst)
       : [],
     mehrzahl = (anzahl, eins, viele) => `${zahl(anzahl)} ${anzahl === 1 ? eins : viele}`,
     fakten = [
@@ -324,10 +279,22 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
   );
 
   // Streckenbild je Gebiet, umschaltbar
-  const liste = gebiete(mitOrt).filter((gebiet) => gebiet.akt.some((a) => a.spur)),
+  const alleGebiete = gebiete(mitOrt),
+    liste = alleGebiete.filter((gebiet) => gebiet.akt.some((a) => a.spur)),
     bild = el("div", { class: "streckenrahmen" }),
     leiste = el("div", { class: "chips", role: "group", "aria-label": "Gebiet" });
   let gewaehlt = 0;
+  // Weltkarte darüber: Tippen auf einen Punkt zeigt das Gebiet im Streckenbild
+  const karte = weltkarte(alleGebiete, (gebiet) => {
+    karte.zeige(gebiet);
+    if (liste.includes(gebiet)) {
+      gewaehlt = liste.indexOf(gebiet);
+      zeichne();
+      const knopf = leiste.children[gewaehlt];
+      leiste.scrollLeft = knopf.offsetLeft - leiste.offsetLeft - 16;
+    }
+  });
+  sektion.append(karte);
   const zeichne = () => {
     const gebiet = liste[gewaehlt],
       mitSpur = gebiet.akt.filter((a) => a.spur),
@@ -357,6 +324,7 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
             auf: () => {
               gewaehlt = index;
               zeichne();
+              karte.zeige(g);
             },
           },
           `${g.name} (${zahl(g.akt.length)})`,
@@ -365,6 +333,7 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
     );
   };
   if (liste.length) {
+    sektion.append(el("h3", {}, "Strecken"));
     if (liste.length > 1) sektion.append(leiste);
     sektion.append(bild);
     zeichne();
@@ -457,7 +426,7 @@ export function tourOrte(aktivitaet) {
 export function neuerOrt(aktivitaet) {
   if (zu.daten.akt.length < 10) return null;
   for (const ort of orteVon(aktivitaet).reverse())
-    if (ersterBesuch(ort.n) === aktivitaet && aktivitaet.t - zu.daten.akt[0].t > 30 * TAG)
+    if (ersterBesuch(ort) === aktivitaet && aktivitaet.t - zu.daten.akt[0].t > 30 * TAG)
       return `Zum ersten Mal in ${ort.n}`;
   return null;
 }

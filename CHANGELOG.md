@@ -5,6 +5,18 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.39.0] – 2026-12-26
+
+### Neu
+- Weltkarte bei den Orten: ein Punkt je Gebiet, besuchte Länder hervorgehoben, umschaltbar nach
+  Heimat und Kontinent. Tippen auf einen Punkt zeigt die Strecken dort.
+
+### Behoben
+- Gebiete der Streckenbilder: Jeder Start kommt ins nächste Gebiet derselben Region statt ins erste passende; Starts
+  derselben Region gehören bis 70 km zusammen.
+- Gleichnamige Orte in verschiedenen Ländern oder Regionen werden nicht mehr zusammengezählt.
+- Ortsnamen im Streckenbild überlappen sich nicht mehr.
+
 ## [1.38.1] – 2026-12-26
 
 ### Geändert

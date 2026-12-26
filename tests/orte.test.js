@@ -45,3 +45,46 @@ test("ohne Details bleibt alles wie bisher", async () => {
   assert.strictEqual(daten.akt[0].start, null);
   assert.strictEqual(daten.akt[0].spur, null);
 });
+
+const ortsmodul = () => import(path.join(__dirname, "..", "js", "gebiete.js"));
+const start = (n, k, l = "DE", r = "Musterland") => ({ t: 1, start: { n, l, r, k }, ziel: null });
+
+test("Gebiete: gleiche Region zuerst, sonst die nächste Mitte", async () => {
+  const { gebiete } = await ortsmodul();
+  const akt = [
+    ...Array(5).fill(start("Musterstadt", [50, 9])),
+    ...Array(3).fill(start("Weitdorf", [50, 10], "DE", "Nebenland")), // 71 km weg: eigenes Gebiet
+    start("Zwischendorf", [50, 9.8], "DE", "Drittland"), // 57 km zu Musterstadt, 14 km zu Weitdorf
+    start("Randdorf", [50.6, 9]), // 67 km zu Musterstadt, gleiche Region
+    start("Grenzdorf", [50, 9.75], "DE", "Musterland"), // näher an Weitdorf, aber gleiche Region
+    start("Fremddorf", [49.4, 9], "AT", "Bergland"), // 67 km, andere Region
+  ];
+  assert.deepStrictEqual(
+    gebiete(akt).map((g) => [g.mitte.n, g.akt.length]),
+    [
+      ["Musterstadt", 7],
+      ["Weitdorf", 4],
+      ["Fremddorf", 1],
+    ],
+  );
+});
+
+test("Gleichnamige Orte in verschiedenen Ländern bleiben getrennt", async () => {
+  const { gebiete, zaehle, orteVon } = await ortsmodul();
+  const akt = [start("Neudorf", [50, 9]), start("Neudorf", [40, 3], "ES", "Sonneninsel")];
+  assert.strictEqual(zaehle(akt, orteVon).length, 2);
+  assert.strictEqual(gebiete(akt).length, 2);
+});
+
+test("Weltkarte: Kontinente und Ausschnitt", async () => {
+  const { kontinent, ausschnitt } = await import(path.join(__dirname, "..", "js", "weltkarte.js"));
+  const wo = (b, l, land) => kontinent({ l: land, k: [b, l] });
+  assert.strictEqual(wo(50, 9, "DE"), "Europa");
+  assert.strictEqual(wo(28, -15, "ES"), "Europa");
+  assert.strictEqual(wo(0, 37, "KE"), "Afrika");
+  assert.strictEqual(wo(15, 100, "TH"), "Asien");
+  assert.strictEqual(wo(45, -80, "CA"), "Nordamerika");
+  assert.strictEqual(wo(-30, 150, "AU"), "Ozeanien");
+  const a = ausschnitt([{ k: [50, 9] }]);
+  assert.deepStrictEqual([a.west, a.ost, a.sued, a.nord], [4.5, 13.5, 47, 53]);
+});

@@ -1739,6 +1739,35 @@ tr.diese td {
 .ortekarte .streckenrahmen {
   margin-top: 12px;
 }
+.ortekarte h3 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.welt {
+  border-radius: 14px;
+  cursor: pointer;
+}
+.welt .land {
+  fill: #223043;
+  stroke: #0b131d;
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+.welt .land.besucht {
+  fill: #3d5878;
+}
+.welt .gebietspunkt {
+  fill: var(--acc);
+  stroke: #0b131d;
+  stroke-width: 1;
+}
+.welt .gebietspunkt.gewaehlt {
+  fill: #fff;
+}
+.weltkarte .neben {
+  margin-top: 6px;
+}
 .ortfakten {
   margin: 12px 0 0;
 }
