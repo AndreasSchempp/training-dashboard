@@ -819,6 +819,7 @@ async function weitere(seite) {
   await seite.locator(".planwoche > li").last().locator("summary").click();
   await seite.locator(".planwoche > li").last().locator(".tauschwahl").selectOption("rad-90");
   await seite.waitForTimeout(300);
+  await karte("Rennrad").locator("summary").click();
   const [ersatz] = await Promise.all([
     seite.waitForEvent("download"),
     karte("Rennrad").locator("button", { hasText: "Zwift-Ersatz laden" }).click(),
