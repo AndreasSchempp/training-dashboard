@@ -111,6 +111,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   11, 13; FTP-Test in 3 und 13, dazwischen zählen Rennen und die Alpe (5 und 13). Leitgedanke: zwei harte
   Einheiten pro Woche (mindestens 40 harte Minuten in vollen Wochen, `harteZeit()`), der Rest wirklich locker;
   nicht nur Grundlage und Sweet Spot (so gewünscht). Woche 1–2: 4 Einheiten + 1 freiwillige (`?`), bis 6,5 h.
+  Rennrad draußen erst ab März (so gewünscht), vorher alles auf Zwift.
   Danach 4 Einheiten und höchstens 5 Stunden (Obergrenze des Nutzers, nicht überschreiten). Zwei Rennen je Monat.
   Schlüssel `inhalt@strecke`: `@k`/`@m`/`@l` ist die kurze/mittlere/lange Strecke der laufenden Etappe der
   Tour de Zwift (`mitEtappe()`, außerhalb der Tour ohne Strecke), `@4l` eine feste. Zwift-Einheiten fahren, wo es

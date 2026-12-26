@@ -5,6 +5,11 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.38.1] – 2026-12-26
+
+### Geändert
+- Winterplan: vor März keine Einheiten draußen mehr, stattdessen ruhige Fahrten auf Zwift.
+
 ## [1.38.0] – 2026-12-26
 
 ### Geändert

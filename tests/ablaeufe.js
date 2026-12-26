@@ -815,12 +815,13 @@ async function weitere(seite) {
   await karte("Rennen").locator(".tauschwahl").selectOption("");
   await seite.waitForTimeout(300);
   notiere(`Zurückgetauscht: ${await tage()}`);
+  // Rennrad steht erst ab März im Plan: am Sonntag eintauschen
+  await seite.locator(".planwoche > li").last().locator("summary").click();
+  await seite.locator(".planwoche > li").last().locator(".tauschwahl").selectOption("rad-90");
+  await seite.waitForTimeout(300);
   const [ersatz] = await Promise.all([
     seite.waitForEvent("download"),
-    karte("Rennrad")
-      .locator("summary")
-      .click()
-      .then(() => karte("Rennrad").locator("button", { hasText: "Zwift-Ersatz laden" }).click()),
+    karte("Rennrad").locator("button", { hasText: "Zwift-Ersatz laden" }).click(),
   ]);
   notiere(`Ersatz: ${ersatz.suggestedFilename()}`);
   await seite.locator(".wochenknopf[aria-label^='Nächste']").click();
