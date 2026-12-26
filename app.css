@@ -2406,6 +2406,20 @@ details.aufklapp > summary h2 {
 .einheit .plankn .knopf.haupt {
   grid-column: 1 / -1;
 }
+.einheit .was:has(.strecke) {
+  padding: 8px 0;
+}
+.einheit .strecke {
+  display: block;
+  font-size: 13px;
+  color: var(--rad);
+}
+.einheit.ausgelassen .strecke {
+  color: inherit;
+}
+.wochenziel {
+  margin: 8px 0 0;
+}
 .einheit .testhinweis {
   margin: 10px 0;
   padding: 10px 12px;
