@@ -9,7 +9,8 @@ import { zahl } from "./basis.js";
  *   { rampe: s, von, bis }                      gleichmäßig steigend oder fallend
  *   { konstant: s, p }                          gleichbleibend
  *   { wdh: n, an: s, anP, aus: s, ausP }        Intervalle
- *   { frei: s, p }                              freie Fahrt (FTP-Test), p nur für Profil und Belastung
+ *   { frei: s, p, hart }                        freie Fahrt (FTP-Test), p nur für Profil und Belastung,
+ *                                               hart = geschätzte harte Sekunden darin
  */
 export const VORLAGEN = {
   locker: {
@@ -76,7 +77,7 @@ export function abschnitte(vorlage) {
     b.rampe
       ? [{ s: b.rampe, von: b.von, bis: b.bis }]
       : b.frei
-        ? [{ s: b.frei, von: b.p, bis: b.p, frei: true }]
+        ? [{ s: b.frei, von: b.p, bis: b.p, frei: true, hart: b.hart }]
         : b.konstant
           ? [{ s: b.konstant, von: b.p, bis: b.p }]
           : Array.from({ length: b.wdh }, () => [
@@ -87,6 +88,13 @@ export function abschnitte(vorlage) {
 }
 
 export const dauer = (vorlage) => abschnitte(vorlage).reduce((summe, a) => summe + a.s, 0);
+
+/** Sekunden ab 95 % der Schwelle; bei freien Fahrten die Schätzung, sonst nach der Leistung. */
+export const harteZeit = (vorlage) =>
+  abschnitte(vorlage).reduce(
+    (summe, a) => summe + (a.hart ?? ((a.von + a.bis) / 2 >= 0.95 ? a.s : 0)),
+    0,
+  );
 
 /**
  * Belastung wie TSS: Stunden × Intensität² × 100. Bei Rampen zählt der Mittelwert des

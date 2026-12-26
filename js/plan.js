@@ -6,7 +6,7 @@ import { fitness, schwelle } from "./daten.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
 import { speicherHinweis } from "./erholung.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
-import { VORLAGEN, ablauf, abschnitte, belastung, dauer, zwo } from "./workouts.js";
+import { VORLAGEN, ablauf, abschnitte, belastung, dauer, harteZeit, zwo } from "./workouts.js";
 import {
   PHASEN,
   TAUSCH,
@@ -16,12 +16,15 @@ import {
   aendere,
   einheit,
   einheitenDesPlans,
+  istTest,
   mitEtappe,
   montag,
   offeneLast,
   prognose,
   summe,
   tauschVorschlag,
+  titel,
+  tourStand,
   woche,
   wocheAm,
 } from "./block.js";
@@ -187,11 +190,33 @@ const fahrtText = (a) =>
   `${a.art === "rad" ? "Rennrad" : "Zwift"} ${zeit(a.h)} h${a.last ? ` · Belastung ${zahl(a.last)}` : ""}`;
 
 /**
+ * Schwelle für die Wattangaben im Plan: aus den besten 20 Minuten der letzten acht Wochen, denn
+ * Labor- und intervals.icu-Wert können Monate alt sein und dann ist jedes Training zu leicht.
+ * Vor dem ersten Test vorsichtig mit 90 % (ein Rennen ist kein sauberer Test), danach 95 %.
+ */
+function planSchwelle() {
+  const bis = Date.now(),
+    werte = zu.daten.akt
+      .filter((a) => a.t >= bis - 56 * TAG && a.t <= bis)
+      .map((a) => a.ku?.[1200] || 0),
+    beste = werte.reduce((m, w) => Math.max(m, w), 0);
+  return beste ? Math.round(beste * (vorErstemTest() ? 0.9 : 0.95)) : schwelle()?.v;
+}
+function vorErstemTest() {
+  const start = zu.plan?.block?.start;
+  return !!start && iso(Date.now()) < iso(ms(montag(start)) + (TESTWOCHEN[0] * 7 - 1) * TAG);
+}
+
+/** Zeile zur Strecke der Tour, mit Hinweis, ab wann sie zählt. */
+const streckenText = (s, tag) =>
+  `${s.n} · ${zahl(s.km)} km · ${zahl(s.hm)} hm${tag < s.ab ? " · zählt erst ab " + tagKurz(s.ab) : ""}`;
+
+/**
  * Haben die letzten vier Wochen schon einen Test ersetzt? Beste 20 Minuten aus Zwift und Rennrad,
  * nur bei den Tests nach dem ersten.
  */
 function testHinweis(e) {
-  if (e.v !== "test" || e.fahrt || !(e.woche > TESTWOCHEN[0])) return null;
+  if (!istTest(e.v) || e.fahrt || !(e.woche > TESTWOCHEN[0])) return null;
   const bis = ms(e.tag),
     beste = zu.daten.akt
       .filter((a) => a.t >= bis - 28 * TAG && a.t < bis && a.ku?.[1200])
@@ -200,14 +225,14 @@ function testHinweis(e) {
   return el(
     "p",
     { class: "testhinweis" },
-    `Deine besten 20 Minuten der letzten vier Wochen: ${zahl(beste.ku[1200])} W am ${tagKurz(iso(beste.t))}, das ergibt eine Schwelle von etwa ${zahl(beste.ku[1200] * 0.95)} W. War das voll gefahren, zum Beispiel im Rennen, kannst du den Test auslassen oder gegen Grundlage tauschen.`,
+    `Deine besten 20 Minuten der letzten vier Wochen: ${zahl(beste.ku[1200])} W am ${tagKurz(iso(beste.t))}, das ergibt eine Schwelle von etwa ${zahl(beste.ku[1200] * 0.95)} W. War das voll gefahren, zum Beispiel im Rennen, kannst du den Test auslassen oder gegen ein Rennen tauschen.`,
   );
 }
 
 /** Eine Einheit als aufklappbare Karte. */
 function einheitKarte(e, wochenTage) {
   const v = einheit(e.v),
-    ftp = schwelle()?.v,
+    ftp = planSchwelle(),
     mittel = abschnitte(v).reduce((s, a) => s + (a.s * (a.von + a.bis)) / 2, 0) / dauer(v),
     [zeichen, statusText] = STATUS[e.status],
     knoepfe = [];
@@ -307,7 +332,7 @@ function einheitKarte(e, wochenTage) {
             el(
               "select",
               { class: "tauschwahl" },
-              el("option", { value: "" }, `${geplant.name} (geplant)`),
+              el("option", { value: "" }, `${titel(geplant)} (geplant)`),
               TAUSCH.concat(TAUSCH.some((k) => mitEtappe(k, e.tag) === e.v) ? [] : [e.v])
                 .filter((k) => mitEtappe(k, e.tag) !== e.plan)
                 .map((k) => {
@@ -316,7 +341,7 @@ function einheitKarte(e, wochenTage) {
                   return el(
                     "option",
                     { value: k, selected: mit === e.v || null },
-                    `${andere.name} · ${minuten(andere)}`,
+                    `${titel(andere)} · ${minuten(andere)}`,
                   );
                 }),
             ),
@@ -340,6 +365,7 @@ function einheitKarte(e, wochenTage) {
         "span",
         { class: "was" },
         el("b", {}, v.name),
+        v.strecke ? el("span", { class: "strecke" }, v.strecke.n) : null,
         el(
           "small",
           {},
@@ -357,9 +383,25 @@ function einheitKarte(e, wochenTage) {
         (ftp && v.art === "zwift"
           ? ` · Ø ca. ${zahl(mittel * ftp)} W bei ${zahl(ftp)} W Schwelle`
           : "") +
+        (harteZeit(v) ? ` · davon etwa ${zahl(harteZeit(v) / 60)} min hart` : "") +
         (e.geaendert && !e.aus && e.tag !== e.orig ? ` · verschoben von ${tagKurz(e.orig)}` : ""),
     ),
+    v.strecke
+      ? el(
+          "p",
+          { class: "streckenzeile" },
+          el("b", {}, `Etappe ${v.strecke.etappe}: `),
+          streckenText(v.strecke, e.tag),
+        )
+      : null,
     el("p", {}, v.text),
+    v.strecke && !v.termin
+      ? el(
+          "p",
+          { class: "neben" },
+          "Strecke in Zwift allein starten, dann im Menü unter Trainings diese Einheit wählen. Ist die Strecke vorher zu Ende, einfach weiterfahren.",
+        )
+      : null,
     testHinweis(e),
     v.art === "rad" || v.termin
       ? null
@@ -397,7 +439,7 @@ const testwochen = TESTWOCHEN.join(", ").replace(/, (\d+)$/, " und $1");
 function blockStarten(tag) {
   const sektion = abschnitt(
       `${WOCHEN_IM_BLOCK} Wochen Zwift-Winter`,
-      "Zwei Wochen mit viel Zeit, kurz erholen, FTP-Test. Danach vier Einheiten und höchstens 5 Stunden pro Woche, mit zwei Rennen im Monat und den Etappen der Tour de Zwift.",
+      "Zwei harte Einheiten pro Woche, der Rest locker, fast immer auf einer Strecke der Tour de Zwift. Zwei Wochen mit viel Zeit, FTP-Test, dann vier Einheiten und höchstens 5 Stunden. Am Ende die Alpe auf Zeit.",
     ),
     naechsterMontag = montag(tag) === tag ? tag : iso(ms(montag(tag)) + 7 * TAG),
     datum = el("input", {
@@ -411,9 +453,10 @@ function blockStarten(tag) {
       "ul",
       { class: "blockwoche" },
       [
-        ["Di", "hart auf Zwift, 50–75 min"],
-        ["Do und Sa", "Grundlage und Rennen oder Etappe der Tour de Zwift"],
-        ["So", "Rennrad draußen 1:30 h, sonst Grundlage auf Zwift"],
+        ["Di", "Intervalle oder Berg, etwa eine Stunde"],
+        ["Do", "locker mit Sprints"],
+        ["Sa", "Rennen, Berg oder Intervalle"],
+        ["So", "lang und ruhig, auf Zwift oder draußen"],
         ["Mo, Mi, Fr", "frei"],
       ].map(([wann, was]) => el("li", {}, el("b", {}, wann), " ", was)),
     ),
@@ -438,6 +481,32 @@ function blockStarten(tag) {
     aenderePlan((p) => ({ ...p, block: { start }, aenderungen: {} }), `Plan: Block ab ${start}`);
   });
   sektion.append(formular, speicherHinweis("plan") || "");
+}
+
+/** Vor dem ersten Test: Mit einer zu niedrigen FTP in Zwift ist jedes Intervall zu leicht. */
+function ftpZeile() {
+  const ftp = planSchwelle();
+  if (!vorErstemTest() || !ftp) return null;
+  return el(
+    "p",
+    { class: "neben" },
+    el("b", {}, `Stell in Zwift jetzt etwa ${zahl(ftp)} W als FTP ein. `),
+    "Das ist vorsichtig aus deinen letzten acht Wochen gerechnet. Ist der Wert zu niedrig, sind alle Intervalle zu leicht.",
+  );
+}
+
+/** Während der Tour: wie viele der 18 Strecken gefahren sind und welche schon offen stehen. */
+function tourZeile(tag) {
+  const tour = tourStand(zu.daten.akt, tag);
+  if (!tour) return null;
+  return el(
+    "p",
+    { class: "neben tourstand" },
+    el("b", {}, `Tour de Zwift: ${tour.gefahren} von ${tour.alle} Strecken. `),
+    tour.offen.length
+      ? `Schon freigegeben und noch offen: ${tour.offen.map((s) => s.n).join(", ")}.`
+      : "Alles gefahren, was bisher freigegeben ist.",
+  );
 }
 
 function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
@@ -502,8 +571,10 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
       "p",
       { class: "neben" },
       faellig ? `Bisher ${erledigt} von ${faellig} fälligen Einheiten gefahren. ` : "",
-      `FTP-Test in Woche ${testwochen}: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen, zum Beispiel gegen ein Rennen.`,
+      `FTP-Test in Woche ${testwochen}: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.`,
     ),
+    ftpZeile() || "",
+    tourZeile(tag) || "",
   );
 
   // Gewählte Woche
@@ -563,10 +634,11 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
       ),
     );
   wochenSektion.append(
+    el("p", { class: "wochenziel" }, el("b", {}, `${w.titel}. `), w.ziel),
     el(
       "p",
       { class: "neben" },
-      `Geplant ${zeit(geplant.stunden)} h${freiwillig ? ` (davon ${zeit(freiwillig)} h freiwillig)` : ""}, Belastung ca. ${zahl(geplant.last)}` +
+      `Geplant ${zeit(geplant.stunden)} h${freiwillig ? ` (davon ${zeit(freiwillig)} h freiwillig)` : ""}, etwa ${zahl(geplant.hart)} min davon hart, Belastung ca. ${zahl(geplant.last)}` +
         (tage[0] <= tag
           ? `. Gefahren ${zeit(gefahrenH)} h, Belastung ${zahl(gefahrenLast)}.`
           : "."),
@@ -758,7 +830,7 @@ export function heutePlanKarte(bewertung) {
         ? el(
             "p",
             { class: "neben" },
-            `Als Nächstes: ${einheit(naechste.v).name} am ${tagLang(naechste.tag)}.`,
+            `Als Nächstes: ${titel(einheit(naechste.v))} am ${tagLang(naechste.tag)}.`,
           )
         : "",
     );
@@ -842,7 +914,7 @@ export function prognoseAbschnitt() {
   if (!letzter || von >= ende) return;
   const { einheiten } = abhaken(einheitenDesPlans(stand), zu.daten.akt, von),
     tage = prognose(letzter, offeneLast(einheiten), von, ende),
-    test = einheiten.filter((e) => e.v === "test" && e.tag > von && !e.aus).at(-1),
+    test = einheiten.filter((e) => istTest(e.v) && e.tag > von && !e.aus).at(-1),
     amTest = test && tage.find((t) => t.tag === test.tag),
     form = (t) => t.f - t.e,
     mitVorzeichen = (wert) => (wert >= 0.5 ? "+" : "") + zahl(wert).replace("-", "−"),
@@ -888,7 +960,7 @@ export function prognoseAbschnitt() {
       "p",
       { class: "neben", css: "margin-top:8px" },
       zuwachs < 3
-        ? "Der Block hält deine Fitness etwa und setzt auf Qualität: Schwelle und VO2max. Für deutlich mehr Fitness bräuchte es mehr Umfang. Form unter −20 heißt: gerade sehr müde."
+        ? "Der Block hält deine Fitness etwa und setzt auf harte Minuten statt auf Umfang. Ob es wirkt, zeigen Test und Alpe, nicht diese Kurve. Für deutlich mehr Fitness bräuchte es mehr Umfang. Form unter −20 heißt: gerade sehr müde."
         : `Der Block bringt dir etwa ${zahl(zuwachs)} Punkte Fitness. Form unter −20 heißt: gerade sehr müde.`,
     ),
   );

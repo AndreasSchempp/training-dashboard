@@ -5,6 +5,20 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.38.0] – 2026-12-26
+
+### Geändert
+- Winterplan neu: pro Woche zwei harte Einheiten (30/15, Über-Unter, 4 × 8, VO2max, Rennen, Punktejagd,
+  Bergankunft), dazwischen locker mit Sprints und eine lange ruhige Fahrt. Phasen Auftakt, Tour, Finale.
+- Wattangaben im Plan und die Empfehlung für die FTP in Zwift kommen aus den besten 20 Minuten der
+  letzten acht Wochen statt aus dem älteren Laborwert.
+- An mittelmäßigen Tagen bietet „Heute im Plan“ lockere Sprints an statt Sweet Spot.
+
+### Neu
+- Jede Einheit nennt ihre Strecke der Tour de Zwift; alle 18 Strecken sind bis zum 21. Februar verplant.
+- Während der Tour: wie viele der 18 Strecken gefahren sind und welche noch offen stehen.
+- Ziel und harte Minuten je Woche. „Alpe auf Zeit“ Ende Januar und Ende März zum Vergleich.
+
 ## [1.37.0] – 2026-12-26
 
 ### Neu

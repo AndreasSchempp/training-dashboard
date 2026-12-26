@@ -331,19 +331,22 @@ async function anmeldung(browser, server, fehler) {
   notiere(`Rückmeldung: ${await seite.locator(".planwochensektion .gespeichert").innerText()}`);
 
   notiere("## Heute im Plan");
+  // Die harte Einheit vom Mittwoch auf heute ziehen, damit die Tagesform etwas zu tauschen hat
+  await seite.locator(".einheit.hart summary").first().click();
+  await seite.locator(".einheit[open] .tagwahl").selectOption("2026-12-15");
+  await seite.waitForTimeout(300);
+  await seite.locator(".einheit[open] summary").click();
   await seite.locator("#nav button", { hasText: "Heute" }).click();
   const heutePlan = seite.locator(".heuteplan");
   notiere(`Tagesform: ${await seite.locator(".ampelkopf").innerText()}`);
   notiere(`Karte: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
   const tauschen = heutePlan.locator(".tausch .knopf:not(.leise)");
-  if (await tauschen.count()) {
-    await tauschen.click();
-    await seite.waitForTimeout(300);
-    notiere(
-      `Getauscht: ${geschrieben.at(-1).message}, Änderungen ${JSON.stringify(JSON.parse(dateien.plan).aenderungen)}`,
-    );
-    notiere(`Danach: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
-  }
+  await tauschen.click();
+  await seite.waitForTimeout(300);
+  notiere(
+    `Getauscht: ${geschrieben.at(-1).message}, Änderungen ${JSON.stringify(JSON.parse(dateien.plan).aenderungen)}`,
+  );
+  notiere(`Danach: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
   await seite.locator("#nav button", { hasText: "Leistung" }).click();
   const prognose = seite.locator("section", { hasText: "Prognose bis zum Blockende" }).first();
   notiere(`Prognose: ${(await prognose.locator(".werte").innerText()).replace(/\s*\n\s*/g, " ")}`);
@@ -805,11 +808,11 @@ async function weitere(seite) {
   await seite.waitForTimeout(300);
   notiere(`Verschoben: ${await tage()}`);
   // Tauschen gegen ein Rennen und zurück
-  await karte("FTP-Test").locator(".tauschwahl").selectOption("rennen");
+  await karte("FTP-Test").locator(".tauschwahl").selectOption("rennen@k");
   await seite.waitForTimeout(300);
   notiere(`Getauscht: ${await tage()}`);
-  notiere(`Rennen: ${(await karte("Zwift-Rennen").locator("button").allInnerTexts()).join(", ")}`);
-  await karte("Zwift-Rennen").locator(".tauschwahl").selectOption("");
+  notiere(`Rennen: ${(await karte("Rennen").locator("button").allInnerTexts()).join(", ")}`);
+  await karte("Rennen").locator(".tauschwahl").selectOption("");
   await seite.waitForTimeout(300);
   notiere(`Zurückgetauscht: ${await tage()}`);
   const [ersatz] = await Promise.all([

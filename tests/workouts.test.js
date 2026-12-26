@@ -63,3 +63,10 @@ test("Freie Fahrt für den FTP-Test", async () => {
   assert.match(ablauf(test)[0], /^20 min so hart/);
   assert.strictEqual(belastung(test), 33);
 });
+
+test("Harte Zeit: ab 95 % der Schwelle, bei freien Fahrten die Schätzung", async () => {
+  const { harteZeit, VORLAGEN } = await laden();
+  assert.strictEqual(harteZeit(VORLAGEN.vo2), 900);
+  assert.strictEqual(harteZeit(VORLAGEN.grundlage), 0);
+  assert.strictEqual(harteZeit({ bausteine: [{ frei: 2400, p: 1, hart: 1500 }] }), 1500);
+});

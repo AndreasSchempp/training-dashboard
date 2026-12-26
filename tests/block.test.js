@@ -22,52 +22,82 @@ test("Block: 13 Wochen, Auftakt mit freiwilliger Einheit, danach 4 Einheiten und
     const { stunden } = summe(inWoche(w));
     assert.strictEqual(inWoche(w).filter((e) => !e.frei).length, 4, `Einheiten in Woche ${w}`);
     assert.strictEqual(inWoche(w).filter((e) => e.frei).length, w <= 2 ? 1 : 0);
-    if (w <= 2) assert.ok(stunden > 5 && stunden <= 6.5, `Woche ${w}: ${stunden} h`);
+    // In der letzten Woche kommt die Alpe zum Test dazu
+    if (w === 13) assert.ok(stunden <= 4.5, `Woche ${w}: ${stunden} h`);
+    else if (w <= 2) assert.ok(stunden > 5 && stunden <= 6.5, `Woche ${w}: ${stunden} h`);
     else if (woche(w).leicht) assert.ok(stunden <= 4, `Woche ${w}: ${stunden} h`);
     else assert.ok(stunden >= 4 && stunden <= 5, `Woche ${w}: ${stunden} h`);
   }
   for (const w of [3, 7, 11, 13]) {
     assert.ok(woche(w).leicht);
-    assert.ok(last(w) < 0.8 * last(w - 1), `Woche ${w} leichter`);
+    if (w < 13) assert.ok(last(w) < 0.8 * last(w - 1), `Woche ${w} leichter`);
   }
-  assert.deepStrictEqual(TESTWOCHEN, [3, 7, 13]);
+  assert.deepStrictEqual(TESTWOCHEN, [3, 13]);
   // Die Phasen passen zu den Wochen
   let w = 0;
   for (const [name, { wochen }] of Object.entries(PHASEN))
     for (let i = 0; i < wochen; i++) assert.strictEqual(woche(++w).phase, name);
   assert.strictEqual(w, 13);
-  // Zwei Rennen je Monat
-  const rennen = liste.filter((e) => e.roh === "rennen").map((e) => e.tag.slice(0, 7));
+  // In jeder vollen Woche genug harte Minuten, in den leichten weniger
+  for (const w of [2, 4, 5, 6, 8, 9, 10, 12])
+    assert.ok(summe(inWoche(w)).hart >= 40, `Woche ${w}: ${summe(inWoche(w)).hart} min hart`);
+  assert.ok(summe(inWoche(7)).hart < 10);
+  // Zwei Rennen je Monat, dazu die Alpe im Januar und zum Abschluss im März
+  const rennen = liste.filter((e) => /^rennen/.test(e.roh)).map((e) => e.tag.slice(0, 7));
   for (const monat of ["2027-01", "2027-02", "2027-03"])
     assert.strictEqual(rennen.filter((m) => m === monat).length, 2, monat);
   // Ein anderes Startdatum in der Woche beginnt trotzdem am Montag
   assert.strictEqual(einheitenDesPlans({ block: { start: "2026-12-31" } })[0].tag, "2026-12-28");
 });
 
-test("Tour de Zwift: Etappe nach Datum, außerhalb normale Termine", async () => {
-  const { aendere, einheit, einheitenDesPlans, mitEtappe, TAUSCH } = await laden();
-  assert.strictEqual(mitEtappe("tdz", "2027-01-03"), "tdz");
-  assert.strictEqual(mitEtappe("tdz", "2027-01-04"), "tdz-1");
-  assert.strictEqual(mitEtappe("tdz-locker", "2027-02-14"), "tdz-locker-6");
-  assert.strictEqual(mitEtappe("tdz", "2027-02-15"), "tdz-7");
-  assert.strictEqual(mitEtappe("rennen", "2027-02-15"), "rennen");
-  assert.strictEqual(mitEtappe("tdz", "2027-02-22"), "tdz");
+test("Tour de Zwift: Strecke nach Datum, außerhalb ohne", async () => {
+  const { aendere, einheit, einheitenDesPlans, mitEtappe, titel, TAUSCH } = await laden();
+  assert.strictEqual(mitEtappe("lang@l", "2027-01-03"), "lang");
+  assert.strictEqual(mitEtappe("lang@l", "2027-01-04"), "lang@1l");
+  assert.strictEqual(mitEtappe("rennen@k", "2027-02-14"), "rennen@6k");
+  assert.strictEqual(mitEtappe("rennen@k", "2027-02-15"), "rennen");
+  assert.strictEqual(mitEtappe("alpe@4l", "2027-03-27"), "alpe@4l");
   assert.strictEqual(mitEtappe("ga-60", "2027-01-05"), "ga-60");
-  assert.match(einheit("tdz-3").name, /Etappe 3/);
-  assert.match(einheit("tdz-7").name, /Nachholwoche/);
-  assert.strictEqual(einheit("rennen").name, "Zwift-Rennen");
-  assert.ok(einheit("tdz").termin);
-  // Alle sechs Etappen kommen vor
-  const etappen = einheitenDesPlans(PLAN).map(
-    (e) => /^(?:tdz|tdz-locker|rennen)-(\d)$/.exec(e.v)?.[1],
-  );
-  assert.deepStrictEqual([...new Set(etappen.filter(Boolean))].sort(), [..."123456"]);
+  assert.strictEqual(titel(einheit("rennen@3k")), "Rennen · Turf N Surf");
+  assert.strictEqual(einheit("rennen").strecke, undefined);
+  assert.strictEqual(einheit("kz-3x10@3k").strecke.ab, "2027-01-18");
+  for (const falsch of ["rennen@7k", "rennen@3x", "unsinn@3k"])
+    assert.strictEqual(einheit(falsch), null, falsch);
+  // Wer den Plan fährt, hat bis zum Ende der Tour alle 18 Strecken, jede erst nach Freigabe
+  const strecken = einheitenDesPlans(PLAN)
+    .filter((e) => e.tag >= "2027-01-04" && e.tag <= "2027-02-21")
+    .map((e) => [e.tag, einheit(e.v).strecke])
+    .filter(([, s]) => s);
+  assert.ok(strecken.every(([tag, s]) => tag >= s.ab));
+  assert.strictEqual(new Set(strecken.map(([, s]) => s.n)).size, 18);
   // Tauschen speichert ohne Etappe, gezeigt wird die passende
-  const plan = aendere(PLAN, "2027-01-30", { v: "rennen" }),
-    e = einheitenDesPlans(plan).find((x) => x.orig === "2027-01-30");
-  assert.strictEqual(e.v, "rennen-4");
-  assert.strictEqual(e.plan, "ga-60");
-  for (const k of TAUSCH) assert.ok(einheit(k), k);
+  const plan = aendere(PLAN, "2027-01-28", { v: "rennen@k" }),
+    e = einheitenDesPlans(plan).find((x) => x.orig === "2027-01-28");
+  assert.strictEqual(e.v, "rennen@4k");
+  assert.strictEqual(e.plan, "sprint@4k");
+  for (const k of TAUSCH)
+    for (const tag of ["2027-01-05", "2027-03-05"]) assert.ok(einheit(mitEtappe(k, tag)), k);
+});
+
+test("Stand der Tour: gefahrene Strecken am Namen erkannt", async () => {
+  const { tourStand } = await laden();
+  const f = (tag, ort) => ({ ...fahrt(tag, "indoor"), ort });
+  assert.strictEqual(tourStand([], "2027-01-03"), null);
+  assert.strictEqual(tourStand([], "2027-02-22"), null);
+  const stand = tourStand(
+    [
+      f("2026-12-30", "Tempus Fugit · Watopia"), // vor der Tour
+      f("2027-01-05", "Group Ride: Standard - Stage 1 - Tour de Zwift on Figure 8 · Watopia"),
+      f("2027-01-12", "London Pretzel · London"),
+      f("2027-01-26", "Climber's Gambit · Watopia"),
+    ],
+    "2027-01-13",
+  );
+  assert.deepStrictEqual([stand.gefahren, stand.alle], [3, 18]);
+  assert.deepStrictEqual(
+    stand.offen.map((s) => s.n),
+    ["Tempus Fugit", "Tropic Rush", "Spinfinity", "Libby Hill After Party"],
+  );
 });
 
 test("Freiwillige Einheit: nicht gefahren heißt ausgelassen, nicht verpasst", async () => {
@@ -94,17 +124,17 @@ test("Einheiten: alle Schlüssel des Blocks ergeben Vorlagen, Rennrad hat Zwift-
 
 test("Änderungen: verschieben, auslassen, tauschen und zurücksetzen", async () => {
   const { aendere, einheitenDesPlans } = await laden();
-  let plan = aendere(PLAN, "2026-12-29", { auf: "2026-12-30" });
+  let plan = aendere(PLAN, "2026-12-28", { auf: "2026-12-29" });
   plan = aendere(plan, "2026-12-31", { aus: true });
   plan = aendere(plan, "2027-01-02", { v: "lo-45" });
   const liste = einheitenDesPlans(plan);
   const am = (orig) => liste.find((e) => e.orig === orig);
-  assert.strictEqual(am("2026-12-29").tag, "2026-12-30");
+  assert.strictEqual(am("2026-12-28").tag, "2026-12-29");
   assert.ok(am("2026-12-31").aus);
   assert.strictEqual(am("2027-01-02").v, "lo-45");
   assert.ok(am("2027-01-02").geaendert);
   // Zurück auf den ursprünglichen Tag und wieder einplanen löscht die Änderung
-  plan = aendere(plan, "2026-12-29", { auf: "2026-12-29" });
+  plan = aendere(plan, "2026-12-28", { auf: "2026-12-28" });
   plan = aendere(plan, "2026-12-31", { aus: null });
   assert.deepStrictEqual(Object.keys(plan.aenderungen), ["2027-01-02"]);
 });
@@ -117,7 +147,7 @@ test("Abhaken: Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal",
     { aus: true },
   );
   const fahrten = [
-    fahrt("2026-12-29", "indoor"),
+    fahrt("2026-12-30", "indoor"),
     fahrt("2026-12-31", "indoor"), // ausgelassen, trotzdem gefahren: zusätzlich
     fahrt("2027-01-03", "indoor", 8),
     fahrt("2027-01-03", "rad", 10),
@@ -125,8 +155,8 @@ test("Abhaken: Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal",
   ];
   const { einheiten, zusaetzlich } = abhaken(einheitenDesPlans(plan), fahrten, "2026-12-31");
   const status = (tag) => einheiten.filter((e) => e.tag === tag).map((e) => e.status);
-  assert.deepStrictEqual(status("2026-12-29"), ["erledigt"]);
-  // Dienstag ohne Fahrt gilt am Donnerstag als verpasst
+  assert.deepStrictEqual(status("2026-12-30"), ["erledigt"]);
+  // Mittwoch ohne Fahrt gilt am Donnerstag als verpasst
   assert.deepStrictEqual(
     abhaken(einheitenDesPlans(PLAN), [], "2026-12-31").einheiten[1].status,
     "verpasst",
@@ -157,8 +187,7 @@ test("Tauschvorschlag je nach Tagesform", async () => {
   const { tauschVorschlag } = await laden();
   assert.strictEqual(tauschVorschlag("vo-5x3", 0), null);
   assert.strictEqual(tauschVorschlag("vo-5x3", 1), null);
-  assert.strictEqual(tauschVorschlag("vo-5x3", 2).v, "ss-2x15");
-  assert.strictEqual(tauschVorschlag("ss-3x15", 2), null);
+  assert.strictEqual(tauschVorschlag("vo-5x3", 2).v, "sprint");
   assert.strictEqual(tauschVorschlag("ga-90", 2), null);
   assert.strictEqual(tauschVorschlag("sw-2x15", 3).v, "lo-45");
   assert.strictEqual(tauschVorschlag("ga-90", 3).v, "ga-60");
@@ -170,9 +199,11 @@ test("Tauschvorschlag je nach Tagesform", async () => {
   );
   assert.strictEqual(tauschVorschlag("lo-30", 4).v, undefined);
   assert.strictEqual(tauschVorschlag("lo-45", null), null);
-  assert.strictEqual(tauschVorschlag("tdz-3", 2), null);
-  assert.strictEqual(tauschVorschlag("tdz-3", 3).v, "tdz-locker");
-  assert.strictEqual(tauschVorschlag("rennen-3", 3).v, "lo-45");
+  assert.strictEqual(tauschVorschlag("kz-3x10@3k", 2).v, "sprint@3k");
+  assert.strictEqual(tauschVorschlag("test@1k", 2).v, "lo-45");
+  assert.strictEqual(tauschVorschlag("lang@3l", 2), null);
+  assert.strictEqual(tauschVorschlag("lang@3l", 3).v, "ga-60");
+  assert.strictEqual(tauschVorschlag("rennen@3k", 3).v, "lo-45");
 });
 
 test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
@@ -186,8 +217,8 @@ test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
   const am = (tag) => mit.find((t) => t.tag === tag),
     form = (tag) => am(tag).f - am(tag).e;
   // Der Auftakt mit viel Zeit bringt Fitness
-  assert.ok(am("2027-01-10").f > 37, `Fitness nach dem Auftakt ${am("2027-01-10").f}`);
+  assert.ok(am("2027-01-10").f > 36, `Fitness nach dem Auftakt ${am("2027-01-10").f}`);
   // Vor jedem Test ist die Form nach den leichten Tagen positiv
-  for (const tag of ["2027-01-15", "2027-02-12", "2027-03-26"])
+  for (const tag of ["2027-01-15", "2027-03-24", "2027-03-26"])
     assert.ok(form(tag) > 0, `Form am ${tag}: ${form(tag)}`);
 });
