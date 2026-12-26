@@ -9,11 +9,14 @@ import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
 import { VORLAGEN, ablauf, abschnitte, belastung, dauer, zwo } from "./workouts.js";
 import {
   PHASEN,
+  TAUSCH,
+  TESTWOCHEN,
   WOCHEN_IM_BLOCK,
   abhaken,
   aendere,
   einheit,
   einheitenDesPlans,
+  mitEtappe,
   montag,
   offeneLast,
   prognose,
@@ -24,7 +27,7 @@ import {
 } from "./block.js";
 
 /*
- * Trainingsplan: 12-Wochen-Block (block.js) und eigene Einheiten. Liegt im privaten Repo
+ * Trainingsplan: Winterblock (block.js) und eigene Einheiten. Liegt im privaten Repo
  * „training“ unter eingaben/plan.json, damit er auf jedem Gerät gilt; im Browser gemerkt
  * (training.plandatei). Fahrten am selben Tag haken Einheiten automatisch ab. Jede Einheit
  * lässt sich als Zwift-Training (.zwo) herunterladen.
@@ -183,6 +186,24 @@ const STATUS = {
 const fahrtText = (a) =>
   `${a.art === "rad" ? "Rennrad" : "Zwift"} ${zeit(a.h)} h${a.last ? ` · Belastung ${zahl(a.last)}` : ""}`;
 
+/**
+ * Haben die letzten vier Wochen schon einen Test ersetzt? Beste 20 Minuten aus Zwift und Rennrad,
+ * nur bei den Tests nach dem ersten.
+ */
+function testHinweis(e) {
+  if (e.v !== "test" || e.fahrt || !(e.woche > TESTWOCHEN[0])) return null;
+  const bis = ms(e.tag),
+    beste = zu.daten.akt
+      .filter((a) => a.t >= bis - 28 * TAG && a.t < bis && a.ku?.[1200])
+      .sort((a, b) => b.ku[1200] - a.ku[1200])[0];
+  if (!beste) return null;
+  return el(
+    "p",
+    { class: "testhinweis" },
+    `Deine besten 20 Minuten der letzten vier Wochen: ${zahl(beste.ku[1200])} W am ${tagKurz(iso(beste.t))}, das ergibt eine Schwelle von etwa ${zahl(beste.ku[1200] * 0.95)} W. War das voll gefahren, zum Beispiel im Rennen, kannst du den Test auslassen oder gegen Grundlage tauschen.`,
+  );
+}
+
 /** Eine Einheit als aufklappbare Karte. */
 function einheitKarte(e, wochenTage) {
   const v = einheit(e.v),
@@ -191,13 +212,15 @@ function einheitKarte(e, wochenTage) {
     [zeichen, statusText] = STATUS[e.status],
     knoepfe = [];
   const zwiftSchluessel = v.art === "rad" ? v.ersatz : e.v;
-  knoepfe.push(
-    el(
-      "button",
-      { type: "button", class: "knopf haupt", auf: () => herunterladen(e.tag, zwiftSchluessel) },
-      v.art === "rad" ? "Zwift-Ersatz laden" : "Für Zwift laden",
-    ),
-  );
+  // Rennen und Gruppenfahrten sind Termine in Zwift, da gibt es nichts zu laden
+  if (!v.termin)
+    knoepfe.push(
+      el(
+        "button",
+        { type: "button", class: "knopf haupt", auf: () => herunterladen(e.tag, zwiftSchluessel) },
+        v.art === "rad" ? "Zwift-Ersatz laden" : "Für Zwift laden",
+      ),
+    );
   if (e.extra)
     knoepfe.push(
       el(
@@ -258,7 +281,7 @@ function einheitKarte(e, wochenTage) {
         "Tag",
         el(
           "select",
-          {},
+          { class: "tagwahl" },
           wochenTage.map((tag, i) =>
             el(
               "option",
@@ -271,6 +294,39 @@ function einheitKarte(e, wochenTage) {
   verschieben?.querySelector("select").addEventListener("change", (ereignis) => {
     const tag = ereignis.target.value;
     aenderePlan((p) => aendere(p, e.orig, { auf: tag }), `Plan: ${v.name} auf ${tag}`);
+  });
+  // Tauschen gegen eine andere Einheit; die geplante steht oben
+  const geplant = e.extra ? null : einheit(e.plan),
+    tauschen =
+      e.extra || e.fahrt
+        ? null
+        : el(
+            "label",
+            { class: "verschieben" },
+            "Training",
+            el(
+              "select",
+              { class: "tauschwahl" },
+              el("option", { value: "" }, `${geplant.name} (geplant)`),
+              TAUSCH.concat(TAUSCH.some((k) => mitEtappe(k, e.tag) === e.v) ? [] : [e.v])
+                .filter((k) => mitEtappe(k, e.tag) !== e.plan)
+                .map((k) => {
+                  const mit = mitEtappe(k, e.tag),
+                    andere = einheit(mit);
+                  return el(
+                    "option",
+                    { value: k, selected: mit === e.v || null },
+                    `${andere.name} · ${minuten(andere)}`,
+                  );
+                }),
+            ),
+          );
+  tauschen?.querySelector("select").addEventListener("change", (ereignis) => {
+    const neu = ereignis.target.value || null;
+    aenderePlan(
+      (p) => aendere(p, e.orig, { v: neu }),
+      `Plan: ${einheit(neu ? mitEtappe(neu, e.tag) : e.plan).name} statt ${v.name}`,
+    );
   });
 
   const karte = el(
@@ -289,7 +345,7 @@ function einheitKarte(e, wochenTage) {
           {},
           e.fahrt
             ? `Erledigt · ${fahrtText(e.fahrt)}`
-            : `${statusText} · ${minuten(v)} · Belastung ca. ${belastung(v)}`,
+            : `${e.frei && e.status !== "ausgelassen" ? "Freiwillig" : statusText} · ${minuten(v)} · Belastung ca. ${belastung(v)}`,
         ),
       ),
     ),
@@ -304,7 +360,8 @@ function einheitKarte(e, wochenTage) {
         (e.geaendert && !e.aus && e.tag !== e.orig ? ` · verschoben von ${tagKurz(e.orig)}` : ""),
     ),
     el("p", {}, v.text),
-    v.art === "rad"
+    testHinweis(e),
+    v.art === "rad" || v.termin
       ? null
       : el(
           "ol",
@@ -313,6 +370,7 @@ function einheitKarte(e, wochenTage) {
         ),
     el("div", { class: "plankn" }, ...knoepfe),
     verschieben,
+    tauschen,
   );
   karte.addEventListener("toggle", () => {
     if (karte.open) zu.planOffen = e.id;
@@ -334,10 +392,12 @@ export function plan() {
   hilfe();
 }
 
+const testwochen = TESTWOCHEN.join(", ").replace(/, (\d+)$/, " und $1");
+
 function blockStarten(tag) {
   const sektion = abschnitt(
-      "12 Wochen Zwift-Winter",
-      "Ein fertiger Block für den Winter: vier Wochen Grundlage, vier Wochen Aufbau, vier Wochen Spitze. Vier Einheiten und 4 bis 5 Stunden pro Woche, jede vierte Woche ist leichter.",
+      `${WOCHEN_IM_BLOCK} Wochen Zwift-Winter`,
+      "Zwei Wochen mit viel Zeit, kurz erholen, FTP-Test. Danach vier Einheiten und höchstens 5 Stunden pro Woche, mit zwei Rennen im Monat und den Etappen der Tour de Zwift.",
     ),
     naechsterMontag = montag(tag) === tag ? tag : iso(ms(montag(tag)) + 7 * TAG),
     datum = el("input", {
@@ -351,8 +411,8 @@ function blockStarten(tag) {
       "ul",
       { class: "blockwoche" },
       [
-        ["Di und Do", "hart auf Zwift, 50–75 min"],
-        ["Sa", "Grundlage auf Zwift, 45–75 min"],
+        ["Di", "hart auf Zwift, 50–75 min"],
+        ["Do und Sa", "Grundlage und Rennen oder Etappe der Tour de Zwift"],
         ["So", "Rennrad draußen 1:30 h, sonst Grundlage auf Zwift"],
         ["Mo, Mi, Fr", "frei"],
       ].map(([wann, was]) => el("li", {}, el("b", {}, wann), " ", was)),
@@ -360,7 +420,7 @@ function blockStarten(tag) {
     el(
       "p",
       { class: "neben" },
-      "Belastung rund 220 bis 260 pro Woche, FTP-Test in Woche 1, 8 und 12. Gefahrene Einheiten werden automatisch abgehakt.",
+      `FTP-Test in Woche ${testwochen}. In den ersten beiden Wochen kommt je eine freiwillige Einheit dazu. Gefahrene Einheiten werden automatisch abgehakt.`,
     ),
   );
   const formular = el(
@@ -391,7 +451,8 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
     ),
     imBlock = einheiten.filter((e) => !e.extra),
     erledigt = imBlock.filter((e) => e.status === "erledigt").length,
-    faellig = imBlock.filter((e) => e.tag <= tag && !e.aus).length;
+    // Freiwillige zählen nur, wenn du sie gefahren bist
+    faellig = imBlock.filter((e) => e.tag <= tag && !e.aus && (!e.frei || e.fahrt)).length;
 
   const sektion = abschnitt(
     "Trainingsblock",
@@ -401,14 +462,18 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
         ? `Abgeschlossen am ${dat(ms(ende), { day: "numeric", month: "long" })}`
         : `Startet am ${tagLang(start)}`,
   );
-  // Leiste: zwölf Wochen in den Farben der Phasen, gefahrener Anteil kräftig
+  // Leiste: alle Wochen in den Farben der Phasen, gefahrener Anteil kräftig
   sektion.append(
     el(
       "div",
-      { class: "blockleiste", "aria-hidden": "true" },
+      {
+        class: "blockleiste",
+        "aria-hidden": "true",
+        css: `grid-template-columns:repeat(${WOCHEN_IM_BLOCK},1fr)`,
+      },
       Array.from({ length: WOCHEN_IM_BLOCK }, (_, i) => {
         const w = woche(i + 1),
-          dieser = imBlock.filter((e) => e.woche === i + 1 && !e.aus),
+          dieser = imBlock.filter((e) => e.woche === i + 1 && !e.aus && (!e.frei || e.fahrt)),
           anteil = dieser.length
             ? dieser.filter((e) => e.status === "erledigt").length / dieser.length
             : 0;
@@ -424,14 +489,20 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
     ),
     el(
       "div",
-      { class: "blockphasen", "aria-hidden": "true" },
+      {
+        class: "blockphasen",
+        "aria-hidden": "true",
+        css: `grid-template-columns:${Object.values(PHASEN)
+          .map((p) => `${p.wochen}fr`)
+          .join(" ")}`,
+      },
       Object.keys(PHASEN).map((name) => el("span", {}, name)),
     ),
     el(
       "p",
       { class: "neben" },
       faellig ? `Bisher ${erledigt} von ${faellig} fälligen Einheiten gefahren. ` : "",
-      "FTP-Test in Woche 1, 8 und 12: danach die Schwelle in Zwift anpassen.",
+      `FTP-Test in Woche ${testwochen}: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen, zum Beispiel gegen ein Rennen.`,
     ),
   );
 
@@ -441,6 +512,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
     tage = Array.from({ length: 7 }, (_, i) => iso(ms(montagIso) + i * TAG)),
     dieseWoche = einheiten.filter((e) => e.tag >= tage[0] && e.tag <= tage[6]),
     geplant = summe(dieseWoche),
+    freiwillig = summe(dieseWoche.filter((e) => e.frei)).stunden,
     gefahren = zu.daten.akt.filter(
       (a) =>
         !a.klein &&
@@ -494,7 +566,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
     el(
       "p",
       { class: "neben" },
-      `Geplant ${zeit(geplant.stunden)} h, Belastung ca. ${zahl(geplant.last)}` +
+      `Geplant ${zeit(geplant.stunden)} h${freiwillig ? ` (davon ${zeit(freiwillig)} h freiwillig)` : ""}, Belastung ca. ${zahl(geplant.last)}` +
         (tage[0] <= tag
           ? `. Gefahren ${zeit(gefahrenH)} h, Belastung ${zahl(gefahrenLast)}.`
           : "."),

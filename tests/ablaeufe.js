@@ -793,18 +793,25 @@ async function weitere(seite) {
   notiere(`Woche: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`);
   notiere(`Summe: ${await seite.locator(".planwochensektion > p.neben").innerText()}`);
   notiere(`Tage: ${await tage()}`);
-  const karte = (name) => seite.locator(".einheit", { hasText: name });
-  await karte("Sweet Spot 2 × 15").locator("summary").click();
-  notiere(
-    `Ablauf: ${(await karte("Sweet Spot 2 × 15").locator("ol li").allInnerTexts()).join(" / ")}`,
-  );
-  await karte("Sweet Spot 2 × 15").locator("button", { hasText: "Auslassen" }).click();
-  notiere(`Ausgelassen: ${await karte("Sweet Spot 2 × 15").locator(".was small").innerText()}`);
-  await karte("Sweet Spot 2 × 15").locator("button", { hasText: "Wie geplant" }).click();
-  await karte("Sweet Spot 2 × 15").locator("select").selectOption({ label: "Fr 18.12." });
+  const karte = (name) =>
+    seite.locator(".einheit", { has: seite.locator(".was b", { hasText: name }) });
+  await karte("FTP-Test").locator("summary").click();
+  notiere(`Ablauf: ${(await karte("FTP-Test").locator("ol li").allInnerTexts()).join(" / ")}`);
+  await karte("FTP-Test").locator("button", { hasText: "Auslassen" }).click();
+  notiere(`Ausgelassen: ${await karte("FTP-Test").locator(".was small").innerText()}`);
+  await karte("FTP-Test").locator("button", { hasText: "Wie geplant" }).click();
+  await karte("FTP-Test").locator(".tagwahl").selectOption({ label: "Fr 18.12." });
   // Nach dem Speichern wird noch einmal gezeichnet: erst danach lesen
   await seite.waitForTimeout(300);
   notiere(`Verschoben: ${await tage()}`);
+  // Tauschen gegen ein Rennen und zurück
+  await karte("FTP-Test").locator(".tauschwahl").selectOption("rennen");
+  await seite.waitForTimeout(300);
+  notiere(`Getauscht: ${await tage()}`);
+  notiere(`Rennen: ${(await karte("Zwift-Rennen").locator("button").allInnerTexts()).join(", ")}`);
+  await karte("Zwift-Rennen").locator(".tauschwahl").selectOption("");
+  await seite.waitForTimeout(300);
+  notiere(`Zurückgetauscht: ${await tage()}`);
   const [ersatz] = await Promise.all([
     seite.waitForEvent("download"),
     karte("Rennrad")
@@ -828,12 +835,16 @@ async function weitere(seite) {
     seite.waitForEvent("download"),
     seite
       .locator(".planwoche > li:has(.tag small:text-is('19.12.'))")
-      .locator(".einheit", { hasText: "Kurz und knackig" })
+      .locator(".einheit", {
+        has: seite.locator(".was b", { hasText: "Kurz und knackig" }),
+      })
       .locator("summary")
       .click()
       .then(() =>
         seite
-          .locator(".einheit[open]", { hasText: "Kurz und knackig" })
+          .locator(".einheit[open]", {
+            has: seite.locator(".was b", { hasText: "Kurz und knackig" }),
+          })
           .locator("button", { hasText: "Für Zwift laden" })
           .click(),
       ),
@@ -843,7 +854,9 @@ async function weitere(seite) {
     `Download: ${download.suggestedFilename()}, ${inhalt.split("\n").length} Zeilen, SHA-1 ${crypto.createHash("sha1").update(inhalt).digest("hex").slice(0, 12)}`,
   );
   await seite
-    .locator(".einheit[open]", { hasText: "Kurz und knackig" })
+    .locator(".einheit[open]", {
+      has: seite.locator(".was b", { hasText: "Kurz und knackig" }),
+    })
     .locator("button", { hasText: "Entfernen" })
     .click();
   notiere(`Nach Entfernen: ${await tage()}`);

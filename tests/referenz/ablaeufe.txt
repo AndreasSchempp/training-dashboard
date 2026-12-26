@@ -35,18 +35,18 @@ Eingeklappt: Befinden heute 😐 Müde Schwere Beine ändern −1 | Alkohol gest
 Rückmeldung ohne Schreibrecht: 0
 Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden heute 😐 Müde Schwere Beine ändern −1
 ## Plan speichern
-Ohne Block: 12 Wochen Zwift-Winter, eigene: Kurz und knackig 30/30
+Ohne Block: 13 Wochen Zwift-Winter, eigene: Kurz und knackig 30/30
 Block gestartet: Plan: Block ab 2026-12-14, Inhalt {"extra":[{"id":"alt1","tag":"2026-12-20","v":"kurz"}],"block":{"start":"2026-12-14"},"aenderungen":{}}
 Alter Plan im Browser: null
 Rückmeldung: ✓ Gespeichert
 ## Heute im Plan
 Tagesform: Etwas angeschlagen
-Karte: Heute im Plan · Woche 1 von 12 · Grundlage · Etwas angeschlagen: statt FTP-Test 20 min heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · FTP-Test 20 min · Heute · 53 min · Belastung ca. 57 · ✓ Gespeichert
-Getauscht: Plan: Locker 45 min statt FTP-Test 20 min, Änderungen {"2026-12-15":{"v":"lo-45"}}
-Danach: Heute im Plan · Woche 1 von 12 · Grundlage · Getauscht: Locker 45 min statt FTP-Test 20 min. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
-Prognose: Fitness jetzt 0 Fitness am 7.3. 26 Form beim Test −3
-Ausgelassen: Plan: Locker 45 min ausgelassen, Änderungen {"2026-12-15":{"v":"lo-45","aus":true}}
-Bleibt offen: Locker 45 min
+Karte: Heute im Plan · Woche 1 von 13 · Auftakt · Etwas angeschlagen: statt Sweet Spot 2 × 15 heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · Sweet Spot 2 × 15 · Heute · 60 min · Belastung ca. 57 · ✓ Gespeichert
+Getauscht: Plan: Locker 45 min statt Sweet Spot 2 × 15, Änderungen {"2026-12-15":{"v":"lo-45"}}
+Danach: Heute im Plan · Woche 1 von 13 · Auftakt · Getauscht: Locker 45 min statt Sweet Spot 2 × 15. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
+Prognose: Fitness jetzt 0 Fitness am 14.3. 29 Form beim Test −1
+Ausgelassen: Plan: Grundlage 60 min ausgelassen, Änderungen {"2026-12-15":{"v":"lo-45"},"2026-12-14":{"aus":true}}
+Bleibt offen: Grundlage 60 min
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
@@ -61,9 +61,9 @@ Taste rechts: 14.12. bis 15.12. Form +1, im Training
 Taste links: 7.12. bis 13.12. Form −4, im Training
 Maus Mitte: 1.6. bis 7.6. Form −16, müde
 Prognose von Fitness und Form
-Taste rechts: Sonntag, 21. Februar Fitness: 33 Form: 7 Ermüdung: 26
-Taste links: Samstag, 20. Februar Fitness: 34 Form: 3 Ermüdung: 30
-Maus Mitte: Freitag, 15. Januar Fitness: 36 Form: 4 Ermüdung: 33
+Taste rechts: Sonntag, 28. Februar Fitness: 34 Form: 1 Ermüdung: 34
+Taste links: Samstag, 27. Februar Fitness: 34 Form: 4 Ermüdung: 30
+Maus Mitte: Dienstag, 19. Januar Fitness: 37 Form: 2 Ermüdung: 35
 Ø Tempo im Durchschnitt
 Taste rechts: Dezember 2026 Rennrad: 27,0 km/h Zwift: 30,0 km/h aus 6 Fahrten
 Taste links: November 2026 Rennrad: 27,8 km/h Zwift: 31,1 km/h aus 11 Fahrten
@@ -215,27 +215,30 @@ Info zu: false
 Verhältnis: LDL zu HDL i 2,1
 Verhältnis: Gesamtcholesterin zu HDL i 3,4
 ## Plan
-Block: Woche 3 von 12 · Grundlage · bis 21. Februar
-Fortschritt: Bisher 2 von 9 fälligen Einheiten gefahren. FTP-Test in Woche 1, 8 und 12: danach die Schwelle in Zwift anpassen.
-Woche: ‹ · Woche 3 · diese Woche · Grundlage · 14.12. bis 20.12. · ›
-Summe: Geplant 5:26 h, Belastung ca. 284. Gefahren 3:09 h, Belastung 142.
-Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. ○ Sweet Spot 2 × 15 | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min | So 20.12. ○ Rennrad 1:30 h
-Ablauf: 10 min von 50 % auf 75 % / 2 × 15 min bei 90 %, dazwischen 5 min bei 55 % / 10 min von 60 % auf 45 %
-Ausgelassen: Ausgelassen · 60 min · Belastung ca. 57
-Verschoben: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. Ruhetag | Fr 18.12. ○ Sweet Spot 2 × 15 ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min | So 20.12. ○ Rennrad 1:30 h
-Ersatz: 2026-12-20 Grundlage 60 min.zwo
-Nächste: ‹ · Woche 4 · Grundlage · leichte Woche · 21.12. bis 27.12. · ›
-Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot 2 × 10 | Mi 23.12. Ruhetag | Do 24.12. ○ Locker 45 min | Fr 25.12. Ruhetag | Sa 26.12. Ruhetag | So 27.12. ○ Rennrad 1:15 h
-Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. Ruhetag | Fr 18.12. ○ Sweet Spot 2 × 15 ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:30 h
+Block: Woche 3 von 13 · Auftakt · bis 28. Februar
+Fortschritt: Bisher 2 von 10 fälligen Einheiten gefahren. FTP-Test in Woche 3, 7 und 13: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen, zum Beispiel gegen ein Rennen.
+Woche: ‹ · Woche 3 · diese Woche · Auftakt · leichte Woche · 14.12. bis 20.12. · ›
+Summe: Geplant 4:23 h, Belastung ca. 214. Gefahren 3:09 h, Belastung 142.
+Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker 45 min | Mi 16.12. Ruhetag | Do 17.12. ○ Lockere Gruppenfahrt | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ FTP-Test 20 min | So 20.12. ○ Rennrad 1:15 h
+Ablauf: 10 min von 50 % auf 75 % / 5 min bei 105 % / 8 min bei 50 % / 20 min so hart, wie du es gleichmäßig durchhältst (freie Fahrt) / 10 min von 60 % auf 45 %
+Ausgelassen: Ausgelassen · 53 min · Belastung ca. 57
+Verschoben: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker 45 min | Mi 16.12. Ruhetag | Do 17.12. ○ Lockere Gruppenfahrt | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
+Getauscht: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker 45 min | Mi 16.12. Ruhetag | Do 17.12. ○ Lockere Gruppenfahrt | Fr 18.12. ○ Zwift-Rennen ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
+Rennen: Auslassen, Wie geplant
+Zurückgetauscht: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker 45 min | Mi 16.12. Ruhetag | Do 17.12. ○ Lockere Gruppenfahrt | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
+Ersatz: 2026-12-20 Grundlage 45 min.zwo
+Nächste: ‹ · Woche 4 · Aufbau · 21.12. bis 27.12. · ›
+Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot 2 × 20 | Mi 23.12. Ruhetag | Do 24.12. ○ Grundlage 60 min | Fr 25.12. Ruhetag | Sa 26.12. ○ Zwift-Rennen | So 27.12. ○ Rennrad 1:30 h
+Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker 45 min | Mi 16.12. Ruhetag | Do 17.12. ○ Lockere Gruppenfahrt | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:15 h
 Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
-Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Sweet Spot 3 × 12 | Mi 16.12. Ruhetag | Do 17.12. Ruhetag | Fr 18.12. ○ Sweet Spot 2 × 15 ○ Kurz und knackig 30/30 | Sa 19.12. ○ Grundlage 60 min | So 20.12. ○ Rennrad 1:30 h
+Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker 45 min | Mi 16.12. Ruhetag | Do 17.12. ○ Lockere Gruppenfahrt | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
 Beenden fragt nach: Wirklich beenden? Nochmal tippen
-Ohne Block: 12 Wochen Zwift-Winter
+Ohne Block: 13 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
-Woche: ‹ · Woche 1 · Grundlage · 28.12. bis 3.1. · ›
-Tage: Mo 28.12. Ruhetag | Di 29.12. ○ FTP-Test 20 min | Mi 30.12. Ruhetag | Do 31.12. ○ Sweet Spot 2 × 15 | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 45 min | So 3.1. ○ Rennrad 1:30 h
+Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
+Tage: Mo 28.12. ○ Grundlage 60 min | Di 29.12. ○ Sweet Spot 2 × 15 | Mi 30.12. Ruhetag | Do 31.12. ○ Grundlage 60 min | Fr 1.1. Ruhetag | Sa 2.1. ○ Sweet Spot 3 × 10 | So 3.1. ○ Rennrad 2 h
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 94 Punkte
+Update von 1.0.0: Hinweis true, 97 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
