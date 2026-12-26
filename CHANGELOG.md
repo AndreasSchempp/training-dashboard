@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.37.0] – 2026-12-26
+
+### Neu
+- Trainingsblock mit 13 Wochen: Auftakt (4 Einheiten und eine freiwillige), Erholung mit FTP-Test,
+  dann 4 Einheiten und höchstens 5 h pro Woche, Rennen alle zwei bis drei Wochen, FTP-Test in
+  Woche 3, 7 und 13.
+- Tour de Zwift 2027: Gruppenfahrten und Rennen zeigen die Etappe der jeweiligen Woche.
+- Einheiten tauschen (Auswahl „Training“), freiwillige Einheiten, Hinweis beim FTP-Test, wenn die
+  letzten vier Wochen schon gute 20 Minuten enthalten.
+
 ## [1.36.1] – 2026-12-25
 
 ### Geändert

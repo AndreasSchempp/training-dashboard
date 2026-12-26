@@ -37,7 +37,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     neu schreiben, bei 409 einmal neu lesen); andere Pfade lehnt es ab
   - `befinden.js`: selbst eingetragenes Befinden in `eingaben/befinden.json`; im Browser gemerkt
     (`training.befinden`)
-  - `block.js`: 12-Wochen-Block für Zwift ohne Oberfläche (Wochen, Einheiten aus Schlüsseln wie
+  - `block.js`: Winterblock (13 Wochen) für Zwift ohne Oberfläche (Wochen, Einheiten aus Schlüsseln wie
     `ss-3x15`, Änderungen, automatisches Abhaken; getestet in `tests/block.test.js`).
     `plan.js`: Plan-Tab, gespeichert in `eingaben/plan.json` (`training.plandatei`);
     `workouts.js`: Vorlagen, Belastung und Zwift-Datei (.zwo)
@@ -107,11 +107,12 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
   20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
-- Trainingsblock (`block.js`): 3 Phasen à 4 Wochen (Grundlage/Sweet Spot 88–90 %, Aufbau/Schwelle
-  97–100 %, Spitze/VO2max 110–115 %), jede 4. Woche leichter, FTP-Test in Woche 1, 8, 12. Woche:
-  4 Einheiten und 4–5 Stunden (Obergrenze des Nutzers, nicht überschreiten), leichte Wochen
-  3 Einheiten. Mo/Mi/Fr frei, Di/Do hart, Sa Grundlage, So Rennrad (Zwift-Ersatz). Belastung je
-  Woche rund 220–260. Gespeichert werden nur Startdatum, Änderungen
+- Trainingsblock (`block.js`): 13 Wochen (Auftakt 1–3, Aufbau 4–7, Spitze 8–13), leichter in 3, 7,
+  11, 13; FTP-Test in 3, 7, 13. Woche 1–2: 4 Einheiten + 1 freiwillige (`?`), bis 6,5 h. Danach
+  4 Einheiten und höchstens 5 Stunden (Obergrenze des Nutzers, nicht überschreiten). Rennen Sa in
+  2, 4, 6, 8, 10, 12, dann Do Grundlage. `mitEtappe()` hängt an `tdz`, `tdz-locker` und `rennen` die
+  Etappe der Tour de Zwift nach Datum; gespeichert wird immer ohne Etappe. Tauschen über `TAUSCH`.
+  Gespeichert werden nur Startdatum, Änderungen
   je ursprünglichem Tag (`auf`, `aus`, `v`) und eigene Einheiten (`extra`). Abhaken: eine Rad- oder
   Zwift-Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal.
   Tausch zur Tagesform (`tauschVorschlag`): Top/Gut nichts; Okay Schwelle/VO2max/Test → Sweet Spot
