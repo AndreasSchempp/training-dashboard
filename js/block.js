@@ -1,20 +1,21 @@
 import { TAG, iso, ms } from "./basis.js";
-import { VORLAGEN, belastung, dauer } from "./workouts.js";
+import { VORLAGEN, belastung, dauer, harteZeit } from "./workouts.js";
 
 /*
  * Winterblock auf Zwift bis Ende März, ohne Oberfläche (getestet in tests/block.test.js).
  *
- * Aufbau (13 Wochen, gedacht ab 28. Dezember 2026):
- *   Auftakt (1–3):  zwei Wochen mit viel Zeit (4 Einheiten und eine freiwillige), dann kurz erholen
- *                   und FTP-Test
- *   Aufbau (4–7):   Sweet Spot und Schwelle, Woche 7 leichter mit FTP-Test in der Mitte
- *   Spitze (8–13):  Schwelle und VO2max, Woche 11 und 13 leichter, FTP-Test am Ende
- * Ab Woche 3 immer vier Einheiten, zusammen höchstens 5 Stunden (so gewünscht). In Rennwochen
- * ist das Rennen am Samstag die zweite harte Einheit, der Donnerstag wird dann Grundlage.
+ * Leitgedanke: zwei harte Einheiten pro Woche mit viel Zeit an und über der Schwelle, der Rest
+ * wirklich locker. Jede Zwift-Einheit fährt, wo es geht, eine Strecke der Tour de Zwift; wer den
+ * Plan fährt, hat bis zum 21. Februar alle 18 Strecken.
+ *   Auftakt (1–3): zwei Wochen mit viel Zeit und dichten Reizen, dann erholen und FTP-Test
+ *   Tour (4–8):    Intervalle, Rennen, Berge; Woche 7 leichter
+ *   Finale (9–13): längere Zeit an der Schwelle für den Alpe-Anstieg am Ende; 11 und 13 leichter
+ * Ab Woche 3 immer vier Einheiten, zusammen höchstens 5 Stunden (so gewünscht).
  *
- * Schlüssel mit „?“ davor sind freiwillig: nicht gefahren heißt ausgelassen, nicht verpasst.
- * „tdz“, „tdz-locker“ und „rennen“ bekommen je nach Tag die Etappe der Tour de Zwift angehängt
- * (mitEtappe), außerhalb der Tour sind es normale Gruppenfahrten und Rennen.
+ * Schlüssel einer Einheit: Inhalt, dahinter mit „@“ die Strecke der Tour. „kz-3x10@k“ nimmt die
+ * kurze (k), mittlere (m) oder lange (l) Strecke der laufenden Etappe (mitEtappe), „kz-3x10@1k“
+ * fest die kurze der ersten Etappe. „?“ davor heißt freiwillig: nicht gefahren ist ausgelassen,
+ * nicht verpasst.
  *
  * Gespeichert wird nur, was sich nicht aus dem Startdatum ergibt (eingaben/plan.json):
  *   { "block": { "start": "2026-12-28" },
@@ -25,71 +26,213 @@ import { VORLAGEN, belastung, dauer } from "./workouts.js";
 
 export const PHASEN = {
   Auftakt: { wochen: 3, f: "#59bf59" },
-  Aufbau: { wochen: 4, f: "#ffcc3f" },
-  Spitze: { wochen: 6, f: "#ff663a" },
+  Tour: { wochen: 5, f: "#ffcc3f" },
+  Finale: { wochen: 5, f: "#ff663a" },
 };
 
-// Je Woche: Phase, leichte Woche?, Einheiten Mo … So (null = Ruhetag)
+// Je Woche: Phase, leichte Woche?, Einheiten Mo … So (null = Ruhetag), Titel, worum es geht
 const WOCHEN = [
-  ["Auftakt", false, ["ga-60", "ss-2x15", null, "?ga-60", null, "ss-3x10", "rad-120"]],
-  ["Auftakt", false, [null, "tdz", "?ga-60", "ss-3x12", null, "rennen", "rad-120"]],
-  ["Auftakt", true, [null, "lo-45", null, "tdz-locker", null, "test", "rad-75"]],
-  ["Aufbau", false, [null, "ss-2x20", null, "ga-60", null, "rennen", "rad-90"]],
-  ["Aufbau", false, [null, "sw-2x10", null, "tdz", null, "ga-60", "rad-90"]],
-  ["Aufbau", false, [null, "sw-3x10", null, "ga-60", null, "rennen", "rad-90"]],
-  ["Aufbau", true, [null, "lo-45", null, "tdz-locker", null, "test", "rad-75"]],
-  ["Spitze", false, [null, "sw-3x12", null, "ga-60", null, "rennen", "rad-90"]],
-  ["Spitze", false, [null, "vo-5x3", null, "ss-2x20", null, "ga-60", "rad-90"]],
-  ["Spitze", false, [null, "vo-6x3", null, "ga-60", null, "rennen", "rad-90"]],
-  ["Spitze", true, [null, "ss-2x10", null, "lo-45", null, "ga-45", "rad-75"]],
-  ["Spitze", false, [null, "vo-5x4", null, "ga-60", null, "rennen", "rad-90"]],
-  ["Spitze", true, [null, "vo-4x3", null, "lo-45", null, "test", "rad-75"]],
+  [
+    "Auftakt",
+    false,
+    ["sprint@1m", null, "kz-2x10@1k", "?lo-45", null, "sw-3x8@1k", "rad-120"],
+    "Motor wecken",
+    "Kurz und sehr hart, dazwischen wirklich locker. Die Strecken sind schon die der ersten Tour-Etappe, so kennst du sie im Rennen.",
+  ],
+  [
+    "Auftakt",
+    false,
+    [null, "rennen@k", "?ga-60", "ou-3x9@m", null, "jagd@m", "lang@l"],
+    "Tourstart",
+    "Die härteste Woche, solange du Zeit hast: drei Reize und viel Schlaf dazwischen.",
+  ],
+  [
+    "Auftakt",
+    true,
+    [null, "mit@k", null, "mit@m", null, "test@1k", "rad-75"],
+    "Erholen und messen",
+    "Jetzt wird aus dem Training Form. Der Test am Samstag stellt alle Wattwerte der nächsten Wochen ein.",
+  ],
+  [
+    "Tour",
+    false,
+    [null, "kz-3x10@k", null, "sprint@m", null, "rennen@k", "lang@l"],
+    "Rennwoche",
+    "Am Dienstag lernst du die Strecke bei Intervallen kennen, am Samstag fährst du darauf das Rennen.",
+  ],
+  [
+    "Tour",
+    false,
+    [null, "berg@4m", null, "sprint@k", null, "alpe@4l", "rad-75"],
+    "Bergwoche",
+    "Zwei lange Anstiege an der Schwelle. Merk dir deine Zeit an der Alpe: Ende März fährst du sie noch einmal.",
+  ],
+  [
+    "Tour",
+    false,
+    [null, "sw-4x8@m", null, "sprint@k", null, "rennen@k", "lang@l"],
+    "Vollgaswoche",
+    "Die meisten harten Minuten der Tour. Umso lockerer müssen Donnerstag und Sonntag sein.",
+  ],
+  [
+    "Tour",
+    true,
+    [null, "mit@k", null, "sprint@m", null, "lang@l", "rad-75"],
+    "Luft holen",
+    "Die kürzeste Etappe, alles locker. Bis auf ein paar Sprints nichts Hartes.",
+  ],
+  [
+    "Tour",
+    false,
+    [null, "ou-3x12@5k", null, "fehlt", null, "vo-5x4@3k", "lang@2l"],
+    "Alle 18",
+    "Nachholwoche der Tour: Danach hast du alle 18 Strecken gefahren.",
+  ],
+  [
+    "Finale",
+    false,
+    [null, "kz-3x13@1k", null, "sprint@1m", null, "rennen", "rad-90"],
+    "Angriff",
+    "Die volle Portion kurzer Intervalle, am Wochenende ein Rennen.",
+  ],
+  [
+    "Finale",
+    false,
+    [null, "sw-4x8@1m", null, "ga-60@1k", null, "berg@4m", "rad-90"],
+    "Berg im Vergleich",
+    "Derselbe Schlussanstieg wie in Woche 5. Bist du bei gleichem Puls schneller, wirkt das Training.",
+  ],
+  [
+    "Finale",
+    true,
+    [null, "vo-4x3@1k", null, "lo-45", null, "rennen", "rad-75"],
+    "Frisch ins Rennen",
+    "Wenig Umfang, dafür ausgeruht in ein Rennen. Gute Woche für neue Bestwerte.",
+  ],
+  [
+    "Finale",
+    false,
+    [null, "sw-3x12@1k", null, "sprint@1m", null, "rennen", "rad-90"],
+    "Letzter Schliff",
+    "Lange Blöcke an der Schwelle, so fühlt sich nächste Woche der Berg an.",
+  ],
+  [
+    "Finale",
+    true,
+    [null, "lo-45", null, "test@1k", null, "alpe@4l", "rad-60"],
+    "Abrechnung",
+    "FTP-Test und noch einmal die Alpe: Jetzt siehst du, was der Winter gebracht hat.",
+  ],
 ];
 export const WOCHEN_IM_BLOCK = WOCHEN.length;
 export const woche = (nummer) => {
-  const [phase, leicht, tage] = WOCHEN[nummer - 1];
-  return { nummer, phase, leicht, tage };
+  const [phase, leicht, tage, titel, ziel] = WOCHEN[nummer - 1];
+  return { nummer, phase, leicht, tage, titel, ziel };
 };
+/** Ist das der FTP-Test, egal auf welcher Strecke? */
+export function istTest(schluessel) {
+  return /^test(@|$)/.test(schluessel || "");
+}
 /** Wochen mit FTP-Test, für die Texte. */
-export const TESTWOCHEN = WOCHEN.flatMap(([, , tage], i) => (tage.includes("test") ? [i + 1] : []));
+export const TESTWOCHEN = WOCHEN.flatMap(([, , tage], i) =>
+  tage.some((v) => istTest(v)) ? [i + 1] : [],
+);
 
 // Tour de Zwift 2027 nach Zwift Insider (Stand Dezember 2026, von Zwift noch nicht bestätigt):
-// sechs Etappen von Montag bis Sonntag, je Strecke kurz, mittel, lang. Danach eine Nachholwoche
-// nur mit Gruppenfahrten.
+// sechs Etappen von Montag bis Sonntag, danach eine Nachholwoche. Je Strecke: Name, Kilometer,
+// Höhenmeter und die ungefähre Dauer in Minuten, wenn du sie ruhig fährst.
 const TOUR_START = "2027-01-04",
+  TOUR_ENDE = "2027-02-21",
   ETAPPEN = [
-    ["Tempus Fugit (20 km)", "Figure 8 (30 km)", "Tropic Rush (43 km)"],
-    ["Spinfinity (20 km)", "Libby Hill After Party (33 km)", "The London Pretzel (56 km)"],
-    ["Turf N Surf (25 km)", "Country to Coastal (34 km)", "Knights of the Roundabout (55 km)"],
-    ["Crêpe Escape (20 km)", "Climber’s Gambit (28 km, 670 hm)", "Road to Sky (Alpe du Zwift)"],
-    ["R.G.V. (25 km)", "Greatest London Flat (31 km)", "Ring Leader (58 km)"],
-    ["Rolling Highlands (14 km)", "The Muckle Yin (24 km)", "Three Little Sisters (38 km)"],
+    [
+      ["Tempus Fugit", 20, 31, 35],
+      ["Figure 8", 30, 254, 60],
+      ["Tropic Rush", 43, 333, 90],
+    ],
+    [
+      ["Spinfinity", 20, 155, 40],
+      ["Libby Hill After Party", 33, 161, 65],
+      ["The London Pretzel", 56, 576, 115],
+    ],
+    [
+      ["Turf N Surf", 25, 196, 50],
+      ["Country to Coastal", 34, 280, 65],
+      ["Knights of the Roundabout", 55, 359, 105],
+    ],
+    [
+      ["Crêpe Escape", 20, 123, 40],
+      ["Climber’s Gambit", 28, 670, 75],
+      ["Road to Sky", 18, 1044, 95],
+    ],
+    [
+      ["R.G.V.", 25, 133, 50],
+      ["Greatest London Flat", 31, 222, 60],
+      ["Ring Leader", 58, 219, 105],
+    ],
+    [
+      ["Rolling Highlands", 14, 105, 30],
+      ["The Muckle Yin", 24, 281, 50],
+      ["Three Little Sisters", 38, 437, 80],
+    ],
   ],
-  NACHHOLEN = ETAPPEN.length + 1;
-/** Hängt die Etappe an, die an dem Tag läuft: „tdz“ → „tdz-3“. Rennen gibt es nur in 1 bis 6. */
+  LAENGE = { k: 0, m: 1, l: 2 },
+  ETAPPENTAGE = 7 * TAG;
+const strecke = (etappe, laenge) => {
+  const [n, km, hm, minuten] = ETAPPEN[etappe - 1][LAENGE[laenge]];
+  return { n, km, hm, minuten, etappe, ab: iso(ms(TOUR_START) + (etappe - 1) * ETAPPENTAGE) };
+};
+/** Setzt die Etappe ein, die an dem Tag läuft: „lang@l“ → „lang@3l“; außerhalb der Tour „lang“. */
 export function mitEtappe(schluessel, tagIso) {
-  if (!/^(tdz|tdz-locker|rennen)$/.test(schluessel)) return schluessel;
-  const etappe = Math.floor((ms(tagIso) - ms(TOUR_START)) / (7 * TAG)) + 1,
-    letzte = schluessel === "rennen" ? ETAPPEN.length : NACHHOLEN;
-  return etappe >= 1 && etappe <= letzte ? `${schluessel}-${etappe}` : schluessel;
+  const t = /^(.+)@([kml])$/.exec(schluessel);
+  if (!t) return schluessel;
+  const etappe = Math.floor((ms(tagIso) - ms(TOUR_START)) / ETAPPENTAGE) + 1;
+  return etappe >= 1 && etappe <= ETAPPEN.length ? `${t[1]}@${etappe}${t[2]}` : t[1];
+}
+
+/**
+ * Stand der Tour am Tag heuteIso: { gefahren, alle, offen } mit den Strecken, die schon
+ * freigegeben und noch nicht gefahren sind. Erkannt am Streckennamen im Namen der Fahrt.
+ * Vor und nach der Tour null.
+ */
+export function tourStand(aktivitaeten, heuteIso) {
+  if (heuteIso < TOUR_START || heuteIso > TOUR_ENDE) return null;
+  const glatt = (text) =>
+      String(text || "")
+        .toLowerCase()
+        .replace(/[’']/g, ""),
+    namen = aktivitaeten
+      .filter((a) => a.art === "indoor" && iso(a.t) >= TOUR_START)
+      .map((a) => glatt(a.ort)),
+    alle = ETAPPEN.flatMap((_, i) => Object.keys(LAENGE).map((l) => strecke(i + 1, l))),
+    fehlt = alle.filter((s) => {
+      const name = glatt(s.n).replace(/^the /, "");
+      return !namen.some((n) => n.includes(name));
+    });
+  return {
+    gefahren: alle.length - fehlt.length,
+    alle: alle.length,
+    offen: fehlt.filter((s) => s.ab <= heuteIso),
+  };
 }
 
 /** Womit sich eine Einheit tauschen lässt, von locker bis hart. */
 export const TAUSCH = [
   "lo-30",
   "lo-45",
-  "ga-45",
+  "mit@k",
   "ga-60",
-  "ga-90",
   "rad-90",
   "rad-120",
-  "tdz-locker",
-  "tdz",
+  "lang@l",
+  "sprint@m",
+  "jagd@m",
   "ss-2x15",
-  "sw-2x10",
-  "vo-5x3",
+  "ou-3x9",
+  "sw-4x8",
+  "kz-3x10",
+  "vo-4x4",
   "kurz",
-  "rennen",
+  "rennen@k",
   "test",
 ];
 
@@ -99,12 +242,73 @@ const aus = (s = 600) => ({ rampe: s, von: 0.6, bis: 0.45 });
 
 /**
  * Einheit zu einem Schlüssel: Vorlage mit name, text, bausteine und art ("zwift" oder "rad").
+ * Mit Strecke der Tour kommt strecke dazu: { n, km, hm, minuten, etappe, ab }.
+ * termin: frei in Zwift gefahren (allein, Gruppe oder Rennen), kein Training zum Laden.
  * Rad-Einheiten haben einen Ersatz für Zwift. Unbekannte Schlüssel ergeben null.
  */
 export function einheit(schluessel) {
+  const [inhalt, ort] = String(schluessel).split("@");
+  if (ort === undefined) return inhaltZu(inhalt);
+  if (!/^[1-6][kml]$/.test(ort)) return null;
+  const auf = strecke(+ort[0], ort[1]),
+    v = inhaltZu(inhalt, auf);
+  return v && { ...v, strecke: auf };
+}
+/** Name mit Strecke, zum Beispiel „Rennen · Turf N Surf“. */
+export const titel = (v) => (v.strecke ? `${v.name} · ${v.strecke.n}` : v.name);
+
+function inhaltZu(schluessel, auf) {
   if (VORLAGEN[schluessel]) return { ...VORLAGEN[schluessel], art: "zwift" };
+  if (FREI[schluessel]) return { art: "zwift", termin: true, ...FREI[schluessel](auf) };
   let t;
-  if ((t = /^(tdz|tdz-locker|rennen)(?:-(\d))?$/.exec(schluessel))) return zwiftTermin(t[1], +t[2]);
+  if (schluessel === "sprint") {
+    const minuten = Math.max(45, auf?.minuten || 60);
+    return {
+      art: "zwift",
+      name: "Locker mit 6 Sprints",
+      text: "Macht dich spritzig fürs Rennen und kostet kaum Erholung. Sechsmal 10 Sekunden alles geben, dazwischen fast 5 Minuten ganz ruhig.",
+      bausteine: [
+        warm(min(10), 0.65),
+        { wdh: 6, an: 10, anP: 2, aus: 290, ausP: 0.62 },
+        // Bis zum Ende der Strecke ruhig weiter
+        { rampe: min(minuten - 40), von: 0.62, bis: 0.5 },
+      ],
+    };
+  }
+  if ((t = /^kz-(\d+)x(\d+)$/.exec(schluessel))) {
+    const [saetze, n] = [+t[1], +t[2]],
+      satz = { wdh: n, an: 30, anP: 1.2, aus: 15, ausP: 0.5 };
+    return {
+      art: "zwift",
+      hart: true,
+      name: `30/15-Intervalle ${saetze} × ${n}`,
+      text: "Für den Motor: 30 Sekunden hart, 15 locker, immer wieder. So sammelst du viele Minuten nahe am Maximum. Alle Sätze gleich stark fahren, nicht gleich am Anfang alles geben.",
+      bausteine: [
+        warm(min(12), 0.8),
+        ...Array.from({ length: saetze }, (_, i) =>
+          i ? [{ konstant: min(3), p: 0.5 }, satz] : [satz],
+        ).flat(),
+        aus(),
+      ],
+    };
+  }
+  if ((t = /^ou-(\d+)x(\d+)$/.exec(schluessel))) {
+    const [saetze, m] = [+t[1], +t[2]],
+      block = { wdh: Math.round(m / 3), an: 120, anP: 0.95, aus: 60, ausP: 1.08 };
+    return {
+      art: "zwift",
+      hart: true,
+      name: `Über-Unter ${saetze} × ${m}`,
+      text: "Rennhärte: 2 Minuten knapp unter der Schwelle, 1 Minute darüber, ohne Pause im Wechsel. Du lernst, dich nach einer Attacke unter Druck zu erholen.",
+      bausteine: [
+        warm(min(10)),
+        ...Array.from({ length: saetze }, (_, i) =>
+          i ? [{ konstant: min(5), p: 0.5 }, block] : [block],
+        ).flat(),
+        aus(),
+      ],
+    };
+  }
   if (schluessel === "test")
     return {
       art: "zwift",
@@ -127,21 +331,23 @@ export function einheit(schluessel) {
             ? 0.88
             : 0.9
           : typ === "sw"
-            ? m <= 10
-              ? 1.0
-              : 0.97
+            ? m <= 8
+              ? 1.05
+              : m <= 10
+                ? 1.0
+                : 0.97
             : m >= 4
-              ? 1.1
+              ? 1.12
               : 1.15,
-      pause = typ === "vo" ? min(m) : min(5);
+      pause = typ === "vo" ? min(m) : m <= 8 ? min(3) : min(5);
     return {
       art: "zwift",
       hart: true,
       name: `${{ ss: "Sweet Spot", sw: "Schwelle", vo: "VO2max" }[typ]} ${n} × ${m}`,
       text: {
         ss: "Knapp unter der Schwelle: fordernd, aber gut machbar. Gleichmäßig treten, Trittfrequenz um 90.",
-        sw: "An der Schwelle. Ruhig anfangen, die letzten Minuten jedes Blocks sind die wichtigen.",
-        vo: "Kurz und sehr hart. Nur ausgeruht fahren, in den Pausen ganz locker rollen.",
+        sw: "Schiebt deine Schwelle nach oben. Ruhig anfangen, die letzten Minuten jedes Blocks sind die wichtigen.",
+        vo: "Für die maximale Sauerstoffaufnahme: kurz und sehr hart. Nur ausgeruht fahren, in den Pausen ganz locker rollen.",
       }[typ],
       bausteine: [
         warm(typ === "vo" ? min(15) : min(10), typ === "vo" ? 0.8 : 0.75),
@@ -186,43 +392,60 @@ export function einheit(schluessel) {
   }
   return null;
 }
-// Gruppenfahrt oder Rennen in Zwift: ein Termin, kein Training zum Laden
-function zwiftTermin(typ, etappe) {
-  const strecken = ETAPPEN[etappe - 1],
-    nachholen = etappe === NACHHOLEN,
-    tour = strecken
-      ? `Tour de Zwift, Etappe ${etappe}`
-      : nachholen
-        ? "Tour de Zwift, Nachholwoche"
-        : "",
-    termin = { art: "zwift", termin: true };
-  if (typ === "rennen")
-    return {
-      ...termin,
-      hart: true,
-      name: strecken ? `Rennen: ${tour}` : "Zwift-Rennen",
-      text: `Such dir in der Companion-App ein Rennen in deiner Kategorie, das etwa 30 bis 50 Minuten dauert.${strecken ? ` Die Etappe gibt es auch als Rennen, die kurze Strecke ist ${strecken[0]}.` : ""} Vorher 15 Minuten einfahren. Kein Rennen passt? Verschieb es um einen Tag oder tausch es.`,
-      bausteine: [warm(min(15)), { frei: min(40), p: 1.0 }, aus()],
-    };
-  if (typ === "tdz-locker")
-    return {
-      ...termin,
-      name: tour ? `${tour}, locker` : "Lockere Gruppenfahrt",
-      text: `Als Gruppenfahrt ganz ruhig mitrollen, nicht mitsprinten.${strecken ? ` Kurze Strecke: ${strecken[0]}.` : ""}`,
-      bausteine: [warm(min(5), 0.6), { frei: min(35), p: 0.65 }, aus(min(5))],
-    };
-  return {
-    ...termin,
+// Freie Fahrten in Zwift. hart = geschätzte harte Sekunden, die sich aus dem Profil nicht ergeben
+const FREI = {
+  rennen: () => ({
     hart: true,
-    name: tour || "Zwift-Gruppenfahrt",
-    text: strecken
-      ? `Gruppenfahrt im zügigen Tempo, zählt als harte Einheit. Mittlere Strecke: ${strecken[1]}. Mit mehr Zeit die lange: ${strecken[2]}.`
-      : nachholen
-        ? "Hol als Gruppenfahrt eine Etappe nach, die dir noch fehlt."
-        : "Gruppenfahrt im zügigen Tempo, etwa eine Stunde. Zählt als harte Einheit.",
-    bausteine: [warm(min(5)), { frei: min(55), p: 0.87 }, aus(min(5))],
-  };
-}
+    name: "Rennen",
+    text: "Das härteste Training der Woche. Fahr dich 15 Minuten ein, mit zwei kurzen Antritten, der Start ist immer schnell. Such dir eins mit 30 bis 45 Minuten in deiner Kategorie. Passt keins, verschieb es oder fahr die Strecke allein auf Zeit.",
+    bausteine: [warm(min(15), 0.8), { frei: min(38), p: 1.0, hart: min(25) }, aus()],
+  }),
+  jagd: (auf) => ({
+    hart: true,
+    name: "Punktejagd",
+    text: "Jeden Anstieg und jeden Sprintbogen voll fahren, dazwischen ganz locker rollen. Wie Intervalle, nur dass die Strecke sie vorgibt.",
+    bausteine: [
+      warm(min(10)),
+      { frei: min((auf?.minuten || 60) - 15), p: 0.86, hart: min(15) },
+      aus(min(5)),
+    ],
+  }),
+  berg: (auf) => ({
+    hart: true,
+    name: "Bergankunft",
+    text: "Locker bis zum Schlussanstieg, dann rund 6 Kilometer bergauf an der Schwelle bis ganz oben. Unten bewusst zurückhalten, das letzte Drittel voll.",
+    bausteine: [
+      warm(min(10), 0.65),
+      { frei: min((auf?.minuten || 75) - 40), p: 0.68 },
+      { frei: min(30), p: 0.98, hart: min(30) },
+    ],
+  }),
+  alpe: (auf) => ({
+    hart: true,
+    name: "Alpe auf Zeit",
+    text: "Dein Maßstab für den Winter. Die ersten Kehren knapp unter der Schwelle, ab der Hälfte steigern, die letzten Kehren alles. Deine Zeit und dein Schnitt hier sind ehrlicher als jeder 20-Minuten-Test.",
+    bausteine: [
+      warm(min(15), 0.7),
+      { frei: min((auf?.minuten || 95) - 20), p: 0.92, hart: min((auf?.minuten || 95) - 20) },
+      aus(min(5)),
+    ],
+  }),
+  lang: (auf) => ({
+    name: "Lang und ruhig",
+    text: "Grundlage, die die harten Tage trägt. So ruhig, dass du in ganzen Sätzen reden könntest, auch bergauf. In der Gruppenfahrt lass die Schnellen ziehen. Bei gutem Wetter geht das auch draußen. Iss und trink unterwegs.",
+    bausteine: [warm(min(10), 0.65), { frei: min((auf?.minuten || 90) - 10), p: 0.66 }],
+  }),
+  mit: (auf) => ({
+    name: "Locker mitrollen",
+    text: "Erholung in der Gruppe oder allein: ganz entspannt, nicht mitsprinten.",
+    bausteine: [warm(min(5), 0.58), { frei: min((auf?.minuten || 45) - 5), p: 0.58 }],
+  }),
+  fehlt: () => ({
+    name: "Fehlende Strecke",
+    text: "Hol eine Strecke der Tour nach, die dir noch fehlt, ruhig gefahren. Welche offen sind, steht oben beim Trainingsblock. Hast du alle, such dir eine aus.",
+    bausteine: [warm(min(5), 0.62), { frei: min(45), p: 0.64 }],
+  }),
+};
 const zeitText = (minuten) =>
   minuten % 60
     ? `${Math.floor(minuten / 60)}:${String(minuten % 60).padStart(2, "0")} h`
@@ -252,7 +475,7 @@ export function einheitenDesPlans(plan) {
         const orig = iso(start + ((w - 1) * 7 + i) * TAG),
           aenderung = aenderungen[orig] || {},
           tag = aenderung.auf || orig,
-          neu = aenderung.v && einheit(aenderung.v) ? aenderung.v : v;
+          neu = aenderung.v && einheit(mitEtappe(aenderung.v, tag)) ? aenderung.v : v;
         liste.push({
           id: orig,
           orig,
@@ -268,7 +491,7 @@ export function einheitenDesPlans(plan) {
       });
   }
   for (const e of plan?.extra || [])
-    if (e?.tag && einheit(e.v))
+    if (e?.tag && e.v && einheit(mitEtappe(e.v, e.tag)))
       liste.push({ id: e.id, tag: e.tag, v: mitEtappe(e.v, e.tag), extra: true });
   return liste.sort((a, b) => a.tag.localeCompare(b.tag) || (a.extra ? 1 : 0) - (b.extra ? 1 : 0));
 }
@@ -326,17 +549,19 @@ export function abhaken(einheiten, aktivitaeten, heuteIso) {
   return { einheiten: ergebnis, zusaetzlich };
 }
 
-/** Geplante Dauer (h) und Belastung einer Liste von Einheiten, ohne ausgelassene. */
+/** Geplante Dauer (h), Belastung und harte Minuten (ab 95 % der Schwelle), ohne ausgelassene. */
 export function summe(einheiten) {
   let stunden = 0,
-    last = 0;
+    last = 0,
+    hart = 0;
   for (const e of einheiten) {
     if (e.aus) continue;
     const v = einheit(e.v);
     stunden += dauer(v) / 3600;
     last += belastung(v);
+    hart += harteZeit(v) / 60;
   }
-  return { stunden, last };
+  return { stunden, last, hart };
 }
 
 /** Ändert den Plan unveränderlich: Änderung an einer Einheit des Blocks (null setzt zurück). */
@@ -357,8 +582,10 @@ export function aendere(plan, orig, aenderung) {
 export function tauschVorschlag(schluessel, stufe) {
   const v = einheit(schluessel);
   if (!v || stufe == null || stufe <= 1) return null;
-  const lang = /^(ga|rad)-(\d+)$/.exec(schluessel),
-    minuten = lang ? +lang[2] : 0;
+  const [inhalt, ort] = schluessel.split("@"),
+    lang = /^(ga|rad|lang)/.exec(inhalt),
+    minuten = lang ? dauer(v) / 60 : 0,
+    dort = (leichter) => (ort ? `${leichter}@${ort}` : leichter);
   if (stufe === 4)
     return v.hart || minuten > 30
       ? {
@@ -367,21 +594,14 @@ export function tauschVorschlag(schluessel, stufe) {
           aus: true,
         }
       : { text: "Locker rollen geht, frei sein auch.", aus: true };
-  // Gruppenfahrten lassen sich auch ruhig mitfahren
-  const gruppe = /^tdz(-\d)?$/.test(schluessel);
   if (stufe === 3) {
-    if (gruppe)
-      return {
-        text: "Etwas angeschlagen: Fahr die kurze Strecke und roll nur locker mit.",
-        v: "tdz-locker",
-      };
     if (v.hart)
       return {
         text: `Etwas angeschlagen: statt ${v.name} heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben.`,
         v: "lo-45",
       };
     if (minuten > 60)
-      return lang[1] === "rad"
+      return lang[1] !== "ga"
         ? {
             text: "Etwas angeschlagen: kürzer fahren, höchstens eine Stunde und ganz ruhig.",
             v: "ga-60",
@@ -389,11 +609,14 @@ export function tauschVorschlag(schluessel, stufe) {
         : { text: "Etwas angeschlagen: heute kürzer, eine Stunde Grundlage reicht.", v: "ga-60" };
     return null;
   }
-  // Okay: Schwelle, VO2max und Test lieber als Sweet Spot
-  if (v.hart && !gruppe && !/^ss-/.test(schluessel))
+  // Okay: Nicht jeder mittelmäßige Tag darf die harte Einheit kosten, daher nur das Angebot
+  if (v.hart)
     return {
-      text: `Nur okay: Statt ${v.name} passt Sweet Spot besser. Oder fahr nach Gefühl und hör nach dem ersten Block auf, wenn es zäh wird.`,
-      v: "ss-2x15",
+      text:
+        istTest(schluessel) || inhalt === "alpe"
+          ? `Nur okay: ${v.name} lohnt sich ausgeruht. Verschieb es um einen Tag oder zwei und fahr heute locker.`
+          : `Nur okay: Fahr dich gut ein und entscheide nach den ersten harten Minuten. Wird es zäh, tausch gegen ${einheit("sprint").name}.`,
+      v: inhalt === "alpe" || istTest(schluessel) ? "lo-45" : dort("sprint"),
     };
   return null;
 }
