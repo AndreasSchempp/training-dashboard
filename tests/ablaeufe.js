@@ -817,9 +817,10 @@ async function weitere(seite) {
   notiere(`Zurückgetauscht: ${await tage()}`);
   // Rennrad steht erst ab März im Plan: am Sonntag eintauschen
   await seite.locator(".planwoche > li").last().locator("summary").click();
+  // Das Aufklapp-Ereignis kommt verzögert: abwarten, sonst zeichnet das Tauschen die Karte zu
+  await seite.waitForTimeout(200);
   await seite.locator(".planwoche > li").last().locator(".tauschwahl").selectOption("rad-90");
   await seite.waitForTimeout(300);
-  await karte("Rennrad").locator("summary").click();
   const [ersatz] = await Promise.all([
     seite.waitForEvent("download"),
     karte("Rennrad").locator("button", { hasText: "Zwift-Ersatz laden" }).click(),
