@@ -10,6 +10,7 @@ import { VORLAGEN, belastung, dauer, harteZeit } from "./workouts.js";
  *   Auftakt (1–3): zwei Wochen mit viel Zeit und dichten Reizen, dann erholen und FTP-Test
  *   Tour (4–8):    Intervalle, Rennen, Berge; Woche 7 leichter
  *   Finale (9–13): längere Zeit an der Schwelle für den Alpe-Anstieg am Ende; 11 und 13 leichter
+ * Bis Ende Februar alles auf Zwift, Rennrad draußen erst ab März (so gewünscht).
  * Ab Woche 3 immer vier Einheiten, zusammen höchstens 5 Stunden (so gewünscht).
  *
  * Schlüssel einer Einheit: Inhalt, dahinter mit „@“ die Strecke der Tour. „kz-3x10@k“ nimmt die
@@ -35,7 +36,7 @@ const WOCHEN = [
   [
     "Auftakt",
     false,
-    ["sprint@1m", null, "kz-2x10@1k", "?lo-45", null, "sw-3x8@1k", "rad-120"],
+    ["sprint@1m", null, "kz-2x10@1k", "?ga-60", null, "sw-3x8@1k", "lang@6l"],
     "Motor wecken",
     "Kurz und sehr hart, dazwischen wirklich locker. Die Strecken sind schon die der ersten Tour-Etappe, so kennst du sie im Rennen.",
   ],
@@ -49,7 +50,7 @@ const WOCHEN = [
   [
     "Auftakt",
     true,
-    [null, "mit@k", null, "mit@m", null, "test@1k", "rad-75"],
+    [null, "mit@k", null, "mit@m", null, "test@1k", "mit@1m"],
     "Erholen und messen",
     "Jetzt wird aus dem Training Form. Der Test am Samstag stellt alle Wattwerte der nächsten Wochen ein.",
   ],
@@ -63,7 +64,7 @@ const WOCHEN = [
   [
     "Tour",
     false,
-    [null, "berg@4m", null, "sprint@k", null, "alpe@4l", "rad-75"],
+    [null, "berg@4m", null, "sprint@k", null, "alpe@4l", "mit@3m"],
     "Bergwoche",
     "Zwei lange Anstiege an der Schwelle. Merk dir deine Zeit an der Alpe: Ende März fährst du sie noch einmal.",
   ],
@@ -77,7 +78,7 @@ const WOCHEN = [
   [
     "Tour",
     true,
-    [null, "mit@k", null, "sprint@m", null, "lang@l", "rad-75"],
+    [null, "mit@k", null, "sprint@m", null, "lang@l", "mit@5k"],
     "Luft holen",
     "Die kürzeste Etappe, alles locker. Bis auf ein paar Sprints nichts Hartes.",
   ],
@@ -91,7 +92,7 @@ const WOCHEN = [
   [
     "Finale",
     false,
-    [null, "kz-3x13@1k", null, "sprint@1m", null, "rennen", "rad-90"],
+    [null, "kz-3x13@1k", null, "sprint@1m", null, "rennen", "lang@1l"],
     "Angriff",
     "Die volle Portion kurzer Intervalle, am Wochenende ein Rennen.",
   ],
@@ -432,7 +433,7 @@ const FREI = {
   }),
   lang: (auf) => ({
     name: "Lang und ruhig",
-    text: "Grundlage, die die harten Tage trägt. So ruhig, dass du in ganzen Sätzen reden könntest, auch bergauf. In der Gruppenfahrt lass die Schnellen ziehen. Bei gutem Wetter geht das auch draußen. Iss und trink unterwegs.",
+    text: "Grundlage, die die harten Tage trägt. So ruhig, dass du in ganzen Sätzen reden könntest, auch bergauf. In der Gruppenfahrt lass die Schnellen ziehen. Iss und trink unterwegs.",
     bausteine: [warm(min(10), 0.65), { frei: min((auf?.minuten || 90) - 10), p: 0.66 }],
   }),
   mit: (auf) => ({

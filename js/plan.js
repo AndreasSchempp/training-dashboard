@@ -456,7 +456,7 @@ function blockStarten(tag) {
         ["Di", "Intervalle oder Berg, etwa eine Stunde"],
         ["Do", "locker mit Sprints"],
         ["Sa", "Rennen, Berg oder Intervalle"],
-        ["So", "lang und ruhig, auf Zwift oder draußen"],
+        ["So", "lang und ruhig, ab März draußen"],
         ["Mo, Mi, Fr", "frei"],
       ].map(([wann, was]) => el("li", {}, el("b", {}, wann), " ", was)),
     ),

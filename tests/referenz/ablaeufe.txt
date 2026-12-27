@@ -44,7 +44,7 @@ Tagesform: Etwas angeschlagen
 Karte: Heute im Plan · Woche 1 von 13 · Auftakt · Etwas angeschlagen: statt 30/15-Intervalle 2 × 10 heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · 30/15-Intervalle 2 × 10 · Tempus Fugit · Heute · 40 min · Belastung ca. 41 · ✓ Gespeichert
 Getauscht: Plan: Locker 45 min statt 30/15-Intervalle 2 × 10, Änderungen {"2026-12-16":{"auf":"2026-12-15","v":"lo-45"}}
 Danach: Heute im Plan · Woche 1 von 13 · Auftakt · Getauscht: Locker 45 min statt 30/15-Intervalle 2 × 10. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
-Prognose: Fitness jetzt 0 Fitness am 14.3. 32 Form beim Test −2
+Prognose: Fitness jetzt 0 Fitness am 14.3. 31 Form beim Test −3
 Ausgelassen: Plan: Locker mit 6 Sprints ausgelassen, Änderungen {"2026-12-16":{"auf":"2026-12-15","v":"lo-45"},"2026-12-14":{"aus":true}}
 Bleibt offen: Locker mit 6 Sprints
 Abmelden fragt nach: true
@@ -62,8 +62,8 @@ Taste links: 7.12. bis 13.12. Form −4, im Training
 Maus Mitte: 1.6. bis 7.6. Form −16, müde
 Prognose von Fitness und Form
 Taste rechts: Sonntag, 28. Februar Fitness: 37 Form: -4 Ermüdung: 41
-Taste links: Samstag, 27. Februar Fitness: 37 Form: -3 Ermüdung: 40
-Maus Mitte: Dienstag, 19. Januar Fitness: 38 Form: 0 Ermüdung: 38
+Taste links: Samstag, 27. Februar Fitness: 36 Form: -4 Ermüdung: 40
+Maus Mitte: Dienstag, 19. Januar Fitness: 37 Form: 2 Ermüdung: 35
 Ø Tempo im Durchschnitt
 Taste rechts: Dezember 2026 Rennrad: 27,0 km/h Zwift: 30,0 km/h aus 6 Fahrten
 Taste links: November 2026 Rennrad: 27,8 km/h Zwift: 31,1 km/h aus 11 Fahrten
@@ -218,27 +218,27 @@ Verhältnis: Gesamtcholesterin zu HDL i 3,4
 Block: Woche 3 von 13 · Auftakt · bis 28. Februar
 Fortschritt: Bisher 2 von 10 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.
 Woche: ‹ · Woche 3 · diese Woche · Auftakt · leichte Woche · 14.12. bis 20.12. · ›
-Summe: Geplant 4:23 h, etwa 35 min davon hart, Belastung ca. 211. Gefahren 3:09 h, Belastung 142.
-Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ FTP-Test 20 min | So 20.12. ○ Rennrad 1:15 h
+Summe: Geplant 4:08 h, etwa 35 min davon hart, Belastung ca. 186. Gefahren 3:09 h, Belastung 142.
+Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ FTP-Test 20 min | So 20.12. ○ Locker mitrollen
 Ablauf: 10 min von 50 % auf 75 % / 5 min bei 105 % / 8 min bei 50 % / 20 min so hart, wie du es gleichmäßig durchhältst (freie Fahrt) / 10 min von 60 % auf 45 %
 Ausgelassen: Ausgelassen · 53 min · Belastung ca. 57
-Verschoben: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
-Getauscht: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ Rennen ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
+Verschoben: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
+Getauscht: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ Rennen ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
 Rennen: Auslassen, Wie geplant
-Zurückgetauscht: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
-Ersatz: 2026-12-20 Grundlage 45 min.zwo
+Zurückgetauscht: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
+Ersatz: 2026-12-20 Grundlage 60 min.zwo
 Nächste: ‹ · Woche 4 · Tour · 21.12. bis 27.12. · ›
 Tage: Mo 21.12. Ruhetag | Di 22.12. ○ 30/15-Intervalle 3 × 10 | Mi 23.12. Ruhetag | Do 24.12. ○ Locker mit 6 Sprints | Fr 25.12. Ruhetag | Sa 26.12. ○ Rennen | So 27.12. ○ Lang und ruhig
-Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:15 h
+Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:30 h
 Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
-Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:15 h
+Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:30 h
 Beenden fragt nach: Wirklich beenden? Nochmal tippen
 Ohne Block: 13 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
 Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
-Tage: Mo 28.12. ○ Locker mit 6 Sprints | Di 29.12. Ruhetag | Mi 30.12. ○ 30/15-Intervalle 2 × 10 | Do 31.12. ○ Locker 45 min | Fr 1.1. Ruhetag | Sa 2.1. ○ Schwelle 3 × 8 | So 3.1. ○ Rennrad 2 h
+Tage: Mo 28.12. ○ Locker mit 6 Sprints | Di 29.12. Ruhetag | Mi 30.12. ○ 30/15-Intervalle 2 × 10 | Do 31.12. ○ Grundlage 60 min | Fr 1.1. Ruhetag | Sa 2.1. ○ Schwelle 3 × 8 | So 3.1. ○ Lang und ruhig
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 100 Punkte
+Update von 1.0.0: Hinweis true, 101 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

@@ -24,7 +24,7 @@ test("Block: 13 Wochen, Auftakt mit freiwilliger Einheit, danach 4 Einheiten und
     assert.strictEqual(inWoche(w).filter((e) => e.frei).length, w <= 2 ? 1 : 0);
     // In der letzten Woche kommt die Alpe zum Test dazu
     if (w === 13) assert.ok(stunden <= 4.5, `Woche ${w}: ${stunden} h`);
-    else if (w <= 2) assert.ok(stunden > 5 && stunden <= 6.5, `Woche ${w}: ${stunden} h`);
+    else if (w <= 2) assert.ok(stunden > 4.5 && stunden <= 6.5, `Woche ${w}: ${stunden} h`);
     else if (woche(w).leicht) assert.ok(stunden <= 4, `Woche ${w}: ${stunden} h`);
     else assert.ok(stunden >= 4 && stunden <= 5, `Woche ${w}: ${stunden} h`);
   }
@@ -46,6 +46,8 @@ test("Block: 13 Wochen, Auftakt mit freiwilliger Einheit, danach 4 Einheiten und
   const rennen = liste.filter((e) => /^rennen/.test(e.roh)).map((e) => e.tag.slice(0, 7));
   for (const monat of ["2027-01", "2027-02", "2027-03"])
     assert.strictEqual(rennen.filter((m) => m === monat).length, 2, monat);
+  // Draußen erst ab März
+  assert.ok(liste.every((e) => !/^rad/.test(e.v) || e.tag >= "2027-03-01"));
   // Ein anderes Startdatum in der Woche beginnt trotzdem am Montag
   assert.strictEqual(einheitenDesPlans({ block: { start: "2026-12-31" } })[0].tag, "2026-12-28");
 });
@@ -146,6 +148,7 @@ test("Abhaken: Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal",
     "2026-12-31",
     { aus: true },
   );
+  plan.aenderungen["2027-01-03"] = { v: "rad-120" };
   const fahrten = [
     fahrt("2026-12-30", "indoor"),
     fahrt("2026-12-31", "indoor"), // ausgelassen, trotzdem gefahren: zusätzlich
@@ -169,8 +172,8 @@ test("Abhaken: Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal",
   assert.strictEqual(sonntag.find((e) => e.extra).fahrt.art, "indoor");
   assert.strictEqual(zusaetzlich.length, 1);
   // Rennrad-Tag nur auf Zwift gefahren zählt auch
-  const nurZwift = abhaken(einheitenDesPlans(PLAN), [fahrt("2027-01-03", "indoor")], "2027-01-04");
-  assert.strictEqual(nurZwift.einheiten.find((e) => e.tag === "2027-01-03").status, "erledigt");
+  const nurZwift = abhaken(einheitenDesPlans(PLAN), [fahrt("2027-03-07", "indoor")], "2027-03-08");
+  assert.strictEqual(nurZwift.einheiten.find((e) => e.tag === "2027-03-07").status, "erledigt");
 });
 
 test("Woche zu einem Tag", async () => {
