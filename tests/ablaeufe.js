@@ -615,11 +615,25 @@ async function tourDetail(seite) {
     await liste.locator("summary").click();
     notiere(`Aufgeklappt: ${(await liste.innerText()).replace(/\s+/g, " ")}`);
   }
-  const gebiete = orte.locator(".chips button");
+  // Weltkarte: Ausschnitt wechseln, dann auf den Punkt der Insel tippen
+  await seite.locator("#zeit button", { hasText: "Alles" }).click();
+  const welt = orte.locator(".weltkarte");
+  notiere(`Weltkarte: ${(await welt.locator(".chips button").allInnerTexts()).join(" | ")}`);
+  await welt.locator(".chips button", { hasText: "Europa" }).click();
+  await welt.locator("svg text", { hasText: "Sonneninsel" }).waitFor();
+  const insel = welt.locator("circle").nth(1);
+  await insel.scrollIntoViewIfNeeded();
+  await insel.click();
+  notiere(
+    `Getippt: ${await welt.locator(".neben").innerText()} Darunter gewählt: ${await orte.locator(":scope > .chips [aria-pressed=true]").innerText()}`,
+  );
+  const gebiete = orte.locator(":scope > .chips button");
   notiere(`Gebiete: ${(await gebiete.allInnerTexts()).join(" | ")}`);
   if ((await gebiete.count()) > 1) {
     await gebiete.nth(1).click();
-    notiere(`Streckenbild: ${await orte.locator("svg.strecken").getAttribute("aria-label")}`);
+    notiere(
+      `Streckenbild: ${await orte.locator("svg.strecken:not(.welt)").getAttribute("aria-label")}`,
+    );
   }
   await seite.locator("#sport button[data-s=rad]").click();
   await karten.first().locator("button").click();

@@ -166,7 +166,10 @@ Anstieg 3: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 Orte: 4 Orte | 2 Regionen | 2 Länder | Häufigster Start Musterstadt 114× | Häufigstes Ziel Probeberg 34×, zuletzt 14. Dezember
 Aufgeklappt: Häufigste Ziele Probeberg Bergland 34× Testtal Musterland 25× Beispielhausen Musterland 25×
 Aufgeklappt: Nach Ländern Deutschland 114× Österreich 34×
-Gebiete:
+Weltkarte: Welt | Europa
+Getippt: Sonneninsel, Spanien: 21 Aktivitäten. Darunter gewählt: Sonneninsel (21)
+Gebiete: Musterstadt (377) | Sonneninsel (21)
+Streckenbild: Grobe Strecken von 21 Aktivitäten rund um Sonneninsel
 Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 Orte im Detail: Start: Musterstadt · weitester Punkt: Probeberg · Musterland, Deutschland
 Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
@@ -239,6 +242,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Locker mit 6 Sprints | Di 29.12. Ruhetag | Mi 30.12. ○ 30/15-Intervalle 2 × 10 | Do 31.12. ○ Grundlage 60 min | Fr 1.1. Ruhetag | Sa 2.1. ○ Schwelle 3 × 8 | So 3.1. ○ Lang und ruhig
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 101 Punkte
+Update von 1.0.0: Hinweis true, 103 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

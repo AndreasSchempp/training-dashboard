@@ -28,6 +28,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     wandert mit `zeitWahl()` an die Stelle im Inhalt, ab der sie gilt.
   - `orte.js`: Orte aus der GPS-Spur (Karte mit Kennzahlen, Fakten, Streckenbild mit Raster und Maßstab, Hinweise),
     ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
+  - `gebiete.js`: Orte zählen und zu Gebieten zusammenfassen (ohne DOM, `tests/orte.test.js`)
+  - `weltkarte.js`: Weltkarte über den Streckenbildern (Punkt je Gebiet, Kontinente, Tippen wählt das
+    Gebiet). `welt.js`: Ländergrenzen als SVG-Pfade (Natural Earth, erzeugte Datei, nicht von Hand ändern)
   - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
     Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Heute, Schritte im Detail)
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
@@ -137,7 +140,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
   ohne ersten und letzten Kilometer). Das Dashboard zeichnet ohne Kartenkacheln, damit
-  `connect-src` bleibt, wie es ist. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.
+  `connect-src` bleibt, wie es ist. Gebiete (`gebiete()`): zuerst Mitten derselben Region
+  unter 70 km, sonst unter 60 km, davon die nächste. Orte immer über `ortSchluessel()` (Name, Land, Region) vergleichen, nie nur über den Namen. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.
 - Zwischenspeicher nur über `merkeDaten()`/`gemerkteDaten()`/`vergissDaten()`: zuerst IndexedDB
   (ganz, mit allen Kurven). Nur wenn das fehlt, localStorage: fasst etwa 5 MB, bei Bedarf
   behalten dort nur die neuesten Aktivitäten ihre Kurven.
@@ -159,7 +163,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Heute, Plan und Tour-Detail (1090 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern, dazu Heute, Plan und Tour-Detail (1147 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
 - `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
   Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Download, Versionshinweis)

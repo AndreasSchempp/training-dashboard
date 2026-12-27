@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.38.1";
+export const VERSION = "1.39.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.39.0",
+    datum: "2026-12-26",
+    punkte: [
+      "Neu bei den Orten im Tab Training: eine Weltkarte mit all deinen Gebieten. Tippe auf einen Punkt, dann siehst du die Strecken dort.",
+      "Touren landen jetzt im nächstgelegenen Gebiet. Gleichnamige Orte in verschiedenen Ländern werden getrennt.",
+    ],
+  },
   {
     version: "1.38.1",
     datum: "2026-12-26",
