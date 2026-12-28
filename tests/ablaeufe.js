@@ -881,6 +881,25 @@ async function weitere(seite) {
     .click();
   notiere(`Nach Entfernen: ${await tage()}`);
 
+  // Eigene FTP eintragen, Wattangaben folgen, danach wieder berechnen lassen
+  const ftp = seite.locator(".ftpwahl"),
+    zeigeFtp = async (wann) =>
+      notiere(`${wann}: ${(await ftp.locator("summary").innerText()).replace(/\s+/g, " ")}`);
+  await zeigeFtp("FTP berechnet");
+  await ftp.locator("summary").click();
+  await seite.fill("#planftp", "20");
+  await ftp.locator("button", { hasText: "Speichern" }).click();
+  await zeigeFtp("Unmöglicher Wert bleibt draußen");
+  await seite.fill("#planftp", "250");
+  await ftp.locator("button", { hasText: "Speichern" }).click();
+  await zeigeFtp("Eingetragen");
+  notiere(
+    `Watt danach: ${(await seite.locator(".planwoche details").first().textContent()).match(/\d+(?: bis \d+|–\d+)? W\b/g)?.join(", ")}`,
+  );
+  await ftp.locator("summary").click();
+  await ftp.locator("button", { hasText: "Wieder berechnen" }).click();
+  await zeigeFtp("Zurück");
+
   await seite.locator(".blockverwalten summary").click();
   await seite.locator(".blockverwalten button", { hasText: "Block beenden" }).click();
   notiere(`Beenden fragt nach: ${await seite.locator(".blockverwalten .knopf.leise").innerText()}`);

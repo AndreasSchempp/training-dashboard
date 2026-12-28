@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.40.0] – 2026-12-28
+
+### Neu
+- FTP für den Plan selbst eintragen (Trainingsblock, „FTP im Plan“). Ohne eigenen Wert rechnet der Plan
+  sie weiter aus den besten 20 Minuten.
+
 ## [1.39.1] – 2026-12-28
 
 ### Geändert

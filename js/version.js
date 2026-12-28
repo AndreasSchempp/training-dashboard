@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.39.1";
+export const VERSION = "1.40.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.40.0",
+    datum: "2026-12-28",
+    punkte: [
+      "Im Plan kannst du jetzt deine FTP selbst eintragen: beim Trainingsblock auf „FTP im Plan“ tippen. Alle Wattangaben im Plan richten sich danach.",
+    ],
+  },
   {
     version: "1.39.1",
     datum: "2026-12-28",

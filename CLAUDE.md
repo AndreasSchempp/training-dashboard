@@ -125,6 +125,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   je ursprünglichem Tag (`auf`, `aus`, `v`) und eigene Einheiten (`extra`). Abhaken: eine Rad- oder
   Zwift-Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal.
   Watt im Plan (`planSchwelle()`): beste 20 min der letzten 8 Wochen × 0,9 vor dem ersten Test, danach × 0,95.
+  Selbst eingetragen (`ftp` in `plan.json`, „FTP im Plan“) geht vor und gilt nur für den Plan-Tab und „Heute im Plan“.
   Tausch zur Tagesform (`tauschVorschlag`): Top/Gut nichts; Okay harte Einheit behalten, Angebot Sprints
   (Test/Alpe: verschieben); angeschlagen hart → Locker 45, lange Fahrten über 60 min → Grundlage 60; Erholung →
   frei oder Locker 30. Gezeigt bei „Heute im Plan“, gespeichert als `v` der Änderung.

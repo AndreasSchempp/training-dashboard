@@ -219,7 +219,7 @@ Verhältnis: LDL zu HDL i 2,1
 Verhältnis: Gesamtcholesterin zu HDL i 3,4
 ## Plan
 Block: Woche 3 von 13 · Auftakt · bis 28. Februar
-Fortschritt: Bisher 2 von 11 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.
+Fortschritt: Bisher 2 von 11 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die FTP in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.
 Woche: ‹ · Woche 3 · diese Woche · Auftakt · leichte Woche · 14.12. bis 20.12. · ›
 Summe: Geplant 4:08 h, etwa 35 min davon hart, Belastung ca. 186. Gefahren 3:09 h, Belastung 142.
 Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ FTP-Test 20 min | So 20.12. ○ Locker mitrollen
@@ -235,6 +235,11 @@ Tage: Mo 21.12. Ruhetag | Di 22.12. ○ 30/15-Intervalle 3 × 10 | Mi 23.12. Ruh
 Eigene am Samstag: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:30 h
 Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
 Nach Entfernen: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:30 h
+FTP berechnet: FTP im Plan: 191 W Aus deinen Fahrten berechnet
+Unmöglicher Wert bleibt draußen: FTP im Plan: 191 W Aus deinen Fahrten berechnet
+Eingetragen: FTP im Plan: 250 W Von dir eingetragen am 15.12.
+Watt danach: 144 W, 250 W
+Zurück: FTP im Plan: 191 W Aus deinen Fahrten berechnet
 Beenden fragt nach: Wirklich beenden? Nochmal tippen
 Ohne Block: 13 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
@@ -242,6 +247,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Rennen | Do 31.12. Ruhetag | Fr 1.1. ○ Locker 45 min | Sa 2.1. ○ Grundlage 75 min | So 3.1. ○ Grundlage 90 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 104 Punkte
+Update von 1.0.0: Hinweis true, 105 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
