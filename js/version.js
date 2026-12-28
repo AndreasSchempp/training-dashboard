@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.39.0";
+export const VERSION = "1.39.1";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.39.1",
+    datum: "2026-12-28",
+    punkte: [
+      "Erste Woche im Winterplan neu: viermal Grundlage, am Mittwoch ein Rennen, Donnerstag Pause, Freitag locker.",
+    ],
+  },
   {
     version: "1.39.0",
     datum: "2026-12-26",

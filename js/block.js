@@ -36,9 +36,9 @@ const WOCHEN = [
   [
     "Auftakt",
     false,
-    ["sprint@1m", null, "kz-2x10@1k", "?ga-60", null, "sw-3x8@1k", "lang@6l"],
-    "Motor wecken",
-    "Kurz und sehr hart, dazwischen wirklich locker. Die Strecken sind schon die der ersten Tour-Etappe, so kennst du sie im Rennen.",
+    ["ga-75", "ga-60", "rennen", null, "lo-45", "ga-75", "ga-90"],
+    "Grundlage und ein Rennen",
+    "Viele ruhige Stunden, solange du Zeit hast. Hart wird nur das Rennen am Mittwoch, alles andere bleibt wirklich ruhig.",
   ],
   [
     "Auftakt",

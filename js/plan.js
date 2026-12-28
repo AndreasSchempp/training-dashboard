@@ -463,7 +463,7 @@ function blockStarten(tag) {
     el(
       "p",
       { class: "neben" },
-      `FTP-Test in Woche ${testwochen}. In den ersten beiden Wochen kommt je eine freiwillige Einheit dazu. Gefahrene Einheiten werden automatisch abgehakt.`,
+      `FTP-Test in Woche ${testwochen}. Die erste Woche hat sechs Einheiten, in der zweiten ist eine freiwillig. Gefahrene Einheiten werden automatisch abgehakt.`,
     ),
   );
   const formular = el(

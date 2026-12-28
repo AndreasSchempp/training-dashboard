@@ -113,7 +113,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Trainingsblock (`block.js`): 13 Wochen (Auftakt 1–3, Tour 4–8, Finale 9–13), leichter in 3, 7,
   11, 13; FTP-Test in 3 und 13, dazwischen zählen Rennen und die Alpe (5 und 13). Leitgedanke: zwei harte
   Einheiten pro Woche (mindestens 40 harte Minuten in vollen Wochen, `harteZeit()`), der Rest wirklich locker;
-  nicht nur Grundlage und Sweet Spot (so gewünscht). Woche 1–2: 4 Einheiten + 1 freiwillige (`?`), bis 6,5 h.
+  nicht nur Grundlage und Sweet Spot (so gewünscht). Woche 1 hat der Nutzer selbst
+  festgelegt (6 Einheiten, knapp 7 h, nur das Rennen am Mittwoch hart). Woche 2: 4 Einheiten + 1 freiwillige (`?`), bis 6,5 h.
   Rennrad draußen erst ab März (so gewünscht), vorher alles auf Zwift.
   Danach 4 Einheiten und höchstens 5 Stunden (Obergrenze des Nutzers, nicht überschreiten). Zwei Rennen je Monat.
   Schlüssel `inhalt@strecke`: `@k`/`@m`/`@l` ist die kurze/mittlere/lange Strecke der laufenden Etappe der
