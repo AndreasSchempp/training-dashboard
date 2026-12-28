@@ -96,9 +96,9 @@ export function beispielPlan(bis) {
 }
 
 /** Ändert den Plan sofort und schreibt ihn ins Repo; bei einem Fehler zurück. */
-async function aenderePlan(aendern, nachricht) {
+async function aenderePlan(aendern, nachricht, wo = "plan") {
   const vorher = zu.plan,
-    stand = { wo: "plan", s: "laeuft" };
+    stand = { wo, s: "laeuft" };
   zu.plan = aendern(mitAlten(zu.plan || {}));
   zu.speicherStand = stand;
   zeichne();
@@ -193,8 +193,10 @@ const fahrtText = (a) =>
  * Schwelle für die Wattangaben im Plan: aus den besten 20 Minuten der letzten acht Wochen, denn
  * Labor- und intervals.icu-Wert können Monate alt sein und dann ist jedes Training zu leicht.
  * Vor dem ersten Test vorsichtig mit 90 % (ein Rennen ist kein sauberer Test), danach 95 %.
+ * Ein selbst eingetragener Wert (`ftp` in der Plandatei) geht immer vor.
  */
-function planSchwelle() {
+const planSchwelle = () => zu.plan?.ftp?.w || berechneteSchwelle();
+function berechneteSchwelle() {
   const bis = Date.now(),
     werte = zu.daten.akt
       .filter((a) => a.t >= bis - 56 * TAG && a.t <= bis)
@@ -483,16 +485,85 @@ function blockStarten(tag) {
   sektion.append(formular, speicherHinweis("plan") || "");
 }
 
-/** Vor dem ersten Test: Mit einer zu niedrigen FTP in Zwift ist jedes Intervall zu leicht. */
+/** FTP für die Wattangaben im Plan: berechnet oder selbst eingetragen, zum Aufklappen und Ändern. */
 function ftpZeile() {
-  const ftp = planSchwelle();
-  if (!vorErstemTest() || !ftp) return null;
-  return el(
-    "p",
-    { class: "neben" },
-    el("b", {}, `Stell in Zwift jetzt etwa ${zahl(ftp)} W als FTP ein. `),
-    "Das ist vorsichtig aus deinen letzten acht Wochen gerechnet. Ist der Wert zu niedrig, sind alle Intervalle zu leicht.",
-  );
+  const eigene = zu.plan?.ftp,
+    berechnet = berechneteSchwelle(),
+    ftp = planSchwelle(),
+    eingabe = el("input", {
+      type: "number",
+      inputmode: "numeric",
+      id: "planftp",
+      min: 80,
+      max: 500,
+      step: 1,
+      required: true,
+      value: ftp || null,
+    }),
+    formular = el(
+      "form",
+      { class: "zielform" },
+      el("label", {}, "Deine FTP in Watt", eingabe),
+      el("button", { type: "submit", class: "knopf" }, "Speichern"),
+      eigene
+        ? el(
+            "button",
+            {
+              type: "button",
+              class: "knopf leise",
+              auf: () => {
+                zu.planFtp = false;
+                aenderePlan(({ ftp: _, ...rest }) => rest, "Plan: FTP wieder berechnet", "ftp");
+              },
+            },
+            "Wieder berechnen lassen",
+          )
+        : null,
+    ),
+    karte = el(
+      "details",
+      { class: "aufklapp ftpwahl", open: zu.planFtp || null },
+      el(
+        "summary",
+        {},
+        el(
+          "div",
+          {},
+          el("h3", {}, ftp ? `FTP im Plan: ${zahl(ftp)} W` : "FTP eintragen"),
+          el(
+            "small",
+            {},
+            eigene
+              ? `Von dir eingetragen am ${tagKurz(eigene.seit)}`
+              : ftp
+                ? "Aus deinen Fahrten berechnet"
+                : "",
+          ),
+        ),
+      ),
+      el(
+        "p",
+        { class: "neben" },
+        (eigene
+          ? berechnet
+            ? `Aus deinen Fahrten berechnet wären es ${zahl(berechnet)} W. `
+            : ""
+          : ftp
+            ? "Kennst du deinen Wert genauer, trag ihn hier ein. "
+            : "") +
+          "Damit rechnet der Plan die Watt aus. Stell in Zwift denselben Wert ein, sonst passen die Intervalle dort nicht.",
+      ),
+      formular,
+    );
+  karte.addEventListener("toggle", () => (zu.planFtp = karte.open));
+  formular.addEventListener("submit", (ereignis) => {
+    ereignis.preventDefault();
+    const w = Math.round(Number(eingabe.value));
+    if (!(w >= 80 && w <= 500)) return;
+    zu.planFtp = false;
+    aenderePlan((p) => ({ ...p, ftp: { w, seit: heute() } }), `Plan: FTP ${w} W`, "ftp");
+  });
+  return [karte, speicherHinweis("ftp") || ""];
 }
 
 /** Während der Tour: wie viele der 18 Strecken gefahren sind und welche schon offen stehen. */
@@ -571,10 +642,10 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
       "p",
       { class: "neben" },
       faellig ? `Bisher ${erledigt} von ${faellig} fälligen Einheiten gefahren. ` : "",
-      `FTP-Test in Woche ${testwochen}: danach die Schwelle in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.`,
+      `FTP-Test in Woche ${testwochen}: danach die FTP in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.`,
     ),
-    ftpZeile() || "",
     tourZeile(tag) || "",
+    ...ftpZeile(),
   );
 
   // Gewählte Woche

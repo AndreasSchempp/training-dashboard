@@ -19,6 +19,7 @@ export const zu = {
   planOffen: null, // aufgeklappte Einheit
   planBeenden: false, // „Block beenden“ einmal angetippt
   planVerwalten: false, // „Block verwalten“ aufgeklappt
+  planFtp: false, // „FTP im Plan“ aufgeklappt
   // Aufgeklappte Abschnitte. Bei den Schritten merkt sich das Gerät, ob sie offen sind.
   offen: { schritte: speicher.get("training.schritte") === "offen" },
   formDetails: false, // Details der Tagesform aufgeklappt?

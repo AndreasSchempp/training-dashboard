@@ -20,6 +20,7 @@ import { VORLAGEN, belastung, dauer, harteZeit } from "./workouts.js";
  *
  * Gespeichert wird nur, was sich nicht aus dem Startdatum ergibt (eingaben/plan.json):
  *   { "block": { "start": "2026-12-28" },
+ *     "ftp": { "w": 200, "seit": "2026-12-28" }, (nur wenn selbst eingetragen)
  *     "aenderungen": { "2027-01-05": { "auf": "2027-01-06" } | { "aus": true } | { "v": "lo-45" } },
  *     "extra": [ { "id": "…", "tag": "2027-01-09", "v": "kurz" } ] }
  * Änderungen hängen am ursprünglichen Tag der Einheit.
