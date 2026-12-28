@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.39.1] – 2026-12-28
+
+### Geändert
+- Winterplan, erste Woche: Grundlage am Montag, Dienstag, Samstag und Sonntag, Rennen am Mittwoch,
+  Donnerstag Pause, Freitag locker.
+
 ## [1.39.0] – 2026-12-26
 
 ### Neu
