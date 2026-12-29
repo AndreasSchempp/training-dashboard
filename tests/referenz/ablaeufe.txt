@@ -41,11 +41,11 @@ Alter Plan im Browser: null
 Rückmeldung: ✓ Gespeichert
 ## Heute im Plan
 Tagesform: Etwas angeschlagen
-Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Etwas angeschlagen: statt VO2max 6 × 4 heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · VO2max 6 × 4 · Heute · 73 min · Belastung ca. 78 · ✓ Gespeichert
-Getauscht: Plan: Locker 45 min statt VO2max 6 × 4, Änderungen {"2026-12-16":{"auf":"2026-12-15","v":"lo-45"}}
-Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Getauscht: Locker 45 min statt VO2max 6 × 4. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
+Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Etwas angeschlagen: statt Rennen heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · Rennen · Heute · 63 min · Belastung ca. 79 · ✓ Gespeichert
+Getauscht: Plan: Locker 45 min statt Rennen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"}}
+Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Getauscht: Locker 45 min statt Rennen. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
 Prognose: Fitness jetzt 0 Fitness am 14.3. 31 Form beim Test −3
-Ausgelassen: Plan: Grundlage 75 min ausgelassen, Änderungen {"2026-12-16":{"auf":"2026-12-15","v":"lo-45"},"2026-12-14":{"aus":true}}
+Ausgelassen: Plan: Grundlage 75 min ausgelassen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"},"2026-12-14":{"aus":true}}
 Bleibt offen: Grundlage 75 min
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
@@ -219,7 +219,7 @@ Verhältnis: LDL zu HDL i 2,1
 Verhältnis: Gesamtcholesterin zu HDL i 3,4
 ## Plan
 Block: Woche 3 von 13 · Auftakt · bis 28. Februar
-Fortschritt: Bisher 1 von 9 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die FTP in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.
+Fortschritt: Bisher 2 von 10 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die FTP in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.
 Woche: ‹ · Woche 3 · diese Woche · Auftakt · leichte Woche · 14.12. bis 20.12. · ›
 Summe: Geplant 4:08 h, etwa 35 min davon hart, Belastung ca. 186. Gefahren 3:09 h, Belastung 142.
 Tage: Mo 14.12. Ruhetag Zusätzlich: Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Locker mitrollen | Mi 16.12. Ruhetag | Do 17.12. ○ Locker mitrollen | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ FTP-Test 20 min | So 20.12. ○ Locker mitrollen
@@ -244,7 +244,7 @@ Beenden fragt nach: Wirklich beenden? Nochmal tippen
 Ohne Block: 13 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
 Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
-Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ VO2max 6 × 4 | Do 31.12. Ruhetag | Fr 1.1. Ruhetag | Sa 2.1. ○ Grundlage 90 min | So 3.1. Ruhetag
+Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 90 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
 Update von 1.0.0: Hinweis true, 106 Punkte

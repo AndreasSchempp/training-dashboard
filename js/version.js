@@ -14,7 +14,7 @@ export const NEUIGKEITEN = [
     version: "1.40.1",
     datum: "2026-12-29",
     punkte: [
-      "Winterplan: Die ersten beiden Wochen haben jetzt nur noch je vier Einheiten. Diese Woche mit 6 × 4 Minuten, nächste Woche mit dem ersten Rennen der Tour de Zwift.",
+      "Winterplan: Die ersten beiden Wochen sind lockerer. Diese Woche Rennen am Freitag, nächste Woche am Samstag das erste der Tour de Zwift. Neu ist Grundlage mit einmal 4 Minuten hart am Ende, auch zum Tauschen.",
     ],
   },
   {

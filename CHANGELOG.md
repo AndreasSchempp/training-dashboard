@@ -8,8 +8,8 @@ Die Liste in der App steht in `js/version.js` und muss hierzu passen
 ## [1.40.1] – 2026-12-29
 
 ### Geändert
-- Winterplan: Woche 1 und 2 mit je vier Einheiten. Woche 1: dreimal Grundlage und 6 × 4 Minuten;
-  Woche 2: Rennen, locker mit Sprints, Über-Unter und eine lange ruhige Fahrt.
+- Winterplan: Woche 1 mit Rennen am Freitag, Woche 2 mit vier Einheiten und Rennen am Samstag, sonst
+  Grundlage. Neue Einheit „Grundlage mit 1 × 4“: am Ende einmal 4 Minuten hart, auch zum Tauschen.
 
 ## [1.40.0] – 2026-12-28
 
