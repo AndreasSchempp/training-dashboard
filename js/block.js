@@ -37,16 +37,16 @@ const WOCHEN = [
   [
     "Auftakt",
     false,
-    ["ga-75", "ga-60", "rennen", null, "lo-45", "ga-75", "ga-90"],
-    "Grundlage und ein Rennen",
-    "Viele ruhige Stunden, solange du Zeit hast. Hart wird nur das Rennen am Mittwoch, alles andere bleibt wirklich ruhig.",
+    ["ga-75", "ga-60", "vo-6x4", null, null, "ga-90", null],
+    "Wieder reinkommen",
+    "Drei ruhige Fahrten und einmal 6 × 4 Minuten hart. Die freien Tage gehören dazu, danach stehst du frisch am Start der Tour.",
   ],
   [
     "Auftakt",
     false,
-    [null, "rennen@k", "?ga-60", "ou-3x9@m", null, "jagd@m", "lang@l"],
+    [null, "rennen@k", null, "sprint@m", null, "ou-3x9@m", "lang@l"],
     "Tourstart",
-    "Die härteste Woche, solange du Zeit hast: drei Reize und viel Schlaf dazwischen.",
+    "Das erste Rennen der Tour und am Samstag Intervalle an der Schwelle. Dazwischen wirklich locker.",
   ],
   [
     "Auftakt",

@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.40.1] – 2026-12-29
+
+### Geändert
+- Winterplan: Woche 1 und 2 mit je vier Einheiten. Woche 1: dreimal Grundlage und 6 × 4 Minuten;
+  Woche 2: Rennen, locker mit Sprints, Über-Unter und eine lange ruhige Fahrt.
+
 ## [1.40.0] – 2026-12-28
 
 ### Neu
