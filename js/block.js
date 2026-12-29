@@ -37,16 +37,16 @@ const WOCHEN = [
   [
     "Auftakt",
     false,
-    ["ga-75", "ga-60", "rennen", null, "lo-45", "ga-75", "ga-90"],
-    "Grundlage und ein Rennen",
-    "Viele ruhige Stunden, solange du Zeit hast. Hart wird nur das Rennen am Mittwoch, alles andere bleibt wirklich ruhig.",
+    ["ga-75", "ga-60", "ga-60-4", null, "rennen", null, "ga-90"],
+    "Wieder reinkommen",
+    "Ruhige Grundlage und ein Rennen am Freitag. Am Mittwoch weckt ein hartes Stück am Ende die Beine. Donnerstag und Samstag sind wirklich frei.",
   ],
   [
     "Auftakt",
     false,
-    [null, "rennen@k", "?ga-60", "ou-3x9@m", null, "jagd@m", "lang@l"],
+    [null, "ga-60@m", "ga-60-4", null, null, "rennen@k", "lang@l"],
     "Tourstart",
-    "Die härteste Woche, solange du Zeit hast: drei Reize und viel Schlaf dazwischen.",
+    "Zwei Tage Ruhe vor dem ersten Rennen der Tour am Samstag. Am Sonntag lang und wirklich ruhig.",
   ],
   [
     "Auftakt",
@@ -223,6 +223,7 @@ export const TAUSCH = [
   "lo-45",
   "mit@k",
   "ga-60",
+  "ga-60-4",
   "rad-90",
   "rad-120",
   "lang@l",
@@ -367,6 +368,18 @@ function inhaltZu(schluessel, auf) {
         { rampe: min(10), von: 0.5, bis: 0.68 },
         { konstant: min(+t[1] - 15), p: 0.7 },
         { rampe: min(5), von: 0.65, bis: 0.45 },
+      ],
+    };
+  if ((t = /^ga-(\d+)-(\d+)$/.exec(schluessel)))
+    return {
+      art: "zwift",
+      name: `Grundlage ${+t[1]} min mit 1 × ${+t[2]}`,
+      text: `Ruhige Grundlage, am Ende einmal ${+t[2]} Minuten kräftig: hart, aber gleichmäßig, nicht alles geben. Sind die Beine müde, mach es kürzer oder lass es weg.`,
+      bausteine: [
+        { rampe: min(10), von: 0.5, bis: 0.68 },
+        { konstant: min(+t[1] - 16 - +t[2]), p: 0.7 },
+        { konstant: min(+t[2]), p: 1.1 },
+        { rampe: min(6), von: 0.6, bis: 0.45 },
       ],
     };
   if ((t = /^lo-(\d+)$/.exec(schluessel)))
@@ -601,6 +614,12 @@ export function tauschVorschlag(schluessel, stufe) {
       return {
         text: `Etwas angeschlagen: statt ${v.name} heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben.`,
         v: "lo-45",
+      };
+    const spritzig = /^(ga-\d+)-\d+$/.exec(inhalt);
+    if (spritzig)
+      return {
+        text: "Etwas angeschlagen: nur die ruhige Grundlage, ohne das harte Stück am Ende.",
+        v: dort(spritzig[1]),
       };
     if (minuten > 60)
       return lang[1] !== "ga"

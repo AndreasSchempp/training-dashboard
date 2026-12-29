@@ -441,7 +441,7 @@ const testwochen = TESTWOCHEN.join(", ").replace(/, (\d+)$/, " und $1");
 function blockStarten(tag) {
   const sektion = abschnitt(
       `${WOCHEN_IM_BLOCK} Wochen Zwift-Winter`,
-      "Zwei harte Einheiten pro Woche, der Rest locker, fast immer auf einer Strecke der Tour de Zwift. Zwei Wochen mit viel Zeit, FTP-Test, dann vier Einheiten und höchstens 5 Stunden. Am Ende die Alpe auf Zeit.",
+      "Zwei harte Einheiten pro Woche, der Rest locker, fast immer auf einer Strecke der Tour de Zwift. Vier Einheiten pro Woche und höchstens 5 Stunden. Am Ende die Alpe auf Zeit.",
     ),
     naechsterMontag = montag(tag) === tag ? tag : iso(ms(montag(tag)) + 7 * TAG),
     datum = el("input", {
@@ -465,7 +465,7 @@ function blockStarten(tag) {
     el(
       "p",
       { class: "neben" },
-      `FTP-Test in Woche ${testwochen}. Die erste Woche hat sechs Einheiten, in der zweiten ist eine freiwillig. Gefahrene Einheiten werden automatisch abgehakt.`,
+      `FTP-Test in Woche ${testwochen}. Gefahrene Einheiten werden automatisch abgehakt.`,
     ),
   );
   const formular = el(
