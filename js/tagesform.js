@@ -6,8 +6,8 @@ import { fitness } from "./daten.js";
  * Tagesform: fünf Stufen und eine Zahl von 1 bis 10, jedes Signal gegen deine eigenen Werte.
  * Jedes Signal gibt Punkte von +1 (besser als sonst) bis −2 (deutlich schlechter), krank −3:
  *   Ruhepuls   gegen den Schnitt der 28 Tage davor (mind. 7 Werte):
- *              ab 3 bpm darunter +1, ab 3 darüber −1, ab 5 darüber −2
- *   Schlaf     Schlafscore der letzten Nacht (Dauer steckt schon darin): ab 90 +1, ab 80 ±0,
+ *              ab 3 bpm darunter +1, ab 2 darunter +0,5, ab 3 darüber −1, ab 5 darüber −2
+ *   Schlaf     Schlafscore der letzten Nacht (Dauer steckt schon darin): ab 90 +1, ab 85 +0,5, ab 80 ±0,
  *              ab 60 −0,5, darunter −1, unter 40 −2
  *              Ohne Score die Dauer: ab 7,5 h und ½ h mehr als im Schnitt +1;
  *              unter 6 h oder über 1 h unter dem Schnitt −1; unter 5 h −2
@@ -90,7 +90,7 @@ export const MUSKELKATER = [
 
 // Farbe eines einzelnen Signals nach seinen Punkten
 export const signalFarbe = (punkte) =>
-  STUFEN[punkte > 0 ? 0 : punkte === 0 ? 1 : punkte >= -1 ? 2 : 4].f;
+  STUFEN[punkte >= 1 ? 0 : punkte >= 0 ? 1 : punkte >= -1 ? 2 : 4].f;
 
 // Stufe (Index in STUFEN) aus den Punkten der Signale
 export function stufeAus(punkte) {
@@ -179,7 +179,16 @@ export function bewerte(t) {
     const abweichung = puls - pulsSchnitt;
     signale.push({
       n: "Ruhepuls",
-      p: abweichung >= 5 ? -2 : abweichung >= 3 ? -1 : abweichung <= -3 ? 1 : 0,
+      p:
+        abweichung >= 5
+          ? -2
+          : abweichung >= 3
+            ? -1
+            : abweichung <= -3
+              ? 1
+              : abweichung <= -2
+                ? 0.5
+                : 0,
       w: `${zahl(puls)} bpm`,
       z:
         Math.abs(abweichung) < 1
@@ -196,13 +205,15 @@ export function bewerte(t) {
     const punkte = score
       ? score >= 90
         ? 1
-        : score >= 80
-          ? 0
-          : score >= 60
-            ? -0.5
-            : score >= 40
-              ? -1
-              : -2
+        : score >= 85
+          ? 0.5
+          : score >= 80
+            ? 0
+            : score >= 60
+              ? -0.5
+              : score >= 40
+                ? -1
+                : -2
       : schlaf < 5
         ? -2
         : schlaf < 6 || weniger > 1

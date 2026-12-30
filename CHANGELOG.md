@@ -5,6 +5,11 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.45.0] – 2026-12-30
+
+### Geändert
+- Tagesform: +0,5 für einen Schlafscore von 85 bis 89 und für einen Ruhepuls ab 2 bpm unter dem Schnitt.
+
 ## [1.44.0] – 2026-12-30
 
 ### Geändert

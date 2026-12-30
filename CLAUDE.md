@@ -94,7 +94,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Blättern durch die Tage: `zu.formTag` (gilt nur am Tag der Wahl), `wischen()`. „Heute im Plan“ nutzt
   immer die Tagesform von heute.
 - Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2, krank −3).
-  Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, +3 → −1, +5 → −2), Schlafscore (ab 90 +1, ab 80 ±0,
+  Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, −2 → +0,5, +3 → −1, +5 → −2), Schlafscore (ab 90 +1, ab 85 +0,5, ab 80 ±0,
   ab 60 −0,5, darunter −1, unter 40 −2; die Dauer steckt schon darin und zählt nur ohne Score: ab 7,5 h und ½ h
   über Schnitt +1; unter 6 h oder über 1 h unter Schnitt −1; unter 5 h −2), Form am Vortag über alle
   Sportarten, gerundet (über +5 → +1, unter −15 → −1, unter −30 → −2). Stufe: ein −2 oder Summe ≤ −3

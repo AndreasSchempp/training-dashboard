@@ -161,7 +161,7 @@ function schlafUndPuls(tage) {
 const REGEL = [
   "zusammen mindestens +2, kein −1",
   "zusammen 0 bis +1,5, kein −1",
-  "ein −1, aber ausgeglichen, oder nur eine Kleinigkeit (−0,5)",
+  "ein −1, aber fast ausgeglichen, oder nur eine Kleinigkeit (−0,5)",
   "zusammen −1 bis −2,5",
   "ein Signal mit −2 oder zusammen −3, krank immer 1",
 ];
@@ -173,14 +173,15 @@ const PUNKTREGELN = [
   ["Muskelkater", "leicht: −0,5, deutlich: −1, stark: −2"],
   [
     "Schlafscore",
-    "ab 90: +1, unter 80: −0,5, unter 60: −1, unter 40: −2. Die Dauer zählt nur ohne Score.",
+    "ab 90: +1, ab 85: +0,5, unter 80: −0,5, unter 60: −1, unter 40: −2. Die Dauer zählt nur ohne Score.",
   ],
   ["Drei Nächte davor", "Score im Schnitt unter 70: −0,5, unter 60: −1"],
-  ["Ruhepuls", "3 unter deinem Schnitt: +1, 3 darüber: −1, 5 darüber: −2"],
+  ["Ruhepuls", "3 unter deinem Schnitt: +1, 2 darunter: +0,5, 3 darüber: −1, 5 darüber: −2"],
   ["Belastung", "Form über +5: +1, unter −15 oder nach einem sehr harten Tag: −1, unter −30: −2"],
 ];
 // Punkte eines Signals als „+1“, „±0“, „−0,5“
-const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${String(-p).replace(".", ",")}`);
+const punkteText = (p) =>
+  p === 0 ? "±0" : `${p > 0 ? "+" : "−"}${String(Math.abs(p)).replace(".", ",")}`;
 
 // Sofort zeigen, dann speichern; schlägt das fehl, gilt wieder der alte Stand.
 // Unter den Knöpfen steht währenddessen „Speichert …“, danach kurz „✓ Gespeichert“.

@@ -20,11 +20,13 @@ function daten(heute, akt = []) {
 const stufen = (ergebnis) =>
   Object.fromEntries(ergebnis.signale.map((signal) => [signal.n, signal.p]));
 
-test("Ruhepuls: ab 3 darunter +1, ab 3 darüber −1, ab 5 darüber −2", async () => {
+test("Ruhepuls: ab 3 darunter +1, ab 2 darunter +0,5, ab 3 darüber −1, ab 5 darüber −2", async () => {
   const { bewerte, zu } = await laden();
   for (const [puls, erwartet] of [
     [47, 1],
-    [48, 0],
+    [47.5, 0.5],
+    [48, 0.5],
+    [48.5, 0],
     [52, 0],
     [53, -1],
     [54.9, -1],
@@ -95,7 +97,8 @@ test("Schlafscore zählt allein, die Dauer steckt schon darin", async () => {
   const { bewerte, zu } = await laden();
   for (const [schlaf, score, erwartet] of [
     [6.5, 92, 1],
-    [9, 85, 0],
+    [9, 85, 0.5],
+    [9, 84, 0],
     [5.5, 80, 0],
     [7.5, 79, -0.5],
     [7.5, 60, -0.5],
@@ -193,6 +196,10 @@ test("Zahl von 1 bis 10: passt immer zur Stufe und steigt mit den Punkten", asyn
     [[-1, -1, -1], 2],
     [[-2, -1, -1], 1],
     [[-0.5], 6],
+    [[-0.5, 0.5], 7],
+    [[0.5], 7],
+    [[0.5, 0.5], 8],
+    [[-1, 0.5], 5],
     [[-0.5, 1], 7],
     [[-0.5, 1, 1], 8],
     [[-0.5, 1, 1, 1], 9],

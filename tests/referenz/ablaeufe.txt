@@ -190,7 +190,7 @@ Signal: Belastung bis gestern Form +4 im Rahmen ±0 (background: var(--gut);)
 Verlauf: Tagesform der letzten 14 Tage: 2.12. 5 von 10, Okay, Spaziergang; 3.12. 7 von 10, Gut erholt, Rennrad; 4.12. 6 von 10, Okay, Rennrad; 5.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 6.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 7.12. 2 von 10, Erholung hat Vorrang, Rennrad; 8.12. 3 von 10, Etwas angeschlagen, Rennrad; 9.12. 5 von 10, Okay; 10.12. 4 von 10, Etwas angeschlagen; 11.12. 5 von 10, Okay; 12.12. 6 von 10, Okay; 13.12. 8 von 10, Gut erholt; 14.12. 5 von 10, Okay, Rennrad; 15.12. 6 von 10, Okay, Zwift
 Tag: Dienstag, 15. Dezember · Deine Tagesform heute, weiter gesperrt true
 Nach rechts gewischt: Montag, 14. Dezember · Deine Tagesform gestern
-Werte: Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst ±0 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Drei Nächte davor 76 von 100 Schlafscore im Schnitt ±0 | Belastung bis zum Vortag Form +11 ausgeruht +1
+Werte: Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst +0,5 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Drei Nächte davor 76 von 100 Schlafscore im Schnitt ±0 | Belastung bis zum Vortag Form +11 ausgeruht +1
 Zu kurz gewischt: Montag, 14. Dezember · Deine Tagesform gestern
 Pfeil zurück: Sonntag, 13. Dezember · Deine Tagesform vor 2 Tagen
 Nach links gewischt: Montag, 14. Dezember · Deine Tagesform gestern
@@ -242,6 +242,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 90 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 113 Punkte
+Update von 1.0.0: Hinweis true, 114 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
