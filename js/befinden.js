@@ -5,9 +5,10 @@ import { zu } from "./zustand.js";
 /*
  * Befinden: selbst eingetragen (Super, Gut, Müde, Erkältet, Krank) mit optionaler Notiz,
  * dazu Alkohol als Anzahl Getränke am Abend dieses Tages (alkohol.js).
+ * und Muskelkater am Morgen (Feld „m“, muskelkater.js).
  * Liegt im privaten Repo „training“ unter eingaben/befinden.json, damit es auf jedem Gerät
  * gilt. Der Abruf-Workflow schreibt nur training_export/ und fasst die Datei nicht an.
- * Format: { "2026-12-24": { "b": "krank", "n": "Halskratzen", "a": 2 }, … }
+ * Format: { "2026-12-24": { "b": "krank", "n": "Halskratzen", "a": 2, "m": 1 }, … }
  * Lesen braucht „Contents: Lesen“, Speichern zusätzlich „Contents: Lesen und Schreiben“.
  * Im Browser gemerkt (training.befinden), damit es auch ohne Netz sofort da ist.
  */
@@ -75,8 +76,9 @@ export function beispielBefinden(bis) {
     10: { b: "erkaeltet", n: "Halskratzen" },
     9: { b: "erkaeltet" },
     7: { b: "muede" },
-    5: { b: "gut" },
-    2: { b: "super" },
+    5: { b: "gut", m: 1 },
+    4: { m: 2 },
+    2: { b: "super", m: 0 },
   };
   for (const [minus, eintrag] of Object.entries(befinden))
     Object.assign((alle[tag(+minus)] ||= {}), eintrag);

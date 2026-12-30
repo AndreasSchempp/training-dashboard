@@ -287,6 +287,11 @@ async function anmeldung(browser, server, fehler) {
     `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(dateien.befinden))}`,
   );
   notiere(`Rückmeldung Alkohol: ${await seite.locator(".ampel .gespeichert").innerText()}`);
+  await seite.locator(".muskelkater button", { hasText: "Deutlich" }).click();
+  await seite.waitForTimeout(300);
+  notiere(
+    `Muskelkater: Inhalt ${JSON.stringify(JSON.parse(dateien.befinden))}, Rückmeldung ${await seite.locator(".ampel .gespeichert").innerText()}`,
+  );
   // Alles eingetragen: Nach dem nächsten Zeichnen steckt es in den Details
   await seite.waitForTimeout(3000);
   await nav(seite, "Plan");

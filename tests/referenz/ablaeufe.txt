@@ -20,7 +20,7 @@ Noch einmal geöffnet: 0 Abrufe
 Von selbst ohne Recht: Meldung „“
 Ohne Actions-Recht: Für frische Daten braucht der Token zusätzlich das Recht „Actions: Lesen und Schreiben“ für das Repo „training“. Geladen ist der letzte Stand.
 ## Befinden speichern
-Ohne Eintrag: Noch keine Einschätzung · Einträge fehlen · Uhr fehlt · Von dir · noch 2 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Wie viel Alkohol hattest du gestern Abend? · 0 · keiner · 1 · 2 · 3 · 4 · 5+ · 1 Getränk ≈ ein Bier (0,33 l), ein Glas Wein (0,15 l) oder ein Schnaps
+Ohne Eintrag: Noch keine Einschätzung · Einträge fehlen · Uhr fehlt · Von dir · noch 3 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Hast du Muskelkater? · Keiner · Leicht · Deutlich · Stark · Wie viel Alkohol hattest du gestern Abend? · 0 · keiner · 1 · 2 · 3 · 4 · 5+ · 1 Getränk ≈ ein Bier (0,33 l), ein Glas Wein (0,15 l) oder ein Schnaps
 Gespeichert: Eintrag 2026-12-15, ohne sha true, Inhalt [{"b":"muede"}]
 Rückmeldung: ✓ Gespeichert
 Signal: Befinden heute 😐 Müde ändern −1 ✓ Gespeichert
@@ -28,10 +28,11 @@ Eingeklappt: Befinden heute 😐 Müde ändern −1
 Mit Notiz: sha abc, Inhalt [{"b":"muede","n":"Schwere Beine"}]
 Alkohol gestern: Eintrag 2026-12-14, Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine"}}
 Rückmeldung Alkohol: ✓ Gespeichert
-Zugeklappt: 4/10 · Etwas angeschlagen · vorläufig · Einträge ✓ · Uhr fehlt
+Muskelkater: Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine","m":2}}, Rückmeldung ✓ Gespeichert
+Zugeklappt: 3/10 · Etwas angeschlagen · vorläufig · Einträge ✓ · Uhr fehlt
 Signal: Alkohol gestern Abend (Mo) 2 Getränke ändern ±0
 Vorläufig: Ruhepuls und Schlaf der letzten Nacht fehlen noch.
-Eingeklappt: Befinden heute 😐 Müde Schwere Beine ändern −1 | Alkohol gestern Abend (Mo) 2 Getränke ändern ±0
+Eingeklappt: Befinden heute 😐 Müde Schwere Beine ändern −1 | Muskelkater heute Deutlich ändern −1 | Alkohol gestern Abend (Mo) 2 Getränke ändern ±0
 Rückmeldung ohne Schreibrecht: 0
 Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden heute 😐 Müde Schwere Beine ändern −1
 ## Plan speichern
@@ -40,7 +41,7 @@ Block gestartet: Plan: Block ab 2026-12-14, Inhalt {"extra":[{"id":"alt1","tag":
 Alter Plan im Browser: null
 Rückmeldung: ✓ Gespeichert
 ## Heute im Plan
-Tagesform: 4/10 Etwas angeschlagen
+Tagesform: 3/10 Etwas angeschlagen
 Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Etwas angeschlagen: statt Rennen heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · Rennen · Heute · 63 min · Belastung ca. 79 · ✓ Gespeichert
 Getauscht: Plan: Locker 45 min statt Rennen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"}}
 Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Getauscht: Locker 45 min statt Rennen. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
@@ -50,7 +51,7 @@ Bleibt offen: Grundlage 75 min
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
-Token nur an api.github.com, nie in Adressen: geprüft (74 Anfragen)
+Token nur an api.github.com, nie in Adressen: geprüft (76 Anfragen)
 ## Tooltips Leistung
 Fitness
 Taste rechts: Di., 15. Dez. Fitness: 41 Ein Jahr davor: 19
@@ -182,14 +183,14 @@ Escape schließt: true
 ## Zeitraum Datum
 Juni 2026: Kilometer 734 +360 Höhenmeter 6.234 +2.633 Stunden 27 +13 Fahrten 10 +4
 ## Tagesform
-Zugeklappt: 8/10 · Gut erholt · Einträge fehlen · Schlafscore 73 · Von dir · noch 1 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Alkohol gestern Abend (Mo) · keiner · ändern · ±0
+Zugeklappt: 8/10 · Gut erholt · Einträge fehlen · Schlafscore 73 · Von dir · noch 2 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Hast du Muskelkater? · Keiner · Leicht · Deutlich · Stark · Alkohol gestern Abend (Mo) · keiner · ändern · ±0
 Ampel: 8/10 Gut erholt
 Signal: Alkohol gestern Abend (Mo) keiner ändern ±0 (background: var(--gut);)
 Signal: Schlafscore 73 von 100 8:20 h geschlafen, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
 Signal: Ruhepuls 62 bpm 2 über deinem Schnitt von 60 ±0 (background: var(--gut);)
 Signal: Drei Nächte davor 6:41 h im Schnitt, 0:36 h weniger als sonst ±0 (background: var(--gut);)
 Signal: Belastung bis gestern Form +4 im Rahmen ±0 (background: var(--gut);)
-Verlauf: Tagesform der letzten 14 Tage: 2.12. 6 von 10, Okay, Spaziergang; 3.12. 5 von 10, Okay, Rennrad; 4.12. 7 von 10, Gut erholt, Rennrad; 5.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 6.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 7.12. 2 von 10, Erholung hat Vorrang, Rennrad; 8.12. 4 von 10, Etwas angeschlagen, Rennrad; 9.12. 6 von 10, Okay; 10.12. 8 von 10, Gut erholt; 11.12. 4 von 10, Etwas angeschlagen; 12.12. 4 von 10, Etwas angeschlagen; 13.12. 2 von 10, Erholung hat Vorrang; 14.12. 4 von 10, Etwas angeschlagen, Rennrad; 15.12. 8 von 10, Gut erholt, Zwift
+Verlauf: Tagesform der letzten 14 Tage: 2.12. 6 von 10, Okay, Spaziergang; 3.12. 5 von 10, Okay, Rennrad; 4.12. 7 von 10, Gut erholt, Rennrad; 5.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 6.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 7.12. 2 von 10, Erholung hat Vorrang, Rennrad; 8.12. 4 von 10, Etwas angeschlagen, Rennrad; 9.12. 6 von 10, Okay; 10.12. 8 von 10, Gut erholt; 11.12. 3 von 10, Etwas angeschlagen; 12.12. 4 von 10, Etwas angeschlagen; 13.12. 2 von 10, Erholung hat Vorrang; 14.12. 4 von 10, Etwas angeschlagen, Rennrad; 15.12. 8 von 10, Gut erholt, Zwift
 Tag: Dienstag, 15. Dezember · Deine Tagesform heute, weiter gesperrt true
 Nach rechts gewischt: Montag, 14. Dezember · Deine Tagesform gestern
 Werte: Alkohol am Abend davor (So) keiner ändern ±0 | Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst −1 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Drei Nächte davor 6:39 h im Schnitt, 0:40 h weniger als sonst ±0 | Belastung bis zum Vortag Form +11 ausgeruht +1
@@ -244,6 +245,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 90 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 109 Punkte
+Update von 1.0.0: Hinweis true, 110 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

@@ -19,6 +19,7 @@ import { ersterTag, imZeitraum } from "./daten.js";
 import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe, tagMitWert } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
 import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
+import { muskelkaterWahl } from "./muskelkater.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
 import { abschnitt, querbalken } from "./diagramme.js";
 
@@ -353,7 +354,7 @@ export function tagesformKarte() {
     t = Math.max(frueh, Math.min(heute, t));
     if (t === vorher) return;
     zu.formTag = t === heute ? null : { t, am: heute };
-    zu.befindenOffen = zu.befindenNotiz = zu.alkoholOffen = false;
+    zu.befindenOffen = zu.befindenNotiz = zu.alkoholOffen = zu.muskelkaterOffen = false;
     fuelle(t < vorher ? "von-links" : "von-rechts");
     if (fokus)
       (
@@ -435,9 +436,12 @@ function werteListe(ergebnis, t, istHeute) {
   const signal = (name) => ergebnis?.signale.find((s) => s.n === name),
     werte = tagMitWert.get(t) || {},
     kurz = (tag) => dat(tag, { weekday: "short" }).replace(".", ""),
-    offen = [zu.befinden?.[iso(t)]?.b, zu.befinden?.[iso(t - TAG)]?.a].filter(
-      (wert) => wert == null,
-    ).length,
+    // Muskelkater fragt die App erst seit 1.42.0: ältere Tage gelten ohne ihn als vollständig
+    offen = [
+      zu.befinden?.[iso(t)]?.b,
+      zu.befinden?.[iso(t - TAG)]?.a,
+      istHeute ? zu.befinden?.[iso(t)]?.m : 0,
+    ].filter((wert) => wert == null).length,
     ohneUhr = !werte.puls || !werte.schlaf,
     gruppe = (titel, status, fertig, zeilen, hinweis) =>
       el(
@@ -461,6 +465,7 @@ function werteListe(ergebnis, t, istHeute) {
       !offen,
       [
         befindenWahl(t, signal("Befinden"), istHeute),
+        muskelkaterWahl(t, istHeute ? "Muskelkater heute" : "Muskelkater", istHeute),
         alkoholWahl(
           t,
           `Alkohol ${istHeute ? "gestern Abend" : "am Abend davor"} (${kurz(t - TAG)})`,
@@ -503,7 +508,9 @@ function ampelKarte(ergebnis, t, istHeute) {
     { vonDir, rest, offen, ohneUhr } = werteListe(ergebnis, t, istHeute),
     // Offene Fragen von heute bleiben auch zugeklappt sichtbar, ebenso die Bestätigung nach dem
     // letzten Eintrag
-    sichtbar = istHeute && (offen > 0 || ["befinden", "alkohol"].includes(zu.speicherStand?.wo)),
+    sichtbar =
+      istHeute &&
+      (offen > 0 || ["befinden", "muskelkater", "alkohol"].includes(zu.speicherStand?.wo)),
     score = tagMitWert.get(t)?.score,
     vorlaeufig = istHeute && ergebnis?.fehlt.length > 0,
     warnung = ergebnis?.warnung,
@@ -595,7 +602,7 @@ function stufenRegeln() {
     el(
       "p",
       { css: "margin-bottom:8px" },
-      "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1. Warst du am Tag davor sehr hart unterwegs, gibt die Belastung höchstens −1. Jede Stufe hat zwei Zahlen, die Summe deiner Punkte entscheidet, welche es ist.",
+      "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Deutlicher Muskelkater gibt −1, starker −2. Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1. Warst du am Tag davor sehr hart unterwegs, gibt die Belastung höchstens −1. Jede Stufe hat zwei Zahlen, die Summe deiner Punkte entscheidet, welche es ist.",
     ),
     el(
       "ol",

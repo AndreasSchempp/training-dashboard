@@ -24,7 +24,8 @@ export const zu = {
   offen: { schritte: speicher.get("training.schritte") === "offen" },
   formDetails: false, // Details der Tagesform aufgeklappt?
   alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
-  speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Alkohol
+  muskelkaterOffen: false, // Muskelkater trotz Eintrag aufgeklappt?
+  speicherStand: null, // { wo, s }: Rückmeldung unter Befinden, Muskelkater oder Alkohol
 };
 export const fi = Object.assign(
   {

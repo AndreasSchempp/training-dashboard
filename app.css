@@ -526,6 +526,12 @@ section.tagesform {
   gap: 6px;
   margin-top: 6px;
 }
+.befindenknoepfe.muskelkater {
+  grid-template-columns: repeat(4, 1fr);
+}
+.befindenknoepfe.muskelkater button {
+  font-size: 14px;
+}
 .befindenknoepfe button {
   min-height: 50px;
   border-radius: 14px;

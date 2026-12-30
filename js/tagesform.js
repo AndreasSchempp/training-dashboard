@@ -20,6 +20,7 @@ import { fitness } from "./daten.js";
  *              Erkältet/Krank −2. Erkältet/Krank gilt noch 2 Tage weiter, solange
  *              nichts Neues eingetragen ist.
  *   Alkohol    am Abend davor (alkohol.js): bis 2 Getränke ±0, 3–4 −1, ab 5 −2
+ *   Muskelkater  selbst eingetragen (muskelkater.js): keiner und leicht ±0, deutlich −1, stark −2
  * Frühwarnung ohne Punkte: Ruhepuls an mindestens 4 Tagen in Folge 2 bpm oder mehr
  * über dem Schnitt der 28 Tage davor.
  * Stufe aus der Summe: ein −2 oder Summe ≤ −3 Erholung, Summe ≤ −1 angeschlagen,
@@ -68,7 +69,7 @@ export const istKrank = (eintrag) => eintrag?.b === "krank" || eintrag?.b === "e
 const NACHWIRKUNG = 2;
 // Eintrag für einen Tag; Erkältet/Krank wirkt bis zu 2 Tage nach, bis etwas Neues kommt
 export function befindenAm(t) {
-  // Tage nur mit Alkohol (ohne b) zählen hier nicht
+  // Tage nur mit Alkohol oder Muskelkater (ohne b) zählen hier nicht
   const alle = zu.befinden || {};
   if (alle[iso(t)]?.b) return { ...alle[iso(t)], am: t };
   for (let d = 1; d <= NACHWIRKUNG; d++) {
@@ -87,6 +88,14 @@ export const getraenkeText = (anzahl) =>
       : `${anzahl} ${anzahl === 1 ? "Getränk" : "Getränke"}`;
 
 export const alkoholPunkte = (anzahl) => (anzahl >= 5 ? -2 : anzahl >= 3 ? -1 : 0);
+
+// Muskelkater zum Antippen; gespeichert wird der Index
+export const MUSKELKATER = [
+  { n: "Keiner", p: 0 },
+  { n: "Leicht", p: 0 },
+  { n: "Deutlich", p: -1 },
+  { n: "Stark", p: -2 },
+];
 
 // Farbe eines einzelnen Signals nach seinen Punkten
 export const signalFarbe = (punkte) =>
@@ -147,7 +156,7 @@ export function fruehwarnung(t) {
 }
 
 // Bewertung für einen Tag. Es zählen nur Werte dieses Tages: Ruhepuls und Schlaf vom Morgen,
-// Befinden vom selben Tag, Alkohol vom Abend davor. Fehlen Messwerte noch, stehen sie in
+// Befinden und Muskelkater vom selben Tag, Alkohol vom Abend davor. Fehlen Messwerte noch, stehen sie in
 // `fehlt`. Je Signal: Name n, Punkte p, Wert w und Zusatz z zum Anzeigen. null, wenn weder Messwerte noch Befinden da sind: Belastung allein sagt zu wenig.
 export function bewerte(t) {
   nachschlagen();
@@ -168,6 +177,8 @@ export function bewerte(t) {
           : "") + (befinden.n || ""),
     });
   }
+  const muskelkater = MUSKELKATER[zu.befinden?.[iso(t)]?.m];
+  if (muskelkater) signale.push({ n: "Muskelkater", p: muskelkater.p, w: muskelkater.n });
   const getraenke = zu.befinden?.[iso(t - TAG)]?.a;
   if (getraenke != null)
     signale.push({
