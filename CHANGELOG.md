@@ -5,6 +5,13 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.44.0] – 2026-12-30
+
+### Geändert
+- Tagesform mit halben Punkten: leichter Muskelkater −0,5, Krank −3 (immer 1 von 10), Erkältet bleibt −2.
+- Schlaf: Nur der Schlafscore zählt (ab 90 +1, unter 80 −0,5, unter 60 −1, unter 40 −2), die Dauer
+  nur ohne Score. Die drei Nächte davor nutzen ebenfalls den Score.
+
 ## [1.43.0] – 2026-12-30
 
 ### Entfernt

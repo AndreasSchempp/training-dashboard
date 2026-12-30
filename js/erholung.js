@@ -159,14 +159,28 @@ function schlafUndPuls(tage) {
 }
 
 const REGEL = [
-  "mindestens +2, kein Minus",
-  "kein Minus",
-  "ein Minus, aber ausgeglichen",
-  "zusammen −1 oder −2",
-  "ein Signal mit −2 oder zusammen −3",
+  "zusammen mindestens +2, kein −1",
+  "zusammen 0 bis +1,5, kein −1",
+  "ein −1, aber ausgeglichen, oder nur eine Kleinigkeit (−0,5)",
+  "zusammen −1 bis −2,5",
+  "ein Signal mit −2 oder zusammen −3, krank immer 1",
 ];
-// Punkte eines Signals als „+1“, „±0“, „−1“
-const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${-p}`);
+const PUNKTREGELN = [
+  [
+    "Befinden",
+    "Super: +1, Müde: −1, Erkältet: −2, Krank: −3. Die letzten beiden gelten noch 2 Tage.",
+  ],
+  ["Muskelkater", "leicht: −0,5, deutlich: −1, stark: −2"],
+  [
+    "Schlafscore",
+    "ab 90: +1, unter 80: −0,5, unter 60: −1, unter 40: −2. Die Dauer zählt nur ohne Score.",
+  ],
+  ["Drei Nächte davor", "Score im Schnitt unter 70: −0,5, unter 60: −1"],
+  ["Ruhepuls", "3 unter deinem Schnitt: +1, 3 darüber: −1, 5 darüber: −2"],
+  ["Belastung", "Form über +5: +1, unter −15 oder nach einem sehr harten Tag: −1, unter −30: −2"],
+];
+// Punkte eines Signals als „+1“, „±0“, „−0,5“
+const punkteText = (p) => (p > 0 ? `+${p}` : p === 0 ? "±0" : `−${String(-p).replace(".", ",")}`);
 
 // Sofort zeigen, dann speichern; schlägt das fehl, gilt wieder der alte Stand.
 // Unter den Knöpfen steht währenddessen „Speichert …“, danach kurz „✓ Gespeichert“.
@@ -590,11 +604,11 @@ function stufenRegeln() {
     "details",
     {},
     el("summary", {}, "So entsteht die Zahl"),
-    el(
-      "p",
-      { css: "margin-bottom:8px" },
-      "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Deutlicher Muskelkater gibt −1, starker −2. Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1. Warst du am Tag davor sehr hart unterwegs, gibt die Belastung höchstens −1. Jede Stufe hat zwei Zahlen, die Summe deiner Punkte entscheidet, welche es ist.",
+    el("p", { css: "margin-bottom:8px" }, "Jeder Wert gibt Punkte, normal ist ±0:"),
+    PUNKTREGELN.map(([name, text]) =>
+      el("p", { css: "margin-bottom:6px" }, el("b", {}, name), " ", text),
     ),
+    el("p", { css: "margin:12px 0 8px" }, "Die Summe ergibt deine Zahl:"),
     el(
       "ol",
       {},

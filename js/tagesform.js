@@ -4,27 +4,29 @@ import { fitness } from "./daten.js";
 
 /*
  * Tagesform: fünf Stufen und eine Zahl von 1 bis 10, jedes Signal gegen deine eigenen Werte.
- * Jedes Signal gibt Punkte von +1 (besser als sonst) bis −2 (deutlich schlechter):
+ * Jedes Signal gibt Punkte von +1 (besser als sonst) bis −2 (deutlich schlechter), krank −3:
  *   Ruhepuls   gegen den Schnitt der 28 Tage davor (mind. 7 Werte):
  *              ab 3 bpm darunter +1, ab 3 darüber −1, ab 5 darüber −2
- *   Schlaf     der letzten Nacht: ab 7,5 h und ½ h mehr als im Schnitt +1;
+ *   Schlaf     Schlafscore der letzten Nacht (Dauer steckt schon darin): ab 90 +1, ab 80 ±0,
+ *              ab 60 −0,5, darunter −1, unter 40 −2
+ *              Ohne Score die Dauer: ab 7,5 h und ½ h mehr als im Schnitt +1;
  *              unter 6 h oder über 1 h unter dem Schnitt −1; unter 5 h −2
- *              Schlafscore (wenn vorhanden): unter 60 mindestens −1; ab 90 bei
- *              mindestens 7 h und sonst ±0 +1
- *   Nächte davor  Schnitt der drei Nächte vor der letzten: unter 6 h oder mindestens 1 h unter
- *              dem Schnitt −1 (eine gute Nacht holt das nicht auf)
+ *   Nächte davor  mittlerer Score der drei Nächte vor der letzten: unter 70 −0,5, unter 60 −1
+ *              (eine gute Nacht holt das nicht auf). Ohne Score: unter 6 h oder mindestens
+ *              1 h unter dem Schnitt −1
  *   Belastung  Form (Fitness − Ermüdung, alle Sportarten) am Ende des Vortags:
  *              über +5 +1, unter −15 −1, unter −30 −2;
  *              nach einem sehr harten Tag (Last mind. 80 und 2,5-mal die Fitness) höchstens −1
  *   Befinden   selbst eingetragen (befinden.js): Super +1, Gut ±0, Müde −1,
  *              Erkältet/Krank −2. Erkältet/Krank gilt noch 2 Tage weiter, solange
  *              nichts Neues eingetragen ist.
- *   Muskelkater  selbst eingetragen (muskelkater.js): keiner und leicht ±0, deutlich −1, stark −2
+ *   Muskelkater  selbst eingetragen (muskelkater.js): keiner ±0, leicht −0,5, deutlich −1, stark −2
  * Frühwarnung ohne Punkte: Ruhepuls an mindestens 4 Tagen in Folge 2 bpm oder mehr
  * über dem Schnitt der 28 Tage davor.
- * Stufe aus der Summe: ein −2 oder Summe ≤ −3 Erholung, Summe ≤ −1 angeschlagen,
- * sonst mit einem Minus okay, ohne Minus ab +2 top, sonst gut.
- * Zahl von 1 bis 10: je Stufe zwei Zahlen (Top 9–10 … Erholung 1–2), die Summe entscheidet welche.
+ * Stufe aus der Summe: ein −2 oder Summe ≤ −3 Erholung, Summe ≤ −1 angeschlagen, sonst mit
+ * einem −1 oder Summe unter 0 okay, ab +2 top, sonst gut.
+ * Zahl von 1 bis 10: je Stufe zwei Zahlen (Top 9–10 … Erholung 1–2), die Summe entscheidet welche;
+ * krank ist immer 1, nur eine Kleinigkeit (−0,5) die 6.
  * Keine medizinische Bewertung. Ohne DOM, damit tests/tagesform.test.js die Regeln
  * direkt prüfen kann.
  */
@@ -62,7 +64,7 @@ export const BEFINDEN = [
   { k: "gut", e: "🙂", n: "Gut", p: 0 },
   { k: "muede", e: "😐", n: "Müde", p: -1 },
   { k: "erkaeltet", e: "🤧", n: "Erkältet", p: -2 },
-  { k: "krank", e: "🤒", n: "Krank", p: -2 },
+  { k: "krank", e: "🤒", n: "Krank", p: -3 },
 ];
 export const istKrank = (eintrag) => eintrag?.b === "krank" || eintrag?.b === "erkaeltet";
 const NACHWIRKUNG = 2;
@@ -81,21 +83,21 @@ export function befindenAm(t) {
 // Muskelkater zum Antippen; gespeichert wird der Index
 export const MUSKELKATER = [
   { n: "Keiner", p: 0 },
-  { n: "Leicht", p: 0 },
+  { n: "Leicht", p: -0.5 },
   { n: "Deutlich", p: -1 },
   { n: "Stark", p: -2 },
 ];
 
 // Farbe eines einzelnen Signals nach seinen Punkten
 export const signalFarbe = (punkte) =>
-  STUFEN[punkte > 0 ? 0 : punkte === 0 ? 1 : punkte === -1 ? 2 : 4].f;
+  STUFEN[punkte > 0 ? 0 : punkte === 0 ? 1 : punkte >= -1 ? 2 : 4].f;
 
 // Stufe (Index in STUFEN) aus den Punkten der Signale
 export function stufeAus(punkte) {
   const summe = punkte.reduce((a, b) => a + b, 0);
-  if (punkte.includes(-2) || summe <= -3) return 4;
+  if (Math.min(...punkte) <= -2 || summe <= -3) return 4;
   if (summe <= -1) return 3;
-  if (punkte.some((p) => p < 0)) return 2;
+  if (summe < 0 || punkte.some((p) => p <= -1)) return 2;
   return summe >= 2 ? 0 : 1;
 }
 
@@ -104,7 +106,10 @@ const OBERE_AB = [3, 1, 1, -1, -3];
 export function noteAus(punkte) {
   const stufe = stufeAus(punkte),
     summe = punkte.reduce((a, b) => a + b, 0);
-  return 9 - 2 * stufe + (summe >= OBERE_AB[stufe] ? 1 : 0);
+  const tiefster = Math.min(...punkte);
+  if (tiefster <= -3) return 1;
+  const obere = summe >= OBERE_AB[stufe] || (stufe === 2 && tiefster > -1);
+  return 9 - 2 * stufe + (obere ? 1 : 0);
 }
 
 export const tagMitWert = new Map(),
@@ -187,16 +192,24 @@ export function bewerte(t) {
   if (schlaf) {
     const weniger = schlafSchnitt ? schlafSchnitt - schlaf : 0,
       score = heute.score;
-    let punkte =
-      schlaf < 5
+    // Die Dauer steckt schon im Score und zählt nur ohne ihn
+    const punkte = score
+      ? score >= 90
+        ? 1
+        : score >= 80
+          ? 0
+          : score >= 60
+            ? -0.5
+            : score >= 40
+              ? -1
+              : -2
+      : schlaf < 5
         ? -2
         : schlaf < 6 || weniger > 1
           ? -1
           : schlaf >= 7.5 && schlafSchnitt && weniger <= -0.5
             ? 1
             : 0;
-    if (score && score < 60) punkte = Math.min(punkte, -1);
-    else if (score >= 90 && punkte === 0 && schlaf >= 7) punkte = 1;
     signale.push({
       n: "Schlaf",
       p: punkte,
@@ -209,8 +222,19 @@ export function bewerte(t) {
     });
   }
   // Schlafmangel sammelt sich an: die drei Nächte vor der letzten
-  const naechte = [1, 2, 3].map((d) => tagMitWert.get(t - d * TAG)?.schlaf).filter(Boolean);
-  if (naechte.length >= 2 && schlafSchnitt) {
+  const davor = [1, 2, 3].map((d) => tagMitWert.get(t - d * TAG)),
+    scores = davor.map((tag) => tag?.score).filter(Boolean),
+    naechte = davor.map((tag) => tag?.schlaf).filter(Boolean);
+  if (scores.length >= 2) {
+    // Gerundet wie angezeigt
+    const schnitt = Math.round(mittel(scores));
+    signale.push({
+      n: "Nächte davor",
+      p: schnitt < 60 ? -1 : schnitt < 70 ? -0.5 : 0,
+      w: `${zahl(schnitt)} von 100`,
+      z: "Schlafscore im Schnitt",
+    });
+  } else if (naechte.length >= 2 && schlafSchnitt) {
     const schnitt = mittel(naechte),
       weniger = schlafSchnitt - schnitt;
     signale.push({

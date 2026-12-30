@@ -93,19 +93,21 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Status. Fehlende Werte als „fehlt noch“ zeigen, nie weglassen und nie durch ältere ersetzen. Offene Einträge von heute stehen außerhalb der Details.
   Blättern durch die Tage: `zu.formTag` (gilt nur am Tag der Wahl), `wischen()`. „Heute im Plan“ nutzt
   immer die Tagesform von heute.
-- Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2).
-  Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, +3 → −1, +5 → −2), Schlaf (ab 7,5 h und ½ h
+- Tagesform: fünf Stufen (Top, Gut, Okay, Angeschlagen, Erholung) aus Punkten je Signal (+1 bis −2, krank −3).
+  Ruhepuls gegen Schnitt der 28 Tage davor (−3 → +1, +3 → −1, +5 → −2), Schlafscore (ab 90 +1, ab 80 ±0,
+  ab 60 −0,5, darunter −1, unter 40 −2; die Dauer steckt schon darin und zählt nur ohne Score: ab 7,5 h und ½ h
   über Schnitt +1; unter 6 h oder über 1 h unter Schnitt −1; unter 5 h −2), Form am Vortag über alle
   Sportarten, gerundet (über +5 → +1, unter −15 → −1, unter −30 → −2). Stufe: ein −2 oder Summe ≤ −3
-  Erholung, Summe ≤ −1 angeschlagen, sonst mit Minus okay, ohne Minus ab +2 top, sonst gut.
+  Erholung, Summe ≤ −1 angeschlagen, sonst mit einem −1 oder Summe unter 0 okay, ab +2 top, sonst gut.
   Dazu eine Zahl von 1 bis 10 (`noteAus()`): je Stufe zwei Zahlen (Top 9–10 … Erholung 1–2), die Summe
-  entscheidet. Nächte davor: Schnitt der drei Nächte vor der letzten unter 6 h oder ≥ 1 h unter dem Schnitt −1.
+  entscheidet; nur eine Kleinigkeit (−0,5) gibt 6, krank immer 1. Nächte davor: mittlerer Score der drei Nächte vor der
+  letzten unter 70 −0,5, unter 60 −1 (ohne Score: unter 6 h oder ≥ 1 h unter dem Schnitt −1).
   Sehr harter Vortag (Last ≥ 80 und ≥ 2,5-mal die Fitness): Belastung höchstens −1. HRV liefert der Abruf nicht.
-  Schlafscore: unter 60 höchstens −1, ab 90 bei mindestens 7 h und sonst ±0 → +1. Befinden: Super +1,
-  Gut ±0, Müde −1, Erkältet/Krank −2 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Es zählen
+  Befinden: Super +1,
+  Gut ±0, Müde −1, Erkältet −2, Krank −3 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Es zählen
   nur Werte des Tages selbst; fehlen Ruhepuls und Schlaf noch, ist die Stufe „Vorläufig“, ohne Messwerte
   und Befinden gibt es keine. Eingetragen wird morgens: Befinden und Muskelkater. Alkohol wird
-  nicht abgefragt (auf Wunsch entfernt, steckt im Befinden; alte Felder `a` bleiben ungenutzt stehen). Muskelkater: keiner und leicht ±0, deutlich −1, stark −2; an früheren Tagen gilt er nicht als offen. Frühwarnung ohne Punkte: Ruhepuls
+  nicht abgefragt (auf Wunsch entfernt, steckt im Befinden; alte Felder `a` bleiben ungenutzt stehen). Muskelkater: keiner ±0, leicht −0,5, deutlich −1, stark −2; an früheren Tagen gilt er nicht als offen. Frühwarnung ohne Punkte: Ruhepuls
   an mindestens 4 Tagen in Folge ≥ 2 bpm über dem Schnitt der 28 Tage davor (bei echten Daten etwa
   8-mal im Jahr; mit 3 Tagen wären es 14, zu oft für einen ernst genommenen Hinweis).
   Regeln stehen in `js/tagesform.js`.

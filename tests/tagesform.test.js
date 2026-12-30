@@ -91,17 +91,34 @@ test("Fünf Stufen aus der Summe der Punkte", async () => {
     assert.strictEqual(stufeAus(punkte), erwartet, `Punkte ${punkte}`);
 });
 
-test("Schlafscore: unter 60 mindestens −1, ab 90 bei genug Schlaf +1", async () => {
+test("Schlafscore zählt allein, die Dauer steckt schon darin", async () => {
   const { bewerte, zu } = await laden();
   for (const [schlaf, score, erwartet] of [
-    [7.5, 55, -1],
-    [7.5, 75, 0],
-    [7.5, 92, 1],
-    [6.8, 92, 0],
-    [4.5, 55, -2],
+    [6.5, 92, 1],
+    [9, 85, 0],
+    [5.5, 80, 0],
+    [7.5, 79, -0.5],
+    [7.5, 60, -0.5],
+    [7.5, 59, -1],
+    [8, 39, -2],
   ]) {
     zu.daten = daten({ puls: 50, schlaf, score });
     assert.strictEqual(stufen(bewerte(HEUTE)).Schlaf, erwartet, `Schlaf ${schlaf} Score ${score}`);
+  }
+});
+
+test("Nächte davor: mit Score zählt der Schnitt der Scores", async () => {
+  const { bewerte, zu } = await laden();
+  for (const [score, erwartet] of [
+    [70, 0],
+    [69, -0.5],
+    [60, -0.5],
+    [59, -1],
+  ]) {
+    const d = daten({ puls: 50, schlaf: 7.5 });
+    for (let i = 2; i <= 4; i++) Object.assign(d.tage[d.tage.length - i], { schlaf: 5, score });
+    zu.daten = d;
+    assert.strictEqual(stufen(bewerte(HEUTE))["Nächte davor"], erwartet, `Score ${score}`);
   }
 });
 
@@ -175,6 +192,14 @@ test("Zahl von 1 bis 10: passt immer zur Stufe und steigt mit den Punkten", asyn
     [[-2, 0, 0], 2],
     [[-1, -1, -1], 2],
     [[-2, -1, -1], 1],
+    [[-0.5], 6],
+    [[-0.5, 1], 7],
+    [[-0.5, 1, 1], 8],
+    [[-0.5, 1, 1, 1], 9],
+    [[-0.5, -0.5], 4],
+    [[-0.5, -1], 3],
+    [[-0.5, -1, 1], 5],
+    [[-3, 1, 1], 1],
   ]) {
     assert.strictEqual(noteAus(punkte), erwartet, `Punkte ${punkte}`);
     assert.strictEqual(Math.floor((10 - noteAus(punkte)) / 2), stufeAus(punkte));
@@ -208,14 +233,14 @@ test("Belastung: nach einem sehr harten Tag höchstens −1, nach einem normalen
   }
 });
 
-test("Muskelkater: leicht ±0, deutlich −1, stark −2; allein reicht er nicht", async () => {
+test("Muskelkater: leicht −0,5, deutlich −1, stark −2; allein reicht er nicht", async () => {
   const { bewerte, zu } = await laden();
   const heute = new Date(HEUTE).toISOString().slice(0, 10);
   zu.daten = daten({ puls: 50, schlaf: 7.5 });
   for (const [m, erwartet] of [
     [undefined, undefined],
     [0, 0],
-    [1, 0],
+    [1, -0.5],
     [2, -1],
     [3, -2],
   ]) {

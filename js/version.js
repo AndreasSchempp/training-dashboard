@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.43.0";
+export const VERSION = "1.44.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.44.0",
+    datum: "2026-12-30",
+    punkte: [
+      "Die Tagesform rechnet feiner: Leichter Muskelkater gibt jetzt −0,5, und krank zählt schlechter als erkältet.",
+      "Beim Schlaf zählt nur noch der Schlafscore. Die Dauer steckt schon darin und wird nur genutzt, wenn der Score fehlt.",
+    ],
+  },
   {
     version: "1.43.0",
     datum: "2026-12-30",
