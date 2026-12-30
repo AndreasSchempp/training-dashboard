@@ -141,8 +141,6 @@ test("Fehlende Messwerte: nur Werte von heute zählen, nie die vom Vortag", asyn
   zu.daten = daten({}, [{ t: HEUTE - 3 * TAG, last: 100 }]);
   zu.befinden = {};
   assert.strictEqual(bewerte(HEUTE), null, "Belastung allein reicht nicht");
-  zu.befinden = { [tag(1)]: { a: 5 } };
-  assert.strictEqual(bewerte(HEUTE), null, "Alkohol allein auch nicht");
   zu.befinden = { [tag(0)]: { b: "muede" } };
   const vorlaeufig = bewerte(HEUTE);
   assert.strictEqual(stufen(vorlaeufig).Befinden, -1);
@@ -153,24 +151,13 @@ test("Fehlende Messwerte: nur Werte von heute zählen, nie die vom Vortag", asyn
   zu.befinden = {};
 });
 
-test("Alkohol am Abend davor: bis 2 ±0, 3–4 −1, ab 5 −2; Tage nur mit Alkohol sind kein Befinden", async () => {
+test("Alte Alkohol-Einträge zählen nicht mehr", async () => {
   const { bewerte, zu } = await laden();
   zu.daten = daten({ puls: 50, schlaf: 7.5 });
-  const gestern = new Date(HEUTE - TAG).toISOString().slice(0, 10);
-  for (const [a, erwartet] of [
-    [0, 0],
-    [2, 0],
-    [3, -1],
-    [4, -1],
-    [5, -2],
-  ]) {
-    zu.befinden = { [gestern]: { a } };
-    const ergebnis = stufen(bewerte(HEUTE));
-    assert.strictEqual(ergebnis.Alkohol, erwartet, `${a} Getränke`);
-    assert.strictEqual(ergebnis.Befinden, undefined);
-  }
-  zu.befinden = { [gestern]: { a: 5 } };
-  assert.strictEqual(bewerte(HEUTE).s, 4);
+  zu.befinden = {};
+  const ohne = bewerte(HEUTE);
+  zu.befinden = { [new Date(HEUTE - TAG).toISOString().slice(0, 10)]: { a: 5 } };
+  assert.deepStrictEqual(bewerte(HEUTE), ohne);
   zu.befinden = {};
 });
 

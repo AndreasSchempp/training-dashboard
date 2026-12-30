@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.43.0] – 2026-12-30
+
+### Entfernt
+- Alkohol: Frage und Punkte bei der Tagesform, Karte „Getränke“ und Vergleich „Nach Alkohol“.
+  Bereits gespeicherte Einträge (Feld `a`) bleiben in der Datei, werden aber nicht mehr ausgewertet.
+
+### Behoben
+- Nach „✓ Gespeichert“ blieb unter dem Eintrag eine Lücke stehen.
+
 ## [1.42.0] – 2026-12-30
 
 ### Neu

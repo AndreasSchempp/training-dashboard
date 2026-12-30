@@ -281,12 +281,6 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Mit Notiz: sha ${geschrieben.at(-1).sha}, Inhalt ${JSON.stringify(Object.values(JSON.parse(dateien.befinden)))}`,
   );
-  await seite.locator(".getraenke button", { hasText: "2" }).click();
-  await seite.waitForTimeout(300);
-  notiere(
-    `Alkohol gestern: ${geschrieben.at(-1).message}, Inhalt ${JSON.stringify(JSON.parse(dateien.befinden))}`,
-  );
-  notiere(`Rückmeldung Alkohol: ${await seite.locator(".ampel .gespeichert").innerText()}`);
   await seite.locator(".muskelkater button", { hasText: "Deutlich" }).click();
   await seite.waitForTimeout(300);
   notiere(
@@ -298,7 +292,7 @@ async function anmeldung(browser, server, fehler) {
   await nav(seite, "Heute");
   notiere(`Zugeklappt: ${(await seite.locator(".ampel").innerText()).replace(/\s*\n\s*/g, " · ")}`);
   await seite.locator(".formdetails > summary").click();
-  notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Alkohol" }).innerText()}`);
+  notiere(`Signal: ${await seite.locator(".ampel li", { hasText: "Muskelkater" }).innerText()}`);
   if (await seite.locator(".vorlaeufig").count())
     notiere(await seite.locator(".vorlaeufig").innerText());
   notiere(

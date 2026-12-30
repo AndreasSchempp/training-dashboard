@@ -23,9 +23,8 @@ export const zu = {
   // Aufgeklappte Abschnitte. Bei den Schritten merkt sich das Gerät, ob sie offen sind.
   offen: { schritte: speicher.get("training.schritte") === "offen" },
   formDetails: false, // Details der Tagesform aufgeklappt?
-  alkoholOffen: false, // Alkohol trotz Eintrag aufgeklappt?
   muskelkaterOffen: false, // Muskelkater trotz Eintrag aufgeklappt?
-  speicherStand: null, // { wo, s }: Rückmeldung unter Befinden, Muskelkater oder Alkohol
+  speicherStand: null, // { wo, s }: Rückmeldung unter Befinden oder Muskelkater
 };
 export const fi = Object.assign(
   {
