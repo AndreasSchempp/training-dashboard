@@ -45,8 +45,6 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     `plan.js`: Plan-Tab, gespeichert in `eingaben/plan.json` (`training.plandatei`);
     `workouts.js`: Vorlagen, Belastung und Zwift-Datei (.zwo)
   - `muskelkater.js`: Muskelkater am Morgen (Feld `m`, 0 bis 3, in derselben Datei wie das Befinden)
-  - `alkohol.js`: Alkohol (Getränke am Abend, Feld `a` in derselben Datei): Eingabe in der Tagesform,
-    Karte und Vergleich „Nach Alkohol“ im Tab Heute
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
 - Zirkuläre Importe (z. B. `diagramme.js` ↔ `main.js`) sind erlaubt, solange auf oberster Ebene
@@ -66,7 +64,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Der Token wird nie geloggt, nie in eine URL geschrieben und nie an einen anderen Host geschickt.
   Er braucht „Contents: Lesen“ für das Repo `training`; optional „Actions: Lesen und Schreiben“
   für den frischen Abruf per Tipp auf „Aktualisieren“ (`starteAbruf`/`warteAufAbruf` in `daten.js`)
-  und optional „Contents: Lesen und Schreiben“, um Befinden, Muskelkater, Alkohol und den Trainingsplan zu speichern.
+  und optional „Contents: Lesen und Schreiben“, um Befinden, Muskelkater und den Trainingsplan zu speichern.
   Geschrieben werden nur `eingaben/befinden.json` und `eingaben/plan.json` (über `repodatei.js`),
   nie etwas unter `training_export/`.
 
@@ -106,8 +104,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Schlafscore: unter 60 höchstens −1, ab 90 bei mindestens 7 h und sonst ±0 → +1. Befinden: Super +1,
   Gut ±0, Müde −1, Erkältet/Krank −2 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Es zählen
   nur Werte des Tages selbst; fehlen Ruhepuls und Schlaf noch, ist die Stufe „Vorläufig“, ohne Messwerte
-  und Befinden gibt es keine. Eingetragen wird morgens: Befinden heute, Alkohol gestern Abend. Alkohol am Abend davor: bis 2 Getränke
-  ±0, 3–4 −1, ab 5 −2. Muskelkater heute: keiner und leicht ±0, deutlich −1, stark −2; an früheren Tagen gilt er nicht als offen. Tage ohne Eintrag gelten als unbekannt, nicht als alkoholfrei. Frühwarnung ohne Punkte: Ruhepuls
+  und Befinden gibt es keine. Eingetragen wird morgens: Befinden und Muskelkater. Alkohol wird
+  nicht abgefragt (auf Wunsch entfernt, steckt im Befinden; alte Felder `a` bleiben ungenutzt stehen). Muskelkater: keiner und leicht ±0, deutlich −1, stark −2; an früheren Tagen gilt er nicht als offen. Frühwarnung ohne Punkte: Ruhepuls
   an mindestens 4 Tagen in Folge ≥ 2 bpm über dem Schnitt der 28 Tage davor (bei echten Daten etwa
   8-mal im Jahr; mit 3 Tagen wären es 14, zu oft für einen ernst genommenen Hinweis).
   Regeln stehen in `js/tagesform.js`.

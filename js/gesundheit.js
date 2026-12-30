@@ -4,7 +4,6 @@ import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
 import { achse, ersterTag, faecher, imZeitraum } from "./daten.js";
 import { schritteKarte, schrittZiel, zielKalender } from "./schritte.js";
 import { schrittHistorie } from "./schrittjahre.js";
-import { alkoholKarte, alkoholVergleich } from "./alkohol.js";
 import { erhol } from "./erholung.js";
 import {
   abschnitt,
@@ -193,10 +192,6 @@ export function gesund(zeitraum) {
   aufklapp("zusammen", "Was zusammenhängt", () => {
     erhol(zeitraum);
     schlafNachWochentag(tage);
-  });
-  aufklapp("alkohol", "Alkohol", () => {
-    alkoholKarte(zeitraum);
-    alkoholVergleich(zeitraum);
   });
   if (zu.daten.profil.blut) aufklapp("blut", "Blutwerte", blutwerte);
 }

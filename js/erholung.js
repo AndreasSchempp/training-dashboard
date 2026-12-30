@@ -18,7 +18,6 @@ import { zaehlt } from "./art.js";
 import { ersterTag, imZeitraum } from "./daten.js";
 import { BEFINDEN, STUFEN, bewerte, istKrank, signalFarbe, tagMitWert } from "./tagesform.js";
 import { speichereBefinden } from "./befinden.js";
-import { alkoholVergleich, alkoholWahl } from "./alkohol.js";
 import { muskelkaterWahl } from "./muskelkater.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
 import { abschnitt, querbalken } from "./diagramme.js";
@@ -354,7 +353,7 @@ export function tagesformKarte() {
     t = Math.max(frueh, Math.min(heute, t));
     if (t === vorher) return;
     zu.formTag = t === heute ? null : { t, am: heute };
-    zu.befindenOffen = zu.befindenNotiz = zu.alkoholOffen = zu.muskelkaterOffen = false;
+    zu.befindenOffen = zu.befindenNotiz = zu.muskelkaterOffen = false;
     fuelle(t < vorher ? "von-links" : "von-rechts");
     if (fokus)
       (
@@ -437,11 +436,9 @@ function werteListe(ergebnis, t, istHeute) {
     werte = tagMitWert.get(t) || {},
     kurz = (tag) => dat(tag, { weekday: "short" }).replace(".", ""),
     // Muskelkater fragt die App erst seit 1.42.0: ältere Tage gelten ohne ihn als vollständig
-    offen = [
-      zu.befinden?.[iso(t)]?.b,
-      zu.befinden?.[iso(t - TAG)]?.a,
-      istHeute ? zu.befinden?.[iso(t)]?.m : 0,
-    ].filter((wert) => wert == null).length,
+    offen = [zu.befinden?.[iso(t)]?.b, istHeute ? zu.befinden?.[iso(t)]?.m : 0].filter(
+      (wert) => wert == null,
+    ).length,
     ohneUhr = !werte.puls || !werte.schlaf,
     gruppe = (titel, status, fertig, zeilen, hinweis) =>
       el(
@@ -466,11 +463,6 @@ function werteListe(ergebnis, t, istHeute) {
       [
         befindenWahl(t, signal("Befinden"), istHeute),
         muskelkaterWahl(t, istHeute ? "Muskelkater heute" : "Muskelkater", istHeute),
-        alkoholWahl(
-          t,
-          `Alkohol ${istHeute ? "gestern Abend" : "am Abend davor"} (${kurz(t - TAG)})`,
-          istHeute,
-        ),
       ],
     ),
     rest = [
@@ -509,8 +501,7 @@ function ampelKarte(ergebnis, t, istHeute) {
     // Offene Fragen von heute bleiben auch zugeklappt sichtbar, ebenso die Bestätigung nach dem
     // letzten Eintrag
     sichtbar =
-      istHeute &&
-      (offen > 0 || ["befinden", "muskelkater", "alkohol"].includes(zu.speicherStand?.wo)),
+      istHeute && (offen > 0 || ["befinden", "muskelkater"].includes(zu.speicherStand?.wo)),
     score = tagMitWert.get(t)?.score,
     vorlaeufig = istHeute && ergebnis?.fehlt.length > 0,
     warnung = ergebnis?.warnung,

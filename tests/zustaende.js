@@ -61,7 +61,7 @@ async function main() {
       await seite.locator("#zeit button", { hasText: zeit }).click();
       await merke("#inhalt");
     }
-    for (const titel of ["Was zusammenhängt", "Alkohol", "Schritte im Detail", "Blutwerte"]) {
+    for (const titel of ["Was zusammenhängt", "Schritte im Detail", "Blutwerte"]) {
       await seite.locator("details.aufklapp summary", { hasText: titel }).click();
       // Erst nach dem Aufklappen wird gezeichnet: auf den Inhalt warten, nicht nur auf „open“
       await seite

@@ -624,33 +624,13 @@ section.tagesform {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.befindenknoepfe.getraenke {
-  grid-template-columns: repeat(6, 1fr);
-}
-.getraenke button {
-  min-height: 44px;
-  font-size: 11px;
-}
-.getraenke button b {
-  font-size: 18px;
-}
-.alkoholvergleich {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
-  color: var(--tinte2);
-}
-.alkoholvergleich b {
-  color: var(--tinte);
-  font-weight: 600;
-}
 .neben.klein {
   font-size: 12px;
   margin-top: 4px;
 }
 /* Rückmeldung nach dem Speichern: bleibt kurz stehen und blendet sich dann selbst aus */
 .gespeichert {
+  overflow: hidden;
   margin-top: 6px;
   font-size: 13px;
   color: var(--tinte2);
@@ -665,15 +645,25 @@ section.tagesform {
   0%,
   70% {
     opacity: 1;
+    max-height: 48px;
+    margin-top: 6px;
   }
+  90% {
+    opacity: 0;
+    max-height: 24px;
+    margin-top: 6px;
+  }
+  /* Danach keine Lücke lassen */
   100% {
     opacity: 0;
+    max-height: 0;
+    margin-top: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .gespeichert.ok,
   .gespeichert.geloescht {
-    animation: ausblenden 0.01s 2.5s step-end forwards;
+    animation: ausblenden 3s step-end forwards;
   }
 }
 .notizknopf {

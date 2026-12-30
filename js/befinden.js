@@ -4,11 +4,11 @@ import { zu } from "./zustand.js";
 
 /*
  * Befinden: selbst eingetragen (Super, Gut, Müde, Erkältet, Krank) mit optionaler Notiz,
- * dazu Alkohol als Anzahl Getränke am Abend dieses Tages (alkohol.js).
- * und Muskelkater am Morgen (Feld „m“, muskelkater.js).
+ * dazu Muskelkater am Morgen (Feld „m“, muskelkater.js).
+ * Ältere Einträge haben noch ein Feld „a“ (Alkohol, bis 1.42.0): bleibt stehen, zählt nicht mehr.
  * Liegt im privaten Repo „training“ unter eingaben/befinden.json, damit es auf jedem Gerät
  * gilt. Der Abruf-Workflow schreibt nur training_export/ und fasst die Datei nicht an.
- * Format: { "2026-12-24": { "b": "krank", "n": "Halskratzen", "a": 2, "m": 1 }, … }
+ * Format: { "2026-12-24": { "b": "krank", "n": "Halskratzen", "m": 1 }, … }
  * Lesen braucht „Contents: Lesen“, Speichern zusätzlich „Contents: Lesen und Schreiben“.
  * Im Browser gemerkt (training.befinden), damit es auch ohne Netz sofort da ist.
  */
@@ -61,17 +61,10 @@ export async function speichereBefinden(tagIso, felder) {
   }
 }
 
-// Erfundenes Befinden für die Beispieldaten: eine kurze Erkältung vor gut einer Woche,
-// dazu Alkohol an den letzten acht Wochen, meist am Wochenende
+// Erfundenes Befinden für die Beispieldaten: eine kurze Erkältung vor gut einer Woche
 export function beispielBefinden(bis) {
   const tag = (minus) => iso(bis - minus * TAG),
     alle = {};
-  for (let minus = 1; minus <= 56; minus++) {
-    const wochentag = new Date(bis - minus * TAG).getUTCDay();
-    alle[tag(minus)] = {
-      a: wochentag === 5 ? 2 : wochentag === 6 ? (minus % 3 ? 3 : 5) : minus % 9 === 0 ? 1 : 0,
-    };
-  }
   const befinden = {
     10: { b: "erkaeltet", n: "Halskratzen" },
     9: { b: "erkaeltet" },
