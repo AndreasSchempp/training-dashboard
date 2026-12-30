@@ -239,3 +239,21 @@ test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
   for (const tag of ["2027-01-15", "2027-03-24", "2027-03-26"])
     assert.ok(form(tag) > 0, `Form am ${tag}: ${form(tag)}`);
 });
+
+test("Lightning Laps: 6 × 4 Minuten hart, Woche 2 mit Ruhe vor dem Rennen", async () => {
+  const { einheit, einheitenDesPlans, tauschVorschlag, TAUSCH } = await laden();
+  const { harteZeit } = await import(path.join(__dirname, "..", "js", "workouts.js"));
+  assert.strictEqual(harteZeit(einheit("laps")), 24 * 60);
+  assert.ok(TAUSCH.includes("laps"));
+  assert.strictEqual(tauschVorschlag("laps", 3).v, "lo-45");
+  const zweite = einheitenDesPlans(PLAN).filter((e) => e.woche === 2);
+  assert.deepStrictEqual(
+    zweite.map((e) => [e.tag, e.v]),
+    [
+      ["2027-01-05", "ga-60@1m"],
+      ["2027-01-06", "laps"],
+      ["2027-01-09", "rennen@1k"],
+      ["2027-01-10", "lang@1l"],
+    ],
+  );
+});
