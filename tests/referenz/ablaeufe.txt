@@ -127,7 +127,10 @@ Stärkste Woche: 2026 14.9. bis 20.9. 359 km Bestes Jahr | 2025 3.2. bis 9.2. 26
 Längste Serie: 2026 ohne Pause bis 26.7. 30 Wochen Bestes Jahr | 2025 ohne Pause bis 1.6. 9 Wochen | 2024 ohne Pause bis 8.12. 11 Wochen | 2023 ohne Pause bis 9.7. 14 Wochen | 2022 ohne Pause bis 1.1. 3 Wochen
 Schönste Anstiege: 2026 11. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 709 hm · 17,6 km · 4,0 % · 1:02 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 17,2 km mit 4,4 % 754 hm 23. Juli Probekogel Beispielland · 1.310 m 10,6 km mit 5,0 % 533 hm 7. Juni | 2025 26. Februar Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 486 hm · 17,8 km · 2,7 % · 1:05 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 18,8 km mit 3,1 % 587 hm 7. Februar Probekogel Beispielland · 1.310 m 17,0 km mit 3,9 % 668 hm 6. Februar | 2024 12. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 653 hm · 21,8 km · 3,0 % · 1:17 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 7,6 km mit 7,7 % 587 hm 9. November Probekogel Beispielland · 1.310 m 14,8 km mit 4,7 % 694 hm 12. Februar
 Alle Berge: Musterjoch Hoher Musterwald · 2.240 m Zuletzt 2026 709 hm 29-mal | Testpass Testalpen · 1.890 m Zuletzt 2026 754 hm 27-mal | Probekogel Beispielland · 1.310 m Zuletzt 2026 694 hm 28-mal | Beispielsattel Beispielland · 980 m Zuletzt 2026 608 hm 25-mal
-Berg öffnet: Testtal, 18 Kennzahlen, 4 Tabellenzeilen
+Berg öffnet: Musterjoch Hoher Musterwald · 2.240 m · quäldich: Mustermonument Zwanzig Kehren mit weitem Blick über das Testtal. 29 Auffahrten an 29 Tagen. Tippe auf eine für die Tour. Zeiten mit Pausen, „Schnellste“ gilt je Seite. Von Osten, rund 21 km 16. Januar 2026 21,1 km mit 3,1 % Schnellste 1:10 h 652 hm 12. März 2024 21,8 km mit 3,0 % 1:17 h 653 hm Von Norden, rund 18 km 11. März 2026 17,6 km mit 4,0 % 1:02 h 709 hm Von Westen, rund 15 km 7. November 2023 14,5 km mit 4,5 % 0:46 h 657 hm Von Südosten, rund 22 km 25. September 2026 21,7 km mit 2,6 % 1:08 h 574 hm Von Norden, rund 17 km 18. März 2023 16,5 km mit 3,4 % 0:58 h 566 hm Von Südwesten, rund 17 km 20. Oktober 2023 16,8 km mit 3,1 % 0:55 h 5
+Auffahrt öffnet: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
+Bergseite noch offen: true
+Beispielland, am häufigsten: Probekogel Beispielland · 1.310 m Zuletzt 2026 694 hm 28-mal | Beispielsattel Beispielland · 980 m Zuletzt 2026 608 hm 25-mal
 Jahr öffnet: Musterstadt, 18 Kennzahlen, 5 Tabellenzeilen
 Unterster Abschnitt: Jahresziel 2026
 ## Schritte
@@ -246,6 +249,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 75 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 120 Punkte
+Update von 1.0.0: Hinweis true, 122 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

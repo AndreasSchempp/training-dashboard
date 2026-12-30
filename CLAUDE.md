@@ -22,7 +22,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     - **Plan** „Was kommt?“: `plan.js`.
     - **Leistung** „Wie fit bin ich?“: `form.js`. Labor (gemessen) und Schätzung bleiben getrennt.
     - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `bestmarken.js` (Regeln ohne DOM in `marken.js`,
-      getestet in `tests/marken.test.js`), `berge.js` („Schönste Anstiege“); das Jahresziel steht ganz unten.
+      getestet in `tests/marken.test.js`), `berge.js` („Schönste Anstiege“, Seite je Berg im Dialog `#berg`); das Jahresziel steht ganz unten.
       Namen, Rang und Texte der Berge kommen nur aus den privaten Daten (`berge` in `training_daten.json`,
       Name in `anst[].b`), nie aus diesem Repo. Links nur zu `www.quaeldich.de` (`schlank()` prüft das).
     Gespeicherte alte Tab-Namen bildet `zustand.js` ab. Jeder Tab merkt sich seine Sportart

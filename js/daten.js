@@ -47,7 +47,7 @@ import { fi, zu } from "./zustand.js";
  *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
  *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten, berg }], berg nur bei
- *          erkannten Bergen: { n: Name, h: Höhe, s: Rang, r: Region, t: Satz, l: Bestenliste, q: Link }
+ *          erkannten Bergen: { n: Name, h: Höhe, s: Rang, r: Region, g: Gebiet, t: Satz, l: Bestenliste, q: Link }
  *   start, ziel  Ort am Start und am weitesten Punkt aus der GPS-Spur oder null:
  *          { n: Name, l: Ländercode, r: Region, k: [Breite, Länge] der Ortsmitte }
  *   spur   grobe Strecke [[Breite, Länge], …] ohne ersten und letzten Kilometer, oder null
@@ -65,9 +65,9 @@ const QUAELDICH = /^https:\/\/www\.quaeldich\.de\//;
 
 export function schlank(rohdaten, details) {
   const berge = new Map(
-    (rohdaten.berge || []).map(({ n, h, s, r, t, l, q }) => [
+    (rohdaten.berge || []).map(({ n, h, s, r, g, t, l, q }) => [
       n,
-      { n, h, s, r, t, l, q: QUAELDICH.test(q) ? q : undefined },
+      { n, h, s, r, g, t, l, q: QUAELDICH.test(q) ? q : undefined },
     ]),
   );
   return {
@@ -555,7 +555,7 @@ const BEISPIELBERGE = [
     "Gleichmäßig durch den Wald bis auf die kahle Kuppe.",
   ],
   ["Beispielsattel", 980, 60, "Beispielland", undefined, "Kurzer Anstieg zwischen zwei Seen."],
-].map(([n, h, s, r, l, t]) => ({ n, h, s, r, l, t }));
+].map(([n, h, s, r, l, t]) => ({ n, h, s, r, l, t, g: h > 1500 ? "Musteralpen" : "Beispielland" }));
 function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
   const wurf = zufall(),
     sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",

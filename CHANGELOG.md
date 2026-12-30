@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.49.0] – 2026-12-30
+
+### Neu
+- Seite je Berg mit allen Auffahrten, getrennt nach Seite, die schnellste je Seite markiert. Bei nur einer
+  Auffahrt öffnet sich wie bisher die Tour.
+- „Alle Berge“: Auswahl der Region und der Sortierung.
+
+### Geändert
+- Internes Format: Berge haben ein Feld `g` (Gebiet), Cache-Schlüssel jetzt `training.daten9`.
+
 ## [1.48.0] – 2026-12-30
 
 ### Neu

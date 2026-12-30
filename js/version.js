@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.48.0";
+export const VERSION = "1.49.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.49.0",
+    datum: "2026-12-30",
+    punkte: [
+      "Jeder Berg hat jetzt eine eigene Seite mit allen deinen Auffahrten. Von derselben Seite gefahren, ist die schnellste markiert.",
+      "„Alle Berge“ kannst du nach Region filtern und sortieren: schönste, höchste, meiste Höhenmeter, am häufigsten oder zuletzt gefahren.",
+    ],
+  },
   {
     version: "1.48.0",
     datum: "2026-12-30",

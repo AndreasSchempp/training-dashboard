@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SPORT } from "../js/basis.js";
-import { alleBerge, bergeJeJahr, markeJeJahr, rekordSeit } from "../js/marken.js";
+import {
+  alleBerge,
+  auffahrten,
+  bergGebiete,
+  bergeJeJahr,
+  markeJeJahr,
+  rekordSeit,
+  waehleBerge,
+} from "../js/marken.js";
 
 const tour = (tag, km, mehr = {}) => ({
   t: Date.parse(`${tag}T00:00:00Z`),
@@ -95,5 +103,58 @@ test("Berge je Jahr: höchstens drei, neuestes Jahr zuerst, Jahre ohne Berg fehl
       [2025, ["Probekogel"]],
       [2024, ["Musterjoch", "Testpass", "Probekogel"]],
     ],
+  );
+});
+
+test("Berge: Gebiete zählen, filtern und sortieren", () => {
+  const eintrag = (n, s, h, g, tage, r = "Musterland") => ({
+    berg: { n, s, h, g, r },
+    c: { hm: h / 2 },
+    tage,
+    zuletzt: tage,
+  });
+  const berge = [
+    eintrag("A", 90, 1000, "Musteralpen", 1),
+    eintrag("B", 80, 2000, "Musteralpen", 5),
+    eintrag("C", 70, 1500, undefined, 5),
+  ];
+  assert.deepEqual(bergGebiete(berge), [
+    ["Musteralpen", 2],
+    ["Musterland", 1],
+  ]);
+  const namen = (...wahl) => waehleBerge(berge, ...wahl).map((e) => e.berg.n);
+  assert.deepEqual(namen("", "schoen"), ["A", "B", "C"]);
+  assert.deepEqual(namen("", "hoch"), ["B", "C", "A"]);
+  assert.deepEqual(namen("", "oft"), ["B", "C", "A"]);
+  assert.deepEqual(namen("Musterland", "schoen"), ["C"]);
+  assert.deepEqual(namen("", "unbekannt"), ["A", "B", "C"]);
+});
+
+test("Auffahrten: nach Seite getrennt, schnellste nur bei gleicher Seite", () => {
+  // Gerade Strecke von Süden nach Norden, der Gipfel liegt bei 50,1 Grad
+  const spur = (von, bis) =>
+    Array.from({ length: 41 }, (_, i) => [von + ((bis - von) * i) / 40, 9.5]);
+  const auf = (tag, von, min, km = 10, hm = 600) => ({
+    a: tour(tag, 12, { spur: spur(von, 50.1) }),
+    c: { s: 1, km, hm, p: 6, min },
+  });
+  const seiten = auffahrten([
+    auf("2024-05-01", 50.01, 50),
+    auf("2025-05-01", 50.01, 42),
+    auf("2026-05-01", 50.01, 47),
+    auf("2026-06-01", 50.19, 30),
+    auf("2026-07-01", 50.01, 20, 4, 240),
+  ]);
+  assert.deepEqual(
+    seiten.map((s) => [s.von, s.alle.length, s.schnellste?.c.min ?? null]),
+    [
+      ["Süden", 3, 42],
+      ["Norden", 1, null],
+      ["Süden", 1, null],
+    ],
+  );
+  assert.deepEqual(
+    seiten[0].alle.map((e) => new Date(e.a.t).getUTCFullYear()),
+    [2026, 2025, 2024],
   );
 });
