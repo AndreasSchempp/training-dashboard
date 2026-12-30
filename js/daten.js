@@ -46,7 +46,8 @@ import { fi, zu } from "./zustand.js";
  *   pw     Leistungsverteilung { ab: W der ersten Klasse, b: Klassenbreite in W, s: Sekunden je
  *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
- *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten }]
+ *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten, berg }], berg nur bei
+ *          erkannten Bergen: { n: Name, h: Höhe, s: Rang, r: Region, t: Satz, l: Bestenliste, q: Link }
  *   start, ziel  Ort am Start und am weitesten Punkt aus der GPS-Spur oder null:
  *          { n: Name, l: Ländercode, r: Region, k: [Breite, Länge] der Ortsmitte }
  *   spur   grobe Strecke [[Breite, Länge], …] ohne ersten und letzten Kilometer, oder null
@@ -59,7 +60,16 @@ import { fi, zu } from "./zustand.js";
  * Fächer (faecher): { g: "tag"|"woche"|"monat"|"jahr", r: [{ a, b, kurz, lang }], je: "pro Woche" … }
  */
 
+// Nur Links zu quäldich übernehmen, nie eine beliebige Adresse aus den Daten
+const QUAELDICH = /^https:\/\/www\.quaeldich\.de\//;
+
 export function schlank(rohdaten, details) {
+  const berge = new Map(
+    (rohdaten.berge || []).map(({ n, h, s, r, t, l, q }) => [
+      n,
+      { n, h, s, r, t, l, q: QUAELDICH.test(q) ? q : undefined },
+    ]),
+  );
   return {
     bis: rohdaten.bis,
     profil: rohdaten.profil || {},
@@ -123,7 +133,11 @@ export function schlank(rohdaten, details) {
           pw: detail.leistung || null,
           kd: detail.k || null,
           ku: detail.kurve || null,
-          an: (detail.anst || []).filter((anstieg) => echterAnstieg(roh.type, anstieg)),
+          an: (detail.anst || [])
+            .filter((anstieg) => echterAnstieg(roh.type, anstieg))
+            .map(({ b, ...anstieg }) =>
+              berge.has(b) ? { ...anstieg, berg: berge.get(b) } : anstieg,
+            ),
           spur: detail.spur || null,
         };
       })
@@ -515,6 +529,33 @@ function beispielOrte(ortName, tageZurueck) {
 }
 // Eine erfundene Aktivität. Die Reihenfolge der Zufallszahlen bestimmt die Beispielwerte:
 // nichts davor einfügen, sonst ändern sich alle bisherigen Ansichten.
+const BEISPIELBERGE = [
+  [
+    "Musterjoch",
+    2240,
+    90,
+    "Hoher Musterwald",
+    "Mustermonument",
+    "Zwanzig Kehren mit weitem Blick über das Testtal.",
+  ],
+  [
+    "Testpass",
+    1890,
+    80,
+    "Testalpen",
+    undefined,
+    "Still und schmal, das letzte Stück ist richtig steil.",
+  ],
+  [
+    "Probekogel",
+    1310,
+    70,
+    "Beispielland",
+    undefined,
+    "Gleichmäßig durch den Wald bis auf die kahle Kuppe.",
+  ],
+  ["Beispielsattel", 980, 60, "Beispielland", undefined, "Kurzer Anstieg zwischen zwei Seen."],
+].map(([n, h, s, r, l, t]) => ({ n, h, s, r, l, t }));
 function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
   const wurf = zufall(),
     sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",
@@ -643,6 +684,9 @@ function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
               hm: Math.round(hoehenmeter * 0.6),
               p: (hoehenmeter * 0.6) / (km * 2),
               min: stunden * 18,
+              ...(sportart === "rad" && BEISPIELBERGE[tageZurueck % 9]
+                ? { berg: BEISPIELBERGE[tageZurueck % 9] }
+                : {}),
             },
           ]
         : [],

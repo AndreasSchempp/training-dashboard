@@ -40,6 +40,7 @@ import {
 } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
 import { bestmarkenJeJahr } from "./bestmarken.js";
+import { schoensteAnstiege } from "./berge.js";
 import { zeitWahl } from "./main.js";
 import { rueckblickKarte, zeigeRueckblick } from "./rueckblick.js";
 import { jahreszielKarte } from "./jahresziel.js";
@@ -57,6 +58,7 @@ export function jahre(zeitraum) {
   if (rueckblick && rueckblickOben()) zu.ziel.append(rueckblick);
   jahresvergleich(mass);
   bestmarkenJeJahr();
+  schoensteAnstiege();
   zeitWahl();
   umfang(zeitraum, mass);
   if (rueckblick && !rueckblickOben()) zu.ziel.append(rueckblick);

@@ -6,6 +6,8 @@ export const zu = {
   demo: false,
   suche: "",
   mehr: 10, // so viele Karten zeigt der Feed
+  alleBerge: false, // „Alle Berge“ ganz zeigen
+  alleBergjahre: false, // Schönste Anstiege: alle Jahre
   alleJahre: false, // Jahreslisten ganz zeigen, nicht nur die neuesten
   ziel: undefined,
   gid: 0,
@@ -40,6 +42,7 @@ export const fi = Object.assign(
     sort: "t",
     diag: "laktat",
     marke: "km",
+    berge: "jahr",
   },
   (() => {
     try {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SPORT } from "../js/basis.js";
-import { markeJeJahr, rekordSeit } from "../js/marken.js";
+import { alleBerge, bergeJeJahr, markeJeJahr, rekordSeit } from "../js/marken.js";
 
 const tour = (tag, km, mehr = {}) => ({
   t: Date.parse(`${tag}T00:00:00Z`),
@@ -59,4 +59,41 @@ test("Rekord im Feed: „überhaupt“ nur, solange er nicht überboten ist", ()
   assert.equal(seit(11), "heute");
   assert.equal(seit(12), null);
   assert.equal(seit(13), alle[11].t);
+});
+
+const berg = (n, s) => ({ n, s, h: 1000, r: "Musterland" }),
+  JOCH = berg("Musterjoch", 90),
+  PASS = berg("Testpass", 50),
+  KOGEL = berg("Probekogel", 30),
+  SATTEL = berg("Beispielsattel", 10),
+  hoch = (b, hm) => ({ berg: b, hm, km: 8, p: 6, s: 1 });
+
+test("Berge: schönster zuerst, höchster Anstieg je Berg, Tage zählen", () => {
+  const liste = alleBerge([
+    tour("2024-05-04", 80, { an: [hoch(PASS, 900), hoch(JOCH, 300), hoch(JOCH, 500)] }),
+    tour("2025-06-01", 80, { an: [hoch(JOCH, 400), { hm: 999, km: 9, p: 9, s: 1 }] }),
+    tour("2025-06-02", 80),
+  ]);
+  assert.deepEqual(
+    liste.map((e) => [e.berg.n, e.c.hm, e.tage, new Date(e.zuletzt).getUTCFullYear()]),
+    [
+      ["Musterjoch", 500, 2, 2025],
+      ["Testpass", 900, 1, 2024],
+    ],
+  );
+});
+
+test("Berge je Jahr: höchstens drei, neuestes Jahr zuerst, Jahre ohne Berg fehlen", () => {
+  const jahre = bergeJeJahr([
+    tour("2023-05-04", 80, { an: [] }),
+    tour("2024-05-04", 80, { an: [SATTEL, KOGEL, PASS, JOCH].map((b) => hoch(b, 400)) }),
+    tour("2025-05-04", 80, { an: [hoch(KOGEL, 300)] }),
+  ]);
+  assert.deepEqual(
+    jahre.map((j) => [j.jahr, j.berge.map((e) => e.berg.n)]),
+    [
+      [2025, ["Probekogel"]],
+      [2024, ["Musterjoch", "Testpass", "Probekogel"]],
+    ],
+  );
 });

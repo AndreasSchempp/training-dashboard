@@ -125,6 +125,9 @@ Beste 20 Minuten: 2026 13. März, Testtal 213 W | 2025 3. März, Testtal 213 W |
 Beste 5 Minuten: 2026 13. März, Testtal 252 W | 2025 3. März, Testtal 252 W | 2024 16. Juni, Probeberg 252 W | 2023 10. Januar, Musterstadt 254 W Bestes Jahr | 2022 20. Dezember, Testtal 246 W
 Stärkste Woche: 2026 14.9. bis 20.9. 359 km Bestes Jahr | 2025 3.2. bis 9.2. 262 km | 2024 11.3. bis 17.3. 268 km | 2023 29.5. bis 4.6. 313 km | 2022 19.12. bis 25.12. 163 km
 Längste Serie: 2026 ohne Pause bis 26.7. 30 Wochen Bestes Jahr | 2025 ohne Pause bis 1.6. 9 Wochen | 2024 ohne Pause bis 8.12. 11 Wochen | 2023 ohne Pause bis 9.7. 14 Wochen | 2022 ohne Pause bis 1.1. 3 Wochen
+Schönste Anstiege: 2026 11. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 709 hm · 17,6 km · 4,0 % · 1:02 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 17,2 km mit 4,4 % 754 hm 23. Juli Probekogel Beispielland · 1.310 m 10,6 km mit 5,0 % 533 hm 7. Juni | 2025 26. Februar Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 486 hm · 17,8 km · 2,7 % · 1:05 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 18,8 km mit 3,1 % 587 hm 7. Februar Probekogel Beispielland · 1.310 m 17,0 km mit 3,9 % 668 hm 6. Februar | 2024 12. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 653 hm · 21,8 km · 3,0 % · 1:17 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 7,6 km mit 7,7 % 587 hm 9. November Probekogel Beispielland · 1.310 m 14,8 km mit 4,7 % 694 hm 12. Februar
+Alle Berge: Musterjoch Hoher Musterwald · 2.240 m Zuletzt 2026 709 hm 29-mal | Testpass Testalpen · 1.890 m Zuletzt 2026 754 hm 27-mal | Probekogel Beispielland · 1.310 m Zuletzt 2026 694 hm 28-mal | Beispielsattel Beispielland · 980 m Zuletzt 2026 608 hm 25-mal
+Berg öffnet: Testtal, 18 Kennzahlen, 4 Tabellenzeilen
 Jahr öffnet: Musterstadt, 18 Kennzahlen, 5 Tabellenzeilen
 Unterster Abschnitt: Jahresziel 2026
 ## Schritte
@@ -243,6 +246,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 75 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 118 Punkte
+Update von 1.0.0: Hinweis true, 120 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
