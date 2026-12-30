@@ -44,9 +44,9 @@ const WOCHEN = [
   [
     "Auftakt",
     false,
-    [null, "ga-60@m", "ga-60-4", null, null, "rennen@k", "lang@l"],
+    [null, "ga-60@m", "laps", null, null, "rennen@k", "lang@l"],
     "Tourstart",
-    "Zwei Tage Ruhe vor dem ersten Rennen der Tour am Samstag. Am Sonntag lang und wirklich ruhig.",
+    "Am Mittwoch die 6 × 4 Minuten auf den Lightning Laps, danach zwei Tage Ruhe vor dem ersten Rennen der Tour. Am Sonntag lang und wirklich ruhig.",
   ],
   [
     "Auftakt",
@@ -234,6 +234,7 @@ export const TAUSCH = [
   "sw-4x8",
   "kz-3x10",
   "vo-4x4",
+  "laps",
   "kurz",
   "rennen@k",
   "test",
@@ -422,6 +423,16 @@ const FREI = {
     bausteine: [
       warm(min(10)),
       { frei: min((auf?.minuten || 60) - 15), p: 0.86, hart: min(15) },
+      aus(min(5)),
+    ],
+  }),
+  laps: () => ({
+    hart: true,
+    name: "Lightning Laps 6 × 4",
+    text: "Fahr in Zwift die Strecke „6 x 4 Min Lightning Laps“. In jeder der sechs Runden kommt ein 4-Minuten-Segment, Zwift zeigt dir dort die Zielwatt. Die ersten zwei bewusst nicht schneller fahren, dazwischen ganz locker rollen. Kannst du die Watt nicht mehr halten, hör nach vier oder fünf auf.",
+    bausteine: [
+      warm(min(8), 0.65),
+      { wdh: 6, an: min(4), anP: 1.1, aus: 290, ausP: 0.55 },
       aus(min(5)),
     ],
   }),

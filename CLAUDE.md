@@ -119,7 +119,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Einheiten pro Woche (mindestens 40 harte Minuten in vollen Wochen, `harteZeit()`), der Rest wirklich locker;
   nicht nur Grundlage und Sweet Spot (so gewünscht). Alle Wochen haben 4 Einheiten
   und höchstens 5 h, nur Woche 1 hat 5 (knapp 6 h). Woche 1 und 2 hat der Nutzer selbst festgelegt: Grundlage und
-  ein Rennen, `ga-60-4` ist Grundlage mit 1 × 4 min hart am Ende. `?` für freiwillige Einheiten gibt es noch, wird aber nicht genutzt.
+  ein Rennen, `ga-60-4` ist Grundlage mit 1 × 4 min hart am Ende, `laps` in Woche 2 die Zwift-Strecke „6 x 4 Min Lightning Laps“ (frei gefahren, so gewünscht). `?` für freiwillige Einheiten gibt es noch, wird aber nicht genutzt.
   Rennrad draußen erst ab März (so gewünscht), vorher alles auf Zwift.
   Die 5 Stunden sind die Obergrenze des Nutzers, nicht überschreiten. Zwei Rennen je Monat.
   Schlüssel `inhalt@strecke`: `@k`/`@m`/`@l` ist die kurze/mittlere/lange Strecke der laufenden Etappe der

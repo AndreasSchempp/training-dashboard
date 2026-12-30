@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.46.0] – 2026-12-30
+
+### Neu
+- Trainingsplan: Einheit „Lightning Laps 6 × 4“ (Zwift-Strecke), in Woche 2 am Mittwoch statt Grundlage
+  mit 1 × 4, dazu in der Auswahl zum Tauschen.
+
 ## [1.45.0] – 2026-12-30
 
 ### Geändert
