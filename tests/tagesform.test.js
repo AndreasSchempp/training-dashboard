@@ -220,3 +220,24 @@ test("Belastung: nach einem sehr harten Tag höchstens −1, nach einem normalen
     assert.strictEqual(stufen(bewerte(HEUTE)).Belastung, erwartet, `Last ${last}`);
   }
 });
+
+test("Muskelkater: leicht ±0, deutlich −1, stark −2; allein reicht er nicht", async () => {
+  const { bewerte, zu } = await laden();
+  const heute = new Date(HEUTE).toISOString().slice(0, 10);
+  zu.daten = daten({ puls: 50, schlaf: 7.5 });
+  for (const [m, erwartet] of [
+    [undefined, undefined],
+    [0, 0],
+    [1, 0],
+    [2, -1],
+    [3, -2],
+  ]) {
+    zu.befinden = { [heute]: { m } };
+    const ergebnis = stufen(bewerte(HEUTE));
+    assert.strictEqual(ergebnis.Muskelkater, erwartet, `Muskelkater ${m}`);
+    assert.strictEqual(ergebnis.Befinden, undefined);
+  }
+  zu.daten = daten({});
+  assert.strictEqual(bewerte(HEUTE), null);
+  zu.befinden = {};
+});

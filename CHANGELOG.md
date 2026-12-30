@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.42.0] – 2026-12-30
+
+### Neu
+- Tagesform: Muskelkater als dritte Frage (keiner, leicht, deutlich, stark), gespeichert als Feld `m`
+  in `eingaben/befinden.json`.
+
 ## [1.41.0] – 2026-12-30
 
 ### Neu
