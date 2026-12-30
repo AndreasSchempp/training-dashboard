@@ -511,6 +511,16 @@ async function tourDetail(seite) {
       `${name}: ${(await marken.locator(".jahresliste li").allInnerTexts()).join(" | ").replace(/\s+/g, " ")}`,
     );
   }
+  const berge = seite.locator("#inhalt section:has(h2:text-is('Schönste Anstiege'))");
+  const bergtext = async (sel) =>
+    (await berge.locator(sel).allInnerTexts()).join(" | ").replace(/\s+/g, " ");
+  notiere(`Schönste Anstiege: ${await bergtext(".bergjahr")}`);
+  await berge.locator(".chips button", { hasText: "Alle Berge" }).click();
+  notiere(`Alle Berge: ${await bergtext(".liste li")}`);
+  await berge.locator(".liste button").first().click();
+  await beschreibe("Berg öffnet");
+  await seite.keyboard.press("Escape");
+  await berge.locator(".chips button", { hasText: "Je Jahr" }).click();
   await marken.locator(".chips button").first().click();
   await marken.locator(".jahresliste button").first().click();
   await beschreibe("Jahr öffnet");

@@ -786,9 +786,16 @@ export const bereichsBand = (sektion, verteilung) =>
       ),
     ),
   );
+/** Höhen der Tour im Bereich eines Anstiegs. */
+export function anstiegProfil(aktivitaet, anstieg) {
+  const hoehen = aktivitaet.ho || [],
+    von = Math.floor((anstieg.s / aktivitaet.km) * hoehen.length),
+    bis = Math.max(von + 3, Math.ceil(((anstieg.s + anstieg.km) / aktivitaet.km) * hoehen.length));
+  return hoehen.slice(von, bis + 1);
+}
 export function miniProfil(aktivitaet, farbe) {
   const svg = el("svg", { viewBox: "0 0 76 42", "aria-hidden": "true" });
-  if (!aktivitaet.ho) {
+  if (!(aktivitaet.ho?.length > 1)) {
     svg.append(el("line", { x1: 0, x2: 76, y1: 38, y2: 38, stroke: farbe, "stroke-width": 2 }));
     return svg;
   }

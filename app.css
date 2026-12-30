@@ -2540,6 +2540,82 @@ details.aufklapp > summary h2 {
   margin: 0 0 12px;
 }
 
+/* ---------- Schönste Anstiege ---------- */
+.bergjahr {
+  margin-top: 16px;
+  padding-bottom: 4px;
+  border-radius: 18px;
+  background: var(--flaeche);
+  overflow: hidden;
+}
+.bergkarte {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 16px 12px;
+  text-align: left;
+}
+.bergkopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.bergkopf b {
+  font:
+    400 24px/1.1 Bib,
+    sans-serif;
+}
+.bergkarte small {
+  color: var(--tinte2);
+  font-size: 14px;
+}
+.bergbild {
+  display: block;
+  width: calc(100% + 32px);
+  height: 96px;
+  margin: 4px -16px 10px;
+}
+.bergbild .flaeche {
+  fill: var(--rad);
+  opacity: 0.28;
+}
+.bergbild .grat {
+  fill: none;
+  stroke: var(--rad);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.bergkarte strong {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.bergmasse {
+  margin-top: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bergtext {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--tinte2);
+}
+.berglink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--rad);
+  font-size: 15px;
+}
+.bergjahr .liste {
+  margin: 0 16px;
+  border-top: 1px solid var(--linie);
+}
+.bergjahr .liste li:last-child button {
+  border-bottom: 0;
+}
+
 /* ---------- Ein Wert je Jahr als Liste mit Balken ---------- */
 .jahresliste {
   list-style: none;

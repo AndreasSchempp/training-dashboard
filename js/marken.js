@@ -93,3 +93,41 @@ export function rekordSeit(alle, index, feld) {
   if (j < 0) return alle.slice(index + 1).some((a) => a[feld] > wert) ? "damals" : "heute";
   return alle[index].t - alle[j].t >= 60 * TAG ? alle[j].t : null;
 }
+
+/**
+ * Benannte Berge aus den Anstiegen (Feld berg): je Berg der höchste gefahrene Anstieg
+ * { berg, a: Tour, c: Anstieg, tage: an wie vielen Tagen, zuletzt }, schönster zuerst.
+ * Wie schön ein Berg ist, steht als Rang s in den Daten.
+ */
+export function alleBerge(aktivitaeten) {
+  const jeBerg = new Map();
+  for (const a of aktivitaeten)
+    for (const c of a.an || []) {
+      if (!c.berg) continue;
+      const bisher = jeBerg.get(c.berg.n) || { berg: c.berg, a, c, daten: new Set() };
+      if (c.hm > bisher.c.hm) Object.assign(bisher, { a, c });
+      bisher.daten.add(a.t);
+      jeBerg.set(c.berg.n, bisher);
+    }
+  return [...jeBerg.values()]
+    .map(({ daten, ...rest }) => ({
+      ...rest,
+      tage: daten.size,
+      zuletzt: [...daten].reduce((m, t) => Math.max(m, t), 0),
+    }))
+    .sort((x, y) => y.berg.s - x.berg.s || y.c.hm - x.c.hm);
+}
+
+/** Die schönsten Berge je Jahr { jahr, berge }, neuestes Jahr zuerst. Jahre ohne Berg fehlen. */
+export function bergeJeJahr(aktivitaeten, anzahl = 3) {
+  const jeJahr = new Map();
+  for (const a of aktivitaeten) {
+    const jahr = new Date(a.t).getUTCFullYear();
+    if (!jeJahr.has(jahr)) jeJahr.set(jahr, []);
+    jeJahr.get(jahr).push(a);
+  }
+  return [...jeJahr]
+    .sort((a, b) => b[0] - a[0])
+    .map(([jahr, liste]) => ({ jahr, berge: alleBerge(liste).slice(0, anzahl) }))
+    .filter((e) => e.berge.length);
+}

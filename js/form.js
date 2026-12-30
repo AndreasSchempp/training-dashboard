@@ -27,6 +27,7 @@ import {
   spannenText,
   tabelle,
   ticks,
+  anstiegProfil,
   miniProfil,
   tipZeile,
   zeiger,
@@ -652,10 +653,7 @@ export function anstiege(zeitraum) {
         "ul",
         { class: "liste" },
         anstiege.map(({ a: aktivitaet, c: anstieg }) => {
-          const anzahl = aktivitaet.ho.length,
-            von = Math.floor((anstieg.s / aktivitaet.km) * anzahl),
-            bis = Math.max(von + 3, Math.ceil(((anstieg.s + anstieg.km) / aktivitaet.km) * anzahl)),
-            ausschnitt = { ho: aktivitaet.ho.slice(von, bis + 1) };
+          const ausschnitt = { ho: anstiegProfil(aktivitaet, anstieg) };
           return el(
             "li",
             {},
@@ -666,7 +664,7 @@ export function anstiege(zeitraum) {
               el(
                 "span",
                 {},
-                el("b", {}, aktivitaet.ort),
+                el("b", {}, anstieg.berg?.n || aktivitaet.ort),
                 el("small", {}, `${zahl(anstieg.km, 1)} km mit ${zahl(anstieg.p, 1)} %`),
                 el("small", {}, `${tag(aktivitaet.t)}, ${zeit(anstieg.min / 60)} h`),
               ),

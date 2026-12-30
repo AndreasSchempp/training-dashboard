@@ -406,6 +406,7 @@ export function zeigeTour(aktivitaet) {
     bereichsBand(inhalt, leistungsBereiche);
   }
   if (aktivitaet.an.length) {
+    const mitBerg = aktivitaet.an.some((anstieg) => anstieg.berg);
     inhalt.append(
       el("h3", {}, "Anstiege"),
       el(
@@ -420,9 +421,9 @@ export function zeigeTour(aktivitaet) {
             el(
               "tr",
               {},
-              ["Ab km", "Länge", "Steigung", "hm"].map((titel) =>
-                el("th", { scope: "col" }, titel),
-              ),
+              [mitBerg ? "Berg" : null, "Ab km", "Länge", "Steigung", "hm"]
+                .filter(Boolean)
+                .map((titel) => el("th", { scope: "col" }, titel)),
             ),
           ),
           el(
@@ -436,6 +437,7 @@ export function zeigeTour(aktivitaet) {
                   "tr",
                   {},
                   [
+                    ...(mitBerg ? [anstieg.berg?.n || "–"] : []),
                     zahl(anstieg.s, 1),
                     zahl(anstieg.km, 1) + " km",
                     zahl(anstieg.p, 1) + " %",

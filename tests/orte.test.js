@@ -88,3 +88,27 @@ test("Weltkarte: Kontinente und Ausschnitt", async () => {
   const a = ausschnitt([{ k: [50, 9] }]);
   assert.deepStrictEqual([a.west, a.ost, a.sued, a.nord], [4.5, 13.5, 47, 53]);
 });
+
+test("Berge: Name wird aufgelöst, unbekannte bleiben leer, fremde Links fallen weg", async () => {
+  const { schlank } = await laden();
+  const anstieg = (b) => ({ s: 1, km: 8, hm: 480, p: 6, min: 40, b }),
+    rohdaten = roh("Morning Ride");
+  rohdaten.berge = [
+    {
+      n: "Musterjoch",
+      h: 1500,
+      s: 9,
+      r: "Musterland",
+      q: "https://www.quaeldich.de/paesse/muster/",
+    },
+    { n: "Testpass", h: 1200, s: 5, r: "Musterland", q: "javascript:alert(1)" },
+  ];
+  const { an } = schlank(rohdaten, {
+    a1: { anst: [anstieg("Musterjoch"), anstieg("Testpass"), anstieg("Fremd"), anstieg()] },
+  }).akt[0];
+  assert.equal(an[0].berg.q, "https://www.quaeldich.de/paesse/muster/");
+  assert.equal(an[1].berg.n, "Testpass");
+  assert.equal(an[1].berg.q, undefined);
+  assert.equal(an[2].berg, undefined);
+  assert.equal(an[3].berg, undefined);
+});

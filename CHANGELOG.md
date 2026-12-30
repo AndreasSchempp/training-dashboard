@@ -5,6 +5,15 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.48.0] – 2026-12-30
+
+### Neu
+- Jahre: Abschnitt „Schönste Anstiege“ mit den drei schönsten Bergen je Jahr und einer Liste aller Berge.
+- Namen der Berge bei „Schwerste Anstiege“ und in der Anstiegstabelle der Tour.
+
+### Geändert
+- Internes Format: Anstiege können ein Feld `berg` haben, Cache-Schlüssel jetzt `training.daten8`.
+
 ## [1.47.0] – 2026-12-30
 
 ### Geändert
