@@ -3,7 +3,7 @@ import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 
 /*
- * Tagesform: fünf Stufen aus drei Signalen, jedes gegen deine eigenen Werte.
+ * Tagesform: fünf Stufen und eine Zahl von 1 bis 10, jedes Signal gegen deine eigenen Werte.
  * Jedes Signal gibt Punkte von +1 (besser als sonst) bis −2 (deutlich schlechter):
  *   Ruhepuls   gegen den Schnitt der 28 Tage davor (mind. 7 Werte):
  *              ab 3 bpm darunter +1, ab 3 darüber −1, ab 5 darüber −2
@@ -11,8 +11,11 @@ import { fitness } from "./daten.js";
  *              unter 6 h oder über 1 h unter dem Schnitt −1; unter 5 h −2
  *              Schlafscore (wenn vorhanden): unter 60 mindestens −1; ab 90 bei
  *              mindestens 7 h und sonst ±0 +1
+ *   Nächte davor  Schnitt der drei Nächte vor der letzten: unter 6 h oder mindestens 1 h unter
+ *              dem Schnitt −1 (eine gute Nacht holt das nicht auf)
  *   Belastung  Form (Fitness − Ermüdung, alle Sportarten) am Ende des Vortags:
- *              über +5 +1, unter −15 −1, unter −30 −2
+ *              über +5 +1, unter −15 −1, unter −30 −2;
+ *              nach einem sehr harten Tag (Last mind. 80 und 2,5-mal die Fitness) höchstens −1
  *   Befinden   selbst eingetragen (befinden.js): Super +1, Gut ±0, Müde −1,
  *              Erkältet/Krank −2. Erkältet/Krank gilt noch 2 Tage weiter, solange
  *              nichts Neues eingetragen ist.
@@ -21,6 +24,7 @@ import { fitness } from "./daten.js";
  * über dem Schnitt der 28 Tage davor.
  * Stufe aus der Summe: ein −2 oder Summe ≤ −3 Erholung, Summe ≤ −1 angeschlagen,
  * sonst mit einem Minus okay, ohne Minus ab +2 top, sonst gut.
+ * Zahl von 1 bis 10: je Stufe zwei Zahlen (Top 9–10 … Erholung 1–2), die Summe entscheidet welche.
  * Keine medizinische Bewertung. Ohne DOM, damit tests/tagesform.test.js die Regeln
  * direkt prüfen kann.
  */
@@ -95,6 +99,14 @@ export function stufeAus(punkte) {
   if (summe <= -1) return 3;
   if (punkte.some((p) => p < 0)) return 2;
   return summe >= 2 ? 0 : 1;
+}
+
+// Zahl von 1 bis 10, passend zur Stufe: die höhere der beiden ab dieser Summe
+const OBERE_AB = [3, 1, 1, -1, -3];
+export function noteAus(punkte) {
+  const stufe = stufeAus(punkte),
+    summe = punkte.reduce((a, b) => a + b, 0);
+  return 9 - 2 * stufe + (summe >= OBERE_AB[stufe] ? 1 : 0);
 }
 
 export const tagMitWert = new Map(),
@@ -203,26 +215,47 @@ export function bewerte(t) {
           : ""),
     });
   }
+  // Schlafmangel sammelt sich an: die drei Nächte vor der letzten
+  const naechte = [1, 2, 3].map((d) => tagMitWert.get(t - d * TAG)?.schlaf).filter(Boolean);
+  if (naechte.length >= 2 && schlafSchnitt) {
+    const schnitt = mittel(naechte),
+      weniger = schlafSchnitt - schnitt;
+    signale.push({
+      n: "Nächte davor",
+      p: schnitt < 6 || weniger >= 1 ? -1 : 0,
+      w: `${zeit(schnitt)} h`,
+      z:
+        Math.abs(weniger) < 0.25
+          ? "im Schnitt, wie sonst"
+          : `im Schnitt, ${zeit(Math.abs(weniger))} h ${weniger > 0 ? "weniger" : "mehr"} als sonst`,
+    });
+  }
   const vortag = fitnessAm.get(t - TAG);
   if (vortag && vortag.f > 1) {
     // Gerundet wie angezeigt, damit Text und Punkte zusammenpassen
-    const form = Math.round(vortag.f - vortag.e);
+    const form = Math.round(vortag.f - vortag.e),
+      gestern = zu.daten.akt.reduce((s, a) => s + (a.t === t - TAG ? a.last || 0 : 0), 0),
+      hart = gestern >= 80 && gestern >= 2.5 * vortag.f,
+      punkte = form < -30 ? -2 : form < -15 ? -1 : form > 5 ? 1 : 0;
     signale.push({
       n: "Belastung",
-      p: form < -30 ? -2 : form < -15 ? -1 : form > 5 ? 1 : 0,
+      p: hart ? Math.min(punkte, -1) : punkte,
       w: `Form ${form > 0 ? "+" : ""}${zahl(form).replace("-", "−")}`,
       z:
         form < -15
           ? "zuletzt deutlich mehr trainiert als gewohnt"
-          : form > 5
-            ? "ausgeruht"
-            : "im Rahmen",
+          : hart
+            ? "sehr harter Tag davor"
+            : form > 5
+              ? "ausgeruht"
+              : "im Rahmen",
     });
   }
   if (!signale.length) return null;
   return {
     t,
     s: stufeAus(signale.map((signal) => signal.p)),
+    note: noteAus(signale.map((signal) => signal.p)),
     signale,
     fehlt: [!heute.puls && "Ruhepuls", !heute.schlaf && "Schlaf"].filter(Boolean),
     // Ohne Messwert von heute gilt die Reihe bis gestern

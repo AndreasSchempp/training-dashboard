@@ -173,3 +173,50 @@ test("Alkohol am Abend davor: bis 2 ±0, 3–4 −1, ab 5 −2; Tage nur mit Alk
   assert.strictEqual(bewerte(HEUTE).s, 4);
   zu.befinden = {};
 });
+
+test("Zahl von 1 bis 10: passt immer zur Stufe und steigt mit den Punkten", async () => {
+  const { noteAus, stufeAus } = await laden();
+  for (const [punkte, erwartet] of [
+    [[1, 1, 1], 10],
+    [[1, 1, 0], 9],
+    [[1, 0, 0], 8],
+    [[0, 0, 0], 7],
+    [[-1, 1, 1], 6],
+    [[-1, 1, 0], 5],
+    [[-1, 0, 0], 4],
+    [[-1, -1, 0], 3],
+    [[-2, 0, 0], 2],
+    [[-1, -1, -1], 2],
+    [[-2, -1, -1], 1],
+  ]) {
+    assert.strictEqual(noteAus(punkte), erwartet, `Punkte ${punkte}`);
+    assert.strictEqual(Math.floor((10 - noteAus(punkte)) / 2), stufeAus(punkte));
+  }
+});
+
+test("Nächte davor: drei kurze Nächte zählen auch nach einer guten noch", async () => {
+  const { bewerte, zu } = await laden();
+  for (const [schlaf, erwartet] of [
+    [7.5, 0],
+    [6.8, 0],
+    [5.8, -1],
+  ]) {
+    const d = daten({ puls: 50, schlaf: 7.5 });
+    for (let i = 2; i <= 4; i++) d.tage[d.tage.length - i].schlaf = schlaf;
+    zu.daten = d;
+    assert.strictEqual(stufen(bewerte(HEUTE))["Nächte davor"], erwartet, `${schlaf} h`);
+  }
+});
+
+test("Belastung: nach einem sehr harten Tag höchstens −1, nach einem normalen nicht", async () => {
+  const { bewerte, zu } = await laden();
+  const akt = [];
+  for (let t = HEUTE - 120 * TAG; t < HEUTE - TAG; t += 2 * TAG) akt.push({ t, last: 60 });
+  for (const [last, erwartet] of [
+    [60, 0],
+    [110, -1],
+  ]) {
+    zu.daten = daten({ puls: 50, schlaf: 7.5 }, [...akt, { t: HEUTE - TAG, last }]);
+    assert.strictEqual(stufen(bewerte(HEUTE)).Belastung, erwartet, `Last ${last}`);
+  }
+});

@@ -28,7 +28,7 @@ Eingeklappt: Befinden heute 😐 Müde ändern −1
 Mit Notiz: sha abc, Inhalt [{"b":"muede","n":"Schwere Beine"}]
 Alkohol gestern: Eintrag 2026-12-14, Inhalt {"2026-12-14":{"a":2},"2026-12-15":{"b":"muede","n":"Schwere Beine"}}
 Rückmeldung Alkohol: ✓ Gespeichert
-Zugeklappt: Etwas angeschlagen · vorläufig · Einträge ✓ · Uhr fehlt
+Zugeklappt: 4/10 · Etwas angeschlagen · vorläufig · Einträge ✓ · Uhr fehlt
 Signal: Alkohol gestern Abend (Mo) 2 Getränke ändern ±0
 Vorläufig: Ruhepuls und Schlaf der letzten Nacht fehlen noch.
 Eingeklappt: Befinden heute 😐 Müde Schwere Beine ändern −1 | Alkohol gestern Abend (Mo) 2 Getränke ändern ±0
@@ -40,7 +40,7 @@ Block gestartet: Plan: Block ab 2026-12-14, Inhalt {"extra":[{"id":"alt1","tag":
 Alter Plan im Browser: null
 Rückmeldung: ✓ Gespeichert
 ## Heute im Plan
-Tagesform: Etwas angeschlagen
+Tagesform: 4/10 Etwas angeschlagen
 Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Etwas angeschlagen: statt Rennen heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · Rennen · Heute · 63 min · Belastung ca. 79 · ✓ Gespeichert
 Getauscht: Plan: Locker 45 min statt Rennen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"}}
 Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Getauscht: Locker 45 min statt Rennen. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
@@ -81,10 +81,6 @@ Taste rechts: Di., 15. Dez. VO2max: 46
 Taste links: Mo., 14. Dez. VO2max: 46
 Maus Mitte: Fr., 5. Juni VO2max: 46
 ## Tooltips Jahre
-Kilometer pro Jahr aufsummiert
-Taste rechts: bis 31. Dezember 2026: kein Wert 2025: 5.108 km 2024: 4.437 km 2023: 5.999 km
-Taste links: bis 30. Dezember 2026: kein Wert 2025: 5.108 km 2024: 4.437 km 2023: 5.999 km
-Maus Mitte: bis 17. Juni 2026: 3.241 km 2025: 2.481 km 2024: 2.320 km 2023: 2.719 km
 Kilometer pro Monat
 Taste rechts: Dezember 2026 Rennrad: 345 km Zwift: 31 km 6 Fahrten
 Taste links: November 2026 Rennrad: 716 km Zwift: 82 km 11 Fahrten
@@ -186,16 +182,17 @@ Escape schließt: true
 ## Zeitraum Datum
 Juni 2026: Kilometer 734 +360 Höhenmeter 6.234 +2.633 Stunden 27 +13 Fahrten 10 +4
 ## Tagesform
-Zugeklappt: Gut erholt · Einträge fehlen · Schlafscore 73 · Von dir · noch 1 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Alkohol gestern Abend (Mo) · keiner · ändern · ±0
-Ampel: Gut erholt
+Zugeklappt: 8/10 · Gut erholt · Einträge fehlen · Schlafscore 73 · Von dir · noch 1 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Alkohol gestern Abend (Mo) · keiner · ändern · ±0
+Ampel: 8/10 Gut erholt
 Signal: Alkohol gestern Abend (Mo) keiner ändern ±0 (background: var(--gut);)
 Signal: Schlafscore 73 von 100 8:20 h geschlafen, 1:03 h mehr als sonst +1 (background: var(--tf-top);)
 Signal: Ruhepuls 62 bpm 2 über deinem Schnitt von 60 ±0 (background: var(--gut);)
+Signal: Drei Nächte davor 6:41 h im Schnitt, 0:36 h weniger als sonst ±0 (background: var(--gut);)
 Signal: Belastung bis gestern Form +4 im Rahmen ±0 (background: var(--gut);)
-Verlauf: Tagesform der letzten 14 Tage: 2.12. Okay, Spaziergang; 3.12. Okay, Rennrad; 4.12. Gut erholt, Rennrad; 5.12. Erholung hat Vorrang (krank eingetragen); 6.12. Erholung hat Vorrang (krank eingetragen); 7.12. Erholung hat Vorrang, Rennrad; 8.12. Okay, Rennrad; 9.12. Okay; 10.12. Gut erholt; 11.12. Etwas angeschlagen; 12.12. Etwas angeschlagen; 13.12. Erholung hat Vorrang; 14.12. Etwas angeschlagen, Rennrad; 15.12. Gut erholt, Zwift
+Verlauf: Tagesform der letzten 14 Tage: 2.12. 6 von 10, Okay, Spaziergang; 3.12. 5 von 10, Okay, Rennrad; 4.12. 7 von 10, Gut erholt, Rennrad; 5.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 6.12. 2 von 10, Erholung hat Vorrang (krank eingetragen); 7.12. 2 von 10, Erholung hat Vorrang, Rennrad; 8.12. 4 von 10, Etwas angeschlagen, Rennrad; 9.12. 6 von 10, Okay; 10.12. 8 von 10, Gut erholt; 11.12. 4 von 10, Etwas angeschlagen; 12.12. 4 von 10, Etwas angeschlagen; 13.12. 2 von 10, Erholung hat Vorrang; 14.12. 4 von 10, Etwas angeschlagen, Rennrad; 15.12. 8 von 10, Gut erholt, Zwift
 Tag: Dienstag, 15. Dezember · Deine Tagesform heute, weiter gesperrt true
 Nach rechts gewischt: Montag, 14. Dezember · Deine Tagesform gestern
-Werte: Alkohol am Abend davor (So) keiner ändern ±0 | Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst −1 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Belastung bis zum Vortag Form +11 ausgeruht +1
+Werte: Alkohol am Abend davor (So) keiner ändern ±0 | Schlafscore 88 von 100 6:15 h geschlafen, 1:04 h weniger als sonst −1 | Ruhepuls 63 bpm 3 über deinem Schnitt von 60 −1 | Drei Nächte davor 6:39 h im Schnitt, 0:40 h weniger als sonst ±0 | Belastung bis zum Vortag Form +11 ausgeruht +1
 Zu kurz gewischt: Montag, 14. Dezember · Deine Tagesform gestern
 Pfeil zurück: Sonntag, 13. Dezember · Deine Tagesform vor 2 Tagen
 Nach links gewischt: Montag, 14. Dezember · Deine Tagesform gestern
@@ -247,6 +244,6 @@ Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
 Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 90 min
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 106 Punkte
+Update von 1.0.0: Hinweis true, 109 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

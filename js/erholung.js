@@ -483,6 +483,7 @@ function werteListe(ergebnis, t, istHeute) {
             signal("Ruhepuls") || (werte.puls && { w: `${zahl(werte.puls)} bpm` }),
             { fehlt },
           ),
+          signal("Nächte davor") && wertZeile("Drei Nächte davor", signal("Nächte davor")),
         ],
         ohneUhr &&
           istHeute &&
@@ -514,6 +515,7 @@ function ampelKarte(ergebnis, t, istHeute) {
         "span",
         { class: "ampelkopf" },
         stufe && el("i", { css: `background:${stufe.f}`, "aria-hidden": "true" }),
+        stufe && el("b", { class: "note" }, `${ergebnis.note}/10`),
         el("b", {}, stufe?.n || (istHeute ? "Noch keine Einschätzung" : "Keine Einschätzung")),
       ),
       el(
@@ -589,11 +591,11 @@ function stufenRegeln() {
   return el(
     "details",
     {},
-    el("summary", {}, "So entsteht die Stufe"),
+    el("summary", {}, "So entsteht die Zahl"),
     el(
       "p",
       { css: "margin-bottom:8px" },
-      "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1.",
+      "Jedes Signal gibt Punkte: +1 besser als sonst, ±0 normal, −1 schlechter, −2 deutlich schlechter. Dein Befinden zählt mit: Super +1, Müde −1, Erkältet oder krank −2 (gilt noch 2 Tage weiter). Beim Schlaf zählt auch der Score: unter 60 höchstens −1, ab 90 bei mindestens 7 h +1. Warst du am Tag davor sehr hart unterwegs, gibt die Belastung höchstens −1. Jede Stufe hat zwei Zahlen, die Summe deiner Punkte entscheidet, welche es ist.",
     ),
     el(
       "ol",
@@ -603,7 +605,7 @@ function stufenRegeln() {
           "li",
           {},
           el("i", { css: `background:${s.f}`, "aria-hidden": "true" }),
-          el("span", {}, el("b", {}, s.n), " ", REGEL[i]),
+          el("span", {}, el("b", {}, `${9 - 2 * i}–${10 - 2 * i} ${s.n}`), " ", REGEL[i]),
         ),
       ),
     ),
@@ -644,7 +646,7 @@ function tagesformVerlauf(sektion, heute, gewaehlt, gehe) {
             verlauf
               .map(
                 ([t, bewertung]) =>
-                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? STUFEN[bewertung.s].n : "keine Werte"}${istKrank(zu.befinden?.[iso(t)]) ? " (krank eingetragen)" : ""}${sportAm(
+                  `${dat(t, { day: "numeric", month: "numeric" })} ${bewertung ? `${bewertung.note} von 10, ${STUFEN[bewertung.s].n}` : "keine Werte"}${istKrank(zu.befinden?.[iso(t)]) ? " (krank eingetragen)" : ""}${sportAm(
                     t,
                   )
                     .map((a) => `, ${a.klein || ART[a.art].n}`)
@@ -666,10 +668,14 @@ function tagesformVerlauf(sektion, heute, gewaehlt, gehe) {
             { "data-t": t, class: t === gewaehlt ? "gewaehlt" : null },
             symbol
               ? el("i", { class: "symbol" }, symbol)
-              : el("i", {
-                  css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
-                  class: bewertung ? null : "leer",
-                }),
+              : el(
+                  "i",
+                  {
+                    css: bewertung ? `background:${STUFEN[bewertung.s].f}` : "",
+                    class: bewertung ? null : "leer",
+                  },
+                  bewertung ? String(bewertung.note) : null,
+                ),
             t === heute ? el("b", {}, "Heute") : WT[wtag(t)],
             // Ohne Sportfarbe, sonst sähe es aus wie eine Stufe
             sportAm(t).map(sportIcon),
