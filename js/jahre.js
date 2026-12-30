@@ -33,7 +33,6 @@ import {
   chips,
   jahresListe,
   legende,
-  linie,
   plot,
   querbalken,
   setzeFilter,
@@ -309,8 +308,7 @@ export function wannUndWo(zeitraum) {
   zu.ziel = aussen;
 }
 
-// Jahre übereinander: aufsummiert vom 1. Januar an, unabhängig vom gewählten Zeitraum.
-const JAHRESFARBEN = ["var(--acc)", "var(--tinte)", "var(--tinte2)", "#5d6f86"];
+// Jahre als Balken mit Stand bis zum selben Tag, unabhängig vom gewählten Zeitraum.
 function jahresvergleich(mass) {
   const sport = SPORT[fi.sport],
     alle = derSportart(),
@@ -327,7 +325,6 @@ function jahresvergleich(mass) {
   // Aufsummieren: danach steht an jedem Tag die Summe seit dem 1. Januar
   for (const tage of jeJahr.values()) for (let i = 1; i < 366; i++) tage[i] += tage[i - 1];
   const bisTag = (jahr, tagNr) => jeJahr.get(jahr)?.[Math.min(tagNr, 365)] ?? 0,
-    gezeigt = [diesesJahr, ...jahre.filter((jahr) => jahr !== diesesJahr)].slice(0, 4),
     // Das erste Jahr der Daten beginnt meist mitten im Jahr: davor gibt es keine Werte, nicht 0
     erster = ersterTag(),
     abTag = (jahr) => (jahr === jahrVon(erster) ? tagImJahr(erster) : 0),
@@ -336,7 +333,10 @@ function jahresvergleich(mass) {
       jahre.includes(diesesJahr - 1) && abTag(diesesJahr - 1) === 0
         ? bisTag(diesesJahr - 1, heuteImJahr)
         : null,
-    sektion = abschnitt("Jahre im Vergleich", `${massName} vom 1. Januar an aufsummiert.`);
+    sektion = abschnitt(
+      "Jahre im Vergleich",
+      `${massName} je Jahr. Tippe auf ein Jahr für den Rückblick.`,
+    );
   sektion.append(
     el(
       "div",
@@ -365,35 +365,6 @@ function jahresvergleich(mass) {
           : ` (${jetzt > vorjahr ? "+" : "−"}${mit(Math.abs(jetzt - vorjahr), mass)}).`,
       ),
     );
-  const reihen = gezeigt.map((jahr, nr) => ({
-    n: abTag(jahr)
-      ? `${jahr} (ab ${dat(erster, { day: "numeric", month: "short" })})`
-      : String(jahr),
-    f: JAHRESFARBEN[nr],
-  }));
-  sektion.append(legende(reihen, 1));
-  // Ein Punkt pro Woche reicht für die Form der Kurven und hält das Diagramm leicht
-  const punkte = [];
-  for (let woche = 0; woche < 53; woche++) {
-    const tagNr = Math.min(woche * 7 + 6, 364),
-      datum = Date.UTC(2001, 0, 1) + tagNr * TAG;
-    punkte.push({
-      kurz: dat(datum, { month: "short" }),
-      lang: `bis ${tag(datum)}`,
-      w: gezeigt.map((jahr) =>
-        (jahr === diesesJahr && tagNr > heuteImJahr) || tagNr < abTag(jahr)
-          ? null
-          : bisTag(jahr, tagNr),
-      ),
-    });
-  }
-  linie(plot(sektion), {
-    pk: punkte,
-    re: reihen,
-    f: (betrag) => mit(betrag, mass),
-    label: `${massName} pro Jahr aufsummiert`,
-  });
-  sektion.append(el("h3", {}, "Jahr für Jahr"));
   jahresListe(
     sektion,
     jahre.map((jahr) => ({
@@ -414,7 +385,9 @@ function jahresvergleich(mass) {
     sektion,
     ["Jahr", massName, "Bis zum selben Tag"],
     jahre.map((jahr) => [
-      reihen.find((reihe) => reihe.n.startsWith(String(jahr)))?.n ?? String(jahr),
+      abTag(jahr)
+        ? `${jahr} (ab ${dat(erster, { day: "numeric", month: "short" })})`
+        : String(jahr),
       mit(bisTag(jahr, 365), mass),
       mit(bisTag(jahr, heuteImJahr), mass),
     ]),

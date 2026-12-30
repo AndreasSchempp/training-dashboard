@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.41.0] – 2026-12-30
+
+### Neu
+- Tagesform als Zahl von 1 bis 10 (je Stufe zwei Zahlen), auch in der Reihe der letzten 14 Tage.
+- Tagesform: Schlaf der drei Nächte davor zählt mit, nach einem sehr harten Tag gibt die Belastung
+  höchstens −1.
+
+### Entfernt
+- Liniendiagramm „Jahre im Vergleich“. Die Balken je Jahr mit dem Stand bis zum selben Tag bleiben.
+
 ## [1.40.1] – 2026-12-29
 
 ### Geändert

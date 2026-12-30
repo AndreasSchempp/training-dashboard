@@ -99,6 +99,9 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   über Schnitt +1; unter 6 h oder über 1 h unter Schnitt −1; unter 5 h −2), Form am Vortag über alle
   Sportarten, gerundet (über +5 → +1, unter −15 → −1, unter −30 → −2). Stufe: ein −2 oder Summe ≤ −3
   Erholung, Summe ≤ −1 angeschlagen, sonst mit Minus okay, ohne Minus ab +2 top, sonst gut.
+  Dazu eine Zahl von 1 bis 10 (`noteAus()`): je Stufe zwei Zahlen (Top 9–10 … Erholung 1–2), die Summe
+  entscheidet. Nächte davor: Schnitt der drei Nächte vor der letzten unter 6 h oder ≥ 1 h unter dem Schnitt −1.
+  Sehr harter Vortag (Last ≥ 80 und ≥ 2,5-mal die Fitness): Belastung höchstens −1. HRV liefert der Abruf nicht.
   Schlafscore: unter 60 höchstens −1, ab 90 bei mindestens 7 h und sonst ±0 → +1. Befinden: Super +1,
   Gut ±0, Müde −1, Erkältet/Krank −2 (wirkt 2 Tage nach, bis etwas Neues eingetragen ist). Es zählen
   nur Werte des Tages selbst; fehlen Ruhepuls und Schlaf noch, ist die Stufe „Vorläufig“, ohne Messwerte

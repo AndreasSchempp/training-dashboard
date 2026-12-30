@@ -357,6 +357,9 @@ section.tagesform {
   height: 12px;
   border-radius: 50%;
 }
+.ampelkopf .note {
+  font-variant-numeric: tabular-nums;
+}
 .formdetails > p {
   margin: 0 0 8px;
 }
@@ -486,10 +489,15 @@ section.tagesform {
 }
 .ampelreihe i {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   margin: 0 auto 4px;
   border-radius: 50%;
+  color: #0e1621;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
 }
 .ampelreihe svg.ic {
   display: block;
@@ -504,8 +512,8 @@ section.tagesform {
 }
 .ampelreihe i.symbol {
   font-style: normal;
-  font-size: 13px;
-  line-height: 14px;
+  font-size: 15px;
+  line-height: 20px;
   border-radius: 0;
 }
 /* Befinden zum Antippen */
