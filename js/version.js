@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.46.0";
+export const VERSION = "1.47.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.47.0",
+    datum: "2026-12-30",
+    punkte: [
+      "Der Trainingsplan ist überarbeitet: Sweet Spot, VO2max und Grundlage im Wechsel, alle zwei Wochen ein Rennen oder FTP-Test. Woche 2 ist ruhiger, die 6 × 4 kommen in Woche 6 und 12.",
+      "Tapering in den Wochen 3, 7, 11 und 13: weniger fahren, damit du am Samstag frisch bist.",
+      "Fährst du an einem Tag zweimal, bekommt jede Fahrt im Plan ihre eigene Karte.",
+    ],
+  },
   {
     version: "1.46.0",
     datum: "2026-12-30",
