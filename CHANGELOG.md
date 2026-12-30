@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.47.0] – 2026-12-30
+
+### Geändert
+- Trainingsplan überarbeitet: Woche 2 ohne Rennen und mit 45 Minuten Sweet Spot, Lightning Laps 6 × 4 in den
+  Wochen 6 und 12, Rennen oder FTP-Test alle zwei Wochen, Tapering in den Wochen 3, 7, 11 und 13.
+- Zusätzliche Fahrten stehen im Plan als eigene Karte; ein Tipp öffnet die Tour. Gefahrene Einheiten zeigen
+  den Namen der Fahrt. Bei mehreren Fahrten am Tag zählt die mit der meisten Belastung als geplante.
+- Die Woche nennt neben den harten Minuten auch die im Sweet Spot.
+- Prognose: sagt es deutlich, wenn die Fitness bis zum Blockende sinkt.
+
 ## [1.46.0] – 2026-12-30
 
 ### Neu

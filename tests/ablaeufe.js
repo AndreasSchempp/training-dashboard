@@ -790,7 +790,7 @@ async function weitere(seite) {
     (
       await seite.locator(".planwoche > li").evaluateAll((liste) =>
         liste.map((li) => {
-          const einheiten = [...li.querySelectorAll(".einheit")].map(
+          const einheiten = [...li.querySelectorAll(".einheit:not(.zusatz)")].map(
             (e) =>
               `${e.querySelector(".status").textContent} ${e.querySelector(".was b").textContent}`,
           );
@@ -798,12 +798,15 @@ async function weitere(seite) {
           return [
             // Nicht innerText: Das hängt davon ab, ob gerade neu gezeichnet wird
             [...li.querySelector(".tag").childNodes].map((k) => k.textContent.trim()).join(" "),
-            ...(einheiten.length ? einheiten : ["Ruhetag"]),
+            ...(einheiten.length || zusatz.length ? einheiten : ["Ruhetag"]),
             ...zusatz,
           ].join(" ");
         }),
       )
     ).join(" | ");
+  await seite.locator(".planwoche .zusatz").first().click();
+  notiere(`Zusätzliche Fahrt angetippt: ${await seite.locator("#ttitel").innerText()}`);
+  await seite.locator("#tour .zu").click();
   notiere(`Block: ${await seite.locator("#inhalt section p.neben").first().innerText()}`);
   notiere(`Fortschritt: ${await seite.locator("#inhalt section p.neben").nth(1).innerText()}`);
   notiere(`Woche: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`);

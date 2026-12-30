@@ -96,6 +96,13 @@ export const harteZeit = (vorlage) =>
     0,
   );
 
+/** Sekunden im Sweet Spot (85 bis unter 95 % der Schwelle), Rampen zählen nicht. */
+export const sweetZeit = (vorlage) =>
+  abschnitte(vorlage).reduce(
+    (summe, a) => summe + (!a.hart && a.von === a.bis && a.von >= 0.85 && a.von < 0.95 ? a.s : 0),
+    0,
+  );
+
 /**
  * Belastung wie TSS: Stunden × Intensität² × 100. Bei Rampen zählt der Mittelwert des
  * Quadrats. Gibt einen Anhaltspunkt, keine genaue Vorhersage.

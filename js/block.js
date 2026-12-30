@@ -1,17 +1,18 @@
 import { TAG, iso, ms } from "./basis.js";
-import { VORLAGEN, belastung, dauer, harteZeit } from "./workouts.js";
+import { VORLAGEN, belastung, dauer, harteZeit, sweetZeit } from "./workouts.js";
 
 /*
  * Winterblock auf Zwift bis Ende März, ohne Oberfläche (getestet in tests/block.test.js).
  *
- * Leitgedanke: zwei harte Einheiten pro Woche mit viel Zeit an und über der Schwelle, der Rest
- * wirklich locker. Jede Zwift-Einheit fährt, wo es geht, eine Strecke der Tour de Zwift; wer den
- * Plan fährt, hat bis zum 21. Februar alle 18 Strecken.
- *   Auftakt (1–3): zwei Wochen mit viel Zeit und dichten Reizen, dann erholen und FTP-Test
- *   Tour (4–8):    Intervalle, Rennen, Berge; Woche 7 leichter
- *   Finale (9–13): längere Zeit an der Schwelle für den Alpe-Anstieg am Ende; 11 und 13 leichter
+ * Leitgedanke: Jede volle Woche mischt Sweet Spot (Dienstag), VO2max oder Rennen (Samstag) und
+ * zweimal Grundlage (Donnerstag kurz, Sonntag lang). Alle zwei Wochen ein Höhepunkt: Rennen oder
+ * FTP-Test. In den Wochen 3, 7, 11 und 13 davor bewusst Tapering: bis zum Samstag nur zwei kurze
+ * Einheiten, eine davon mit ein paar harten Minuten. Weniger Umfang, gleiche Intensität.
+ *   Auftakt (1–3): wieder reinkommen, dann ausgeruht in den ersten FTP-Test
+ *   Tour (4–8):    Sweet Spot und VO2max steigern, auf Strecken der Tour de Zwift (alle 18)
+ *   Finale (9–13): die längsten Blöcke, am Ende ausgeruht in den zweiten Test
  * Bis Ende Februar alles auf Zwift, Rennrad draußen erst ab März (so gewünscht).
- * Ab Woche 3 immer vier Einheiten, zusammen höchstens 5 Stunden (so gewünscht).
+ * Ab Woche 2 immer vier Einheiten, zusammen höchstens 5 Stunden (so gewünscht).
  *
  * Schlüssel einer Einheit: Inhalt, dahinter mit „@“ die Strecke der Tour. „kz-3x10@k“ nimmt die
  * kurze (k), mittlere (m) oder lange (l) Strecke der laufenden Etappe (mitEtappe), „kz-3x10@1k“
@@ -32,98 +33,98 @@ export const PHASEN = {
   Finale: { wochen: 5, f: "#ff663a" },
 };
 
-// Je Woche: Phase, leichte Woche?, Einheiten Mo … So (null = Ruhetag), Titel, worum es geht
+// Je Woche: Phase, Tapering (leicht)?, Einheiten Mo … So (null = Ruhetag), Titel, worum es geht
 const WOCHEN = [
   [
     "Auftakt",
     false,
-    ["ga-75", "ga-60", "ga-60-4", null, "rennen", null, "ga-90"],
+    ["ga-75", "ga-60", "ga-60-4", null, "rennen", null, "ga-75"],
     "Wieder reinkommen",
     "Ruhige Grundlage und ein Rennen am Freitag. Am Mittwoch weckt ein hartes Stück am Ende die Beine. Donnerstag und Samstag sind wirklich frei.",
   ],
   [
     "Auftakt",
     false,
-    [null, "ga-60@m", "laps", null, null, "rennen@k", "lang@l"],
-    "Tourstart",
-    "Am Mittwoch die 6 × 4 Minuten auf den Lightning Laps, danach zwei Tage Ruhe vor dem ersten Rennen der Tour. Am Sonntag lang und wirklich ruhig.",
+    [null, "ga-60@m", null, "lo-45", null, "ss-2x10@k", "lang@l"],
+    "Ruhig in die Tour",
+    "Die erste Woche war viel, jetzt wird es ruhiger: dreimal locker, dazu am Samstag 45 Minuten mit Sweet Spot.",
   ],
   [
     "Auftakt",
     true,
-    [null, "mit@k", null, "mit@m", null, "test@1k", "mit@1m"],
-    "Erholen und messen",
-    "Jetzt wird aus dem Training Form. Der Test am Samstag stellt alle Wattwerte der nächsten Wochen ein.",
+    [null, "scharf@k", null, "lo-30", null, "test@1k", "mit@m"],
+    "Frisch zum Test",
+    "Bis Freitag nur kurz fahren, damit du am Samstag ausgeruht bist. Der Test stellt alle Wattwerte der nächsten Wochen ein.",
   ],
   [
     "Tour",
     false,
-    [null, "kz-3x10@k", null, "sprint@m", null, "rennen@k", "lang@l"],
-    "Rennwoche",
-    "Am Dienstag lernst du die Strecke bei Intervallen kennen, am Samstag fährst du darauf das Rennen.",
+    [null, "ss-3x10@k", null, "sprint@m", null, "vo-5x3@1k", "lang@l"],
+    "Der Aufbau beginnt",
+    "So sieht ab jetzt eine volle Woche aus: Dienstag Sweet Spot, Samstag VO2max, dazwischen ruhig.",
   ],
   [
     "Tour",
     false,
-    [null, "berg@4m", null, "sprint@k", null, "alpe@4l", "mit@3m"],
-    "Bergwoche",
-    "Zwei lange Anstiege an der Schwelle. Merk dir deine Zeit an der Alpe: Ende März fährst du sie noch einmal.",
+    [null, "berg@4m", null, "lo-30", null, "rennen@k", "lang@2l"],
+    "Berg und Rennen",
+    "Sweet Spot diesmal bergauf. Das Rennen fährst du aus dem Training heraus, müde Beine sind dabei normal.",
   ],
   [
     "Tour",
     false,
-    [null, "sw-4x8@m", null, "sprint@k", null, "rennen@k", "lang@l"],
-    "Vollgaswoche",
-    "Die meisten harten Minuten der Tour. Umso lockerer müssen Donnerstag und Sonntag sein.",
+    [null, "ss-3x12@m", null, "ga-50@k", null, "laps", "lang@l"],
+    "6 × 4 Lightning",
+    "Der Höhepunkt des ersten Aufbaus: sechsmal 4 Minuten am Samstag. Merk dir deine Watt, in Woche 12 kommt der Vergleich.",
   ],
   [
     "Tour",
     true,
-    [null, "mit@k", null, "sprint@m", null, "lang@l", "mit@5k"],
-    "Luft holen",
-    "Die kürzeste Etappe, alles locker. Bis auf ein paar Sprints nichts Hartes.",
-  ],
-  [
-    "Tour",
-    false,
-    [null, "ou-3x12@5k", null, "fehlt", null, "vo-5x4@3k", "lang@2l"],
-    "Alle 18",
-    "Nachholwoche der Tour: Danach hast du alle 18 Strecken gefahren.",
-  ],
-  [
-    "Finale",
-    false,
-    [null, "kz-3x13@1k", null, "sprint@1m", null, "rennen", "lang@1l"],
-    "Angriff",
-    "Die volle Portion kurzer Intervalle, am Wochenende ein Rennen.",
-  ],
-  [
-    "Finale",
-    false,
-    [null, "sw-4x8@1m", null, "ga-60@1k", null, "berg@4m", "rad-90"],
-    "Berg im Vergleich",
-    "Derselbe Schlussanstieg wie in Woche 5. Bist du bei gleichem Puls schneller, wirkt das Training.",
-  ],
-  [
-    "Finale",
-    true,
-    [null, "vo-4x3@1k", null, "lo-45", null, "rennen", "rad-75"],
+    [null, "scharf@1k", null, "lo-30", null, "rennen@k", "lang@l"],
     "Frisch ins Rennen",
-    "Wenig Umfang, dafür ausgeruht in ein Rennen. Gute Woche für neue Bestwerte.",
+    "Drei Wochen Aufbau sind geschafft. Bis Freitag wenig fahren, dann mit frischen Beinen ins Rennen.",
+  ],
+  [
+    "Tour",
+    false,
+    [null, "kz-3x10@1k", null, "ga-50@6m", null, "alpe@4l", "ga-60"],
+    "Alpe und alle 18",
+    "Nachholwoche der Tour, ohne Rennen. Dafür geht es im Sweet Spot die Alpe hoch. Danach hast du alle 18 Strecken.",
   ],
   [
     "Finale",
     false,
-    [null, "sw-3x12@1k", null, "sprint@1m", null, "rennen", "rad-90"],
-    "Letzter Schliff",
-    "Lange Blöcke an der Schwelle, so fühlt sich nächste Woche der Berg an.",
+    [null, "ss-2x20@1k", null, "sprint@1m", null, "rennen", "lang@1l"],
+    "Lange Blöcke",
+    "Zweimal 20 Minuten am Stück, so lang wie der Test. Am Samstag ein Rennen aus dem Training heraus.",
+  ],
+  [
+    "Finale",
+    false,
+    [null, "vo-5x4@1k", null, "ga-60@1m", null, "ss-3x15@1m", "rad-90"],
+    "Die stärkste Woche",
+    "Am meisten VO2max und Sweet Spot im ganzen Block, diesmal VO2max zuerst. Am Sonntag zum ersten Mal nach draußen.",
   ],
   [
     "Finale",
     true,
-    [null, "lo-45", null, "test@1k", null, "alpe@4l", "rad-60"],
+    [null, "scharf@1k", null, "lo-30", null, "rennen", "rad-75"],
+    "Frisch ins Rennen",
+    "Wenig Umfang bis Freitag, dann das wichtigste Rennen des Blocks. Gute Woche für neue Bestwerte.",
+  ],
+  [
+    "Finale",
+    false,
+    [null, "laps", null, "ga-60@1m", null, "ss-3x12@1k", "rad-90"],
+    "Letzter Schliff",
+    "Noch einmal die 6 × 4: Vergleich deine Watt mit Woche 6. Danach wird nur noch geerntet.",
+  ],
+  [
+    "Finale",
+    true,
+    [null, "scharf@1k", null, "lo-30", null, "test@1k", "rad-60"],
     "Abrechnung",
-    "FTP-Test und noch einmal die Alpe: Jetzt siehst du, was der Winter gebracht hat.",
+    "Ausgeruht in den zweiten FTP-Test: Jetzt siehst du, was der Winter gebracht hat.",
   ],
 ];
 export const WOCHEN_IM_BLOCK = WOCHEN.length;
@@ -229,6 +230,8 @@ export const TAUSCH = [
   "lang@l",
   "sprint@m",
   "jagd@m",
+  "scharf",
+  "ss-2x10",
   "ss-2x15",
   "ou-3x9",
   "sw-4x8",
@@ -279,6 +282,13 @@ function inhaltZu(schluessel, auf) {
       ],
     };
   }
+  if (schluessel === "scharf")
+    return {
+      art: "zwift",
+      name: "Beine wecken 4 × 2",
+      text: "Tapering: wenig fahren, aber kurz schnell werden. Viermal 2 Minuten zügig halten die Beine wach, ohne müde zu machen. Danach solltest du Lust auf mehr haben.",
+      bausteine: [warm(min(10)), { wdh: 4, an: 120, anP: 1.12, aus: 180, ausP: 0.55 }, aus()],
+    };
   if ((t = /^kz-(\d+)x(\d+)$/.exec(schluessel))) {
     const [saetze, n] = [+t[1], +t[2]],
       satz = { wdh: n, an: 30, anP: 1.2, aus: 15, ausP: 0.5 };
@@ -356,7 +366,8 @@ function inhaltZu(schluessel, auf) {
       bausteine: [
         warm(typ === "vo" ? min(15) : min(10), typ === "vo" ? 0.8 : 0.75),
         { wdh: n, an: min(m), anP: p, aus: pause, ausP: 0.55 },
-        aus(),
+        // 2 × 10 ist die kurze Einheit: genau 45 Minuten
+        aus(n * m <= 20 && typ === "ss" ? min(5) : undefined),
       ],
     };
   }
@@ -438,21 +449,23 @@ const FREI = {
   }),
   berg: (auf) => ({
     hart: true,
-    name: "Bergankunft",
-    text: "Locker bis zum Schlussanstieg, dann rund 6 Kilometer bergauf an der Schwelle bis ganz oben. Unten bewusst zurückhalten, das letzte Drittel voll.",
+    name: "Sweet Spot am Berg",
+    text: "Locker bis zum Schlussanstieg, dann rund 6 Kilometer bergauf im Sweet Spot: fordernd, aber gleichmäßig. Oben sollte noch etwas übrig sein, am Samstag ist Rennen.",
     bausteine: [
       warm(min(10), 0.65),
       { frei: min((auf?.minuten || 75) - 40), p: 0.68 },
-      { frei: min(30), p: 0.98, hart: min(30) },
+      { frei: min(30), p: 0.9 },
     ],
   }),
   alpe: (auf) => ({
     hart: true,
-    name: "Alpe auf Zeit",
-    text: "Dein Maßstab für den Winter. Die ersten Kehren knapp unter der Schwelle, ab der Hälfte steigern, die letzten Kehren alles. Deine Zeit und dein Schnitt hier sind ehrlicher als jeder 20-Minuten-Test.",
+    name: "Alpe im Sweet Spot",
+    text: "Der längste Sweet Spot des Winters. Such dir unten ein Tempo, das du bis oben halten kannst, und bleib dabei. Fühlst du dich gut, darfst du die letzten Kehren schneller fahren.",
     bausteine: [
+      // Anfahrt durch den Dschungel, dann der Anstieg selbst
       warm(min(15), 0.7),
-      { frei: min((auf?.minuten || 95) - 20), p: 0.92, hart: min((auf?.minuten || 95) - 20) },
+      { frei: min((auf?.minuten || 95) - 80), p: 0.65 },
+      { frei: min(60), p: 0.88 },
       aus(min(5)),
     ],
   }),
@@ -531,7 +544,7 @@ export function wocheAm(plan, tagIso) {
 
 /**
  * Hakt Einheiten automatisch ab: Eine Rad- oder Zwift-Fahrt am selben Tag gilt als erledigt
- * (die passende Art zuerst, jede Fahrt zählt nur einmal). Ergebnis je Einheit:
+ * (die passende Art zuerst, bei mehreren die mit der meisten Belastung, jede nur einmal). Ergebnis je Einheit:
  * { …einheit, status: "erledigt" | "ausgelassen" | "verpasst" | "heute" | "offen", fahrt }
  * dazu Fahrten an Tagen ohne Einheit als „zusaetzlich“.
  */
@@ -544,6 +557,8 @@ export function abhaken(einheiten, aktivitaeten, heuteIso) {
       if (!jeTag.has(tag)) jeTag.set(tag, []);
       jeTag.get(tag).push(a);
     }
+  // Sonst zählt das Einrollen als Rennen
+  for (const fahrten of jeTag.values()) fahrten.sort((a, b) => (b.last || 0) - (a.last || 0));
   const benutzt = new Set(),
     passt = (e, a) => (einheit(e.v).art === "rad" ? a.art === "rad" : a.art === "indoor");
   const ergebnis = einheiten.map((e) => ({ ...e }));
@@ -575,19 +590,21 @@ export function abhaken(einheiten, aktivitaeten, heuteIso) {
   return { einheiten: ergebnis, zusaetzlich };
 }
 
-/** Geplante Dauer (h), Belastung und harte Minuten (ab 95 % der Schwelle), ohne ausgelassene. */
+/** Geplante Dauer (h), Belastung, Minuten im Sweet Spot und harte Minuten, ohne ausgelassene. */
 export function summe(einheiten) {
   let stunden = 0,
     last = 0,
+    sweet = 0,
     hart = 0;
   for (const e of einheiten) {
     if (e.aus) continue;
     const v = einheit(e.v);
     stunden += dauer(v) / 3600;
     last += belastung(v);
+    sweet += sweetZeit(v) / 60;
     hart += harteZeit(v) / 60;
   }
-  return { stunden, last, hart };
+  return { stunden, last, sweet, hart };
 }
 
 /** Ändert den Plan unveränderlich: Änderung an einer Einheit des Blocks (null setzt zurück). */
@@ -625,6 +642,11 @@ export function tauschVorschlag(schluessel, stufe) {
       return {
         text: `Etwas angeschlagen: statt ${v.name} heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben.`,
         v: "lo-45",
+      };
+    if (inhalt === "scharf")
+      return {
+        text: "Etwas angeschlagen: ohne die schnellen Minuten, nur locker rollen.",
+        v: "lo-30",
       };
     const spritzig = /^(ga-\d+)-\d+$/.exec(inhalt);
     if (spritzig)

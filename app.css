@@ -2359,17 +2359,12 @@ details.aufklapp > summary h2 {
   gap: 6px;
   min-width: 0;
 }
-.ruhetag,
-.zusatz {
+.ruhetag {
   min-height: 44px;
   display: flex;
   align-items: center;
   color: var(--tinte2);
   margin: 0;
-}
-.zusatz {
-  min-height: 0;
-  font-size: 14px;
 }
 .einheit {
   background: var(--flaeche);
@@ -2399,6 +2394,19 @@ details.aufklapp > summary h2 {
   align-items: center;
   gap: 10px;
   min-height: 56px;
+  cursor: pointer;
+}
+.einheit.zusatz {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-width: 0 0 0 4px;
+  color: var(--tinte);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 .einheit > summary::-webkit-details-marker {

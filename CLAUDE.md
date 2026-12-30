@@ -114,21 +114,22 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
   20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
-- Trainingsblock (`block.js`): 13 Wochen (Auftakt 1–3, Tour 4–8, Finale 9–13), leichter in 3, 7,
-  11, 13; FTP-Test in 3 und 13, dazwischen zählen Rennen und die Alpe (5 und 13). Leitgedanke: zwei harte
-  Einheiten pro Woche (mindestens 40 harte Minuten in vollen Wochen, `harteZeit()`), der Rest wirklich locker;
-  nicht nur Grundlage und Sweet Spot (so gewünscht). Alle Wochen haben 4 Einheiten
-  und höchstens 5 h, nur Woche 1 hat 5 (knapp 6 h). Woche 1 und 2 hat der Nutzer selbst festgelegt: Grundlage und
-  ein Rennen, `ga-60-4` ist Grundlage mit 1 × 4 min hart am Ende, `laps` in Woche 2 die Zwift-Strecke „6 x 4 Min Lightning Laps“ (frei gefahren, so gewünscht). `?` für freiwillige Einheiten gibt es noch, wird aber nicht genutzt.
-  Rennrad draußen erst ab März (so gewünscht), vorher alles auf Zwift.
-  Die 5 Stunden sind die Obergrenze des Nutzers, nicht überschreiten. Zwei Rennen je Monat.
+- Trainingsblock (`block.js`): 13 Wochen (Auftakt 1–3, Tour 4–8, Finale 9–13). Volle Wochen mischen Sweet Spot,
+  VO2max (oder Rennen) und zweimal Grundlage (so gewünscht), nicht mehr als zwei fordernde Einheiten.
+  Alle zwei Wochen ein Höhepunkt: Rennen in 1, 5, 7, 9, 11, FTP-Test in 3 und 13. Tapering in 3, 7, 11, 13
+  (Feld `leicht`): bis zum Samstag nur `scharf` (4 × 2 min) und Locker 30, rund 40 % weniger Zeit als sonst
+  von Montag bis Freitag; Intensität bleibt. Woche 2 bewusst ruhig, ohne Rennen (so gewünscht).
+  `laps` („6 x 4 Min Lightning Laps“ in Zwift, frei gefahren) in 6 und zum Vergleich in 12.
+  4 Einheiten und höchstens 5 h je Woche (Obergrenze des Nutzers), nur Woche 1 hat 5 (knapp 6 h, selbst
+  festgelegt; `ga-60-4` ist Grundlage mit 1 × 4 min hart am Ende). `?` für freiwillige Einheiten gibt es noch,
+  wird aber nicht genutzt. Rennrad draußen erst ab März (so gewünscht), vorher alles auf Zwift.
   Schlüssel `inhalt@strecke`: `@k`/`@m`/`@l` ist die kurze/mittlere/lange Strecke der laufenden Etappe der
   Tour de Zwift (`mitEtappe()`, außerhalb der Tour ohne Strecke), `@4l` eine feste. Zwift-Einheiten fahren, wo es
   geht, eine Tour-Strecke; bis 21.2. kommen alle 18 vor (Test). Nach der Tour nur Strecken in Watopia, die
   Welt ist immer offen. Stand der Tour (`tourStand()`) am Streckennamen erkannt. Tauschen über `TAUSCH`,
   gespeichert ohne laufende Etappe. Gespeichert werden nur Startdatum, Änderungen
   je ursprünglichem Tag (`auf`, `aus`, `v`) und eigene Einheiten (`extra`). Abhaken: eine Rad- oder
-  Zwift-Fahrt am selben Tag, passende Art zuerst, jede Fahrt nur einmal.
+  Zwift-Fahrt am selben Tag, passende Art zuerst, bei mehreren die mit der meisten Belastung; übrige Fahrten als eigene Karte.
   Watt im Plan (`planSchwelle()`): beste 20 min der letzten 8 Wochen × 0,9 vor dem ersten Test, danach × 0,95.
   Selbst eingetragen (`ftp` in `plan.json`, „FTP im Plan“) geht vor und gilt nur für den Plan-Tab und „Heute im Plan“.
   Tausch zur Tagesform (`tauschVorschlag`): Top/Gut nichts; Okay harte Einheit behalten, Angebot Sprints

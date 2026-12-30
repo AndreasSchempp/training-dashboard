@@ -26,15 +26,17 @@ test("Block: 13 Wochen, 4 Einheiten und höchstens 5 h, in der ersten 5", async 
       `Einheiten in Woche ${w}`,
     );
     assert.strictEqual(inWoche(w).filter((e) => e.frei).length, 0);
-    // In der letzten Woche kommt die Alpe zum Test dazu
-    if (w === 13) assert.ok(stunden <= 4.5, `Woche ${w}: ${stunden} h`);
-    else if (w === 1) assert.ok(stunden <= 6, `Woche ${w}: ${stunden} h`);
+    if (w === 1) assert.ok(stunden <= 6, `Woche ${w}: ${stunden} h`);
     else if (woche(w).leicht) assert.ok(stunden <= 4, `Woche ${w}: ${stunden} h`);
     else assert.ok(stunden >= 4 && stunden <= 5, `Woche ${w}: ${stunden} h`);
   }
+  // Tapering: vor dem Samstag rund 40 % weniger Zeit als eine Woche davor (Woche 2 ist selbst ruhig)
+  const vorSamstag = (w) =>
+    summe(inWoche(w).filter((e) => new Date(e.tag).getUTCDay() % 6)).stunden;
   for (const w of [3, 7, 11, 13]) {
     assert.ok(woche(w).leicht);
-    if (w < 13) assert.ok(last(w) < 0.8 * last(w - 1), `Woche ${w} leichter`);
+    assert.ok(last(w) < 0.85 * last(w - 1), `Woche ${w} leichter`);
+    assert.ok(vorSamstag(w) <= (w === 3 ? 0.7 : 0.6) * vorSamstag(w - 1), `Tapering in Woche ${w}`);
   }
   assert.deepStrictEqual(TESTWOCHEN, [3, 13]);
   // Die Phasen passen zu den Wochen
@@ -42,19 +44,15 @@ test("Block: 13 Wochen, 4 Einheiten und höchstens 5 h, in der ersten 5", async 
   for (const [name, { wochen }] of Object.entries(PHASEN))
     for (let i = 0; i < wochen; i++) assert.strictEqual(woche(++w).phase, name);
   assert.strictEqual(w, 13);
-  // Nach dem Auftakt in jeder vollen Woche genug harte Minuten, in den leichten weniger
-  for (const w of [4, 5, 6, 8, 9, 10, 12])
-    assert.ok(summe(inWoche(w)).hart >= 40, `Woche ${w}: ${summe(inWoche(w)).hart} min hart`);
-  assert.ok(summe(inWoche(7)).hart < 10);
-  // Zwei Rennen je Monat, dazu die Alpe im Januar und zum Abschluss im März
-  // Im Januar kommt das an Neujahr dazu
-  const rennen = liste.filter((e) => /^rennen/.test(e.roh)).map((e) => e.tag.slice(0, 7));
-  for (const monat of ["2027-01", "2027-02", "2027-03"])
-    assert.strictEqual(
-      rennen.filter((m) => m === monat).length,
-      monat === "2027-01" ? 3 : 2,
-      monat,
-    );
+  // Volle Wochen mischen Sweet Spot, harte Minuten und Grundlage
+  for (const w of [4, 5, 6, 8, 9, 10, 12]) {
+    const { sweet, hart } = summe(inWoche(w));
+    assert.ok(sweet >= 30 && hart >= 15, `Woche ${w}: ${sweet} min Sweet Spot, ${hart} min hart`);
+  }
+  // Alle zwei Wochen ein Rennen oder Test, dazwischen Training
+  const wochenMit = (muster) => liste.filter((e) => muster.test(e.roh)).map((e) => e.woche);
+  assert.deepStrictEqual(wochenMit(/^(rennen|test)/), [1, 3, 5, 7, 9, 11, 13]);
+  assert.deepStrictEqual(wochenMit(/^laps/), [6, 12]);
   // Draußen erst ab März
   assert.ok(liste.every((e) => !/^rad/.test(e.v) || e.tag >= "2027-03-01"));
   // Ein anderes Startdatum in der Woche beginnt trotzdem am Montag
@@ -85,7 +83,7 @@ test("Tour de Zwift: Strecke nach Datum, außerhalb ohne", async () => {
   const plan = aendere(PLAN, "2027-01-28", { v: "rennen@k" }),
     e = einheitenDesPlans(plan).find((x) => x.orig === "2027-01-28");
   assert.strictEqual(e.v, "rennen@4k");
-  assert.strictEqual(e.plan, "sprint@4k");
+  assert.strictEqual(e.plan, "lo-30");
   for (const k of TAUSCH)
     for (const tag of ["2027-01-05", "2027-03-05"]) assert.ok(einheit(mitEtappe(k, tag)), k);
 });
@@ -233,27 +231,44 @@ test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
   const mit = prognose({ f: 35, e: 35 }, offeneLast(einheiten), "2026-12-27", "2027-03-28");
   const am = (tag) => mit.find((t) => t.tag === tag),
     form = (tag) => am(tag).f - am(tag).e;
-  // Der Auftakt mit je 4 Einheiten hält die Fitness
-  assert.ok(am("2027-01-10").f >= 35, `Fitness nach dem Auftakt ${am("2027-01-10").f}`);
-  // Vor jedem Test ist die Form nach den leichten Tagen positiv
-  for (const tag of ["2027-01-15", "2027-03-24", "2027-03-26"])
-    assert.ok(form(tag) > 0, `Form am ${tag}: ${form(tag)}`);
+  // Der Auftakt hält die Fitness etwa, auch mit der bewusst ruhigen zweiten Woche
+  assert.ok(am("2027-01-10").f >= 34, `Fitness nach dem Auftakt ${am("2027-01-10").f}`);
+  // Am Tag vor jedem Tapering-Höhepunkt ist die Form deutlich positiv
+  for (const tag of ["2027-01-15", "2027-02-12", "2027-03-12", "2027-03-26"])
+    assert.ok(form(tag) > 5, `Form am ${tag}: ${form(tag)}`);
 });
 
-test("Lightning Laps: 6 × 4 Minuten hart, Woche 2 mit Ruhe vor dem Rennen", async () => {
-  const { einheit, einheitenDesPlans, tauschVorschlag, TAUSCH } = await laden();
-  const { harteZeit } = await import(path.join(__dirname, "..", "js", "workouts.js"));
+test("Lightning Laps: 6 × 4 Minuten hart, Woche 2 ruhig mit 45 min Sweet Spot", async () => {
+  const { einheit, einheitenDesPlans, summe, tauschVorschlag, TAUSCH } = await laden();
+  const { dauer, harteZeit, sweetZeit } = await import(
+    path.join(__dirname, "..", "js", "workouts.js")
+  );
   assert.strictEqual(harteZeit(einheit("laps")), 24 * 60);
   assert.ok(TAUSCH.includes("laps"));
   assert.strictEqual(tauschVorschlag("laps", 3).v, "lo-45");
+  assert.strictEqual(tauschVorschlag("scharf@1k", 3).v, "lo-30");
+  assert.strictEqual(tauschVorschlag("scharf@1k", 2), null);
+  assert.strictEqual(dauer(einheit("ss-2x10")), 45 * 60);
+  assert.strictEqual(sweetZeit(einheit("ss-2x10")), 20 * 60);
+  assert.strictEqual(sweetZeit(einheit("ga-60")), 0);
   const zweite = einheitenDesPlans(PLAN).filter((e) => e.woche === 2);
   assert.deepStrictEqual(
     zweite.map((e) => [e.tag, e.v]),
     [
       ["2027-01-05", "ga-60@1m"],
-      ["2027-01-06", "laps"],
-      ["2027-01-09", "rennen@1k"],
+      ["2027-01-07", "lo-45"],
+      ["2027-01-09", "ss-2x10@1k"],
       ["2027-01-10", "lang@1l"],
     ],
   );
+  assert.strictEqual(summe(zweite).hart, 0);
+});
+
+test("Zwei Fahrten am Tag: die mit mehr Belastung hakt ab, die andere ist zusätzlich", async () => {
+  const { abhaken, einheitenDesPlans } = await laden();
+  const kurz = { ...fahrt("2026-12-30", "indoor", 9), last: 20 },
+    lang = { ...fahrt("2026-12-30", "indoor", 10), last: 50 };
+  const { einheiten, zusaetzlich } = abhaken(einheitenDesPlans(PLAN), [kurz, lang], "2026-12-30");
+  assert.strictEqual(einheiten.find((e) => e.tag === "2026-12-30").fahrt, lang);
+  assert.deepStrictEqual(zusaetzlich, [kurz]);
 });

@@ -5,8 +5,18 @@ import { abschnitt, legende, linie, plot, tabelle } from "./diagramme.js";
 import { fitness, schwelle } from "./daten.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
 import { speicherHinweis } from "./erholung.js";
+import { zeigeTour } from "./touren.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
-import { VORLAGEN, ablauf, abschnitte, belastung, dauer, harteZeit, zwo } from "./workouts.js";
+import {
+  VORLAGEN,
+  ablauf,
+  abschnitte,
+  belastung,
+  dauer,
+  harteZeit,
+  sweetZeit,
+  zwo,
+} from "./workouts.js";
 import {
   PHASEN,
   TAUSCH,
@@ -231,6 +241,20 @@ function testHinweis(e) {
   );
 }
 
+/** Eine Fahrt ohne geplante Einheit: gleiche Karte, ein Tipp öffnet die Tour. */
+const zusatzKarte = (a) =>
+  el(
+    "button",
+    { type: "button", class: "einheit erledigt zusatz", auf: () => zeigeTour(a) },
+    el("span", { class: "status", "aria-hidden": "true" }, "✓"),
+    el(
+      "span",
+      { class: "was" },
+      el("b", {}, a.ort),
+      el("small", {}, `Zusätzlich · ${fahrtText(a)}`),
+    ),
+  );
+
 /** Eine Einheit als aufklappbare Karte. */
 function einheitKarte(e, wochenTage) {
   const v = einheit(e.v),
@@ -367,7 +391,10 @@ function einheitKarte(e, wochenTage) {
         "span",
         { class: "was" },
         el("b", {}, v.name),
-        v.strecke ? el("span", { class: "strecke" }, v.strecke.n) : null,
+        // Gefahren: die echte Fahrt statt der geplanten Strecke
+        e.fahrt?.ort || v.strecke
+          ? el("span", { class: "strecke" }, e.fahrt?.ort || v.strecke.n)
+          : null,
         el(
           "small",
           {},
@@ -385,6 +412,7 @@ function einheitKarte(e, wochenTage) {
         (ftp && v.art === "zwift"
           ? ` · Ø ca. ${zahl(mittel * ftp)} W bei ${zahl(ftp)} W Schwelle`
           : "") +
+        (sweetZeit(v) ? ` · davon ${zahl(sweetZeit(v) / 60)} min Sweet Spot` : "") +
         (harteZeit(v) ? ` · davon etwa ${zahl(harteZeit(v) / 60)} min hart` : "") +
         (e.geaendert && !e.aus && e.tag !== e.orig ? ` · verschoben von ${tagKurz(e.orig)}` : ""),
     ),
@@ -436,12 +464,16 @@ export function plan() {
   hilfe();
 }
 
+const taperwochen = Array.from({ length: WOCHEN_IM_BLOCK }, (_, i) => i + 1)
+  .filter((n) => woche(n).leicht)
+  .join(", ")
+  .replace(/, (\d+)$/, " und $1");
 const testwochen = TESTWOCHEN.join(", ").replace(/, (\d+)$/, " und $1");
 
 function blockStarten(tag) {
   const sektion = abschnitt(
       `${WOCHEN_IM_BLOCK} Wochen Zwift-Winter`,
-      "Zwei harte Einheiten pro Woche, der Rest locker, fast immer auf einer Strecke der Tour de Zwift. Vier Einheiten pro Woche und höchstens 5 Stunden. Am Ende die Alpe auf Zeit.",
+      "Sweet Spot, VO2max und Grundlage im Wechsel, fast immer auf einer Strecke der Tour de Zwift. Alle zwei Wochen ein Rennen oder Test, vor den wichtigsten mit Tapering. Vier Einheiten pro Woche und höchstens 5 Stunden.",
     ),
     naechsterMontag = montag(tag) === tag ? tag : iso(ms(montag(tag)) + 7 * TAG),
     datum = el("input", {
@@ -455,9 +487,9 @@ function blockStarten(tag) {
       "ul",
       { class: "blockwoche" },
       [
-        ["Di", "Intervalle oder Berg, etwa eine Stunde"],
-        ["Do", "locker mit Sprints"],
-        ["Sa", "Rennen, Berg oder Intervalle"],
+        ["Di", "Sweet Spot, etwa eine Stunde"],
+        ["Do", "Grundlage oder locker"],
+        ["Sa", "VO2max oder Rennen"],
         ["So", "lang und ruhig, ab März draußen"],
         ["Mo, Mi, Fr", "frei"],
       ].map(([wann, was]) => el("li", {}, el("b", {}, wann), " ", was)),
@@ -642,7 +674,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
       "p",
       { class: "neben" },
       faellig ? `Bisher ${erledigt} von ${faellig} fälligen Einheiten gefahren. ` : "",
-      `FTP-Test in Woche ${testwochen}: danach die FTP in Zwift anpassen. Jede Einheit kannst du verschieben oder tauschen.`,
+      `FTP-Test in Woche ${testwochen}: danach die FTP in Zwift anpassen. Tapering in Woche ${taperwochen}: weniger fahren, damit du am Samstag frisch bist. Jede Einheit kannst du verschieben oder tauschen.`,
     ),
     tourZeile(tag) || "",
     ...ftpZeile(),
@@ -698,7 +730,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
           el(
             "small",
             {},
-            `${w.phase}${w.leicht ? " · leichte Woche" : ""} · ${tagKurz(tage[0])} bis ${tagKurz(tage[6])}`,
+            `${w.phase}${w.leicht ? " · Tapering" : ""} · ${tagKurz(tage[0])} bis ${tagKurz(tage[6])}`,
           ),
         ),
         wechsel(gewaehlt + 1, "Nächste Woche", "›"),
@@ -709,7 +741,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
     el(
       "p",
       { class: "neben" },
-      `Geplant ${zeit(geplant.stunden)} h${freiwillig ? ` (davon ${zeit(freiwillig)} h freiwillig)` : ""}, etwa ${zahl(geplant.hart)} min davon hart, Belastung ca. ${zahl(geplant.last)}` +
+      `Geplant ${zeit(geplant.stunden)} h${freiwillig ? ` (davon ${zeit(freiwillig)} h freiwillig)` : ""}${geplant.sweet ? `, davon ${zahl(geplant.sweet)} min Sweet Spot` : ""}${geplant.hart ? `${geplant.sweet ? " und" : ", davon"} etwa ${zahl(geplant.hart)} min hart` : ""}, Belastung ca. ${zahl(geplant.last)}` +
         (tage[0] <= tag
           ? `. Gefahren ${zeit(gefahrenH)} h, Belastung ${zahl(gefahrenLast)}.`
           : "."),
@@ -730,8 +762,10 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
             { class: "inhalt" },
             amTag.length
               ? amTag.map((e) => einheitKarte(e, tage))
-              : el("p", { class: "ruhetag" }, "Ruhetag"),
-            extraFahrten.map((a) => el("p", { class: "zusatz" }, `Zusätzlich: ${fahrtText(a)}`)),
+              : extraFahrten.length
+                ? null
+                : el("p", { class: "ruhetag" }, "Ruhetag"),
+            extraFahrten.map(zusatzKarte),
           ),
         );
       }),
@@ -883,14 +917,14 @@ export function heutePlanKarte(bewertung) {
     abschnitt("Heute im Plan", `Dein Block startet am ${tagLang(start)}.`);
     return;
   }
-  const { einheiten } = abhaken(einheitenDesPlans(stand), zu.daten.akt, tag),
+  const { einheiten, zusaetzlich } = abhaken(einheitenDesPlans(stand), zu.daten.akt, tag),
     montagIso = iso(ms(start) + (nummer - 1) * 7 * TAG),
     tage = Array.from({ length: 7 }, (_, i) => iso(ms(montagIso) + i * TAG)),
     heutige = einheiten.filter((e) => e.tag === tag),
     w = woche(nummer),
     sektion = abschnitt(
       "Heute im Plan",
-      `Woche ${nummer} von ${WOCHEN_IM_BLOCK} · ${w.phase}${w.leicht ? " · leichte Woche" : ""}`,
+      `Woche ${nummer} von ${WOCHEN_IM_BLOCK} · ${w.phase}${w.leicht ? " · Tapering" : ""}`,
     );
   sektion.classList.add("heuteplan");
   if (!heutige.length) {
@@ -929,6 +963,7 @@ export function heutePlanKarte(bewertung) {
       );
     sektion.append(einheitKarte(e, tage));
   }
+  sektion.append(...zusaetzlich.filter((a) => iso(a.t) === tag).map(zusatzKarte));
   sektion.append(speicherHinweis("plan") || "");
 }
 
@@ -1030,9 +1065,11 @@ export function prognoseAbschnitt() {
     el(
       "p",
       { class: "neben", css: "margin-top:8px" },
-      zuwachs < 3
-        ? "Der Block hält deine Fitness etwa und setzt auf harte Minuten statt auf Umfang. Ob es wirkt, zeigen Test und Alpe, nicht diese Kurve. Für deutlich mehr Fitness bräuchte es mehr Umfang. Form unter −20 heißt: gerade sehr müde."
-        : `Der Block bringt dir etwa ${zahl(zuwachs)} Punkte Fitness. Form unter −20 heißt: gerade sehr müde.`,
+      zuwachs <= -3
+        ? `Die Fitness sinkt bis zum Blockende um etwa ${zahl(-zuwachs)} Punkte. Sie misst vor allem den Umfang, und der ist mit höchstens 5 Stunden pro Woche begrenzt. Ob der Block wirkt, zeigen Rennen und Test, nicht diese Kurve. Form unter −20 heißt: gerade sehr müde.`
+        : zuwachs < 3
+          ? "Der Block hält deine Fitness etwa und setzt auf harte Minuten statt auf Umfang. Ob es wirkt, zeigt der zweite Test, nicht diese Kurve. Für deutlich mehr Fitness bräuchte es mehr Umfang. Form unter −20 heißt: gerade sehr müde."
+          : `Der Block bringt dir etwa ${zahl(zuwachs)} Punkte Fitness. Form unter −20 heißt: gerade sehr müde.`,
     ),
   );
   tabelle(
