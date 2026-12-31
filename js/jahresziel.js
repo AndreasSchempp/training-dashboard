@@ -148,7 +148,7 @@ export function jahreszielKarte() {
       (s.fertig
         ? `Geschafft! ${zahl(bisher - ziel)} ${einheit} über dem Ziel.`
         : s.jeWoche == null
-          ? `Bis Silvester fehlen noch ${zahl(s.fehlt)} ${einheit}.`
+          ? `Zum Ziel fehlen noch ${zahl(s.fehlt)} ${einheit}.`
           : `${zahl(Math.abs(s.vorsprung))} ${einheit} ${s.vorsprung >= 0 ? "vor" : "hinter"} dem Plan. ` +
             `Noch ${zahl(s.jeWoche)} ${einheit} pro Woche bis Silvester. Der Strich zeigt den Plan für heute.`) +
         (eigenes ? "" : " Das Ziel ist ein Vorschlag: Vorjahr plus 5 %."),
