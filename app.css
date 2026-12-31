@@ -2723,6 +2723,7 @@ details.aufklapp > .zwei > section > h2 {
   display: none;
 }
 .einheit .status {
+  flex: none;
   width: 22px;
   text-align: center;
   color: var(--tinte2);
