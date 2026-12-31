@@ -1,4 +1,4 @@
-import { $, F, el, mittel, speicher, summe, zahl, zeit } from "./basis.js";
+import { $, F, ZONENFARBEN, el, mittel, speicher, summe, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
 import { zeigeTour } from "./touren.js";
 import { zeichne } from "./main.js";
@@ -692,7 +692,8 @@ export const querbalken = (sektion, zeilen) => {
     ),
   );
 };
-export const BEREICHSFARBEN = ["#5f7d9c", "#17a65b", "#3c94f2", "#f0702a", "#b8327a"];
+// Fünf Bereiche aus der Leistungsdiagnostik in den Farben von Zwift, der letzte (anaerob) in Rot
+export const BEREICHSFARBEN = [0, 1, 2, 3, 5].map((i) => ZONENFARBEN[i]);
 function pulsGrenzen() {
   const profil = zu.daten.profil;
   return (
@@ -751,23 +752,29 @@ export function zeitInBereichen(aktivitaeten, feld = "puls") {
       }
     : null;
 }
+/** Balken mit dem Anteil je Bereich, auch klein in einer Klappzeile. */
+export const bereichsLeiste = (verteilung, klasse = "band") =>
+  el(
+    "span",
+    {
+      class: klasse,
+      role: "img",
+      "aria-label": verteilung.n
+        .map((name, index) => `${name}: ${zahl((verteilung.r[index] / verteilung.s) * 100)} %`)
+        .join(", "),
+    },
+    verteilung.r.map((stunden, index) =>
+      stunden
+        ? // Anteile in Promille: Unter 1 füllt flex die Zeile nicht aus (Touren unter einer Stunde)
+          el("i", {
+            css: `flex:${((stunden / verteilung.s) * 1000).toFixed(1)} 1 0;background:${BEREICHSFARBEN[index]}`,
+          })
+        : null,
+    ),
+  );
 export const bereichsBand = (sektion, verteilung) =>
   sektion.append(
-    el(
-      "div",
-      {
-        class: "band",
-        role: "img",
-        "aria-label": verteilung.n
-          .map((name, index) => `${name}: ${zahl((verteilung.r[index] / verteilung.s) * 100)} %`)
-          .join(", "),
-      },
-      verteilung.r.map((stunden, index) =>
-        stunden
-          ? el("i", { css: `flex:${stunden} 1 0;background:${BEREICHSFARBEN[index]}` })
-          : null,
-      ),
-    ),
+    bereichsLeiste(verteilung),
     el(
       "div",
       { class: "baender" },

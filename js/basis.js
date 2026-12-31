@@ -78,6 +78,8 @@ export const ART = {
   wandern: { n: "Wandern", f: "var(--berg)" },
   sonst: { n: "Sonstiges", f: "var(--lila)" },
 };
+// Zonen in den Farben von Zwift: Grau, Blau, Grün, Gelb, Orange, Rot
+export const ZONENFARBEN = ["#7f7f7f", "#338cff", "#59bf59", "#ffcc3f", "#ff6639", "#ff330c"];
 // Kleine Touren (siehe art.js) in der Mehrzahl
 export const KLEIN = { Spaziergang: "Spaziergänge", "Kurze Fahrt": "kurze Fahrten" };
 const IC = {

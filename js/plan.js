@@ -1,5 +1,5 @@
 import { zaehlt } from "./art.js";
-import { TAG, WT, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
+import { TAG, WT, ZONENFARBEN, dat, el, iso, ms, speicher, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { abschnitt, legende, linie, plot, tabelle } from "./diagramme.js";
 import { fitness, schwelle } from "./daten.js";
@@ -134,16 +134,9 @@ export async function aenderePlan(aendern, nachricht, wo = "plan") {
 
 /* ---------- Bausteine ---------- */
 
-// Farben wie die Leistungsbereiche in Zwift (Anteil der FTP bis …)
-const FARBEN = [
-  [0.6, "#7f7f7f"],
-  [0.76, "#338cff"],
-  [0.9, "#59bf59"],
-  [1.05, "#ffcc3f"],
-  [1.18, "#ff663a"],
-  [Infinity, "#ff340c"],
-];
-const farbe = (p) => FARBEN.find(([bis]) => p < bis)[1];
+// Obergrenzen der Zonen wie in Zwift, als Anteil der FTP
+const GRENZEN = [0.6, 0.76, 0.9, 1.05, 1.18, Infinity],
+  farbe = (p) => ZONENFARBEN[GRENZEN.findIndex((bis) => p < bis)];
 
 /** Kleines Profil der Einheit: Breite = Dauer, Höhe = Leistung. Freie Fahrt gestreift. */
 function profil(vorlage) {
