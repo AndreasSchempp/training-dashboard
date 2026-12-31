@@ -6,10 +6,18 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.52.0";
+export const VERSION = "1.53.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.53.0",
+    datum: "2026-12-31",
+    punkte: [
+      "Der Plan nutzt nur noch, was es in Zwift schon gibt: fertige Trainings, Strecken, Rennen und Gruppenfahrten. Dateien laden musst du nicht mehr.",
+      "Bei jeder Einheit steht, wo du sie findest: Sammlung und Name des Trainings, Welt und Strecke.",
+    ],
+  },
   {
     version: "1.52.0",
     datum: "2026-12-31",

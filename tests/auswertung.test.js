@@ -27,14 +27,14 @@ test("Auswertung: was an jeder Einheit des Blocks zu prüfen ist", async () => {
   };
   assert.strictEqual(art("ss-3x10@1k"), "intervalle 3");
   assert.strictEqual(art("vo-5x3"), "intervalle 5");
-  assert.strictEqual(art("kz-3x10"), "intervalle 3");
-  assert.strictEqual(art("ou-3x9"), "intervalle 3");
+  assert.strictEqual(art("ss-2x20@1k"), "intervalle 1");
+  assert.strictEqual(art("ou-3x9"), "intervalle 2");
   assert.strictEqual(art("ga-60-4"), "intervalle 1");
   assert.strictEqual(art("laps"), "intervalle 6");
   assert.strictEqual(art("alpe@4l"), "intervalle 1");
   assert.strictEqual(art("test@1k"), "test 1");
   assert.strictEqual(art("rennen"), "rennen 0");
-  assert.strictEqual(art("sprint@1m"), "sprints 0");
+  assert.strictEqual(art("sprint@1m"), "ruhig 0");
   assert.strictEqual(art("lang@2l"), "ruhig 0");
   assert.strictEqual(art("rad-90"), "ruhig 0");
   // Jede Einheit des Plans lässt sich auswerten, wenn sie nach Vorgabe gefahren wird
@@ -51,11 +51,11 @@ test("Auswertung: Intervalle werden an der richtigen Stelle gefunden", async () 
   // Pausen anders als geplant und vorher länger eingerollt
   const r = reihe(
       [17, 110],
-      [10, 180, 158],
+      [10, 183, 158],
       [3, 90],
-      [10, 182, 160],
+      [10, 185, 160],
       [7, 100],
-      [10, 181, 161],
+      [10, 184, 161],
       [9, 90],
     ),
     wert = await werte("ss-3x10", r);
@@ -66,16 +66,16 @@ test("Auswertung: Intervalle werden an der richtigen Stelle gefunden", async () 
   assert.deepStrictEqual(
     wert.teile.map((t) => [t.w, t.ziel, t.stand]),
     [
-      [180, 180, "getroffen"],
-      [182, 180, "getroffen"],
-      [181, 180, "getroffen"],
+      [183, 183, "getroffen"],
+      [185, 183, "getroffen"],
+      [184, 183, "getroffen"],
     ],
   );
   assert.strictEqual(wert.kurz, "3 von 3 Intervallen getroffen");
   assert.strictEqual(wert.urteil, "gut");
   // Alles getroffen und der Puls bleibt unter der Schwelle: da geht mehr
   assert.strictEqual(wert.naechstes.art, "schwerer");
-  assert.match(wert.naechstes.text, /etwa 185 W/);
+  assert.match(wert.naechstes.text, /etwa 18[89] W/);
 });
 
 test("Auswertung: hoher Puls, Einbruch und fehlende Intervalle", async () => {
@@ -88,11 +88,11 @@ test("Auswertung: hoher Puls, Einbruch und fehlende Intervalle", async () => {
       ]),
     );
   // Getroffen, aber der Puls war hoch: gleich lassen
-  assert.strictEqual((await werte("ss-3x10", satz(180, 180, 179))).naechstes.art, "gleich");
-  const einbruch = await werte("ss-3x10", satz(190, 178, 165));
+  assert.strictEqual((await werte("ss-3x10", satz(183, 183, 182))).naechstes.art, "gleich");
+  const einbruch = await werte("ss-3x10", satz(193, 181, 168));
   assert.strictEqual(einbruch.naechstes.art, "leichter");
   assert.match(einbruch.text, /eingebrochen: das letzte 13 % schwächer/);
-  const zuWenig = await werte("ss-3x10", satz(180));
+  const zuWenig = await werte("ss-3x10", satz(183));
   assert.deepStrictEqual(
     zuWenig.teile.map((t) => t.stand),
     ["getroffen", "fehlt", "fehlt"],
@@ -115,21 +115,18 @@ test("Auswertung: ruhige Einheiten", async () => {
   assert.strictEqual(hart.kurz, "Härter als geplant");
   assert.strictEqual(hart.naechstes.art, "leichter");
   // Locker heißt lockerer als Grundlage
-  assert.strictEqual((await werte("lo-45", reihe([45, 140]))).kurz, "Härter als geplant");
+  assert.strictEqual((await werte("lo-45", reihe([45, 158]))).kurz, "Härter als geplant");
   const drift = await werte("ga-75", reihe([10, 120], [30, 140, 140], [30, 140, 156], [5, 100]));
   assert.match(drift.text, /10 % Drift/);
 });
 
-test("Auswertung: Test, Rennen und Sprints", async () => {
+test("Auswertung: Test und Rennen", async () => {
   const r = reihe([20, 120], [20, 210, 175], [10, 100]);
   assert.match(
     (await werte("test", r)).text,
     /Schwelle von etwa 200 W, bisher rechnet der Plan mit 200 W/,
   );
   assert.strictEqual((await werte("rennen", r)).kurz, "Beste 20 Minuten: 210 W");
-  const sprints = reihe([10, 120]);
-  for (let i = 0; i < 6; i++) sprints.w.push(480, 430, ...Array(58).fill(120));
-  assert.strictEqual((await werte("sprint", sprints)).kurz, "6 von 6 Sprints");
 });
 
 test("Auswertung: Einrollen und Intervalle in zwei Fahrten desselben Tages", async () => {

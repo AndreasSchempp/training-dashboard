@@ -9,16 +9,8 @@ import { zeigeTour } from "./touren.js";
 import { wochenBilanz } from "./wochenkarte.js";
 import { aufgabe, beispielReihe, verbinde, werteAus } from "./auswertung.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
-import {
-  VORLAGEN,
-  ablauf,
-  abschnitte,
-  belastung,
-  dauer,
-  harteZeit,
-  sweetZeit,
-  zwo,
-} from "./workouts.js";
+import { ZWIFT } from "./zwift.js";
+import { ablauf, abschnitte, belastung, dauer, harteZeit, sweetZeit } from "./workouts.js";
 import {
   PHASEN,
   TAUSCH,
@@ -44,8 +36,8 @@ import {
 /*
  * Trainingsplan: Winterblock (block.js) und eigene Einheiten. Liegt im privaten Repo
  * „training“ unter eingaben/plan.json, damit er auf jedem Gerät gilt; im Browser gemerkt
- * (training.plandatei). Fahrten am selben Tag haken Einheiten automatisch ab. Jede Einheit
- * lässt sich als Zwift-Training (.zwo) herunterladen.
+ * (training.plandatei). Fahrten am selben Tag haken Einheiten automatisch ab. Der Plan
+ * nimmt nur, was es in Zwift schon gibt, und nennt den Fundort (inZwift).
  */
 const DATEI = "eingaben/plan.json",
   MERK = "training.plandatei",
@@ -59,7 +51,7 @@ function alteEinheiten() {
     const liste = JSON.parse(speicher.get(ALT));
     return Array.isArray(liste)
       ? liste
-          .filter((e) => e?.tag && VORLAGEN[e.vorlage])
+          .filter((e) => e?.tag && einheit(e.vorlage))
           .map((e) => ({ id: String(e.id), tag: e.tag, v: e.vorlage }))
       : [];
   } catch {
@@ -100,7 +92,7 @@ export function beispielPlan(bis) {
   return aendere(
     {
       block: { start },
-      extra: [{ id: "b1", tag: iso(ms(start) + 18 * TAG), v: "kurz" }],
+      extra: [{ id: "b1", tag: iso(ms(start) + 18 * TAG), v: "ou-3x9" }],
     },
     iso(ms(start) + 8 * TAG),
     { auf: iso(ms(start) + 9 * TAG) },
@@ -178,22 +170,6 @@ function profil(vorlage) {
   );
 }
 
-function herunterladen(tag, schluessel) {
-  const vorlage = einheit(schluessel),
-    url = URL.createObjectURL(new Blob([zwo(vorlage)], { type: "application/xml" })),
-    link = el("a", {
-      href: url,
-      download: `${tag} ${vorlage.name
-        .replace(/×/g, "x")
-        .replace(/\//g, "-")
-        .replace(/[^\wäöüÄÖÜß -]/g, "")}.zwo`,
-    });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 const heute = () => iso(Date.now());
 const tagKurz = (tagIso) => dat(ms(tagIso), { day: "numeric", month: "numeric" });
 const tagLang = (tagIso) => dat(ms(tagIso), { weekday: "long", day: "numeric", month: "long" });
@@ -231,9 +207,6 @@ function vorErstemTest(t) {
 }
 
 /** Zeile zur Strecke der Tour, mit Hinweis, ab wann sie zählt. */
-const streckenText = (s, tag) =>
-  `${s.n} · ${zahl(s.km)} km · ${zahl(s.hm)} hm${tag < s.ab ? " · zählt erst ab " + tagKurz(s.ab) : ""}`;
-
 /**
  * Haben die letzten vier Wochen schon einen Test ersetzt? Beste 20 Minuten aus Zwift und Rennrad,
  * nur bei den Tests nach dem ersten.
@@ -366,6 +339,55 @@ export function auswertungZurTour(aktivitaet) {
   return kasten ? [el("h3", {}, `Im Plan: ${einheit(e.v).name}`), kasten] : [];
 }
 
+/** Kurz für die Karte: Welt und Strecke, bei Trainings zuerst die Sammlung. */
+function fundort(v) {
+  const [welt, strecke] = v.ort || (v.strecke ? [v.strecke.welt, v.strecke.n] : []);
+  return [v.sammlung, welt && `${welt}, ${strecke}`].filter(Boolean).join(" · ");
+}
+
+/** Wo steht die Einheit in Zwift? Weg im Menü und Ort als Liste. */
+function inZwift(v, tag) {
+  if (v.art === "rad") return null;
+  const [welt, strecke] = v.ort || (v.strecke ? [v.strecke.welt, v.strecke.n] : []),
+    zeilen = [];
+  if (v.sammlung) zeilen.push(["Training", `Trainings → Sammlungen → ${v.sammlung} → ${v.name}`]);
+  if (v.name === "Rennen") zeilen.push(["Wo", "Events → Rennen, deine Kategorie"]);
+  if (welt)
+    zeilen.push(
+      ["Welt", welt],
+      [
+        "Strecke",
+        strecke +
+          (v.strecke
+            ? ` (${zahl(v.strecke.km)} km, ${zahl(v.strecke.hm)} hm, Etappe ${v.strecke.etappe}${tag < v.strecke.ab ? `, zählt erst ab ${tagKurz(v.strecke.ab)}` : ""})`
+            : ""),
+      ],
+    );
+  else if (v.name !== "Rennen")
+    zeilen.push(["Welt", "frei, flach passt gut: Watopia, Tempus Fugit"]);
+  if (v.strecke?.nurEvent)
+    zeilen.push(["Achtung", "gibt es nur als Event: unter Events die Tour de Zwift wählen"]);
+  if (v.danach) zeilen.push(["Danach", v.danach.join(", ")]);
+  return el(
+    "div",
+    { class: "inzwift" },
+    el("h4", {}, "In Zwift"),
+    el(
+      "dl",
+      {},
+      zeilen.flatMap(([name, wert]) => [el("dt", {}, name), el("dd", {}, wert)]),
+    ),
+    v.sammlung
+      ? el(
+          "p",
+          { class: "neben" },
+          "Erst das Training wählen, dann fragt Zwift nach der Strecke." +
+            (v.ungefaehr ? " Der Ablauf hier ist gerundet, in Zwift zählt der genaue." : ""),
+        )
+      : null,
+  );
+}
+
 /** Eine Einheit als aufklappbare Karte. */
 function einheitKarte(e, wochenTage) {
   const v = einheit(e.v),
@@ -374,16 +396,6 @@ function einheitKarte(e, wochenTage) {
     [zeichen, statusText] = STATUS[e.status],
     wert = e.fahrt ? auswertung(e) : null,
     knoepfe = [];
-  const zwiftSchluessel = v.art === "rad" ? v.ersatz : e.v;
-  // Rennen und Gruppenfahrten sind Termine in Zwift, da gibt es nichts zu laden
-  if (!v.termin)
-    knoepfe.push(
-      el(
-        "button",
-        { type: "button", class: "knopf haupt", auf: () => herunterladen(e.tag, zwiftSchluessel) },
-        v.art === "rad" ? "Zwift-Ersatz laden" : "Für Zwift laden",
-      ),
-    );
   if (e.extra)
     knoepfe.push(
       el(
@@ -504,15 +516,15 @@ function einheitKarte(e, wochenTage) {
         { class: "was" },
         el("b", {}, v.name),
         // Gefahren: die echte Fahrt statt der geplanten Strecke
-        e.fahrt?.ort || v.strecke
-          ? el("span", { class: "strecke" }, e.fahrt?.ort || v.strecke.n)
+        e.fahrt?.ort || fundort(v)
+          ? el("span", { class: "strecke" }, e.fahrt?.ort || fundort(v))
           : null,
         el(
           "small",
           {},
           e.fahrt
             ? `Erledigt · ${fahrtText(e.fahrt)}`
-            : `${e.frei && e.status !== "ausgelassen" ? "Freiwillig" : statusText} · ${minuten(v)} · Belastung ca. ${belastung(v)}`,
+            : `${e.frei && e.status !== "ausgelassen" ? "Freiwillig" : statusText}${v.typ && v.typ !== v.name ? ` · ${v.typ}` : ""} · ${minuten(v)} · Belastung ca. ${belastung(v)}`,
         ),
         wert ? el("small", { class: `wert ${wert.urteil}` }, wert.kurz) : null,
       ),
@@ -530,22 +542,8 @@ function einheitKarte(e, wochenTage) {
         (harteZeit(v) ? ` · davon etwa ${zahl(harteZeit(v) / 60)} min hart` : "") +
         (e.geaendert && !e.aus && e.tag !== e.orig ? ` · verschoben von ${tagKurz(e.orig)}` : ""),
     ),
-    v.strecke
-      ? el(
-          "p",
-          { class: "streckenzeile" },
-          el("b", {}, `Etappe ${v.strecke.etappe}: `),
-          streckenText(v.strecke, e.tag),
-        )
-      : null,
+    inZwift(v, e.tag),
     el("p", {}, v.text),
-    v.strecke && !v.termin
-      ? el(
-          "p",
-          { class: "neben" },
-          "Strecke in Zwift allein starten, dann im Menü unter Trainings diese Einheit wählen. Ist die Strecke vorher zu Ende, einfach weiterfahren.",
-        )
-      : null,
     testHinweis(e),
     v.art === "rad" || v.termin
       ? null
@@ -954,7 +952,7 @@ function eigeneEinheiten(stand, einheiten, tag) {
     auswahl = el(
       "select",
       { id: "planvorlage" },
-      Object.entries(VORLAGEN).map(([schluessel, v]) =>
+      Object.entries(ZWIFT).map(([schluessel, v]) =>
         el("option", { value: schluessel }, `${v.name} · ${zahl(dauer(v) / 60)} min`),
       ),
     ),
@@ -978,7 +976,7 @@ function eigeneEinheiten(stand, einheiten, tag) {
     if (imBlock(neu)) zu.planWoche = imBlock(neu);
     aenderePlan(
       (p) => ({ ...p, extra: [...(p.extra || []), neu] }),
-      `Plan: ${VORLAGEN[neu.v].name} am ${neu.tag}`,
+      `Plan: ${ZWIFT[neu.v].name} am ${neu.tag}`,
     );
   });
   sektion.append(formular);
@@ -995,23 +993,23 @@ function eigeneEinheiten(stand, einheiten, tag) {
 }
 
 function hilfe() {
-  const sektion = abschnitt("So kommt das Training in Zwift");
+  const sektion = abschnitt("So findest du die Einheit in Zwift");
   sektion.append(
     el(
       "ol",
       { class: "planhilfe" },
-      el("li", {}, "Tippe bei der Einheit auf „Für Zwift laden“. Du bekommst eine .zwo-Datei."),
       el(
         "li",
         {},
-        "Lege sie auf dem Computer, auf dem Zwift läuft, in den Ordner Dokumente/Zwift/Workouts/ und dort in den Unterordner mit deiner Zwift-Nummer.",
+        "Trainings: auf dem Startbildschirm Trainings (Workouts) öffnen, dann Sammlungen. Im Plan stehen Sammlung und Name genau wie in Zwift.",
       ),
-      el("li", {}, "Starte Zwift neu. Das Training steht unter Trainings → Eigene Trainings."),
+      el("li", {}, "Danach fragt Zwift nach der Strecke. Welt und Strecke stehen bei der Einheit."),
+      el("li", {}, "Rennen und Gruppenfahrten stehen unter Events."),
     ),
     el(
       "p",
       { class: "neben" },
-      "Zwift rechnet die Prozente mit der FTP aus deinem Zwift-Profil in Watt um. Der Plan liegt im Repo „training“ unter eingaben/plan.json und gilt so auf jedem Gerät; zum Speichern braucht der Token „Contents: Lesen und Schreiben“.",
+      "Zwift rechnet die Prozente mit der FTP aus deinem Zwift-Profil in Watt um. Findest du ein Training nicht, such unter „Alle Trainings“ nach dem Namen. Der Plan liegt im Repo „training“ unter eingaben/plan.json und gilt so auf jedem Gerät; zum Speichern braucht der Token „Contents: Lesen und Schreiben“.",
     ),
   );
 }

@@ -47,7 +47,7 @@ test("Block: 13 Wochen, 4 Einheiten und höchstens 5 h, in der ersten 5", async 
   // Volle Wochen mischen Sweet Spot, harte Minuten und Grundlage
   for (const w of [4, 5, 6, 8, 9, 10, 12]) {
     const { sweet, hart } = summe(inWoche(w));
-    assert.ok(sweet >= 30 && hart >= 15, `Woche ${w}: ${sweet} min Sweet Spot, ${hart} min hart`);
+    assert.ok(sweet >= 20 && hart >= 14, `Woche ${w}: ${sweet} min Sweet Spot, ${hart} min hart`);
   }
   // Alle zwei Wochen ein Rennen oder Test, dazwischen Training
   const wochenMit = (muster) => liste.filter((e) => muster.test(e.roh)).map((e) => e.woche);
@@ -69,7 +69,7 @@ test("Tour de Zwift: Strecke nach Datum, außerhalb ohne", async () => {
   assert.strictEqual(mitEtappe("ga-60", "2027-01-05"), "ga-60");
   assert.strictEqual(titel(einheit("rennen@3k")), "Rennen · Turf N Surf");
   assert.strictEqual(einheit("rennen").strecke, undefined);
-  assert.strictEqual(einheit("kz-3x10@3k").strecke.ab, "2027-01-18");
+  assert.strictEqual(einheit("vo-5x3@3k").strecke.ab, "2027-01-18");
   for (const falsch of ["rennen@7k", "rennen@3x", "unsinn@3k"])
     assert.strictEqual(einheit(falsch), null, falsch);
   // Wer den Plan fährt, hat bis zum Ende der Tour alle 18 Strecken, jede erst nach Freigabe
@@ -130,7 +130,7 @@ test("Einheiten: alle Schlüssel des Blocks ergeben Vorlagen, Rennrad hat Zwift-
     assert.ok(dauer(v) >= 1800 && dauer(v) <= 3 * 3600, `${e.v}: ${dauer(v)} s`);
     if (v.art === "rad") assert.strictEqual(einheit(v.ersatz).art, "zwift");
   }
-  assert.strictEqual(einheit("ss-3x15").name, "Sweet Spot 3 × 15");
+  assert.strictEqual(einheit("ss-3x15").name, "Sweet Spot Pyramid - 50min");
   assert.strictEqual(einheit("kurz").art, "zwift");
   assert.strictEqual(einheit("unsinn"), null);
 });
@@ -232,7 +232,7 @@ test("Prognose: Fitness steigt mit Last und fällt ohne", async () => {
   const am = (tag) => mit.find((t) => t.tag === tag),
     form = (tag) => am(tag).f - am(tag).e;
   // Der Auftakt hält die Fitness etwa, auch mit der bewusst ruhigen zweiten Woche
-  assert.ok(am("2027-01-10").f >= 34, `Fitness nach dem Auftakt ${am("2027-01-10").f}`);
+  assert.ok(am("2027-01-10").f >= 33.5, `Fitness nach dem Auftakt ${am("2027-01-10").f}`);
   // Am Tag vor jedem Tapering-Höhepunkt ist die Form deutlich positiv
   for (const tag of ["2027-01-15", "2027-02-12", "2027-03-12", "2027-03-26"])
     assert.ok(form(tag) > 5, `Form am ${tag}: ${form(tag)}`);
@@ -249,7 +249,7 @@ test("Lightning Laps: 6 × 4 Minuten hart, Woche 2 ruhig mit 45 min Sweet Spot",
   assert.strictEqual(tauschVorschlag("scharf@1k", 3).v, "lo-30");
   assert.strictEqual(tauschVorschlag("scharf@1k", 2), null);
   assert.strictEqual(dauer(einheit("ss-2x10")), 45 * 60);
-  assert.strictEqual(sweetZeit(einheit("ss-2x10")), 20 * 60);
+  assert.strictEqual(sweetZeit(einheit("ss-2x10")), 17 * 60);
   assert.strictEqual(sweetZeit(einheit("ga-60")), 0);
   const zweite = einheitenDesPlans(PLAN).filter((e) => e.woche === 2);
   assert.deepStrictEqual(
@@ -271,4 +271,52 @@ test("Zwei Fahrten am Tag: die mit mehr Belastung hakt ab, die andere ist zusät
   const { einheiten, zusaetzlich } = abhaken(einheitenDesPlans(PLAN), [kurz, lang], "2026-12-30");
   assert.strictEqual(einheiten.find((e) => e.tag === "2026-12-30").fahrt, lang);
   assert.deepStrictEqual(zusaetzlich, [kurz]);
+});
+
+test("Plan: nur Einheiten, die es in Zwift gibt, mit Fundort", async () => {
+  const { einheit, einheitenDesPlans, TAUSCH } = await laden();
+  const { ZWIFT, heutiger } = await import(path.join(__dirname, "..", "js", "zwift.js"));
+  const { dauer } = await import(path.join(__dirname, "..", "js", "workouts.js"));
+  // Sammlungen, die Zwift seit Oktober 2026 zeigt
+  const sammlungen = [
+    "Recovery",
+    "Endurance",
+    "Sweet Spot",
+    "Threshold",
+    "VO2 Max",
+    "FTP Tests",
+    "Climbing",
+    "30 to 90+ minutes to burn",
+  ];
+  for (const [k, v] of Object.entries(ZWIFT)) {
+    assert.ok(sammlungen.includes(v.sammlung), k);
+    assert.ok(v.name && v.typ && v.text, k);
+    assert.ok(dauer(v) >= 1800 && dauer(v) <= 5400, k);
+  }
+  const schluessel = [
+    ...einheitenDesPlans(PLAN).map((e) => e.v),
+    ...TAUSCH.map((k) => k.replace(/@[kml]$/, "")),
+  ];
+  for (const k of schluessel) {
+    const v = einheit(k);
+    assert.ok(v.art === "rad" || v.sammlung || v.termin, k);
+    if (v.strecke) assert.ok(v.strecke.welt, k);
+  }
+  // Schlüssel aus älteren Plänen bleiben gültig
+  assert.strictEqual(einheit("ga-90").name, ZWIFT["ga-75"].name);
+  assert.strictEqual(einheit("kurz").name, ZWIFT["ou-3x9"].name);
+  for (const alt of [
+    "locker",
+    "grundlage",
+    "sweetspot",
+    "schwelle",
+    "vo2",
+    "kz-3x10",
+    "sw-4x8",
+    "vo-4x4",
+    "ss-2x15",
+    "lo-60",
+    "ga-45",
+  ])
+    assert.ok(ZWIFT[heutiger(alt)], alt);
 });

@@ -2826,6 +2826,33 @@ details.aufklapp > summary h2 {
 .bergprognose p {
   margin: 4px 0 0;
 }
+/* Fundort einer Einheit in Zwift */
+.inzwift {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--zwift);
+  border-radius: 0 12px 12px 0;
+  background: var(--hoch);
+}
+.inzwift h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.inzwift dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.inzwift dt {
+  color: var(--tinte2);
+}
+.inzwift dd {
+  margin: 0;
+}
+.inzwift .neben {
+  margin: 8px 0 0;
+}
 /* So lief es: Auswertung einer gefahrenen Einheit */
 .auswertung {
   --f: var(--gut);

@@ -52,9 +52,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `befinden.js`: selbst eingetragenes Befinden in `eingaben/befinden.json`; im Browser gemerkt
     (`training.befinden`)
   - `block.js`: Winterblock (13 Wochen) für Zwift ohne Oberfläche (Wochen, Einheiten aus Schlüsseln wie
-    `kz-3x10@k`, Änderungen, automatisches Abhaken; getestet in `tests/block.test.js`).
+    `ss-3x10@k`, Änderungen, automatisches Abhaken; getestet in `tests/block.test.js`).
     `plan.js`: Plan-Tab, gespeichert in `eingaben/plan.json` (`training.plandatei`);
-    `workouts.js`: Vorlagen, Belastung und Zwift-Datei (.zwo)
+    `workouts.js`: Dauer, Belastung und Ablauf;
+    `zwift.js`: fertige Trainings aus Zwift mit Sammlung, `heutiger()` bildet alte Schlüssel ab
   - `auswertung.js`: Regeln „So lief es“ (Intervalle in der feinen Reihe `fe` suchen und bewerten), ohne DOM
     (`tests/auswertung.test.js`); Anzeige in `plan.js`
   - `wochenbilanz.js`: Regeln des Wochenabschlusses (Zeichen von Müdigkeit, Vorschlag), ohne DOM
@@ -130,10 +131,13 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Schwelle (FTP): wählbar über `schwelle()` in `daten.js` (Labor IANS/ANS, intervals.icu,
   20 min × 0,95); Standard ist der Labor-IANS-Wert. Die Last (Fitness) rechnet intervals.icu
   weiter mit seiner eigenen FTP; das Dashboard rechnet sie nicht um.
+- Der Plan nimmt nur Einheiten, die es in Zwift schon gibt, und nennt den Fundort (so gewünscht): Trainings in
+  `zwift.js` (Name und Sammlung wie in Zwift; der Schlüssel wie `ss-3x10` ist nur noch die Stufe), sonst fertige Strecken,
+  Rennen und Gruppenfahrten (`FREI` in `block.js`). Nichts erfinden: Neue Trainings nur mit belegtem Namen, Dauer und Sammlung.
 - Trainingsblock (`block.js`): 13 Wochen (Auftakt 1–3, Tour 4–8, Finale 9–13). Volle Wochen mischen Sweet Spot,
   VO2max (oder Rennen) und zweimal Grundlage (so gewünscht), nicht mehr als zwei fordernde Einheiten.
   Alle zwei Wochen ein Höhepunkt: Rennen in 1, 5, 7, 9, 11, FTP-Test in 3 und 13. Tapering in 3, 7, 11, 13
-  (Feld `leicht`): bis zum Samstag nur `scharf` (4 × 2 min) und Locker 30, rund 40 % weniger Zeit als sonst
+  (Feld `leicht`): bis zum Samstag nur `scharf` (Strecke 3 x 3 Min Lightning Laps) und locker, rund 40 % weniger Zeit als sonst
   von Montag bis Freitag; Intensität bleibt. Woche 2 bewusst ruhig, ohne Rennen (so gewünscht).
   `laps` („6 x 4 Min Lightning Laps“ in Zwift, frei gefahren) in 6 und zum Vergleich in 12.
   4 Einheiten und höchstens 5 h je Woche (Obergrenze des Nutzers), nur Woche 1 hat 5 (knapp 6 h, selbst
@@ -205,7 +209,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Umschaltern, dazu Heute, Plan und Tour-Detail (1128 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften; das Kartenbild selbst zählt nicht mit.
 - `node tests/ablaeufe.js` geht Klickwege durch, fünf nebeneinander (Anmeldung mit nachgebauter API, frischer Abruf, Kartenhintergrund, Karte, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
-  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Download, Versionshinweis)
+  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Fundort, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die

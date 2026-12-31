@@ -1107,17 +1107,17 @@ async function weitere(seite) {
   notiere(`Tage: ${await tage()}`);
   const karte = (name) =>
     seite.locator(".einheit", { has: seite.locator(".was b", { hasText: name }) });
-  await karte("FTP-Test").locator("summary").click();
-  notiere(`Ablauf: ${(await karte("FTP-Test").locator("ol li").allInnerTexts()).join(" / ")}`);
-  await karte("FTP-Test").locator("button", { hasText: "Auslassen" }).click();
-  notiere(`Ausgelassen: ${await karte("FTP-Test").locator(".was small").innerText()}`);
-  await karte("FTP-Test").locator("button", { hasText: "Wie geplant" }).click();
-  await karte("FTP-Test").locator(".tagwahl").selectOption({ label: "Fr 18.12." });
+  await karte("FTP Test").locator("summary").click();
+  notiere(`Ablauf: ${(await karte("FTP Test").locator("ol li").allInnerTexts()).join(" / ")}`);
+  await karte("FTP Test").locator("button", { hasText: "Auslassen" }).click();
+  notiere(`Ausgelassen: ${await karte("FTP Test").locator(".was small").innerText()}`);
+  await karte("FTP Test").locator("button", { hasText: "Wie geplant" }).click();
+  await karte("FTP Test").locator(".tagwahl").selectOption({ label: "Fr 18.12." });
   // Nach dem Speichern wird noch einmal gezeichnet: erst danach lesen
   await seite.waitForTimeout(300);
   notiere(`Verschoben: ${await tage()}`);
   // Tauschen gegen ein Rennen und zurück
-  await karte("FTP-Test").locator(".tauschwahl").selectOption("rennen@k");
+  await karte("FTP Test").locator(".tauschwahl").selectOption("rennen@k");
   await seite.waitForTimeout(300);
   notiere(`Getauscht: ${await tage()}`);
   notiere(`Rennen: ${(await karte("Rennen").locator("button").allInnerTexts()).join(", ")}`);
@@ -1130,11 +1130,7 @@ async function weitere(seite) {
   await seite.waitForTimeout(200);
   await seite.locator(".planwoche > li").last().locator(".tauschwahl").selectOption("rad-90");
   await seite.waitForTimeout(300);
-  const [ersatz] = await Promise.all([
-    seite.waitForEvent("download"),
-    karte("Rennrad").locator("button", { hasText: "Zwift-Ersatz laden" }).click(),
-  ]);
-  notiere(`Ersatz: ${ersatz.suggestedFilename()}`);
+  notiere(`Rennrad mit Ersatz: ${(await karte("Rennrad").locator("p").allInnerTexts()).at(-1)}`);
   await seite.locator(".wochenknopf[aria-label^='Nächste']").click();
   notiere(
     `Nächste: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`,
@@ -1143,34 +1139,25 @@ async function weitere(seite) {
   await seite.locator(".wochenknopf[aria-label^='Vorige']").click();
 
   await seite.fill("#plantag", "2026-12-19");
-  await seite.selectOption("#planvorlage", "kurz");
+  await seite.selectOption("#planvorlage", "ou-3x9");
   await seite.click("#planform button");
   notiere(`Eigene am Samstag: ${await tage()}`);
-  const [download] = await Promise.all([
-    seite.waitForEvent("download"),
-    seite
-      .locator(".planwoche > li:has(.tag small:text-is('19.12.'))")
-      .locator(".einheit", {
-        has: seite.locator(".was b", { hasText: "Kurz und knackig" }),
-      })
-      .locator("summary")
-      .click()
-      .then(() =>
-        seite
-          .locator(".einheit[open]", {
-            has: seite.locator(".was b", { hasText: "Kurz und knackig" }),
-          })
-          .locator("button", { hasText: "Für Zwift laden" })
-          .click(),
-      ),
-  ]);
-  const inhalt = fs.readFileSync(await download.path(), "utf8");
+  await seite
+    .locator(".planwoche > li:has(.tag small:text-is('19.12.'))")
+    .locator(".einheit", { has: seite.locator(".was b", { hasText: "Over - Unders" }) })
+    .locator("summary")
+    .click();
   notiere(
-    `Download: ${download.suggestedFilename()}, ${inhalt.split("\n").length} Zeilen, SHA-1 ${crypto.createHash("sha1").update(inhalt).digest("hex").slice(0, 12)}`,
+    `Fundort: ${(
+      await seite
+        .locator(".einheit[open]", { has: seite.locator(".was b", { hasText: "Over - Unders" }) })
+        .locator(".inzwift")
+        .innerText()
+    ).replace(/\s+/g, " ")}`,
   );
   await seite
     .locator(".einheit[open]", {
-      has: seite.locator(".was b", { hasText: "Kurz und knackig" }),
+      has: seite.locator(".was b", { hasText: "Over - Unders" }),
     })
     .locator("button", { hasText: "Entfernen" })
     .click();
