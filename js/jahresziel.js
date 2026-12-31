@@ -28,12 +28,15 @@ export function zielStand(ziel, bisher, stand) {
     tageImJahr = Math.round((Date.UTC(jahr + 1, 0, 1) - anfang) / TAG),
     vergangen = Math.round((stand - anfang) / TAG) + 1,
     soll = (ziel * vergangen) / tageImJahr,
-    restWochen = Math.max(1, (tageImJahr - vergangen) / 7);
+    restWochen = (tageImJahr - vergangen) / 7,
+    fehlt = Math.max(0, ziel - bisher);
   return {
     anteil: bisher / ziel,
     soll,
     vorsprung: bisher - soll,
-    jeWoche: Math.max(0, (ziel - bisher) / restWochen),
+    fehlt,
+    // In der letzten Woche des Jahres gibt es keinen Wochenschnitt mehr
+    jeWoche: restWochen > 1 ? fehlt / restWochen : null,
     fertig: bisher >= ziel,
   };
 }
@@ -142,11 +145,13 @@ export function jahreszielKarte() {
     el(
       "p",
       { class: "neben" },
-      s.fertig
+      (s.fertig
         ? `Geschafft! ${zahl(bisher - ziel)} ${einheit} über dem Ziel.`
-        : `${s.vorsprung >= 0 ? `${zahl(s.vorsprung)} ${einheit} vor dem Plan` : `${zahl(-s.vorsprung)} ${einheit} hinter dem Plan`}. ` +
-            `Noch ${zahl(s.jeWoche)} ${einheit} pro Woche bis Silvester. Der Strich zeigt den Plan für heute.` +
-            (eigenes ? "" : ` Vorschlag: Vorjahr plus 5 %.`),
+        : s.jeWoche == null
+          ? `Bis Silvester fehlen noch ${zahl(s.fehlt)} ${einheit}.`
+          : `${zahl(Math.abs(s.vorsprung))} ${einheit} ${s.vorsprung >= 0 ? "vor" : "hinter"} dem Plan. ` +
+            `Noch ${zahl(s.jeWoche)} ${einheit} pro Woche bis Silvester. Der Strich zeigt den Plan für heute.`) +
+        (eigenes ? "" : " Das Ziel ist ein Vorschlag: Vorjahr plus 5 %."),
     ),
     formular,
   );
