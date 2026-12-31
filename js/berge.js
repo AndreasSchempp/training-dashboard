@@ -18,6 +18,8 @@ import {
   waehleBerge,
 } from "./marken.js";
 import { zeigeTour } from "./touren.js";
+import { bergprognose } from "./bergzeit.js";
+import { planSchwelle } from "./plan.js";
 
 /* ---------- Schönste Anstiege: je Jahr und als Sammlung aller Berge ---------- */
 
@@ -54,6 +56,39 @@ function bergBild({ a, c }) {
 const mitJahr = (t) => dat(t, { day: "numeric", month: "long", year: "numeric" });
 
 /** Seite eines Bergs mit allen Auffahrten. Bei nur einer Auffahrt gleich die Tour. */
+const minuten = (min) => (min >= 90 ? `${zeit(min / 60)} h` : `${zahl(min)} min`);
+
+/** „Heute möglich“: Zeit mit der heutigen Schwelle gegen die Bestzeit (Regeln: bergzeit.js). */
+export function heuteMoeglich(auffahrten, name) {
+  const mitZeit = auffahrten.filter((e) => e.c.min > 0),
+    beste = mitZeit.length ? mitZeit.reduce((x, y) => (y.c.min < x.c.min ? y : x)) : null,
+    { c } = beste || auffahrten[0],
+    ftp = planSchwelle(),
+    kg = zu.daten.akt.findLast((a) => a.kg && (a.art === "rad" || a.art === "indoor"))?.kg,
+    // Mitte des Anstiegs
+    p = bergprognose(c, ftp, kg, beste?.c.min, c.berg && Math.max(0, c.berg.h - c.hm / 2));
+  if (!p) return null;
+  const knapp = p.diff != null && Math.abs(p.diff) < Math.max(1, p.min * 0.03);
+  return el(
+    "div",
+    { class: "bergprognose" },
+    el("small", {}, name ? `${name}: heute möglich` : "Heute möglich"),
+    el("b", {}, `rund ${minuten(p.min)}`),
+    el(
+      "p",
+      {},
+      `Mit etwa ${zahl(p.watt)} W am Anschlag. ` +
+        (!beste
+          ? ""
+          : knapp
+            ? `Das ist etwa deine Bestzeit (${minuten(beste.c.min)}, ${dat(beste.a.t, { year: "numeric" })}).`
+            : p.diff > 0
+              ? `${minuten(p.diff)} schneller als deine Bestzeit (${minuten(beste.c.min)}, ${dat(beste.a.t, { year: "numeric" })}).`
+              : `Deine Bestzeit (${minuten(beste.c.min)}, ${dat(beste.a.t, { year: "numeric" })}) braucht rund ${zahl(p.schwelle)} W Schwelle, jetzt sind es ${zahl(ftp)} W.`),
+    ),
+  );
+}
+
 export function zeigeBerg({ berg, alle, tage }) {
   if (alle.length === 1) return zeigeTour(alle[0].a);
   const dialog = $("berg"),
@@ -81,43 +116,51 @@ export function zeigeBerg({ berg, alle, tage }) {
         { class: "neben" },
         `${alle.length} Auffahrten an ${tage} ${tage === 1 ? "Tag" : "Tagen"}. Tippe auf eine für die Tour.${vergleich ? " Zeiten mit Pausen, „Schnellste“ gilt je Seite." : ""}`,
       ),
-      seiten.flatMap((seite) => [
-        el(
-          "h3",
-          {},
-          `${seite.von ? `Von ${seite.von}` : "Auffahrt"}, rund ${zahl(seite.alle[0].c.km)} km`,
-        ),
-        el(
-          "ul",
-          { class: "liste" },
-          seite.alle.map((e) =>
-            el(
-              "li",
-              {},
+      seiten.flatMap((seite) =>
+        [
+          el(
+            "h3",
+            {},
+            `${seite.von ? `Von ${seite.von}` : "Auffahrt"}, rund ${zahl(seite.alle[0].c.km)} km`,
+          ),
+          heuteMoeglich(seite.alle),
+          el(
+            "ul",
+            { class: "liste" },
+            seite.alle.map((e) =>
               el(
-                "button",
-                { type: "button", auf: () => zeigeTour(e.a) },
-                miniProfil({ ho: anstiegProfil(e.a, e.c) }, "var(--rad)"),
+                "li",
+                {},
                 el(
-                  "span",
-                  {},
-                  el("b", {}, mitJahr(e.a.t)),
-                  el("small", {}, `${zahl(e.c.km, 1)} km mit ${zahl(e.c.p, 1)} %`),
-                  e === seite.schnellste
-                    ? el("small", { class: "schnellste" }, "Schnellste")
-                    : null,
-                ),
-                el(
-                  "span",
-                  { class: "r" },
-                  el("b", {}, `${zeit(e.c.min / 60)} h`),
-                  el("small", {}, `${zahl(e.c.hm)} hm`),
+                  "button",
+                  { type: "button", auf: () => zeigeTour(e.a) },
+                  miniProfil({ ho: anstiegProfil(e.a, e.c) }, "var(--rad)"),
+                  el(
+                    "span",
+                    {},
+                    el("b", {}, mitJahr(e.a.t)),
+                    el("small", {}, `${zahl(e.c.km, 1)} km mit ${zahl(e.c.p, 1)} %`),
+                    e === seite.schnellste
+                      ? el("small", { class: "schnellste" }, "Schnellste")
+                      : null,
+                  ),
+                  el(
+                    "span",
+                    { class: "r" },
+                    el("b", {}, `${zeit(e.c.min / 60)} h`),
+                    el("small", {}, `${zahl(e.c.hm)} hm`),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ]),
+        ].filter(Boolean),
+      ),
+      el(
+        "p",
+        { class: "neben" },
+        "„Heute möglich“ ist gerechnet: aus deiner Schwelle, deinem Gewicht und der mittleren Steigung, ohne Wind und Pausen. Auf ein paar Minuten genau.",
+      ),
     ),
   );
   dialog.showModal();

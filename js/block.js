@@ -545,7 +545,9 @@ export function wocheAm(plan, tagIso) {
 /**
  * Hakt Einheiten automatisch ab: Eine Rad- oder Zwift-Fahrt am selben Tag gilt als erledigt
  * (die passende Art zuerst, bei mehreren die mit der meisten Belastung, jede nur einmal). Ergebnis je Einheit:
- * { …einheit, status: "erledigt" | "ausgelassen" | "verpasst" | "heute" | "offen", fahrt }
+ * { …einheit, status: "erledigt" | "ausgelassen" | "verpasst" | "heute" | "offen", fahrt, fahrten }
+ * fahrten: alle Fahrten dieser Art am Tag in zeitlicher Folge, falls es die einzige Einheit ist
+ * (Einrollen und Intervalle sind in Zwift oft zwei Fahrten).
  * dazu Fahrten an Tagen ohne Einheit als „zusaetzlich“.
  */
 export function abhaken(einheiten, aktivitaeten, heuteIso) {
@@ -586,6 +588,15 @@ export function abhaken(einheiten, aktivitaeten, heuteIso) {
           : e.tag === heuteIso
             ? "heute"
             : "offen";
+  for (const e of ergebnis)
+    if (e.fahrt)
+      e.fahrten =
+        ergebnis.filter((x) => x.fahrt && x.tag === e.tag).length > 1
+          ? [e.fahrt]
+          : jeTag
+              .get(e.tag)
+              .filter((a) => a.art === e.fahrt.art)
+              .sort((a, b) => String(a.uhr).localeCompare(String(b.uhr)));
   const zusaetzlich = [...jeTag.values()].flat().filter((a) => !benutzt.has(a));
   return { einheiten: ergebnis, zusaetzlich };
 }

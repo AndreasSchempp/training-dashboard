@@ -6,6 +6,8 @@ import { fitness, schwelle } from "./daten.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
 import { speicherHinweis } from "./erholung.js";
 import { zeigeTour } from "./touren.js";
+import { wochenBilanz } from "./wochenkarte.js";
+import { aufgabe, beispielReihe, verbinde, werteAus } from "./auswertung.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
 import {
   VORLAGEN,
@@ -105,8 +107,15 @@ export function beispielPlan(bis) {
   );
 }
 
+/** Erfundene feine Reihen für die gefahrenen Einheiten der Beispieldaten. */
+export function beispielReihen(plan, akt, bis) {
+  abhaken(einheitenDesPlans(plan), akt, iso(bis)).einheiten.forEach((e, i) => {
+    if (e.fahrt) e.fahrt.fe = beispielReihe(einheit(e.v), 200, 1234 + i * 77);
+  });
+}
+
 /** Ändert den Plan sofort und schreibt ihn ins Repo; bei einem Fehler zurück. */
-async function aenderePlan(aendern, nachricht, wo = "plan") {
+export async function aenderePlan(aendern, nachricht, wo = "plan") {
   const vorher = zu.plan,
     stand = { wo, s: "laeuft" };
   zu.plan = aendern(mitAlten(zu.plan || {}));
@@ -205,18 +214,20 @@ const fahrtText = (a) =>
  * Vor dem ersten Test vorsichtig mit 90 % (ein Rennen ist kein sauberer Test), danach 95 %.
  * Ein selbst eingetragener Wert (`ftp` in der Plandatei) geht immer vor.
  */
-const planSchwelle = () => zu.plan?.ftp?.w || berechneteSchwelle();
-function berechneteSchwelle() {
-  const bis = Date.now(),
-    werte = zu.daten.akt
+export const planSchwelle = () => zu.plan?.ftp?.w || berechneteSchwelle();
+/** Dieselbe Schwelle, wie sie am Morgen eines früheren Tages galt. */
+const schwelleAm = (tagIso) =>
+  zu.plan?.ftp?.seit <= tagIso ? zu.plan.ftp.w : berechneteSchwelle(ms(tagIso) - 1);
+function berechneteSchwelle(bis = Date.now()) {
+  const werte = zu.daten.akt
       .filter((a) => a.t >= bis - 56 * TAG && a.t <= bis)
       .map((a) => a.ku?.[1200] || 0),
     beste = werte.reduce((m, w) => Math.max(m, w), 0);
-  return beste ? Math.round(beste * (vorErstemTest() ? 0.9 : 0.95)) : schwelle()?.v;
+  return beste ? Math.round(beste * (vorErstemTest(bis) ? 0.9 : 0.95)) : schwelle()?.v;
 }
-function vorErstemTest() {
+function vorErstemTest(t) {
   const start = zu.plan?.block?.start;
-  return !!start && iso(Date.now()) < iso(ms(montag(start)) + (TESTWOCHEN[0] * 7 - 1) * TAG);
+  return !!start && iso(t) < iso(ms(montag(start)) + (TESTWOCHEN[0] * 7 - 1) * TAG);
 }
 
 /** Zeile zur Strecke der Tour, mit Hinweis, ab wann sie zählt. */
@@ -255,12 +266,113 @@ const zusatzKarte = (a) =>
     ),
   );
 
+/* ---------- So lief es: Auswertung einer gefahrenen Einheit (Regeln in auswertung.js) ---------- */
+
+const gemerkteWerte = new WeakMap();
+/** Auswertung zu einer Einheit aus abhaken(), null ohne feine Reihe. */
+export function auswertung(e) {
+  const reihen = (e.fahrten || []).filter((a) => a.fe).map((a) => a.fe);
+  if (!reihen.length) return null;
+  const ftp = schwelleAm(e.tag),
+    schluessel = [e.v, ftp, reihen.length].join(),
+    alt = gemerkteWerte.get(e.fahrt);
+  if (alt?.schluessel === schluessel) return alt.wert;
+  const labor = (zu.daten.profil.diagnostik || [])
+      .slice()
+      .sort((a, b) => a.datum.localeCompare(b.datum))
+      .at(-1),
+    wert = werteAus(
+      aufgabe(e.v, einheit(e.v)),
+      reihen.length > 1 ? verbinde(reihen) : reihen[0],
+      ftp,
+      { schwelle: labor?.ians?.[1], max: labor?.max_hf },
+    );
+  gemerkteWerte.set(e.fahrt, { schluessel, wert });
+  return wert;
+}
+
+/** Je Intervall eine Säule, das Ziel als Linie. Darüber die Watt, darunter der Puls am Ende. */
+function intervallBild(teile) {
+  const hoch = Math.max(...teile.map((t) => Math.max(t.w || 0, t.ziel))) * 1.05,
+    // Ab 40 % des Höchsten, sonst sind Unterschiede kaum zu sehen
+    unten = hoch * 0.4,
+    hoehe = (w) => `${(Math.max(0, (w - unten) / (hoch - unten)) * 100).toFixed(1)}%`,
+    lies = { getroffen: "getroffen", darunter: "unter dem Ziel", fehlt: "nicht gefahren" };
+  return el(
+    "ol",
+    { class: "intervalle", css: `grid-template-columns:repeat(${teile.length},1fr)` },
+    teile.map((t, i) =>
+      el(
+        "li",
+        {
+          class: t.stand,
+          "aria-label": `${i + 1}: ${t.w ? `${zahl(t.w)} W, ` : ""}Ziel ${zahl(t.ziel)} W, ${lies[t.stand]}${t.puls ? `, Puls ${zahl(t.puls)}` : ""}`,
+        },
+        el("b", {}, t.w ? zahl(t.w) : "–"),
+        el(
+          "span",
+          { class: "saeule" },
+          el("i", { css: `height:${t.w ? hoehe(t.w) : "0"}` }),
+          el("em", { css: `bottom:${hoehe(t.ziel)}` }),
+        ),
+        el("small", {}, t.puls ? `♥ ${zahl(t.puls)}` : ""),
+      ),
+    ),
+  );
+}
+
+/** Wann steht wieder eine Einheit dieser Art an? */
+function naechsteGleiche(e) {
+  const art = (v) => /^[a-z]+/.exec(v)[0],
+    n = abhaken(einheitenDesPlans(zu.plan), zu.daten.akt, heute()).einheiten.find(
+      (x) => x.tag > e.tag && !x.aus && !x.fahrt && x.tag >= heute() && art(x.v) === art(e.v),
+    );
+  return n ? ` Wieder dran: ${einheit(n.v).name} am ${tagKurz(n.tag)}` : "";
+}
+
+function auswertungKasten(e, wert = auswertung(e)) {
+  if (!wert) return null;
+  const mehrere = (e.fahrten || []).filter((a) => a.fe).length > 1;
+  return el(
+    "div",
+    { class: `auswertung ${wert.urteil}` },
+    el("p", { class: "urteil" }, el("small", {}, "So lief es"), el("b", {}, wert.kurz)),
+    wert.teile.length > 1 || wert.teile.some((t) => t.w) ? intervallBild(wert.teile) : null,
+    wert.teile.length
+      ? el("p", { class: "neben" }, "Watt je Intervall, Linie = Ziel, ♥ = Puls am Ende.")
+      : null,
+    el("p", {}, wert.text + (mehrere ? " Gerechnet aus allen Fahrten des Tages." : "")),
+    wert.naechstes
+      ? el(
+          "p",
+          { class: `naechstes ${wert.naechstes.art}` },
+          el(
+            "span",
+            { "aria-hidden": "true" },
+            { schwerer: "↗", gleich: "→", leichter: "↘" }[wert.naechstes.art],
+          ),
+          el("span", {}, wert.naechstes.text + naechsteGleiche(e)),
+        )
+      : null,
+  );
+}
+
+/** Für das Tour-Detail: Auswertung, wenn die Fahrt zu einer Einheit des Plans gehört. */
+export function auswertungZurTour(aktivitaet) {
+  const e = abhaken(einheitenDesPlans(zu.plan), zu.daten.akt, heute()).einheiten.find(
+      (x) => x.fahrt === aktivitaet,
+    ),
+    kasten = e && auswertungKasten(e);
+  return kasten ? [el("h3", {}, `Im Plan: ${einheit(e.v).name}`), kasten] : [];
+}
+
 /** Eine Einheit als aufklappbare Karte. */
 function einheitKarte(e, wochenTage) {
   const v = einheit(e.v),
     ftp = planSchwelle(),
     mittel = abschnitte(v).reduce((s, a) => s + (a.s * (a.von + a.bis)) / 2, 0) / dauer(v),
     [zeichen, statusText] = STATUS[e.status],
+    wert = e.fahrt ? auswertung(e) : null,
     knoepfe = [];
   const zwiftSchluessel = v.art === "rad" ? v.ersatz : e.v;
   // Rennen und Gruppenfahrten sind Termine in Zwift, da gibt es nichts zu laden
@@ -402,8 +514,10 @@ function einheitKarte(e, wochenTage) {
             ? `Erledigt · ${fahrtText(e.fahrt)}`
             : `${e.frei && e.status !== "ausgelassen" ? "Freiwillig" : statusText} · ${minuten(v)} · Belastung ca. ${belastung(v)}`,
         ),
+        wert ? el("small", { class: `wert ${wert.urteil}` }, wert.kurz) : null,
       ),
     ),
+    wert ? auswertungKasten(e, wert) : null,
     profil(v),
     el(
       "p",
@@ -747,6 +861,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
           : "."),
     ),
     speicherHinweis("plan") || "",
+    tage[6] < tag ? wochenBilanz(einheiten, montagIso) : "",
     el(
       "ul",
       { class: "planwoche" },

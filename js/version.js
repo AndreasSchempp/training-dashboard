@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.51.0";
+export const VERSION = "1.52.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.52.0",
+    datum: "2026-12-31",
+    punkte: [
+      "Im Plan siehst du nach jeder Einheit, wie sie lief: Watt je Intervall, Puls und ob es nächstes Mal schwerer, gleich oder leichter sein soll. Auch in der Tour.",
+      "Wochenabschluss: Sonntags steht unter Heute deine Bilanz mit einem Vorschlag für die nächste Woche. Ein Tipp übernimmt ihn in den Plan.",
+      "Bergprognose: Auf der Seite jedes Bergs steht, wie schnell du ihn mit deiner heutigen Leistung schaffen könntest.",
+    ],
+  },
   {
     version: "1.51.0",
     datum: "2026-12-31",

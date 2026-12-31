@@ -2770,6 +2770,170 @@ details.aufklapp > summary h2 {
 }
 
 /* ---------- Heute im Plan ---------- */
+/* Wochenabschluss (wochenkarte.js) */
+.bilanzwerte {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
+  margin: 12px 0 14px;
+}
+.bilanzwerte > div {
+  display: grid;
+  align-content: start;
+}
+.bilanzwerte :is(span, small) {
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.bilanzwerte b {
+  font:
+    400 24px/1.2 Bib,
+    sans-serif;
+}
+.wochenabschluss .tausch h3 {
+  margin: 0 0 4px;
+}
+.wechsel {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.wechsel li {
+  display: grid;
+}
+.wechsel :is(small, s) {
+  color: var(--tinte2);
+}
+/* Bergprognose (berge.js) */
+.bergprognose {
+  margin: 8px 0 12px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--berg);
+  border-radius: 0 12px 12px 0;
+  background: var(--hoch);
+}
+.bergprognose small {
+  display: block;
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.bergprognose b {
+  display: block;
+  font-size: 18px;
+}
+.bergprognose p {
+  margin: 4px 0 0;
+}
+/* So lief es: Auswertung einer gefahrenen Einheit */
+.auswertung {
+  --f: var(--gut);
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--f);
+  border-radius: 0 12px 12px 0;
+  background: var(--hoch);
+}
+.auswertung.mittel,
+.wert.mittel {
+  --f: var(--mittel);
+}
+.auswertung.schwach,
+.wert.schwach {
+  --f: var(--tf-orange);
+}
+.auswertung p {
+  margin: 8px 0 0;
+}
+.auswertung .urteil {
+  margin: 0;
+}
+.auswertung .urteil small {
+  display: block;
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.auswertung .urteil b {
+  font-size: 18px;
+}
+.einheit .was small.wert {
+  --f: var(--gut);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tinte);
+}
+.einheit .was small.wert.mittel {
+  --f: var(--mittel);
+}
+.einheit .was small.wert.schwach {
+  --f: var(--tf-orange);
+}
+.einheit .was small.wert::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--f);
+}
+.auswertung .intervalle {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.intervalle li {
+  --f: var(--gut);
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-content: start;
+  max-width: 72px;
+  font-variant-numeric: tabular-nums;
+}
+.intervalle li.darunter {
+  --f: var(--mittel);
+}
+.intervalle li.fehlt {
+  color: var(--tinte2);
+}
+.intervalle b {
+  font-size: 15px;
+}
+.intervalle small {
+  white-space: nowrap;
+  color: var(--tinte2);
+  font-size: 12px;
+}
+.intervalle .saeule {
+  position: relative;
+  width: 100%;
+  height: 74px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.05);
+}
+.intervalle .saeule i {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 6px;
+  background: var(--f);
+}
+.intervalle .saeule em {
+  position: absolute;
+  inset-inline: -4px;
+  height: 2px;
+  background: var(--tinte);
+}
+.auswertung .naechstes {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linie);
+  font-weight: 600;
+}
 .heuteplan .einheit {
   margin-top: 10px;
 }
