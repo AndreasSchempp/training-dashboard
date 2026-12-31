@@ -508,13 +508,21 @@ async function kartenhintergrund(browser, server, fehler) {
               .join(", ")
           : "leer",
       ),
+    // Warten, bis keine Bilder mehr kommen und der Hintergrund gleich bleibt
+    steht = async () => {
+      for (let alt = null, neu = ""; neu !== alt; ) {
+        alt = neu;
+        await seite.waitForTimeout(400);
+        neu = `${geholt.length} ${await farbe()}`;
+      }
+    },
     ansehen = async (wann) => {
       geholt = [];
       await seite.locator("#app:not([hidden])").waitFor();
       await nav(seite, "Training");
       await karte.scrollIntoViewIfNeeded();
       await karte.locator(".kgrund.da").waitFor();
-      await seite.waitForTimeout(600);
+      await steht();
       notiere(
         `${wann}: ${(await karte.locator(".ktitel").innerText()).replace(/\s*\n\s*/g, " · ")}, Farbe ${await farbe()}, geholt: ${geholt.sort().join(", ") || "nichts"}`,
       );
@@ -528,12 +536,13 @@ async function kartenhintergrund(browser, server, fehler) {
   await seite.reload();
   await ansehen("Neues Aussehen");
   await seite.locator("#inhalt .regionen button", { hasText: "Ferienhafen" }).click();
-  await seite.waitForTimeout(300);
+  await steht();
   notiere(`Region ohne feine Kachel: Farbe ${await farbe()}`);
   await nav(seite, "Heute");
   await seite.click("#trennen");
   await seite.click("#loeschen");
-  await seite.waitForTimeout(300);
+  // Das Leeren läuft im Hintergrund
+  for (let i = 0; i < 30 && (await lager()) !== "leer"; i++) await seite.waitForTimeout(100);
   notiere(`Abgemeldet, im Lager: ${await lager()}`);
   pruefeToken(anfragen);
   await kontext.close();
@@ -584,11 +593,20 @@ async function kartenwege(seite) {
   const gross = seite.locator("#karte[open]"),
     blatt = gross.locator(".kblatt"),
     ortstafel = gross.locator(".kname.ort.gross"),
-    massstab = () => gross.locator(".kmassstab").innerText();
+    massstab = () => gross.locator(".kmassstab").innerText(),
+    // Warten, bis sich auf der Karte nichts mehr bewegt
+    steht = async () => {
+      for (let alt = null, neu = ""; neu !== alt; ) {
+        alt = neu;
+        await seite.waitForTimeout(250);
+        neu = `${await massstab()} ${await gross.locator(".kschrift").innerHTML()}`;
+      }
+    };
   await ortstafel.waitFor();
   notiere(`Offen: ${await einzeilig(gross.locator(".ktitel"))}, Maßstab ${await massstab()}`);
   notiere(`Knöpfe: ${(await gross.locator(".chips button").allInnerTexts()).join(" | ")}`);
   await tippeAuf(ortstafel.locator("i"));
+  await blatt.waitFor();
   notiere(`Auf die Strecke getippt: ${await einzeilig(blatt)}`);
   await blatt.locator("button", { hasText: "zeigen" }).click();
   notiere(`Alle: ${await blatt.locator("li").count()} Touren`);
@@ -619,12 +637,12 @@ async function kartenwege(seite) {
   await seite.mouse.down();
   await seite.mouse.move(180, 340, { steps: 6 });
   await seite.mouse.up();
-  await seite.waitForTimeout(300);
+  await steht();
   notiere(
     `Gezogen: ${(await mitte()).map((wert, i) => Math.round(wert - vorher[i])).join("/")} Punkte, kein Blatt ${!(await blatt.isVisible())}`,
   );
   await seite.mouse.dblclick(195, 450);
-  await seite.waitForTimeout(400);
+  await steht();
   notiere(`Doppelt getippt: Maßstab ${await massstab()}`);
   await gross.locator("button[aria-label='Weiter weg']").click();
   await gross.locator("button[aria-label='Weiter weg']").click();
@@ -632,19 +650,19 @@ async function kartenwege(seite) {
   await gross.locator(".vollkarte").focus();
   await seite.keyboard.press("+");
   await seite.keyboard.press("+");
-  await seite.waitForTimeout(300);
+  await steht();
   notiere(`Zweimal Taste Plus: Maßstab ${await massstab()}`);
 
   await gross.locator(".chips button", { hasText: "Welt" }).click();
   notiere(`Welt: ${await einzeilig(gross.locator(".ktitel"))}`);
   await gross.locator("button.kname.gebiet", { hasText: "Sonneninsel" }).click();
-  await seite.waitForTimeout(200);
+  await steht();
   notiere(`Punkt angetippt: ${await einzeilig(gross.locator(".ktitel"))}`);
   const jahre = gross.locator(".kwahl select");
   notiere(`Jahre: ${(await jahre.locator("option").allInnerTexts()).join(", ")}`);
   await gross.locator(".chips button", { hasText: "Musterstadt" }).click();
   await jahre.selectOption("2025");
-  await seite.waitForTimeout(200);
+  await steht();
   notiere(`Nur 2025: ${await einzeilig(gross.locator(".ktitel"))}`);
   await jahre.selectOption("");
   const film = gross.locator(".kfilm");
@@ -656,9 +674,10 @@ async function kartenwege(seite) {
     `Angehalten: Knopf „${await film.innerText()}“, Jahr „${await gross.locator(".kjahr").textContent()}“`,
   );
   await gross.locator(".karte > .zu").click();
-  notiere(
-    `Geschlossen: ${!(await offen("karte"))}, aufgeräumt ${!(await seite.locator("#karte canvas").count())}`,
-  );
+  notiere(`Geschlossen: ${!(await offen("karte"))}`);
+  // Aufgeräumt wird kurz danach
+  await seite.waitForFunction(() => !document.querySelector("#karte canvas"));
+  notiere("Leinwände freigegeben");
   await seite.locator("#inhalt .kband").click();
   notiere(`Über das Band: ${await einzeilig(gross.locator(".ktitel"))}`);
   await seite.keyboard.press("Escape");

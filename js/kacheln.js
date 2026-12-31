@@ -26,6 +26,7 @@ const lager = () => (typeof caches === "undefined" ? null : caches.open(LAGER).c
 let verzeichnis = null, // Map Stufe → Set("x-y"), sobald geladen
   laden = null, // läuft das Laden des Verzeichnisses schon?
   leer = false, // geladen, aber es gibt keine Kacheln
+  abgemeldet = 0, // zählt mit jedem Abmelden hoch
   laufend = 0,
   hoerer = [];
 const bilder = new Map(), // "9/271-176" → Bild, am längsten nicht gebrauchte zuerst
@@ -33,7 +34,16 @@ const bilder = new Map(), // "9/271-176" → Bild, am längsten nicht gebrauchte
   schlange = [], // die große Karte
   spaeter = []; // kleine Bilder, erst wenn die große alles hat
 
-async function holeVerzeichnis() {
+// Ablegen, außer es wurde seit dem Laden abgemeldet. Kein Platz auf dem Gerät: dann eben beim nächsten
+// Mal wieder laden.
+async function merke(pfad, inhalt, seit) {
+  if (seit !== abgemeldet) return;
+  const ablage = await lager();
+  if (seit !== abgemeldet) return void (await caches.delete(LAGER));
+  await ablage?.put("/karten/" + pfad, new Response(inhalt)).catch(() => {});
+}
+
+async function holeVerzeichnis(seit) {
   const ablage = await lager(),
     gemerkt = await ablage?.match("/karten/karten.json"),
     alt = gemerkt ? await gemerkt.json().catch(() => null) : null,
@@ -46,15 +56,16 @@ async function holeVerzeichnis() {
   if (!neu.kacheln) return null;
   // Neues Aussehen: Die gemerkten Bilder passen nicht mehr dazu
   if (alt && alt.v !== neu.v) await caches.delete(LAGER);
-  const frisch = await lager();
-  await frisch?.put("/karten/karten.json", new Response(JSON.stringify(neu))).catch(() => {});
+  await merke("karten.json", JSON.stringify(neu), seit);
   return neu;
 }
 function starteVerzeichnis() {
   if (laden || zu.demo || !speicher.get(T)) return;
-  laden = holeVerzeichnis()
+  const seit = abgemeldet;
+  laden = holeVerzeichnis(seit)
     .catch(() => null)
     .then((inhalt) => {
+      if (seit !== abgemeldet) return;
       if (inhalt?.kacheln)
         verzeichnis = new Map(
           Object.entries(inhalt.kacheln).map(([z, liste]) => [+z, new Set(liste.split(" "))]),
@@ -79,15 +90,14 @@ export function beiKacheln(kasten, neu) {
   hoerer.push({ kasten, neu });
 }
 
-async function holeBild(pfad) {
+async function holeBild(pfad, seit) {
   const ablage = await lager(),
     gemerkt = await ablage?.match("/karten/" + pfad);
   if (gemerkt) return gemerkt.blob();
   const antwort = await fetch(`${ORT}${pfad}.webp`, { headers: kopf(), cache: "no-store" });
   if (!antwort.ok) throw new Error(String(antwort.status));
   const blob = new Blob([await antwort.arrayBuffer()], { type: "image/webp" });
-  // Kein Platz auf dem Gerät: dann eben beim nächsten Mal wieder laden
-  ablage?.put("/karten/" + pfad, new Response(blob)).catch(() => {});
+  merke(pfad, blob, seit);
   return blob;
 }
 function weiter() {
@@ -96,9 +106,11 @@ function weiter() {
     const pfad = schlange.pop() ?? spaeter.shift();
     if (!pfad) return;
     laufend++;
-    holeBild(pfad)
+    const seit = abgemeldet;
+    holeBild(pfad, seit)
       .then((blob) => createImageBitmap(blob))
       .then((bild) => {
+        if (seit !== abgemeldet) return bild.close();
         bilder.set(pfad, bild);
         unterwegs.delete(pfad);
         for (const [alt, bitmap] of bilder) {
@@ -158,6 +170,7 @@ export function kachelStand() {
 }
 
 export async function vergissKacheln() {
+  abgemeldet++;
   verzeichnis = laden = null;
   leer = false;
   bilder.clear();
