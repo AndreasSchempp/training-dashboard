@@ -54,7 +54,7 @@ function bergBild({ a, c }) {
 const mitJahr = (t) => dat(t, { day: "numeric", month: "long", year: "numeric" });
 
 /** Seite eines Bergs mit allen Auffahrten. Bei nur einer Auffahrt gleich die Tour. */
-function zeigeBerg({ berg, alle, tage }) {
+export function zeigeBerg({ berg, alle, tage }) {
   if (alle.length === 1) return zeigeTour(alle[0].a);
   const dialog = $("berg"),
     seiten = auffahrten(alle),

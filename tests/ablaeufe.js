@@ -6,6 +6,7 @@
 // Nur Beispieldaten und erfundene Fixtures (Musterstadt, Testtal), keine echten Werte.
 "use strict";
 const { chromium } = require("playwright");
+const { AsyncLocalStorage } = require("async_hooks");
 const assert = require("assert");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -55,9 +56,10 @@ const ROHDATEN = {
   ],
 };
 
-const protokoll = [];
+// Die Klickwege laufen nebeneinander, jeder schreibt in sein eigenes Protokoll
+const protokoll = new AsyncLocalStorage();
 const notiere = (...zeilen) =>
-  protokoll.push(...zeilen.map((z) => String(z).replace(/\s+/g, " ").trim()));
+  protokoll.getStore().push(...zeilen.map((z) => String(z).replace(/\s+/g, " ").trim()));
 
 async function neueSeite(browser, fehler, vorher = {}) {
   const kontext = await browser.newContext({
@@ -385,7 +387,12 @@ async function anmeldung(browser, server, fehler) {
     `Abgemeldet: Anmeldung sichtbar ${await seite.isVisible("#setup")}, gespeichert: ${reste.join(", ") || "nichts"}`,
   );
 
-  // Harte Regeln zum Token
+  pruefeToken(anfragen);
+  await kontext.close();
+}
+
+// Harte Regeln zum Token
+function pruefeToken(anfragen) {
   for (const anfrage of anfragen) {
     assert.ok(!anfrage.url().includes(TOKEN), "Token steht in einer Adresse");
     const auth = anfrage.headers().authorization;
@@ -395,7 +402,286 @@ async function anmeldung(browser, server, fehler) {
   notiere(
     `Token nur an api.github.com, nie in Adressen: geprüft (${anfragen.filter((a) => a.headers().authorization).length} Anfragen)`,
   );
+}
+
+/* ---------- Kartenhintergrund aus dem privaten Repo ---------- */
+// Zwei einfarbige Kacheln mit 512 × 512 Punkten: die ganze Welt und die Gegend um Musterstadt
+const KACHELN = {
+  "0/0-0": "UklGRi4AAABXRUJQVlA4TCIAAAAv/8F/AAdQnZpUqv8BgUCyv/cMRfQ/4z//+c9//vOf//wf",
+  "8/134-86": "UklGRi4AAABXRUJQVlA4TCIAAAAv/8F/AAdQrRqVp/8BgUCyv/cMRfQ/4z//+c9//vOf//wf",
+};
+async function kartenhintergrund(browser, server, fehler) {
+  notiere("## Kartenhintergrund");
+  const { kontext, seite } = await neueSeite(browser, fehler, {
+    "training.token": TOKEN,
+    "training.abruftag": "2026-12-15",
+  });
+  const ort = (n, k, l, r) => ({ n, l, r, k }),
+    runde = ([breite, laenge]) =>
+      Array.from({ length: 60 }, (_, i) => {
+        const t = Math.sin((Math.PI * i) / 59);
+        return [breite - 0.2 * t, laenge + 0.2 * t + 0.02 * Math.sin(i / 5)];
+      }),
+    daten = {
+      ...ROHDATEN,
+      aktivitaeten: [
+        ...ROHDATEN.aktivitaeten,
+        {
+          ...ROHDATEN.aktivitaeten[0],
+          id: "a3",
+          name: "Ferienhafen Rennradfahren",
+          start_date_local: "2026-11-20T10:00:00",
+        },
+      ],
+      regionen: [{ n: "Musterland", k: [50.4, 9.6], km: 50 }],
+    },
+    details = {
+      a1: {
+        ort: ort("Musterstadt", [50.5, 9.5], "DE", "Hinterland"),
+        ziel: ort("Testtal", [50.3, 9.7], "DE", "Hinterland"),
+        spur: runde([50.5, 9.5]),
+      },
+      a3: {
+        ort: ort("Ferienhafen", [39.5, 3], "ES", "Sonneninsel"),
+        spur: runde([39.5, 3]),
+      },
+    },
+    verzeichnis = { v: 1, kacheln: { 0: "0-0", 8: "134-86" } },
+    anfragen = [],
+    json = (route, inhalt, headers = {}) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*", ...headers },
+        body: JSON.stringify(inhalt),
+      });
+  let geholt = [];
+  kontext.on("request", (anfrage) => anfragen.push(anfrage));
+  await kontext.route("https://api.github.com/**", (route) => {
+    const anfrage = route.request(),
+      adresse = anfrage.url(),
+      karte = /\/contents\/karten\/(.+)$/.exec(adresse)?.[1];
+    if (anfrage.headers().authorization !== `Bearer ${TOKEN}`)
+      return route.fulfill({ status: 401, body: "{}" });
+    if (karte === "karten.json") {
+      const marke = `"karten${verzeichnis.v}"`,
+        gleich = anfrage.headers()["if-none-match"] === marke;
+      geholt.push(gleich ? "Verzeichnis unverändert" : "Verzeichnis");
+      if (gleich)
+        return route.fulfill({ status: 304, headers: { "access-control-allow-origin": "*" } });
+      return json(route, verzeichnis, {
+        "access-control-expose-headers": "ETag",
+        ETag: marke,
+      });
+    }
+    if (karte) {
+      const name = karte.replace(".webp", "");
+      geholt.push(name);
+      return KACHELN[name]
+        ? route.fulfill({
+            status: 200,
+            contentType: "application/octet-stream",
+            body: Buffer.from(KACHELN[name], "base64"),
+          })
+        : route.fulfill({ status: 404, body: "{}" });
+    }
+    if (adresse.includes("/contents/eingaben/")) return route.fulfill({ status: 404, body: "{}" });
+    return json(route, adresse.endsWith("details.json") ? details : daten);
+  });
+
+  const karte = seite.locator("#inhalt .heatmap"),
+    // Farbe des Hintergrunds links in der Mitte, wo keine Strecke liegt
+    farbe = () =>
+      karte
+        .locator(".kgrund")
+        .evaluate((bild) =>
+          [...bild.getContext("2d").getImageData(4, bild.height / 2, 1, 1).data]
+            .slice(0, 3)
+            .join(" "),
+        ),
+    lager = () =>
+      seite.evaluate(async () =>
+        (await caches.has("training.karten"))
+          ? (await (await caches.open("training.karten")).keys())
+              .map((a) => new URL(a.url).pathname)
+              .sort()
+              .join(", ")
+          : "leer",
+      ),
+    // Warten, bis keine Bilder mehr kommen und der Hintergrund gleich bleibt
+    steht = async () => {
+      for (let alt = null, neu = ""; neu !== alt; ) {
+        alt = neu;
+        await seite.waitForTimeout(400);
+        neu = `${geholt.length} ${await farbe()}`;
+      }
+    },
+    ansehen = async (wann) => {
+      geholt = [];
+      await seite.locator("#app:not([hidden])").waitFor();
+      await nav(seite, "Training");
+      await karte.scrollIntoViewIfNeeded();
+      await karte.locator(".kgrund.da").waitFor();
+      await steht();
+      notiere(
+        `${wann}: ${(await karte.locator(".ktitel").innerText()).replace(/\s*\n\s*/g, " · ")}, Farbe ${await farbe()}, geholt: ${geholt.sort().join(", ") || "nichts"}`,
+      );
+    };
+  await seite.goto(server.url);
+  await ansehen("Erstes Mal");
+  notiere(`Im Lager: ${await lager()}`);
+  await seite.reload();
+  await ansehen("Neu geöffnet");
+  verzeichnis.v = 2;
+  await seite.reload();
+  await ansehen("Neues Aussehen");
+  await seite.locator("#inhalt .regionen button", { hasText: "Ferienhafen" }).click();
+  await steht();
+  notiere(`Region ohne feine Kachel: Farbe ${await farbe()}`);
+  await nav(seite, "Heute");
+  await seite.click("#trennen");
+  await seite.click("#loeschen");
+  // Das Leeren läuft im Hintergrund
+  for (let i = 0; i < 30 && (await lager()) !== "leer"; i++) await seite.waitForTimeout(100);
+  notiere(`Abgemeldet, im Lager: ${await lager()}`);
+  pruefeToken(anfragen);
   await kontext.close();
+}
+
+/* ---------- Karte: Regionen, Welt und Vollbild ---------- */
+async function kartenwege(seite) {
+  notiere("## Karte");
+  await nav(seite, "Training");
+  await seite.locator("#sport button[data-s=alle]").click();
+  await seite.locator("#zeit button", { hasText: "Alles" }).click();
+  const einzeilig = async (teil) => (await teil.innerText()).replace(/\s*\n\s*/g, " · "),
+    offen = (id) => seite.evaluate((name) => document.getElementById(name).open, id),
+    tippeAuf = async (teil) => {
+      const box = await teil.boundingBox();
+      await seite.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      // Ein zweiter Tipp wäre noch ein Doppeltipp
+      await seite.waitForTimeout(400);
+    },
+    namen = async (karte) => (await karte.locator(".kname").allInnerTexts()).filter(Boolean);
+  notiere(`Band: ${await einzeilig(seite.locator("#inhalt .kband"))}`);
+
+  const karte = seite.locator("#inhalt .heatmap"),
+    regionen = seite.locator("#inhalt .regionen button");
+  await karte.scrollIntoViewIfNeeded();
+  await karte.locator(".kname").first().waitFor();
+  notiere(`Region: ${await einzeilig(karte.locator(".ktitel"))}`);
+  notiere(`Namen: ${(await namen(karte)).join(", ")}`);
+  notiere(`Fuß: ${await einzeilig(karte.locator(".kfuss"))}`);
+  notiere(
+    `Auswahl: ${(await regionen.allInnerTexts()).map((x) => x.replace(/\s*\n\s*/g, " ")).join(" | ")}`,
+  );
+  await regionen.first().click();
+  notiere(
+    `Welt: ${await einzeilig(karte.locator(".ktitel"))}, Namen ${(await namen(karte)).join(", ")}, Hinweis ${await karte.locator(".khinweis").isVisible()}`,
+  );
+  await tippeAuf(karte.locator(".kname.gebiet", { hasText: "Sonneninsel" }).locator("i"));
+  notiere(
+    `Punkt angetippt: ${await einzeilig(karte.locator(".ktitel"))}, gewählt ${await einzeilig(seite.locator("#inhalt .regionen [aria-pressed=true]"))}`,
+  );
+  await nav(seite, "Heute");
+  await nav(seite, "Training");
+  notiere(`Nach Tab-Wechsel: ${await einzeilig(karte.locator(".ktitel"))}`);
+
+  notiere("## Große Karte");
+  await regionen.nth(1).click();
+  await karte.locator(".kgross").click();
+  const gross = seite.locator("#karte[open]"),
+    blatt = gross.locator(".kblatt"),
+    ortstafel = gross.locator(".kname.ort.gross"),
+    massstab = () => gross.locator(".kmassstab").innerText(),
+    // Warten, bis sich auf der Karte nichts mehr bewegt
+    steht = async () => {
+      for (let alt = null, neu = ""; neu !== alt; ) {
+        alt = neu;
+        await seite.waitForTimeout(250);
+        neu = `${await massstab()} ${await gross.locator(".kschrift").innerHTML()}`;
+      }
+    };
+  await ortstafel.waitFor();
+  notiere(`Offen: ${await einzeilig(gross.locator(".ktitel"))}, Maßstab ${await massstab()}`);
+  notiere(`Knöpfe: ${(await gross.locator(".chips button").allInnerTexts()).join(" | ")}`);
+  await tippeAuf(ortstafel.locator("i"));
+  await blatt.waitFor();
+  notiere(`Auf die Strecke getippt: ${await einzeilig(blatt)}`);
+  await blatt.locator("button", { hasText: "zeigen" }).click();
+  notiere(`Alle: ${await blatt.locator("li").count()} Touren`);
+  await blatt.locator("li button").first().click();
+  await seite.locator("#tour[open]").waitFor();
+  notiere(`Tour daraus: ${await seite.textContent("#ttitel")}`);
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Escape: Tour offen ${await offen("tour")}, Karte ${await offen("karte")}, Blatt ${await blatt.isVisible()}`,
+  );
+  await blatt.locator(".zu").click();
+  notiere(`Blatt zugeklappt: ${!(await blatt.isVisible())}`);
+
+  const berg = gross.locator("button.kname.berg").first();
+  notiere(`Berg: ${await berg.getAttribute("aria-label")}`);
+  await berg.click();
+  await seite.locator("#berg[open]").waitFor();
+  notiere(`Berg angetippt: ${await seite.textContent("#btitel")}`);
+  await seite.keyboard.press("Escape");
+
+  // Ziehen, Doppeltipp, Knöpfe und Tasten
+  const mitte = async () => {
+      const box = await ortstafel.locator("i").boundingBox();
+      return [box.x, box.y];
+    },
+    vorher = await mitte();
+  await seite.mouse.move(120, 300);
+  await seite.mouse.down();
+  await seite.mouse.move(180, 340, { steps: 6 });
+  await seite.mouse.up();
+  await steht();
+  notiere(
+    `Gezogen: ${(await mitte()).map((wert, i) => Math.round(wert - vorher[i])).join("/")} Punkte, kein Blatt ${!(await blatt.isVisible())}`,
+  );
+  await seite.mouse.dblclick(195, 450);
+  await steht();
+  notiere(`Doppelt getippt: Maßstab ${await massstab()}`);
+  await gross.locator("button[aria-label='Weiter weg']").click();
+  await gross.locator("button[aria-label='Weiter weg']").click();
+  notiere(`Zweimal Minus: Maßstab ${await massstab()}`);
+  await gross.locator(".vollkarte").focus();
+  await seite.keyboard.press("+");
+  await seite.keyboard.press("+");
+  await steht();
+  notiere(`Zweimal Taste Plus: Maßstab ${await massstab()}`);
+
+  await gross.locator(".chips button", { hasText: "Welt" }).click();
+  notiere(`Welt: ${await einzeilig(gross.locator(".ktitel"))}`);
+  await gross.locator("button.kname.gebiet", { hasText: "Sonneninsel" }).click();
+  await steht();
+  notiere(`Punkt angetippt: ${await einzeilig(gross.locator(".ktitel"))}`);
+  const jahre = gross.locator(".kwahl select");
+  notiere(`Jahre: ${(await jahre.locator("option").allInnerTexts()).join(", ")}`);
+  await gross.locator(".chips button", { hasText: "Musterstadt" }).click();
+  await jahre.selectOption("2025");
+  await steht();
+  notiere(`Nur 2025: ${await einzeilig(gross.locator(".ktitel"))}`);
+  await jahre.selectOption("");
+  const film = gross.locator(".kfilm");
+  await film.click();
+  await seite.waitForFunction(() => /^\d{4}$/.test(document.querySelector(".kjahr").textContent));
+  notiere(`Zeitraffer: Knopf „${await film.innerText()}“`);
+  await film.click();
+  notiere(
+    `Angehalten: Knopf „${await film.innerText()}“, Jahr „${await gross.locator(".kjahr").textContent()}“`,
+  );
+  await gross.locator(".karte > .zu").click();
+  notiere(`Geschlossen: ${!(await offen("karte"))}`);
+  // Aufgeräumt wird kurz danach
+  await seite.waitForFunction(() => !document.querySelector("#karte canvas"));
+  notiere("Leinwände freigegeben");
+  await seite.locator("#inhalt .kband").click();
+  notiere(`Über das Band: ${await einzeilig(gross.locator(".ktitel"))}`);
+  await seite.keyboard.press("Escape");
+  notiere(`Escape schließt: ${!(await offen("karte"))}`);
 }
 
 /* ---------- Diagramme: Tooltips mit Maus und Tastatur ---------- */
@@ -581,7 +867,7 @@ async function tourDetail(seite) {
   await rb.waitFor();
   notiere(`Titel: ${await rb.locator("#rtitel").textContent()}`);
   notiere(`Werte: ${(await rb.locator(".rb-werte").innerText()).replace(/\s+/g, " ")}`);
-  notiere(`Abschnitte: ${(await rb.locator("h3").allInnerTexts()).join(" | ")}`);
+  notiere(`Abschnitte: ${(await rb.locator("h3:not(.ktitel h3)").allInnerTexts()).join(" | ")}`);
   await rb.locator(".rb-tour").first().click();
   await seite.locator("#tour[open]").waitFor();
   notiere(`Höhepunkt öffnet: ${await seite.textContent("#ttitel")}`);
@@ -594,7 +880,9 @@ async function tourDetail(seite) {
     notiere(
       `${sportart}: ${await rb.locator(".tkopf > p").textContent()}, ${(await rb.locator(".rb-werte").innerText()).replace(/\s+/g, " ")}`,
     );
-    notiere(`  Abschnitte: ${(await rb.locator("h3").allInnerTexts()).join(" | ")}`);
+    notiere(
+      `  Abschnitte: ${(await rb.locator("h3:not(.ktitel h3)").allInnerTexts()).join(" | ")}`,
+    );
   }
   await rb.locator(".rb-sport button", { hasText: "Alle" }).click();
   const jahre = rb.locator(".chips:not(.rb-sport) button");
@@ -634,26 +922,6 @@ async function tourDetail(seite) {
     await liste.locator("summary").click();
     notiere(`Aufgeklappt: ${(await liste.innerText()).replace(/\s+/g, " ")}`);
   }
-  // Weltkarte: Ausschnitt wechseln, dann auf den Punkt der Insel tippen
-  await seite.locator("#zeit button", { hasText: "Alles" }).click();
-  const welt = orte.locator(".weltkarte");
-  notiere(`Weltkarte: ${(await welt.locator(".chips button").allInnerTexts()).join(" | ")}`);
-  await welt.locator(".chips button", { hasText: "Europa" }).click();
-  await welt.locator("svg text", { hasText: "Sonneninsel" }).waitFor();
-  const insel = welt.locator("circle").nth(1);
-  await insel.scrollIntoViewIfNeeded();
-  await insel.click();
-  notiere(
-    `Getippt: ${await welt.locator(".neben").innerText()} Darunter gewählt: ${await orte.locator(":scope > .chips [aria-pressed=true]").innerText()}`,
-  );
-  const gebiete = orte.locator(":scope > .chips button");
-  notiere(`Gebiete: ${(await gebiete.allInnerTexts()).join(" | ")}`);
-  if ((await gebiete.count()) > 1) {
-    await gebiete.nth(1).click();
-    notiere(
-      `Streckenbild: ${await orte.locator("svg.strecken:not(.welt)").getAttribute("aria-label")}`,
-    );
-  }
   await seite.locator("#sport button[data-s=rad]").click();
   await karten.first().locator("button").click();
   await beschreibe("Erste Tour");
@@ -663,9 +931,9 @@ async function tourDetail(seite) {
   const box = await profil.boundingBox();
   await seite.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   notiere(`Profil Maus Mitte: ${await dialog.locator(".ablesen").textContent()}`);
-  const kartenPunkt = dialog.locator(".spurzeiger");
+  const kartenPunkt = dialog.locator(".kzeiger");
   notiere(
-    `Punkt auf der Karte: ${await kartenPunkt.getAttribute("visibility")} bei ${await kartenPunkt.getAttribute("cx")}/${await kartenPunkt.getAttribute("cy")}`,
+    `Punkt auf der Karte: ${await kartenPunkt.isVisible()}, ${await kartenPunkt.evaluate((e) => e.style.transform)}`,
   );
   await profil.focus();
   for (const taste of ["Home", "ArrowRight", "PageDown", "End", "ArrowRight"]) {
@@ -674,7 +942,7 @@ async function tourDetail(seite) {
   }
   await seite.keyboard.press("Escape");
   notiere(
-    `Profil Escape: ${await dialog.locator(".ablesen").textContent()}, Tour offen ${await dialog.evaluate((d) => d.open)}, Punkt ${await kartenPunkt.getAttribute("visibility")}`,
+    `Profil Escape: ${await dialog.locator(".ablesen").textContent()}, Tour offen ${await dialog.evaluate((d) => d.open)}, Punkt ${await kartenPunkt.isVisible()}`,
   );
   const aehnlich = dialog.locator("button.link");
   notiere(`Ähnliche Fahrten: ${await aehnlich.count()}`);
@@ -959,27 +1227,41 @@ async function versionshinweis(browser, server, fehler) {
 async function main() {
   const server = await starteServer();
   const browser = await chromium.launch();
-  const fehler = [];
+  const fehler = [],
+    // Eigenes Browserprofil je Weg: So hängt keiner vom Zustand eines anderen ab
+    demo =
+      (...wege) =>
+      async () => {
+        const { kontext, seite } = await neueSeite(browser, fehler);
+        await seite.goto(server.url);
+        await seite.click("#demo");
+        for (const weg of wege) await weg(seite);
+        await kontext.close();
+      },
+    wege = [
+      () => anmeldung(browser, server, fehler),
+      () => kartenhintergrund(browser, server, fehler),
+      demo(tooltips, tourDetail, weitere),
+      demo(kartenwege),
+      () => versionshinweis(browser, server, fehler),
+    ];
+  let zeilen;
   try {
-    await anmeldung(browser, server, fehler);
-    const { kontext, seite } = await neueSeite(browser, fehler);
-    await seite.goto(server.url);
-    await seite.click("#demo");
-    await tooltips(seite);
-    await tourDetail(seite);
-    await weitere(seite);
-    await kontext.close();
-    await versionshinweis(browser, server, fehler);
+    const teile = wege.map((weg) => {
+      const teil = [];
+      return protokoll.run(teil, weg).then(() => teil);
+    });
+    zeilen = (await Promise.all(teile)).flat();
   } finally {
     await browser.close();
     await server.schliessen();
   }
 
-  for (const f of new Set(fehler)) notiere(`Konsolenfehler: ${f}`);
-  const text = protokoll.join("\n") + "\n";
+  zeilen.push(...[...new Set(fehler)].map((f) => `Konsolenfehler: ${f}`));
+  const text = zeilen.join("\n") + "\n";
   if (NEU) {
     fs.writeFileSync(REFERENZ, text);
-    console.log(`Protokoll geschrieben: ${protokoll.length} Zeilen`);
+    console.log(`Protokoll geschrieben: ${zeilen.length} Zeilen`);
     return;
   }
   const alt = fs.existsSync(REFERENZ) ? fs.readFileSync(REFERENZ, "utf8").split("\n") : [];
@@ -996,7 +1278,7 @@ async function main() {
         unterschiede.slice(0, 20).join("\n"),
     );
     process.exitCode = 1;
-  } else console.log(`Protokoll gleich: ${protokoll.length} Zeilen`);
+  } else console.log(`Protokoll gleich: ${zeilen.length} Zeilen`);
 }
 
 main().catch((e) => {

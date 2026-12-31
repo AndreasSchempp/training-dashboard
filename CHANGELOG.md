@@ -5,6 +5,23 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.50.0] – 2026-12-31
+
+### Neu
+- Training: Band „Deine Karte“ über den Touren. Es öffnet die Karte im Vollbild: ziehen, zoomen, Region und
+  Jahr wählen, Touren an einer Stelle ansehen, Berge antippen, Zeitraffer über alle Jahre.
+- Relief mit Bergen, Seen, Wäldern und Meerestiefe unter den Strecken. Die Bilder liegen im privaten Repo unter
+  `karten/` und kommen über dieselbe API wie die Daten, die Content-Security-Policy bleibt unverändert. Das Handy
+  behält sie (Cache API, `training.karten`), beim Abmelden werden sie gelöscht.
+- Regionen mit eigenen Namen aus `regionen` in `training_daten.json`.
+
+### Geändert
+- Heatmap neu gezeichnet: Farbe und Dicke nach Zahl der Touren auf demselben Weg, mit Skala, Maßstab, Orten und
+  Bergen. Die Region wählst du an kleinen Kartenbildern, die Weltkarte ist jetzt die Ansicht „Welt“.
+- Karte im Tour-Detail und im Jahresrückblick im selben Aussehen.
+- Beispieldaten: Die Strecken folgen einem erfundenen Straßennetz.
+- Internes Format: `regionen` und die Lage der Berge (`k`), Cache-Schlüssel jetzt `training.daten10`.
+
 ## [1.49.0] – 2026-12-30
 
 ### Neu

@@ -1,3 +1,4 @@
+import { beispielSpur } from "./beispielnetz.js";
 import { echterAnstieg, einordnen, zaehlt } from "./art.js";
 import { VERSION } from "./version.js";
 import {
@@ -47,7 +48,8 @@ import { fi, zu } from "./zustand.js";
  *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
  *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten, berg }], berg nur bei
- *          erkannten Bergen: { n: Name, h: Höhe, s: Rang, r: Region, g: Gebiet, t: Satz, l: Bestenliste, q: Link }
+ *          erkannten Bergen: { n: Name, h: Höhe, s: Rang, r: Region, g: Gebiet, t: Satz, l: Bestenliste,
+ *          k: [Breite, Länge], q: Link }
  *   start, ziel  Ort am Start und am weitesten Punkt aus der GPS-Spur oder null:
  *          { n: Name, l: Ländercode, r: Region, k: [Breite, Länge] der Ortsmitte }
  *   spur   grobe Strecke [[Breite, Länge], …] ohne ersten und letzten Kilometer, oder null
@@ -65,14 +67,15 @@ const QUAELDICH = /^https:\/\/www\.quaeldich\.de\//;
 
 export function schlank(rohdaten, details) {
   const berge = new Map(
-    (rohdaten.berge || []).map(({ n, h, s, r, g, t, l, q }) => [
+    (rohdaten.berge || []).map(({ n, h, s, r, g, t, l, k, q }) => [
       n,
-      { n, h, s, r, g, t, l, q: QUAELDICH.test(q) ? q : undefined },
+      { n, h, s, r, g, t, l, k, q: QUAELDICH.test(q) ? q : undefined },
     ]),
   );
   return {
     bis: rohdaten.bis,
     profil: rohdaten.profil || {},
+    regionen: rohdaten.regionen || [],
     akt: (rohdaten.aktivitaeten || [])
       .filter((roh) => !roh.doppelt_zu && roh.start_date_local)
       .map((roh) => {
@@ -502,7 +505,7 @@ const BEISPIELORTE = {
   Ferienhafen: { n: "Ferienhafen", l: "ES", r: "Sonneninsel", k: [39.5, 3.0] },
   Leuchtturmdorf: { n: "Leuchtturmdorf", l: "ES", r: "Sonneninsel", k: [39.72, 3.31] },
 };
-// Start, weitester Punkt und grobe Schleife für eine erfundene Aktivität draußen
+// Start, weitester Punkt und grobe Runde für eine erfundene Aktivität draußen
 function beispielOrte(ortName, tageZurueck) {
   let saat3 = 4242 + tageZurueck * 37;
   const zufall3 = () => (saat3 = (saat3 * 48271) % 2147483647) / 2147483647,
@@ -512,20 +515,8 @@ function beispielOrte(ortName, tageZurueck) {
       ? BEISPIELORTE.Leuchtturmdorf
       : ortName === "Musterstadt"
         ? null
-        : BEISPIELORTE[ortName],
-    [b0, l0] = start.k,
-    [b1, l1] = ziel ? ziel.k : [b0 + (zufall3() - 0.5) * 0.2, l0 + (zufall3() - 0.5) * 0.3],
-    breite = 0.25 + zufall3() * 0.35,
-    spur = Array.from({ length: 100 }, (_, punkt) => {
-      const u = 0.04 + (punkt / 99) * 0.92,
-        hin = Math.sin(Math.PI * u),
-        seite = Math.sin(2 * Math.PI * u) * breite;
-      return [
-        Math.round((b0 + (b1 - b0) * hin - (l1 - l0) * seite * 0.6) * 1000) / 1000,
-        Math.round((l0 + (l1 - l0) * hin + (b1 - b0) * seite * 1.6) * 1000) / 1000,
-      ];
-    });
-  return { start, ziel, spur };
+        : BEISPIELORTE[ortName];
+  return { start, ziel, spur: beispielSpur(start.k, ziel?.k, zufall3) };
 }
 // Eine erfundene Aktivität. Die Reihenfolge der Zufallszahlen bestimmt die Beispielwerte:
 // nichts davor einfügen, sonst ändern sich alle bisherigen Ansichten.
@@ -537,6 +528,7 @@ const BEISPIELBERGE = [
     "Hoher Musterwald",
     "Mustermonument",
     "Zwanzig Kehren mit weitem Blick über das Testtal.",
+    [50.33, 9.12],
   ],
   [
     "Testpass",
@@ -545,6 +537,7 @@ const BEISPIELBERGE = [
     "Testalpen",
     undefined,
     "Still und schmal, das letzte Stück ist richtig steil.",
+    [50.27, 9.62],
   ],
   [
     "Probekogel",
@@ -553,9 +546,27 @@ const BEISPIELBERGE = [
     "Beispielland",
     undefined,
     "Gleichmäßig durch den Wald bis auf die kahle Kuppe.",
+    [50.61, 9.67],
   ],
-  ["Beispielsattel", 980, 60, "Beispielland", undefined, "Kurzer Anstieg zwischen zwei Seen."],
-].map(([n, h, s, r, l, t]) => ({ n, h, s, r, l, t, g: h > 1500 ? "Musteralpen" : "Beispielland" }));
+  [
+    "Beispielsattel",
+    980,
+    60,
+    "Beispielland",
+    undefined,
+    "Kurzer Anstieg zwischen zwei Seen.",
+    [50.44, 9.72],
+  ],
+].map(([n, h, s, r, l, t, k]) => ({
+  n,
+  h,
+  s,
+  r,
+  l,
+  t,
+  k,
+  g: h > 1500 ? "Musteralpen" : "Beispielland",
+}));
 function beispielAktivitaet(tag, tageZurueck, zufall, ORTE) {
   const wurf = zufall(),
     sportart = wurf < 0.5 ? "rad" : wurf < 0.7 ? "indoor" : wurf < 0.9 ? "wandern" : "sonst",

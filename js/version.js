@@ -6,10 +6,19 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.49.0";
+export const VERSION = "1.50.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.50.0",
+    datum: "2026-12-31",
+    punkte: [
+      "Deine Karte ist neu und steht jetzt oben im Training: Alle Strecken leuchten nach Häufigkeit, darunter liegt ein Relief mit Bergen, Seen und Wäldern.",
+      "Im Vollbild verschiebst und zoomst du mit den Fingern. Tippe auf eine Strecke für die Touren dort oder auf einen Berg für deine Auffahrten.",
+      "Der Zeitraffer zeigt, wie deine Karte über die Jahre gewachsen ist. Die Regionen wählst du an kleinen Kartenbildern.",
+    ],
+  },
   {
     version: "1.49.0",
     datum: "2026-12-30",

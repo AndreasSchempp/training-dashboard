@@ -22,6 +22,7 @@ import { anstiege, form } from "./form.js";
 import { tagesformKarte } from "./erholung.js";
 import { gesund, schritteAbschnitt } from "./gesundheit.js";
 import { orteAbschnitt } from "./orte.js";
+import { vergissKacheln } from "./kacheln.js";
 import { beispielPlan, heutePlanKarte, ladePlan, plan, vergissPlan } from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
@@ -315,6 +316,7 @@ function trenne() {
     speicher.del(ABRUF);
     speicher.del(ABRUF_TAG);
     vergissDaten();
+    vergissKacheln();
   }
   vergissBefinden();
   vergissPlan();

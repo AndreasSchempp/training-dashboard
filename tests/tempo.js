@@ -196,6 +196,20 @@ function rohdaten() {
   }
   console.log(`Langsamster Tab: ${Math.max(...zeiten)} ms`);
 
+  // Die Karten zählen alle Strecken erst, wenn sie zu sehen sind: große Karte mit allen Touren
+  await miss({ liste: "#nav button", text: "Training" });
+  await miss({ liste: "#sport button", text: "Alle" });
+  const karte = await seite.evaluate(async () => {
+    const anfang = performance.now();
+    document.querySelector(".kband").click();
+    await new Promise((fertig) => requestAnimationFrame(() => setTimeout(fertig)));
+    return Math.round(performance.now() - anfang);
+  });
+  console.log(`Große Karte öffnen: ${karte} ms`);
+  if (karte > GRENZE_MS) fehler.push(`Große Karte: ${karte} ms (Grenze ${GRENZE_MS} ms)`);
+  if (!(await seite.locator("#karte .kname").count())) fehler.push("Große Karte ohne Namen");
+  await seite.keyboard.press("Escape");
+
   // Neu öffnen: Der Zwischenspeicher muss sich lesen lassen, bevor frisch geladen wird
   start = Date.now();
   await seite.reload();

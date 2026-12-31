@@ -25,7 +25,7 @@ export const speicher = {
   },
 };
 export const T = "training.token",
-  C = "training.daten9",
+  C = "training.daten10",
   F = "training.filter3";
 export const ms = (s) => Date.parse(s.slice(0, 10) + "T00:00:00Z"),
   iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -101,6 +101,10 @@ const IC = {
   plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17.5h3"/>',
   neu: '<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',
   zu: '<path d="M6 6l12 12M18 6 6 18"/>',
+  gross: '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  spiel: '<path d="M8 5l11 7-11 7z"/>',
 };
 export const SPORT = {
   // k: kurzer Name für die Leiste mit sechs Knöpfen

@@ -899,91 +899,386 @@ section.tagesform {
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
 }
-/* Orte und grobe Strecken */
-.strecken {
-  display: block;
+/* Karte: Relief, Strecken nach Häufigkeit, Namen (karte.js, heatmap.js) */
+.karte {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b1725;
+  -webkit-tap-highlight-color: transparent;
+}
+.karte > canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  max-height: 520px;
-  margin-top: 12px;
+  height: 100%;
+  transform-origin: 0 0;
 }
-.strecken .grund {
-  fill: #0b131d;
+/* Erst zeigen, wenn das Relief da ist, sonst bauen sich die Kacheln einzeln auf */
+.kgrund,
+.kklein {
+  opacity: 0;
+  transition: opacity 0.45s;
 }
-.strecken .raster line {
-  stroke: #fff;
-  stroke-opacity: 0.06;
-  stroke-width: 1;
+.kgrund.da,
+.kklein.da {
+  opacity: 1;
 }
-.strecken .schein {
-  filter: blur(3px);
+.kschrift {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
 }
-.strecken .massstab path {
-  fill: none;
-  stroke: var(--tinte2);
-  stroke-width: 1.5;
+.kname {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: 0 -50%;
+  padding: 0 0 0 7px;
+  color: #dce6f0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px #0b1725,
+    0 0 4px #0b1725,
+    0 0 8px #0b1725;
 }
-.strecken .massstab text,
-.strecken .norden text {
-  fill: var(--tinte2);
-  font-size: 10px;
+.kname.links {
+  translate: -100% -50%;
+  padding: 0 7px 0 0;
 }
-.strecken .norden path {
-  fill: var(--tinte2);
+.kname i {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgb(11 23 37 / 0.75);
 }
-.strecken .ortpunkt {
-  fill: var(--tinte);
-  stroke: var(--nacht);
-  stroke-width: 2;
+.kname.links i {
+  left: 100%;
 }
-.strecken .ortname {
-  fill: var(--tinte2);
-  font-size: 11px;
-  paint-order: stroke;
-  stroke: #0b131d;
-  stroke-width: 3px;
-  stroke-linejoin: round;
-}
-.strecken .ortname.gross {
-  fill: var(--tinte);
-  font-size: 13px;
+.kname.gross {
+  color: #fff;
+  font-size: 13.5px;
   font-weight: 600;
 }
-.strecken .spurpunkt {
-  stroke: #0b131d;
-  stroke-width: 2;
+.kname.berg i {
+  width: 9px;
+  height: 8px;
+  border-radius: 0;
+  box-shadow: none;
+  background: #cfe0ee;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.strecken .spurpunkt.anfang {
-  fill: var(--gut);
+/* Von weitem: ein Punkt je Region, größer mit der Zahl der Touren */
+.kname.gebiet {
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding-left: calc(var(--r, 5px) + 5px);
 }
-.strecken .spurpunkt.ende {
-  fill: var(--schlecht);
+.kname.gebiet.links {
+  padding: 0 calc(var(--r, 5px) + 5px) 0 0;
 }
-.strecken .spurzeiger {
-  fill: var(--mittel);
-  stroke: #fff;
-  stroke-width: 2.5;
+.kname.gebiet i {
+  width: calc(2 * var(--r, 5px));
+  height: calc(2 * var(--r, 5px));
+  background: radial-gradient(#ffe6cc 12%, #ff9a4a 48%, #f0702a);
+  box-shadow: 0 0 10px 2px rgb(240 112 42 / 0.55);
 }
-.streckenrahmen .neben {
+.kname.stelle i {
+  width: 18px;
+  height: 18px;
+  background: none;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 2px rgb(11 23 37 / 0.6);
+}
+.kname.anfang i,
+.kname.ende i {
+  width: 12px;
+  height: 12px;
+  background: var(--gut);
+  box-shadow: 0 0 0 2px #0b1725;
+}
+.kname.ende i {
+  background: var(--schlecht);
+}
+/* Zu wenig Platz für die Schrift: nur der Punkt */
+.kname:empty {
+  padding: 0;
+}
+button.kname {
+  pointer-events: auto;
+  cursor: pointer;
+}
+button.kname::after {
+  content: "";
+  position: absolute;
+  inset: 50% -8px auto -18px;
+  height: 44px;
+  translate: 0 -50%;
+}
+button.kname.links::after {
+  inset: 50% -18px auto -8px;
+}
+.karte .ktitel :is(h2, h3) {
+  margin: 0;
+  font:
+    400 27px/1.05 Bib,
+    sans-serif;
+  color: #fff;
+}
+.ktitel p {
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: #c4d2df;
+}
+.ktitel h2,
+.ktitel h3,
+.ktitel p {
+  text-shadow:
+    0 1px 3px rgb(11 23 37 / 0.9),
+    0 0 12px rgb(11 23 37 / 0.8);
+}
+.kfuss {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  color: #c4d2df;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 3px #0b1725,
+    0 0 6px #0b1725;
+}
+.kmassstab {
+  flex: none;
+  padding-bottom: 3px;
+  border: solid #c4d2df;
+  border-width: 0 1.5px 1.5px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.klegende {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.klegende[hidden] {
+  display: none;
+}
+.khinweis {
+  font-size: 13px;
+  color: #dce6f0;
+}
+.khinweis[hidden] {
+  display: none;
+}
+.klegende i {
+  width: 84px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* Heatmap im Tab Training und im Jahresrückblick */
+.heatmap {
+  height: clamp(340px, 112vw, 540px);
+  border-radius: 16px 16px 0 0;
+  cursor: pointer;
+}
+.heatmap::before,
+.heatmap::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 96px;
+  background: linear-gradient(rgb(11 23 37 / 0.82), rgb(11 23 37 / 0));
+  pointer-events: none;
+}
+.heatmap::after {
+  inset: auto 0 0;
+  height: 64px;
+  background: linear-gradient(rgb(11 23 37 / 0), rgb(11 23 37 / 0.8));
+}
+.heatmap .ktitel {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  right: 64px;
+  top: 14px;
+  pointer-events: none;
+}
+.heatmap .kfuss {
+  position: absolute;
+  z-index: 2;
+  inset: auto 16px 12px;
+  pointer-events: none;
+}
+.kgross {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: rgb(14 22 33 / 0.6);
+  color: #fff;
+}
+.kgross svg {
+  width: 21px;
+  height: 21px;
+}
+/* Regionen zum Wechseln, als kleine Karten */
+.regionen {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 14px 16px 6px;
+  scroll-padding: 16px;
+}
+.regionen::-webkit-scrollbar {
+  display: none;
+}
+.region {
+  flex: none;
+  width: 108px;
+  text-align: left;
+}
+.region .kklein {
+  display: block;
+  width: 108px;
+  height: 84px;
+  border-radius: 12px;
+  background: #0b1725;
+}
+.region[aria-pressed="true"] .kklein {
+  outline: 2.5px solid var(--tinte);
+  outline-offset: -1px;
+}
+.region b,
+.region small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.region b {
   margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
 }
+.region small {
+  color: var(--tinte2);
+  font-size: 12.5px;
+}
+/* Band ganz oben im Tab Training */
+.kband {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+  height: 128px;
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 16px;
+  background: #0b1725;
+  color: #fff;
+  text-align: left;
+}
+.kband .kklein {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kband::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    12deg,
+    rgb(11 23 37 / 0.9),
+    rgb(11 23 37 / 0.35) 45%,
+    rgb(11 23 37 / 0) 70%
+  );
+}
+.kband span {
+  flex: 1;
+}
+.kband b {
+  display: block;
+  font:
+    400 25px/1.05 Bib,
+    sans-serif;
+}
+.kband small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: #d3dee8;
+}
+.kband svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.rb-karte {
+  margin: 12px -16px 0;
+}
+.rb-karte .heatmap {
+  border-radius: 0;
+}
+
+/* Karte einer Tour */
 .tourorte p {
   margin-top: 6px;
   font-size: 14px;
   opacity: 0.9;
 }
-.tourorte .strecken {
-  max-height: 260px;
+.tourkarte {
+  height: clamp(220px, 66vw, 340px);
+  margin-top: 10px;
+  border-radius: 14px;
 }
-.tourorte .strecken .grund {
-  fill: rgba(5, 10, 18, 0.45);
+.tourkarte .kfuss {
+  position: absolute;
+  inset: auto 12px 10px;
 }
-.tourorte .strecken .ortpunkt {
-  stroke: none;
+.kzeiger {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 17px;
+  height: 17px;
+  translate: -50% -50%;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--mittel);
+  box-shadow: 0 0 0 2px rgb(11 23 37 / 0.6);
 }
-.tourorte .strecken .ortname {
-  fill: #fff;
-  stroke: rgba(0, 0, 0, 0.45);
+.kzeiger[hidden] {
+  display: none;
 }
 /* Feed der neuesten Aktivitäten */
 .feed {
@@ -1724,53 +2019,20 @@ tr.diese td {
   }
 }
 
-/* Orte: Kennzahlen, Streckenbild, Fakten und Listen in einer Karte */
+/* Orte: Heatmap, Regionen, Kennzahlen, Fakten und Listen in einer Karte */
 .ortekarte {
   background: var(--flaeche);
   border-radius: 16px;
-  padding: 8px 16px;
   margin-top: 16px;
+}
+.orteleib {
+  padding: 2px 16px 8px;
 }
 .ortekarte .werte {
   grid-template-columns: repeat(3, 1fr);
 }
 .ortekarte .werte > * {
   border-bottom: 0;
-}
-.ortekarte .chips {
-  margin-top: 4px;
-}
-.ortekarte .streckenrahmen {
-  margin-top: 12px;
-}
-.ortekarte h3 {
-  margin: 14px 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.welt {
-  border-radius: 14px;
-  cursor: pointer;
-}
-.welt .land {
-  fill: #223043;
-  stroke: #0b131d;
-  stroke-width: 0.5;
-  vector-effect: non-scaling-stroke;
-}
-.welt .land.besucht {
-  fill: #3d5878;
-}
-.welt .gebietspunkt {
-  fill: var(--acc);
-  stroke: #0b131d;
-  stroke-width: 1;
-}
-.welt .gebietspunkt.gewaehlt {
-  fill: #fff;
-}
-.weltkarte .neben {
-  margin-top: 6px;
 }
 .ortfakten {
   margin: 12px 0 0;
@@ -2699,4 +2961,246 @@ svg .balkenwert {
 }
 .seg.voll button {
   padding: 0 6px;
+}
+
+/* Große Karte im Vollbild (kartenseite.js) */
+#karte {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.vollkarte {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.vollkarte:focus-visible {
+  outline: 2px solid var(--tinte);
+  outline-offset: -3px;
+}
+.kkopf {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 30px;
+  background: linear-gradient(rgb(11 23 37 / 0.86), rgb(11 23 37 / 0.55) 60%, rgb(11 23 37 / 0));
+  pointer-events: none;
+}
+.kkopf .ktitel {
+  padding-right: 52px;
+}
+.kwahl {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  width: max-content;
+  pointer-events: auto;
+}
+.kwahl select,
+.kfilm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(14 22 33 / 0.72);
+  /* Über dem Meer wären die dunklen Knöpfe sonst nicht zu sehen */
+  box-shadow: inset 0 0 0 1px rgb(200 220 240 / 0.16);
+  color: #fff;
+  font: inherit;
+  font-size: 14.5px;
+}
+.kfilm svg {
+  width: 17px;
+  height: 17px;
+}
+.kfilm.an {
+  background: var(--tinte);
+  color: #0e1621;
+}
+.vollkarte > .zu,
+.kzoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: rgb(14 22 33 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(200 220 240 / 0.16);
+  color: #fff;
+}
+.vollkarte > .zu {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+}
+.vollkarte > .zu svg,
+.kzoom svg {
+  width: 22px;
+  height: 22px;
+}
+.kzoom {
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  margin: 0 12px 14px auto;
+}
+.kjahr {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    400 92px/1 Bib,
+    sans-serif;
+  color: rgb(255 255 255 / 0.2);
+  pointer-events: none;
+}
+.kunten {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.kunten::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: calc(160px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgb(11 23 37 / 0), rgb(11 23 37 / 0.62) 40%, rgb(11 23 37 / 0.9));
+}
+.kunten > * {
+  pointer-events: auto;
+}
+.kunten .kfuss {
+  padding: 0 16px 10px;
+  pointer-events: none;
+}
+/* Über dem Blatt liegen Maßstab und Skala mitten auf den Strecken */
+.kunten:has(.kblatt:not([hidden])) .kfuss {
+  visibility: hidden;
+}
+.kunten .chips {
+  margin: 0;
+}
+.kunten .chips button {
+  background: rgb(14 22 33 / 0.6);
+  color: #dce6f0;
+}
+.kunten .chips button[aria-pressed="true"] {
+  background: var(--tinte);
+  color: #0e1621;
+}
+.kquelle {
+  display: block;
+  padding: 6px 16px 0;
+  color: #8fa1b3;
+  font-size: 10.5px;
+  pointer-events: none;
+}
+.kblatt {
+  max-height: 46dvh;
+  margin: 0 10px 10px;
+  padding: 12px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border-radius: 18px;
+  background: var(--flaeche);
+}
+.kblatt[hidden] {
+  display: none;
+}
+.kblattkopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kblattkopf b {
+  display: block;
+  font:
+    400 21px/1.1 Bib,
+    sans-serif;
+}
+.kblattkopf small {
+  display: block;
+  margin-top: 2px;
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.kblattkopf .zu {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
+  color: var(--tinte2);
+}
+.kblattkopf .zu svg {
+  width: 20px;
+  height: 20px;
+}
+.kblatt ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.kblatt li + li {
+  border-top: 1px solid var(--linie);
+}
+.kblatt li button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  text-align: left;
+}
+.kblatt li span {
+  min-width: 0;
+}
+.kblatt li b,
+.kblatt li small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kblatt li b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.kblatt li small {
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.kblatt li .r {
+  text-align: right;
+}
+.kblatt .knopf {
+  width: 100%;
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kgrund,
+  .kklein {
+    transition: none;
+  }
 }

@@ -33,11 +33,48 @@ export function zaehle(aktivitaeten, nimm) {
 }
 
 /**
- * Gebiete: Starts, die näher als 60 km beieinander liegen, gehören zusammen, in derselben Region
- * bis 70 km (sonst zerfallen Inseln und Täler). Mitten sind die häufigsten Starts. Jeder Start
- * kommt ins nächste Gebiet derselben Region, sonst ins nächste überhaupt.
+ * Gebiete { name, mitte: häufigster Start, akt }, das mit den meisten Touren zuerst. Benannte
+ * Regionen aus den Daten ({ n: Name, k: Mitte, km: Umkreis }) gehen vor; ein Start in mehreren gehört
+ * zu der, in der er am weitesten innen liegt. Alles Übrige fasst gebieteAusStarts() zusammen.
  */
-export function gebiete(aktivitaeten) {
+export function gebiete(aktivitaeten, regionen = []) {
+  const jeOrt = new Map(),
+    regionVon = (ort) => {
+      const schluessel = ortSchluessel(ort);
+      if (!jeOrt.has(schluessel)) {
+        const innen = regionen
+          .map((region) => ({ region, anteil: kmZwischen(region.k, ort.k) / region.km }))
+          .filter(({ anteil }) => anteil <= 1)
+          .sort((a, b) => a.anteil - b.anteil);
+        jeOrt.set(schluessel, innen[0]?.region || null);
+      }
+      return jeOrt.get(schluessel);
+    },
+    jeRegion = new Map();
+  for (const a of aktivitaeten) {
+    if (!a.start) continue;
+    const region = regionVon(a.start);
+    if (!jeRegion.has(region)) jeRegion.set(region, []);
+    jeRegion.get(region).push(a);
+  }
+  const uebrige = jeRegion.get(null) || [];
+  jeRegion.delete(null);
+  return [
+    ...[...jeRegion].map(([region, akt]) => ({
+      mitte: zaehle(akt, (a) => [a.start])[0].ort,
+      akt,
+      name: region.n,
+    })),
+    ...gebieteAusStarts(uebrige),
+  ].sort((a, b) => b.akt.length - a.akt.length);
+}
+
+/**
+ * Gebiete ohne eigenen Namen: Starts, die näher als 60 km beieinander liegen, gehören zusammen, in
+ * derselben Region bis 70 km (sonst zerfallen Inseln und Täler). Mitten sind die häufigsten Starts.
+ * Jeder Start kommt ins nächste Gebiet derselben Region, sonst ins nächste überhaupt.
+ */
+function gebieteAusStarts(aktivitaeten) {
   const starts = zaehle(aktivitaeten, (aktivitaet) => (aktivitaet.start ? [aktivitaet.start] : [])),
     passt = (mitte, ort) =>
       kmZwischen(mitte.k, ort.k) < (mitte.l === ort.l && mitte.r === ort.r ? 70 : 60),
@@ -73,17 +110,21 @@ export function gebiete(aktivitaeten) {
 
 /**
  * Merkt sich gesetzte Beschriftungen (etwa 6 px je Zeichen) und sagt, ob eine neue frei steht:
- * platz(px, py, text, links) → true und belegt, oder false.
+ * platz(px, py, text, links) → true und belegt, oder false. platz.meide(px, py, r) hält einen Punkt
+ * frei; mit trotzdem darf die Schrift dort doch stehen.
  */
 export function beschriftungen(breite) {
-  const belegt = [];
-  return (px, py, text, links) => {
-    const lang = text.length * 6.2 + 12,
-      von = links ? px - lang : px,
-      bis = links ? px : px + lang;
-    if (von < 0 || bis > breite) return false;
-    if (belegt.some((b) => von < b.bis && bis > b.von && Math.abs(b.py - py) < 14)) return false;
-    belegt.push({ von, bis, py });
-    return true;
-  };
+  const belegt = [],
+    platz = (px, py, text, links, trotzdem = false) => {
+      const lang = text.length * 6.2 + 12,
+        von = links ? px - lang : px,
+        bis = links ? px : px + lang,
+        stoert = (b) => von < b.bis && bis > b.von && Math.abs(b.py - py) < 14;
+      if (von < 0 || bis > breite) return false;
+      if (belegt.some((b) => stoert(b) && !(trotzdem && b.punkt))) return false;
+      belegt.push({ von, bis, py });
+      return true;
+    };
+  platz.meide = (px, py, r) => belegt.push({ von: px - r, bis: px + r, py, punkt: true });
+  return platz;
 }
