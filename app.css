@@ -2770,6 +2770,42 @@ details.aufklapp > summary h2 {
 }
 
 /* ---------- Heute im Plan ---------- */
+/* Wochenabschluss (wochenkarte.js) */
+.bilanzwerte {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
+  margin: 12px 0 14px;
+}
+.bilanzwerte > div {
+  display: grid;
+  align-content: start;
+}
+.bilanzwerte :is(span, small) {
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.bilanzwerte b {
+  font:
+    400 24px/1.2 Bib,
+    sans-serif;
+}
+.wochenabschluss .tausch h3 {
+  margin: 0 0 4px;
+}
+.wechsel {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.wechsel li {
+  display: grid;
+}
+.wechsel :is(small, s) {
+  color: var(--tinte2);
+}
 /* So lief es: Auswertung einer gefahrenen Einheit */
 .auswertung {
   --f: var(--gut);

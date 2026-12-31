@@ -31,6 +31,7 @@ import {
   plan,
   vergissPlan,
 } from "./plan.js";
+import { wochenabschluss } from "./wochenkarte.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
@@ -39,6 +40,7 @@ import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 const TAB_INHALT = {
   heute: (z) => {
     heutePlanKarte(tagesformKarte());
+    wochenabschluss();
     schritteAbschnitt();
     zeitWahl("Körper im Verlauf");
     gesund(z);

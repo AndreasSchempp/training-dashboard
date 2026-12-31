@@ -6,6 +6,7 @@ import { fitness, schwelle } from "./daten.js";
 import { melde, wennRuhig, zeichne } from "./main.js";
 import { speicherHinweis } from "./erholung.js";
 import { zeigeTour } from "./touren.js";
+import { wochenBilanz } from "./wochenkarte.js";
 import { aufgabe, beispielReihe, verbinde, werteAus } from "./auswertung.js";
 import { liesRepoDatei, schreibeRepoDatei } from "./repodatei.js";
 import {
@@ -114,7 +115,7 @@ export function beispielReihen(plan, akt, bis) {
 }
 
 /** Ändert den Plan sofort und schreibt ihn ins Repo; bei einem Fehler zurück. */
-async function aenderePlan(aendern, nachricht, wo = "plan") {
+export async function aenderePlan(aendern, nachricht, wo = "plan") {
   const vorher = zu.plan,
     stand = { wo, s: "laeuft" };
   zu.plan = aendern(mitAlten(zu.plan || {}));
@@ -860,6 +861,7 @@ function blockAnsicht(stand, einheiten, zusaetzlich, tag) {
           : "."),
     ),
     speicherHinweis("plan") || "",
+    tage[6] < tag ? wochenBilanz(einheiten, montagIso) : "",
     el(
       "ul",
       { class: "planwoche" },
