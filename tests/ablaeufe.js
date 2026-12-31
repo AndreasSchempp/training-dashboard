@@ -6,6 +6,7 @@
 // Nur Beispieldaten und erfundene Fixtures (Musterstadt, Testtal), keine echten Werte.
 "use strict";
 const { chromium } = require("playwright");
+const { AsyncLocalStorage } = require("async_hooks");
 const assert = require("assert");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -55,9 +56,10 @@ const ROHDATEN = {
   ],
 };
 
-const protokoll = [];
+// Die Klickwege laufen nebeneinander, jeder schreibt in sein eigenes Protokoll
+const protokoll = new AsyncLocalStorage();
 const notiere = (...zeilen) =>
-  protokoll.push(...zeilen.map((z) => String(z).replace(/\s+/g, " ").trim()));
+  protokoll.getStore().push(...zeilen.map((z) => String(z).replace(/\s+/g, " ").trim()));
 
 async function neueSeite(browser, fehler, vorher = {}) {
   const kontext = await browser.newContext({
@@ -959,27 +961,39 @@ async function versionshinweis(browser, server, fehler) {
 async function main() {
   const server = await starteServer();
   const browser = await chromium.launch();
-  const fehler = [];
+  const fehler = [],
+    // Eigenes Browserprofil je Weg: So hängt keiner vom Zustand eines anderen ab
+    demo =
+      (...wege) =>
+      async () => {
+        const { kontext, seite } = await neueSeite(browser, fehler);
+        await seite.goto(server.url);
+        await seite.click("#demo");
+        for (const weg of wege) await weg(seite);
+        await kontext.close();
+      },
+    wege = [
+      () => anmeldung(browser, server, fehler),
+      demo(tooltips, tourDetail, weitere),
+      () => versionshinweis(browser, server, fehler),
+    ];
+  let zeilen;
   try {
-    await anmeldung(browser, server, fehler);
-    const { kontext, seite } = await neueSeite(browser, fehler);
-    await seite.goto(server.url);
-    await seite.click("#demo");
-    await tooltips(seite);
-    await tourDetail(seite);
-    await weitere(seite);
-    await kontext.close();
-    await versionshinweis(browser, server, fehler);
+    const teile = wege.map((weg) => {
+      const teil = [];
+      return protokoll.run(teil, weg).then(() => teil);
+    });
+    zeilen = (await Promise.all(teile)).flat();
   } finally {
     await browser.close();
     await server.schliessen();
   }
 
-  for (const f of new Set(fehler)) notiere(`Konsolenfehler: ${f}`);
-  const text = protokoll.join("\n") + "\n";
+  zeilen.push(...[...new Set(fehler)].map((f) => `Konsolenfehler: ${f}`));
+  const text = zeilen.join("\n") + "\n";
   if (NEU) {
     fs.writeFileSync(REFERENZ, text);
-    console.log(`Protokoll geschrieben: ${protokoll.length} Zeilen`);
+    console.log(`Protokoll geschrieben: ${zeilen.length} Zeilen`);
     return;
   }
   const alt = fs.existsSync(REFERENZ) ? fs.readFileSync(REFERENZ, "utf8").split("\n") : [];
@@ -996,7 +1010,7 @@ async function main() {
         unterschiede.slice(0, 20).join("\n"),
     );
     process.exitCode = 1;
-  } else console.log(`Protokoll gleich: ${protokoll.length} Zeilen`);
+  } else console.log(`Protokoll gleich: ${zeilen.length} Zeilen`);
 }
 
 main().catch((e) => {
