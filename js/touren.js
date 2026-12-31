@@ -2,6 +2,7 @@ import { $, ART, KLEIN, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } f
 import { fi, zu } from "./zustand.js";
 import { derSportartImZeitraum } from "./daten.js";
 import { abschnitt, bereichsBand, zeitInBereichen, chips, miniProfil } from "./diagramme.js";
+import { auswertungZurTour } from "./plan.js";
 import { orteAbschnitt, tourOrte } from "./orte.js";
 
 /* ---------- Detail einer Tour ---------- */
@@ -325,6 +326,7 @@ export function zeigeTour(aktivitaet) {
       zeichneKurve(kurve, 72, block);
     }
   }
+  inhalt.append(...auswertungZurTour(aktivitaet));
   const kennzahlen = [
     ["Distanz", aktivitaet.km ? zahl(aktivitaet.km, 1) + " km" : null],
     ["Höhenmeter", aktivitaet.hm ? zahl(aktivitaet.hm) + " hm" : null],

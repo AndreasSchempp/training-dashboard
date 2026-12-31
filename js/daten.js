@@ -47,6 +47,7 @@ import { fi, zu } from "./zustand.js";
  *   pw     Leistungsverteilung { ab: W der ersten Klasse, b: Klassenbreite in W, s: Sekunden je
  *          Klasse }, nur Zeit mit Tritt     kd   Trittfrequenz-Verlauf (wie ho/pu/wa)
  *   ku     Leistungskurve { Sekunden: Watt }
+ *   fe     feine Reihe { s: Sekunden je Wert, w: Watt, p: Puls }, nur neuere Radfahrten (auswertung.js)
  *   an     Anstiege [{ s: Start-km, km, hm, p: Steigung in %, min: Minuten, berg }], berg nur bei
  *          erkannten Bergen: { n: Name, h: Höhe, s: Rang, r: Region, g: Gebiet, t: Satz, l: Bestenliste,
  *          k: [Breite, Länge], q: Link }
@@ -136,6 +137,7 @@ export function schlank(rohdaten, details) {
           pw: detail.leistung || null,
           kd: detail.k || null,
           ku: detail.kurve || null,
+          fe: detail.fein || null,
           an: (detail.anst || [])
             .filter((anstieg) => echterAnstieg(roh.type, anstieg))
             .map(({ b, ...anstieg }) =>
@@ -304,7 +306,7 @@ export function fitness(aktivitaeten) {
 // Das fasst je nach Browser nur etwa 5 MB, dann behalten nur die neuesten Aktivitäten ihre
 // Kurven; nach dem Start wird ohnehin alles frisch geladen. Passt gar nichts, lieber keinen
 // Zwischenstand als einen veralteten.
-const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku", "spur"];
+const KURVEN = ["ho", "pu", "wa", "ph", "pw", "kd", "ku", "fe", "spur"];
 const DB = "training",
   ABLAGE = "stand";
 function ablage(modus, tu) {

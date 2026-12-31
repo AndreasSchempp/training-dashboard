@@ -23,7 +23,14 @@ import { tagesformKarte } from "./erholung.js";
 import { gesund, schritteAbschnitt } from "./gesundheit.js";
 import { orteAbschnitt } from "./orte.js";
 import { vergissKacheln } from "./kacheln.js";
-import { beispielPlan, heutePlanKarte, ladePlan, plan, vergissPlan } from "./plan.js";
+import {
+  beispielPlan,
+  beispielReihen,
+  heutePlanKarte,
+  ladePlan,
+  plan,
+  vergissPlan,
+} from "./plan.js";
 import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 
 /* ---------- Ablauf ---------- */
@@ -234,6 +241,7 @@ $("demo").addEventListener("click", () => {
   zu.daten = beispieldaten();
   zu.befinden = beispielBefinden(ms(zu.daten.bis));
   zu.plan = beispielPlan(ms(zu.daten.bis));
+  beispielReihen(zu.plan, zu.daten.akt, ms(zu.daten.bis));
   melde("");
   zeigeApp();
 });
