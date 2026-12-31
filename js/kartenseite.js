@@ -20,7 +20,9 @@ import { zeigeTour } from "./touren.js";
 
 const KURZ = 3, // so viele Touren zeigt das Blatt zuerst
   VIELE = 8; // ab so vielen Touren an einer Stelle zählt wieder die Häufigkeit
-const jahrVon = (t) => new Date(t).getUTCFullYear();
+const jahrVon = (t) => new Date(t).getUTCFullYear(),
+  // Fortlaufende Nummer des Monats
+  monatVon = (t) => jahrVon(t) * 12 + new Date(t).getUTCMonth();
 
 /** Öffnet die Karte im Vollbild. gebiet: Name der Region, die sie zuerst zeigt, sonst die Welt. */
 export function zeigeKarte(aktivitaeten, gebiet) {
@@ -31,7 +33,7 @@ export function zeigeKarte(aktivitaeten, gebiet) {
     unten = fuss(),
     blatt = el("div", { class: "kblatt", hidden: true }),
     leiste = el("div", { class: "chips", role: "group", "aria-label": "Region" }),
-    zaehler = el("div", { class: "kjahr", "aria-hidden": "true" }),
+    zaehler = el("div", { class: "kmonat", "aria-hidden": "true" }),
     jahre = [...new Set(mitOrt.map((a) => jahrVon(a.t)))].sort((a, b) => b - a),
     wahl = el(
       "select",
@@ -53,7 +55,6 @@ export function zeigeKarte(aktivitaeten, gebiet) {
         role: "application",
         "aria-label": "Karte. Pfeiltasten verschieben, Plus und Minus zoomen",
       },
-      zaehler,
       el(
         "div",
         { class: "kkopf" },
@@ -62,6 +63,7 @@ export function zeigeKarte(aktivitaeten, gebiet) {
           "div",
           { class: "kwahl kfest" },
           jahre.length > 1 ? wahl : null,
+          zaehler,
           jahre.length > 1 ? film : null,
         ),
       ),
@@ -271,44 +273,58 @@ export function zeigeKarte(aktivitaeten, gebiet) {
     fuelle();
   }
 
-  /* Zeitraffer: Die Touren kommen in der Reihenfolge dazu, in der sie gefahren wurden */
+  /*
+   * Zeitraffer: Monat für Monat kommen die Touren dazu. Solange er läuft, ist der Kopf eine feste
+   * Fläche über der Karte (Klasse „filmt“) und zeigt statt der Jahresauswahl den Monat.
+   */
+  function filmKnopf(an) {
+    film.classList.toggle("an", an);
+    film.lastChild.textContent = an ? "Anhalten" : "Zeitraffer";
+  }
   function halte() {
     if (!laeuft) return;
     cancelAnimationFrame(laeuft);
     laeuft = 0;
-    zaehler.textContent = "";
-    film.classList.remove("an");
-    film.lastChild.textContent = "Zeitraffer";
+    kasten.classList.remove("filmt");
+    filmKnopf(false);
     karte.male();
   }
   function spiele() {
     schliesseBlatt();
     const touren = karte.sichtbare(inhalt.ebene.touren);
     if (!touren.length) return;
-    const von = touren[0].a.t,
-      bis = touren.at(-1).a.t,
-      // Ein Jahr dauert gut eine Sekunde, das Ganze höchstens elf
-      dauer = Math.max(3500, Math.min(11000, ((bis - von) / 31557600000) * 1300)),
+    const von = monatVon(touren[0].a.t),
+      monate = monatVon(touren.at(-1).a.t) - von + 1,
+      // Zeit je Monat: bei vielen Jahren kürzer, aber noch als einzelner Schritt zu sehen
+      je = Math.max(150, Math.min(450, 18000 / monate)),
       beginn = performance.now();
-    let nr = 0;
-    film.classList.add("an");
-    film.lastChild.textContent = "Anhalten";
+    let nr = 0,
+      gezeigt = -1;
+    filmKnopf(true);
+    kasten.classList.add("filmt");
     karte.leere();
     const schritt = (jetzt) => {
-      const t = Math.min(1, Math.max(0, (jetzt - beginn) / dauer)),
-        tag = von + (bis - von) * t,
-        dazu = [];
-      while (nr < touren.length && touren[nr].a.t <= tag) dazu.push(touren[nr++]);
-      karte.dazu(dazu);
-      zaehler.textContent = String(jahrVon(tag));
-      if (t < 1) laeuft = requestAnimationFrame(schritt);
+      const vorbei = Math.max(0, Math.floor((jetzt - beginn) / je)),
+        monat = Math.min(monate - 1, vorbei);
+      if (monat !== gezeigt) {
+        gezeigt = monat;
+        const dazu = [];
+        while (nr < touren.length && monatVon(touren[nr].a.t) <= von + monat)
+          dazu.push(touren[nr++]);
+        karte.dazu(dazu);
+        zaehler.textContent = dat(Date.UTC(Math.floor((von + monat) / 12), (von + monat) % 12), {
+          month: "long",
+          year: "numeric",
+        });
+        kasten.style.setProperty("--weit", (monat + 1) / monate);
+      }
+      if (vorbei < monate) laeuft = requestAnimationFrame(schritt);
       else {
         laeuft = 0;
-        film.classList.remove("an");
-        film.lastChild.textContent = "Zeitraffer";
+        filmKnopf(false);
         karte.male();
-        // Das letzte Jahr noch kurz stehen lassen
-        setTimeout(() => laeuft || (zaehler.textContent = ""), 900);
+        // Den letzten Monat noch kurz stehen lassen
+        setTimeout(() => laeuft || kasten.classList.remove("filmt"), 900);
       }
     };
     laeuft = requestAnimationFrame(schritt);

@@ -667,11 +667,16 @@ async function kartenwege(seite) {
   await jahre.selectOption("");
   const film = gross.locator(".kfilm");
   await film.click();
-  await seite.waitForFunction(() => /^\d{4}$/.test(document.querySelector(".kjahr").textContent));
-  notiere(`Zeitraffer: Knopf „${await film.innerText()}“`);
+  await seite.waitForFunction(() =>
+    /^[A-ZÄÖÜ][a-zäöü]+ \d{4}$/.test(document.querySelector(".kmonat").textContent),
+  );
+  const monat = gross.locator(".kmonat");
+  notiere(
+    `Zeitraffer: Knopf „${await film.innerText()}“, Monat ${await monat.isVisible()}, Jahresauswahl ${await jahre.isVisible()}`,
+  );
   await film.click();
   notiere(
-    `Angehalten: Knopf „${await film.innerText()}“, Jahr „${await gross.locator(".kjahr").textContent()}“`,
+    `Angehalten: Knopf „${await film.innerText()}“, Monat ${await monat.isVisible()}, Jahresauswahl ${await jahre.isVisible()}`,
   );
   await gross.locator(".karte > .zu").click();
   notiere(`Geschlossen: ${!(await offen("karte"))}`);

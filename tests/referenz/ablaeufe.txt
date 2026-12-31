@@ -278,14 +278,14 @@ Welt: Welt · 2 Regionen in 3 Ländern
 Punkt angetippt: Sonneninsel · 21 Touren · 1.163 km · 15.148 hm
 Jahre: Alle Jahre, 2026, 2025, 2024, 2023, 2022
 Nur 2025: Musterstadt · 94 Touren · 4.713 km · 63.612 hm
-Zeitraffer: Knopf „Anhalten“
-Angehalten: Knopf „Zeitraffer“, Jahr „“
+Zeitraffer: Knopf „Anhalten“, Monat true, Jahresauswahl false
+Angehalten: Knopf „Zeitraffer“, Monat false, Jahresauswahl true
 Geschlossen: true
 Leinwände freigegeben
 Über das Band: Musterstadt · 377 Touren · 19.631 km · 264.666 hm
 Escape schließt: true
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 125 Punkte
+Update von 1.0.0: Hinweis true, 126 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
