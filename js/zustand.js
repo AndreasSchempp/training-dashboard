@@ -43,6 +43,8 @@ export const fi = Object.assign(
     diag: "laktat",
     marke: "km",
     berge: "jahr",
+    berggebiet: "",
+    bergsort: "schoen",
   },
   (() => {
     try {

@@ -1,4 +1,5 @@
 import { TAG, kurz, max, mo, zahl } from "./basis.js";
+import { kmZwischen } from "./gebiete.js";
 
 /* ---------- Bestmarken je Jahr: Regeln ohne Oberfläche ---------- */
 
@@ -96,7 +97,8 @@ export function rekordSeit(alle, index, feld) {
 
 /**
  * Benannte Berge aus den Anstiegen (Feld berg): je Berg der höchste gefahrene Anstieg
- * { berg, a: Tour, c: Anstieg, tage: an wie vielen Tagen, zuletzt }, schönster zuerst.
+ * { berg, a: Tour, c: Anstieg, alle: jede Auffahrt { a, c }, tage: an wie vielen Tagen, zuletzt },
+ * schönster zuerst.
  * Wie schön ein Berg ist, steht als Rang s in den Daten.
  */
 export function alleBerge(aktivitaeten) {
@@ -104,8 +106,9 @@ export function alleBerge(aktivitaeten) {
   for (const a of aktivitaeten)
     for (const c of a.an || []) {
       if (!c.berg) continue;
-      const bisher = jeBerg.get(c.berg.n) || { berg: c.berg, a, c, daten: new Set() };
+      const bisher = jeBerg.get(c.berg.n) || { berg: c.berg, a, c, alle: [], daten: new Set() };
       if (c.hm > bisher.c.hm) Object.assign(bisher, { a, c });
+      bisher.alle.push({ a, c });
       bisher.daten.add(a.t);
       jeBerg.set(c.berg.n, bisher);
     }
@@ -130,4 +133,96 @@ export function bergeJeJahr(aktivitaeten, anzahl = 3) {
     .sort((a, b) => b[0] - a[0])
     .map(([jahr, liste]) => ({ jahr, berge: alleBerge(liste).slice(0, anzahl) }))
     .filter((e) => e.berge.length);
+}
+
+export const BERGSORT = {
+  schoen: { n: "Schönste zuerst", v: (e) => e.berg.s },
+  hoch: { n: "Höchste zuerst", v: (e) => e.berg.h },
+  hm: { n: "Meiste Höhenmeter", v: (e) => e.c.hm },
+  oft: { n: "Am häufigsten", v: (e) => e.tage },
+  zuletzt: { n: "Zuletzt gefahren", v: (e) => e.zuletzt },
+};
+const gebiet = (berg) => berg.g || berg.r;
+
+/** Gebiete der Berge als [Name, Anzahl], größtes zuerst. */
+export function bergGebiete(berge) {
+  const anzahl = new Map();
+  for (const { berg } of berge) anzahl.set(gebiet(berg), (anzahl.get(gebiet(berg)) || 0) + 1);
+  return [...anzahl].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de"));
+}
+
+/** Liste aus alleBerge() nach Gebiet filtern und sortieren. Gleichstand: der schönere zuerst. */
+export function waehleBerge(berge, name, sortierung) {
+  const { v } = BERGSORT[sortierung] || BERGSORT.schoen;
+  return berge
+    .filter((e) => !name || gebiet(e.berg) === name)
+    .sort((x, y) => v(y) - v(x) || y.berg.s - x.berg.s);
+}
+
+/** Ungefähre Stelle einer Tour bei Kilometer km. Der Spur fehlen der erste und letzte Kilometer. */
+export function stelleBei(a, km) {
+  if (!a.spur || a.spur.length < 2) return null;
+  // Lange gerade Sprünge sind Aussetzer im GPS und sollen die Lage nicht verschieben
+  const hoechstens = (4 * a.km) / a.spur.length,
+    weg = [0];
+  for (let i = 1; i < a.spur.length; i++)
+    weg.push(weg[i - 1] + Math.min(hoechstens, kmZwischen(a.spur[i - 1], a.spur[i])));
+  const ziel = Math.min(1, Math.max(0, (km - 1) / Math.max(0.1, a.km - 2))) * weg.at(-1);
+  let nr = 0;
+  weg.forEach((w, i) => {
+    if (Math.abs(w - ziel) < Math.abs(weg[nr] - ziel)) nr = i;
+  });
+  return a.spur[nr];
+}
+
+const RICHTUNGEN = [
+  "Norden",
+  "Nordosten",
+  "Osten",
+  "Südosten",
+  "Süden",
+  "Südwesten",
+  "Westen",
+  "Nordwesten",
+];
+// Aus welcher Richtung es vom Fuß zum Gipfel geht, null wenn beide zu nah beieinander liegen
+function richtung(fuss, oben) {
+  if (!fuss || !oben || kmZwischen(fuss, oben) < 1) return null;
+  const ost = (fuss[1] - oben[1]) * Math.cos((oben[0] * Math.PI) / 180),
+    winkel = (Math.atan2(ost, fuss[0] - oben[0]) * 180) / Math.PI;
+  return RICHTUNGEN[Math.round((winkel + 360) / 45) % 8];
+}
+
+const SEITE_KM = 2.5;
+const aehnlich = (x, y) => Math.abs(x - y) <= 0.12 * Math.max(x, y);
+
+/**
+ * Auffahrten auf einen Berg nach Seite: { von: Himmelsrichtung oder null, alle, schnellste }.
+ * Gleiche Seite heißt: Fuß höchstens 2,5 km auseinander, Länge und Höhenmeter fast gleich. Nur
+ * dann ist die Zeit vergleichbar, deshalb gibt es schnellste nur bei mehreren Auffahrten.
+ */
+export function auffahrten(alle) {
+  const seiten = [];
+  for (const { a, c } of [...alle].sort((x, y) => y.c.hm - x.c.hm)) {
+    const fuss = stelleBei(a, c.s),
+      seite = seiten.find(
+        (s) =>
+          aehnlich(s.c.km, c.km) &&
+          aehnlich(s.c.hm, c.hm) &&
+          (fuss && s.fuss ? kmZwischen(fuss, s.fuss) <= SEITE_KM : fuss === s.fuss),
+      );
+    if (seite) seite.alle.push({ a, c });
+    else seiten.push({ c, fuss, von: richtung(fuss, stelleBei(a, c.s + c.km)), alle: [{ a, c }] });
+  }
+  return seiten
+    .map(({ von, alle: liste }) => {
+      const mitZeit = liste.filter((e) => e.c.min > 0);
+      return {
+        von,
+        alle: [...liste].sort((x, y) => y.a.t - x.a.t || y.c.s - x.c.s),
+        schnellste:
+          mitZeit.length > 1 ? mitZeit.reduce((x, y) => (y.c.min < x.c.min ? y : x)) : null,
+      };
+    })
+    .sort((x, y) => y.alle.length - x.alle.length || y.alle[0].c.hm - x.alle[0].c.hm);
 }

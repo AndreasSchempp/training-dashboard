@@ -2608,6 +2608,23 @@ details.aufklapp > summary h2 {
   color: var(--rad);
   font-size: 15px;
 }
+.bergwahl {
+  margin: 12px 0 0;
+}
+.bergseite {
+  background: linear-gradient(180deg, #0e1621, #1b4a82);
+  padding-bottom: 18px;
+}
+.tleib .bergtext {
+  margin-top: 14px;
+}
+.tleib .berglink {
+  padding: 0;
+}
+.liste .schnellste {
+  color: var(--rad);
+  font-weight: 600;
+}
 .bergjahr .liste {
   margin: 0 16px;
   border-top: 1px solid var(--linie);
