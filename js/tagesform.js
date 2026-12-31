@@ -268,7 +268,7 @@ export function bewerte(t) {
     signale.push({
       n: "Belastung",
       p: hart ? Math.min(punkte, -1) : punkte,
-      w: `Form ${form > 0 ? "+" : ""}${zahl(form).replace("-", "−")}`,
+      w: `Form ${form > 0 ? "+" : ""}${zahl(form)}`,
       z:
         form < -15
           ? "zuletzt deutlich mehr trainiert als gewohnt"

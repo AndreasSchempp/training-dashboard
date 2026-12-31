@@ -5,6 +5,40 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.54.0] – 2026-12-31
+
+### Geändert
+- Alle Reiter zeigen zuerst nur das Wichtigste. Der Rest steckt in gleich aussehenden Zeilen zum Aufklappen, die
+  den wichtigsten Wert schon nennen:
+  - Heute: Schritte im Detail, Ruhepuls und Schlaf, Blutwerte
+  - Training: An diesem Tag, Orte und Anstiege (mit Startzeiten)
+  - Plan: Eigene Einheit planen, FTP im Plan, Block verwalten, So findest du die Einheit in Zwift
+  - Leistung: sechs Kennzahlen und die Fitness-Kurve offen; Form, Prognose, Entwicklung, Intensität,
+    Leistungskurve (mit Schwelle im Vergleich), VO2max und Labor als Zeilen
+  - Jahre: Bestmarken je Jahr, Umfang, Rekorde und Kalender
+- Tour: sechs Werte direkt unter dem Profil, der Rest unter „Alle Werte“.
+- Trainingsbereiche und Zonen im Plan in den Farben von Zwift. Bei fünf Bereichen fehlt Orange, weil es neben Rot
+  bei Farbsehschwäche kaum zu unterscheiden ist.
+- Zeitraum: fünf Knöpfe, „Seit Jan“ und „Datum“ hinter „…“.
+- „Was ist neu?“ zeigt drei Versionen, ältere auf Tipp. Der Hinweis nach einem Update nennt höchstens fünf Punkte.
+
+### Behoben
+- Aufklappen zeichnete die ganze Seite neu und dauerte auf dem Handy über eine Sekunde. Ein zweiter Tipp klappte den
+  Abschnitt wieder zu. Jetzt entsteht nur der Inhalt der Zeile, und ein wartender zweiter Tipp zählt nicht.
+- Hinter offenen Blättern scrollte die Seite mit.
+- Jahre im Vergleich zum selben Tag: in Schaltjahren um einen Tag verschoben.
+- Rückblick Anfang Januar: das alte Jahr, auch wenn im neuen noch nichts erfasst ist.
+- Jahresziel in den letzten Tagen des Jahres: kein Wochenschnitt mehr, sondern was noch fehlt.
+- Balken der Trainingsbereiche füllt immer die ganze Breite.
+
+### Entfernt
+- Heute: „Was zusammenhängt“ (Schlaf, Ruhepuls und Training), Kacheln „Im Schnitt“, eigenes Diagramm der
+  Schlafdauer (steht beim Schlafscore), Schlaf nach Wochentag.
+- Schritte: Zielkalender (derselbe Inhalt wie der Jahresstreifen), „Über das Jahr“, „Nach Wochentag“, Vergleich mit
+  dem Erdumfang.
+- Plan: Minuten Sweet Spot und hart in der Wochenzeile. Rückblick: Jahre im Vergleich (stehen unter Jahre).
+- Leistung: Entwicklung bei „Sonstiges“, Tour: Trittfrequenz bei Wanderungen.
+
 ## [1.53.0] – 2026-12-31
 
 ### Geändert

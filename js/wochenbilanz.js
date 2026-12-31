@@ -83,8 +83,7 @@ export function zeichen({ erholung: e, form, empfehlungen }) {
       e.score < 60 ? 2 : e.score < 70 ? 1 : 0,
       `dein Schlafscore lag im Schnitt nur bei ${zahl(e.score)}`,
     );
-  if (form != null)
-    dazu(form < -25 ? 2 : form < -15 ? 1 : 0, `deine Form ist bei ${zahl(form).replace("-", "−")}`);
+  if (form != null) dazu(form < -25 ? 2 : form < -15 ? 1 : 0, `deine Form ist bei ${zahl(form)}`);
   dazu(e.muede >= 3 ? 1 : 0, `du warst an ${e.muede} Tagen müde`);
   dazu(empfehlungen.includes("leichter") ? 1 : 0, "die Intervalle waren schwerer als geplant");
   return liste;

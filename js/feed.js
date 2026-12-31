@@ -17,7 +17,7 @@ import { fi, zu } from "./zustand.js";
 import { zaehlt } from "./art.js";
 import { rekordSeit } from "./marken.js";
 import { derSportartMitKurzen } from "./daten.js";
-import { abschnitt, setzeFilter } from "./diagramme.js";
+import { aufklapp, setzeFilter } from "./diagramme.js";
 import { kartenBand, neuerOrt } from "./orte.js";
 import { zeigeTour } from "./touren.js";
 
@@ -312,23 +312,37 @@ export function feed() {
     setzeFilter("sort", sortierung.value);
   });
   zeigeListe();
+}
 
-  // Erinnerungen über alle Sportarten, nicht nur die gewählte
+/** Klappzeile mit Erinnerungen an denselben Tag, über alle Sportarten, nicht nur die gewählte. */
+export function anDiesemTag() {
   const frueher = heuteVorJahren(zu.daten.akt);
-  if (frueher.length)
-    abschnitt("An diesem Tag").append(
-      el(
-        "ul",
-        { class: "feed frueher" },
-        frueher.map(({ aktivitaet, jahre }) =>
-          feedKarte(
-            aktivitaet,
-            [],
-            `Heute vor ${jahre === 1 ? "einem Jahr" : `${jahre} Jahren`}, ${dat(aktivitaet.t, { year: "numeric" })}`,
+  if (!frueher.length) return;
+  aufklapp(
+    "frueher",
+    "An diesem Tag",
+    `Heute vor ${frueher
+      .map(({ jahre }) => jahre)
+      .join(", ")
+      .replace(
+        /, (\d+)$/,
+        " und $1",
+      )} ${frueher.length === 1 && frueher[0].jahre === 1 ? "Jahr" : "Jahren"}`,
+    () =>
+      zu.ziel.append(
+        el(
+          "ul",
+          { class: "feed frueher" },
+          frueher.map(({ aktivitaet, jahre }) =>
+            feedKarte(
+              aktivitaet,
+              [],
+              `Heute vor ${jahre === 1 ? "einem Jahr" : `${jahre} Jahren`}, ${dat(aktivitaet.t, { year: "numeric" })}`,
+            ),
           ),
         ),
       ),
-    );
+  );
 }
 
 // Aktivitäten am selben Kalendertag in früheren Jahren, je Jahr die längste, höchstens drei

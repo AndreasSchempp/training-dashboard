@@ -43,9 +43,10 @@ Tagesform: 3/10 Etwas angeschlagen
 Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Steady Zone 2 Block · Endurance · Heute · Grundlage · 60 min · Belastung ca. 38 · Etwas angeschlagen: statt Rennen heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Half an Hour in Zone 2 fahren · ● · Rennen · Heute · 63 min · Belastung ca. 79 · ✓ Gespeichert
 Getauscht: Plan: Half an Hour in Zone 2 statt Rennen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"}}
 Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Steady Zone 2 Block · Endurance · Heute · Grundlage · 60 min · Belastung ca. 38 · Getauscht: Half an Hour in Zone 2 statt Rennen. · ● · Half an Hour in Zone 2 · Endurance · Heute · Locker · 45 min · Belastung ca. 28 · ✓ Gespeichert
-Prognose: Fitness jetzt 0 Fitness am 14.3. 27 Form beim Test 0
+Prognose: Am 14.3.: Fitness 27, Form beim Test 0, Diagramm „Prognose von Fitness und Form“
 Ausgelassen: Plan: Medium Endurance With Cadence Kicks ausgelassen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"},"2026-12-14":{"aus":true}}
 Bleibt offen: Medium Endurance With Cadence Kicks
+Hintergrund hinter der Rückfrage: steht
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
@@ -75,10 +76,6 @@ Maus Mitte: Dienstag, 19. Januar Fitness: 36 Form: 1 Ermüdung: 35
 Taste rechts: Dezember 2026 Rennrad: 27,0 km/h Zwift: 30,0 km/h aus 6 Fahrten
 Taste links: November 2026 Rennrad: 27,8 km/h Zwift: 31,1 km/h aus 11 Fahrten
 Maus Mitte: Mai 2026 Rennrad: 26,2 km/h Zwift: 29,8 km/h aus 7 Fahrten
-Laktat je Leistungsstufe
-Taste rechts: 280 Watt 2025: 8,50 mmol/l 2020: nicht gemessen
-Taste links: 250 Watt 2025: 6,00 mmol/l 2020: 7,00 mmol/l
-Maus Mitte: 190 Watt 2025: 2,40 mmol/l 2020: 2,80 mmol/l
 Leistungskurve
 Taste rechts: 1 h Dieser Zeitraum: 194 W Gesamte Daten: 195 W Testtal, 13. März
 Taste links: 30 min Dieser Zeitraum: 202 W Gesamte Daten: 203 W Testtal, 13. März
@@ -87,35 +84,43 @@ VO2max
 Taste rechts: Di., 15. Dez. VO2max: 46
 Taste links: Mo., 14. Dez. VO2max: 46
 Maus Mitte: Fr., 5. Juni VO2max: 46
+Laktat je Leistungsstufe
+Taste rechts: 280 Watt 2025: 8,50 mmol/l 2020: nicht gemessen
+Taste links: 250 Watt 2025: 6,00 mmol/l 2020: 7,00 mmol/l
+Maus Mitte: 190 Watt 2025: 2,40 mmol/l 2020: 2,80 mmol/l
 ## Tooltips Jahre
 Kilometer pro Monat
 Taste rechts: Dezember 2026 Rennrad: 345 km Zwift: 31 km 6 Fahrten
 Taste links: November 2026 Rennrad: 716 km Zwift: 82 km 11 Fahrten
 Maus Mitte: Mai 2026 Rennrad: 309 km Zwift: 91 km 7 Fahrten
 ## Tooltips Heute
+Schritte am Tag
+Taste rechts: Di., 15. Dez. Schritte: 7.034
+Taste links: Mo., 14. Dez. Schritte: 9.688
+Maus Mitte: So., 29. Nov. Schritte: 10.680
+Schritte je Tag seit 2022, ein Streifen je Jahr. Pfeiltasten wechseln
+Taste rechts: Dienstag, 15. Dezember 2026 7.034 Schritte Zwift: Testtal, 31 km
+Taste links: Montag, 14. Dezember 2026 9.688 Schritte Rennrad: Probeberg, 58 km
+Maus Mitte: -
 Ruhepuls
-Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 62 bpm
-Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 60,3 bpm An dem Tag: 63 bpm
-Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 59,9 bpm An dem Tag: 60 bpm
-Schlafdauer
-Taste rechts: Dezember 2026 Schlaf: 7:20 h aus 14 Tagen
-Taste links: November 2026 Schlaf: 7:16 h aus 26 Tagen
-Maus Mitte: Juni 2026 Schlaf: 7:19 h aus 26 Tagen
+Taste rechts: 14.12. bis 15.12. Wochenschnitt: 63 bpm
+Taste links: 7.12. bis 13.12. Wochenschnitt: 60 bpm
+Maus Mitte: 1.6. bis 7.6. Wochenschnitt: 60 bpm
 Schlafscore
-Taste rechts: Di., 15. Dez. 7-Tage-Schnitt: 75 An dem Tag: 73
-Taste links: Mo., 14. Dez. 7-Tage-Schnitt: 76 An dem Tag: 88
-Maus Mitte: Fr., 5. Juni 7-Tage-Schnitt: 78 An dem Tag: 61
+Taste rechts: 14.12. bis 15.12. Wochenschnitt: 81 7:17 h geschlafen
+Taste links: 7.12. bis 13.12. Wochenschnitt: 75 7:28 h geschlafen
+Maus Mitte: 1.6. bis 7.6. Wochenschnitt: 78 7:05 h geschlafen
 ## Schwelle und Tooltip schließen
 Auswahl: Labor IANS · 200 W | 20 min × 0,95 · 202 W
 Nach Wahl: Schwelle 202 W, gewählt 20 min × 0,95 · 202 W
 Plan: bei 191 W Schwelle
 Tooltip offen: 1, nach Klick daneben: 0
 ## Feed
-Monate: Dezember 2026: 7 Aktivitäten · 382 km · 3.671 hm | November 2026: 12 Aktivitäten · 807 km · 7.737 hm
-Karten: 10
+Monate: Dezember 2026: 7 Aktivitäten · 382 km · 3.671 hm
+Karten: 6
 Erste: Testtal Heute, 10:00 Uhr · Zwift Erste Fahrt nach 27 Tagen 20 31,2km 504hm 1:02h 188W
-Nach „Ältere anzeigen“: 20
-Hinweise: Erste Fahrt nach 27 Tagen | Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026 | Erste Fahrt nach 17 Tagen | Erste Wanderung nach 19 Tagen | Längste Fahrt seit Juli 2026 | Erste Fahrt nach 17 Tagen
+Nach „Ältere anzeigen“: 16
+Hinweise: Erste Fahrt nach 27 Tagen | Meiste Höhenmeter seit Juli 2026 | Längste Fahrt seit Juni 2026 | Erste Fahrt nach 17 Tagen | Erste Wanderung nach 19 Tagen
 Karte öffnet: Testtal, 18 Kennzahlen, 3 Tabellenzeilen
 An diesem Tag: Heute vor einem Jahr, 2025, 10:00 Uhr · Wandern
 ## Suchen und sortieren
@@ -133,7 +138,7 @@ Beste 20 Minuten: 2026 13. März, Testtal 213 W | 2025 3. März, Testtal 213 W |
 Beste 5 Minuten: 2026 13. März, Testtal 252 W | 2025 3. März, Testtal 252 W | 2024 16. Juni, Probeberg 252 W | 2023 10. Januar, Musterstadt 254 W Bestes Jahr | 2022 20. Dezember, Testtal 246 W
 Stärkste Woche: 2026 14.9. bis 20.9. 359 km Bestes Jahr | 2025 3.2. bis 9.2. 262 km | 2024 11.3. bis 17.3. 268 km | 2023 29.5. bis 4.6. 313 km | 2022 19.12. bis 25.12. 163 km
 Längste Serie: 2026 ohne Pause bis 26.7. 30 Wochen Bestes Jahr | 2025 ohne Pause bis 1.6. 9 Wochen | 2024 ohne Pause bis 8.12. 11 Wochen | 2023 ohne Pause bis 9.7. 14 Wochen | 2022 ohne Pause bis 1.1. 3 Wochen
-Schönste Anstiege: 2026 11. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 709 hm · 17,6 km · 4,0 % · 1:02 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 17,2 km mit 4,4 % 754 hm 23. Juli Probekogel Beispielland · 1.310 m 10,6 km mit 5,0 % 533 hm 7. Juni | 2025 26. Februar Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 486 hm · 17,8 km · 2,7 % · 1:05 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 18,8 km mit 3,1 % 587 hm 7. Februar Probekogel Beispielland · 1.310 m 17,0 km mit 3,9 % 668 hm 6. Februar | 2024 12. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 653 hm · 21,8 km · 3,0 % · 1:17 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 7,6 km mit 7,7 % 587 hm 9. November Probekogel Beispielland · 1.310 m 14,8 km mit 4,7 % 694 hm 12. Februar
+Schönste Anstiege: 2026 11. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 709 hm · 17,6 km · 4,0 % · 1:02 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 17,2 km mit 4,4 % 754 hm 23. Juli Probekogel Beispielland · 1.310 m 10,6 km mit 5,0 % 533 hm 7. Juni
 Alle Berge: Musterjoch Hoher Musterwald · 2.240 m Zuletzt 2026 709 hm 29-mal | Testpass Testalpen · 1.890 m Zuletzt 2026 754 hm 27-mal | Probekogel Beispielland · 1.310 m Zuletzt 2026 694 hm 28-mal | Beispielsattel Beispielland · 980 m Zuletzt 2026 608 hm 25-mal
 Berg öffnet: Musterjoch Hoher Musterwald · 2.240 m · quäldich: Mustermonument Zwanzig Kehren mit weitem Blick über das Testtal. 29 Auffahrten an 29 Tagen. Tippe auf eine für die Tour. Zeiten mit Pausen, „Schnellste“ gilt je Seite. Von Nordosten, rund 18 km Heute möglich rund 48 min Mit etwa 193 W am Anschlag. 5 min schneller als deine Bestzeit (53 min, 2023). 22. Mai 2026 18,1 km mit 2,8 % 1:00 h 515 hm 14. September 2023 16,2 km mit 3,0 % Schnellste 0:53 h 490 hm Von Nordosten, rund 12 km Heute möglich rund 28 min Mit etwa 198 W am Anschlag. 13 min schneller als deine Bestzeit (41 min, 2026). 31. Mai 2026 11,6 km mit 2,0 % Schnellste 0:41 h 227 hm 1. Februar 2023 13,0 km mit 1,7 % 0:46 h 215 hm Von Nord
 Auffahrt öffnet: Musterstadt, 18 Kennzahlen, 8 Tabellenzeilen
@@ -154,15 +159,15 @@ Zurück zum Vorschlag: 7.245 von 5.250 km · 138 %
 ## Jahresrückblick
 Titel: Dein Jahr 2026
 Werte: Kilometer 7.559 +38 % zum Vorjahr Höhenmeter 89.270 +15 % zum Vorjahr Stunden 341 +25 % zum Vorjahr Aktivitäten 141 +21 % zum Vorjahr
-Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form | Schritte | Jahre im Vergleich
+Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form | Schritte
 Höhepunkt öffnet: Musterstadt
 Rückblick noch offen: 1
 Rennrad: Jahresrückblick · Rennrad, Kilometer 6.221 +43 % zum Vorjahr Höhenmeter 46.369 +32 % zum Vorjahr Stunden 230 +42 % zum Vorjahr Fahrten 78 +32 % zum Vorjahr
-Abschnitte: Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad | Jahre im Vergleich
+Abschnitte: Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad
 Zwift: Jahresrückblick · Zwift, Kilometer 1.024 +37 % zum Vorjahr Höhenmeter 17.220 +23 % zum Vorjahr Stunden 33 +37 % zum Vorjahr Fahrten 31 +35 % zum Vorjahr
-Abschnitte: Monat für Monat | Höhepunkte | Beste Form, nur Zwift | Jahre im Vergleich
+Abschnitte: Monat für Monat | Höhepunkte | Beste Form, nur Zwift
 Rennrad + Zwift: Jahresrückblick · Rennrad + Zwift, Kilometer 7.245 +42 % zum Vorjahr Höhenmeter 63.589 +29 % zum Vorjahr Stunden 263 +41 % zum Vorjahr Fahrten 109 +33 % zum Vorjahr
-Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad + Zwift | Jahre im Vergleich
+Abschnitte: Nach Sportart | Monat für Monat | Höhepunkte | Orte | Beste Form, nur Rennrad + Zwift
 Vorjahr: Dein Jahr 2025
 Escape schließt: true
 Knopf schließt: true
@@ -172,9 +177,11 @@ Anstieg 1: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 Anstieg 2: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 Anstieg 3: Beispielhausen, 10 Kennzahlen, 4 Tabellenzeilen
 ## Touren
-Orte: 4 Orte | 1 Region | 2 Länder | Häufigster Start Musterstadt 114× | Häufigstes Ziel Probeberg 34×, zuletzt 14. Dezember
-Aufgeklappt: Häufigste Ziele Probeberg Bergland 34× Testtal Musterland 25× Beispielhausen Musterland 25×
-Aufgeklappt: Nach Ländern Deutschland 114× Österreich 34×
+Orte: 4 Orte | 1 Region | 2 Länder
+Zugeklappt: Häufigste Ziele Probeberg, 34×
+Aufgeklappt: Häufigste Ziele Probeberg, 34× Probeberg Bergland 34× Testtal Musterland 25× Beispielhausen Musterland 25×
+Zugeklappt: Nach Ländern Deutschland, 114×
+Aufgeklappt: Nach Ländern Deutschland, 114× Deutschland 114× Österreich 34×
 Erste Tour: Probeberg, 18 Kennzahlen, 6 Tabellenzeilen
 Orte im Detail: Start: Musterstadt · weitester Punkt: Probeberg · Musterland, Deutschland
 Profil Maus Mitte: Bei km 29,2: 779 m, 169 bpm, 182 W, 82 rpm
@@ -189,7 +196,9 @@ Profil Escape: Fahre mit dem Finger über das Profil., Tour offen true, Punkt fa
 Ähnliche geöffnet: Probeberg, 18 Kennzahlen, 5 Tabellenzeilen
 Escape schließt: true
 ## Zeitraum Datum
+Zeile: 1 Jahr: 7.563 km
 Juni 2026: Kilometer 734 +360 Höhenmeter 6.234 +2.633 Stunden 27 +13 Fahrten 10 +4
+Zeile danach: Gewählte Tage: 734 km
 ## Tagesform
 Zugeklappt: 6/10 · Okay · Einträge fehlen · Schlafscore 73 · Von dir · noch 2 offen · Wie fühlst du dich heute? · 😃 · Super · 🙂 · Gut · 😐 · Müde · 🤧 · Erkältet · 🤒 · Krank · Hast du Muskelkater? · Keiner · Leicht · Deutlich · Stark
 Ampel: 6/10 Okay
@@ -207,17 +216,16 @@ Nach links gewischt: Montag, 14. Dezember · Deine Tagesform gestern
 Punkt angetippt: Mittwoch, 2. Dezember · Deine Tagesform vor 13 Tagen
 Älter: 14 Tage bis 1. Dezember
 Zurück: Dienstag, 15. Dezember · Deine Tagesform heute
-Am Tag nach dem Training: Nach harten Tagen ist dein Ruhepuls kaum anders als nach Ruhetagen. Nach harten Tagen schläfst du im Schnitt 0:18 h kürzer als nach Ruhetagen.
-Schlaf und Ruhepuls: Nach kurzen Nächten ist dein Ruhepuls kaum anders als nach langen.
 ## Schritte über alle Jahre
-Aufgeklappt: 1
-Titel: Deine Schritte seit 2022
-Kacheln: Insgesamt 11,6 Mio. Schritte | Strecke 8.665 km bei 75 cm je Schritt | Im Schnitt 9.005 am Tag | Ziel geschafft 34 % an 439 Tagen | Längste Serie 10 Tage über 10.000 | Bester Tag 14.224 15.6.2025
+Nach dem Öffnen offen: 0
+Gemerkt: offen, Abschnitte Die letzten 4 Wochen | Deine Schritte seit 2022 | Jedes Jahr ein Streifen | Jahre im Vergleich | Deine Bestwerte
+Kacheln: Insgesamt 11,6 Mio. Schritte | Im Schnitt 9.005 am Tag | Geschafft 34 % der Tage | Serie 10 Tage die längste
 Jahre: 2026, 2025, 2024, 2023, 2022
 Tooltip letzter Tag: Dienstag, 15. Dezember 2026 · 7.034 Schritte · Zwift: Testtal, 31 km
 Bestwerte: 14.224, 14.044, 14.039, 14.037, 13.954
-Zugeklappt gemerkt: zu
+Zugeklappt gemerkt: zu, Zeile im Bild true
 ## Blutwerte
+Zeile: Oktober 2026, 3 von 7 außerhalb der Referenz
 Info auf: true, Der rote Blutfarbstoff transportiert den Sauerstoff zu den M
 Info zu: false
 Verhältnis: LDL zu HDL i 2,1
@@ -225,9 +233,9 @@ Verhältnis: Gesamtcholesterin zu HDL i 3,4
 ## Plan
 Zusätzliche Fahrt angetippt: Probeberg
 Block: Woche 3 von 13 · Auftakt · bis 28. Februar
-Fortschritt: Bisher 2 von 10 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die FTP in Zwift anpassen. Tapering in Woche 3, 7, 11 und 13: weniger fahren, damit du am Samstag frisch bist. Jede Einheit kannst du verschieben oder tauschen.
+Fortschritt: Bisher 2 von 10 fälligen Einheiten gefahren.
 Woche: ‹ · Woche 3 · diese Woche · Auftakt · Tapering · 14.12. bis 20.12. · ›
-Summe: Geplant 3:14 h, davon 6 min Sweet Spot und etwa 41 min hart, Belastung ca. 160. Gefahren 3:09 h, Belastung 142.
+Summe: Gefahren 3:09 von 3:14 h, Belastung 142 von ca. 160
 Tage: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ Over - Unders | Sa 19.12. ○ FTP Test (shorter) | So 20.12. ○ Locker mitrollen
 Ablauf: 5 min von 45 % auf 70 % / 15 min bei 65 % / 20 min so hart, wie du es gleichmäßig durchhältst (freie Fahrt) / 5 min von 60 % auf 40 %
 Ausgelassen: Ausgelassen · FTP-Test · 45 min · Belastung ca. 49
@@ -241,11 +249,11 @@ Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot Ramps - 30min | Mi 23.12. Ruh
 Eigene am Samstag: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ FTP Test (shorter) ○ Over - Unders | Sa 19.12. ○ Over - Unders | So 20.12. ○ Rennrad 1:30 h
 Fundort: In Zwift Training Trainings → Sammlungen → Threshold → Over - Unders Welt frei, flach passt gut: Watopia, Tempus Fugit Erst das Training wählen, dann fragt Zwift nach der Strecke. Der Ablauf hier ist gerundet, in Zwift zählt der genaue.
 Nach Entfernen: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ FTP Test (shorter) ○ Over - Unders | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:30 h
-FTP berechnet: FTP im Plan: 191 W Aus deinen Fahrten berechnet
-Unmöglicher Wert bleibt draußen: FTP im Plan: 191 W Aus deinen Fahrten berechnet
-Eingetragen: FTP im Plan: 250 W Von dir eingetragen am 15.12.
+FTP berechnet: 191 W, aus deinen Fahrten
+Unmöglicher Wert bleibt draußen: 191 W, aus deinen Fahrten
+Eingetragen: 250 W, von dir am 15.12. eingetragen
 Watt danach: 253 W, 172 W, 250 W
-Zurück: FTP im Plan: 191 W Aus deinen Fahrten berechnet
+Zurück: 191 W, aus deinen Fahrten
 Beenden fragt nach: Wirklich beenden? Nochmal tippen
 Ohne Block: 13 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
@@ -284,8 +292,23 @@ Geschlossen: true
 Leinwände freigegeben
 Über das Band: Musterstadt · 377 Touren · 19.631 km · 264.666 hm
 Escape schließt: true
+## Hintergrund hinter den Blättern
+Ohne Blatt rollt die Seite: true
+Hintergrund hinter Tour: steht
+Hintergrund hinter Karte: steht
+Hintergrund hinter Rückblick: steht
+Hintergrund hinter Berg: steht
+## Farben der Trainingsbereiche
+Farben: rgb(127, 127, 127) | rgb(51, 140, 255) | rgb(89, 191, 89) | rgb(255, 204, 63) | rgb(255, 51, 12)
+Band füllt die Breite: true
+## Zweiter Tipp aus Ungeduld
+Danach offen: true
+Nach einem späteren Tipp offen: false
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 131 Punkte
+Update von 1.0.0: Hinweis true, 5 Punkte
+Darunter: Mehr steht unter Heute ganz unten bei „Was ist neu?“.
 „Alles klar“: Hinweis false
+Was ist neu: 3 Versionen
+„Ältere Versionen“: alle true
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)

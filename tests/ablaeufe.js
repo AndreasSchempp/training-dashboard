@@ -12,6 +12,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { starteServer } = require("./server");
+const { alleKlappen, klappe, waehleZeit } = require("./klappen");
 
 const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz", "ablaeufe.txt");
@@ -61,7 +62,7 @@ const protokoll = new AsyncLocalStorage();
 const notiere = (...zeilen) =>
   protokoll.getStore().push(...zeilen.map((z) => String(z).replace(/\s+/g, " ").trim()));
 
-async function neueSeite(browser, fehler, vorher = {}) {
+async function neueSeite(browser, fehler, vorher = {}, uhrzeit = JETZT) {
   const kontext = await browser.newContext({
     viewport: { width: 390, height: 900 },
     acceptDownloads: true,
@@ -73,7 +74,8 @@ async function neueSeite(browser, fehler, vorher = {}) {
     for (const [k, v] of Object.entries(werte)) localStorage.setItem(k, v);
   }, vorher);
   const seite = await kontext.newPage();
-  await seite.clock.setFixedTime(JETZT);
+  seite.setDefaultTimeout(15000);
+  if (uhrzeit) await seite.clock.setFixedTime(uhrzeit);
   seite.on("pageerror", (e) => fehler.push(e.message));
   seite.on("console", (m) => {
     if (m.type() === "error" && !/status of 40[14]/.test(m.text())) fehler.push(m.text());
@@ -349,8 +351,10 @@ async function anmeldung(browser, server, fehler) {
   );
   notiere(`Danach: ${(await heutePlan.innerText()).replace(/\s*\n\s*/g, " · ")}`);
   await seite.locator("#nav button", { hasText: "Leistung" }).click();
-  const prognose = seite.locator("section", { hasText: "Prognose bis zum Blockende" }).first();
-  notiere(`Prognose: ${(await prognose.locator(".werte").innerText()).replace(/\s*\n\s*/g, " ")}`);
+  const prognose = await klappe(seite, "Prognose bis zum Blockende");
+  notiere(
+    `Prognose: ${await prognose.locator("summary small").innerText()}, Diagramm „${await prognose.locator("svg[role=img]").getAttribute("aria-label")}“`,
+  );
   await seite.locator("#nav button", { hasText: "Plan" }).click();
   await seite.locator(".einheit summary").first().click();
   await seite.locator(".einheit[open] button", { hasText: "Auslassen" }).click();
@@ -360,6 +364,8 @@ async function anmeldung(browser, server, fehler) {
   );
   notiere(`Bleibt offen: ${await seite.locator(".einheit[open] .was b").innerText()}`);
 
+  await nav(seite, "Heute");
+  await pruefeHintergrund(seite, "der Rückfrage", "sicher", "#trennen");
   await seite.click("#trennen");
   notiere(
     `Abmelden fragt nach: ${await seite.evaluate(() => document.getElementById("sicher").open)}`,
@@ -520,6 +526,7 @@ async function kartenhintergrund(browser, server, fehler) {
       geholt = [];
       await seite.locator("#app:not([hidden])").waitFor();
       await nav(seite, "Training");
+      await klappe(seite, "Orte und Anstiege");
       await karte.scrollIntoViewIfNeeded();
       await karte.locator(".kgrund.da").waitFor();
       await steht();
@@ -553,7 +560,8 @@ async function kartenwege(seite) {
   notiere("## Karte");
   await nav(seite, "Training");
   await seite.locator("#sport button[data-s=alle]").click();
-  await seite.locator("#zeit button", { hasText: "Alles" }).click();
+  await klappe(seite, "Orte und Anstiege");
+  await waehleZeit(seite, "Alles");
   const einzeilig = async (teil) => (await teil.innerText()).replace(/\s*\n\s*/g, " · "),
     offen = (id) => seite.evaluate((name) => document.getElementById(name).open, id),
     tippeAuf = async (teil) => {
@@ -694,6 +702,7 @@ async function tooltips(seite) {
   for (const tab of ["Leistung", "Jahre", "Heute"]) {
     notiere(`## Tooltips ${tab}`);
     await nav(seite, tab);
+    await alleKlappen(seite);
     const diagramme = seite.locator("#inhalt svg[tabindex='0']");
     const anzahl = await diagramme.count();
     for (let i = 0; i < anzahl; i++) {
@@ -721,14 +730,13 @@ async function tooltips(seite) {
 
   notiere("## Schwelle und Tooltip schließen");
   await nav(seite, "Leistung");
-  const kurve = seite.locator("#inhalt section:has(h2:text-is('Aus Fahrten geschätzt'))");
-  const wahl = seite.locator("#inhalt section:has(h2:text-is('Deine Schwelle'))");
-  const knoepfe = wahl.locator(".chips button");
+  const kurve = await klappe(seite, "Leistungskurve"),
+    knoepfe = kurve.locator(".chips button");
   notiere(`Auswahl: ${(await knoepfe.allInnerTexts()).join(" | ")}`);
   await knoepfe.nth(1).click();
   await kurve.locator("svg text", { hasText: "Schwelle" }).waitFor();
   notiere(
-    `Nach Wahl: ${await kurve.locator("svg text", { hasText: "Schwelle" }).textContent()}, gewählt ${await wahl.locator(".chips [aria-pressed=true]").innerText()}`,
+    `Nach Wahl: ${await kurve.locator("svg text", { hasText: "Schwelle" }).textContent()}, gewählt ${await kurve.locator(".chips [aria-pressed=true]").innerText()}`,
   );
   await nav(seite, "Plan");
   notiere(
@@ -740,7 +748,7 @@ async function tooltips(seite) {
   await svg.focus();
   await seite.keyboard.press("ArrowRight");
   const offen = await sichtbareTips(seite);
-  await kurve.locator("h2").click();
+  await kurve.locator(".neben").first().click();
   notiere(
     `Tooltip offen: ${offen.length}, nach Klick daneben: ${(await sichtbareTips(seite)).length}`,
   );
@@ -773,6 +781,7 @@ async function tourDetail(seite) {
   await beschreibe("Karte öffnet");
   await seite.keyboard.press("Escape");
 
+  await klappe(seite, "An diesem Tag");
   notiere(
     `An diesem Tag: ${(await seite.locator("#inhalt .feed.frueher .feedkopf small").allInnerTexts()).join(" | ") || "keine"}`,
   );
@@ -795,7 +804,7 @@ async function tourDetail(seite) {
 
   notiere("## Bestmarken je Jahr");
   await nav(seite, "Jahre");
-  const marken = seite.locator("#inhalt section:has(h2:text-is('Bestmarken je Jahr'))");
+  const marken = await klappe(seite, "Bestmarken je Jahr");
   for (const name of await marken.locator(".chips button").allInnerTexts()) {
     await marken.locator(".chips button", { hasText: name }).click();
     notiere(
@@ -907,6 +916,7 @@ async function tourDetail(seite) {
 
   notiere("## Schwerste Anstiege");
   await nav(seite, "Training");
+  await klappe(seite, "Orte und Anstiege");
   const anstiege = seite
     .locator("#inhalt section", { hasText: "Schwerste Anstiege" })
     .locator("li button");
@@ -923,7 +933,8 @@ async function tourDetail(seite) {
   notiere(
     `Orte: ${(await orte.locator(".werte > div, .ortfakten > div").allInnerTexts()).map((x) => x.replace(/\s+/g, " ")).join(" | ")}`,
   );
-  for (const liste of await orte.locator("details").all()) {
+  for (const liste of await orte.locator("details.ortliste").all()) {
+    notiere(`Zugeklappt: ${(await liste.innerText()).replace(/\s+/g, " ")}`);
     await liste.locator("summary").click();
     notiere(`Aufgeklappt: ${(await liste.innerText()).replace(/\s+/g, " ")}`);
   }
@@ -952,6 +963,7 @@ async function tourDetail(seite) {
   const aehnlich = dialog.locator("button.link");
   notiere(`Ähnliche Fahrten: ${await aehnlich.count()}`);
   if (await aehnlich.count()) {
+    await dialog.locator("summary", { hasText: "Fahrten vergleichen" }).click();
     await aehnlich.first().click();
     await beschreibe("Ähnliche geöffnet");
   }
@@ -965,15 +977,18 @@ async function tourDetail(seite) {
 async function weitere(seite) {
   notiere("## Zeitraum Datum");
   await nav(seite, "Jahre");
-  await seite.locator("#zeit button", { hasText: "Datum" }).click();
+  const umfang = await klappe(seite, "Umfang, Rekorde und Kalender");
+  notiere(`Zeile: ${await umfang.locator(":scope > summary small").innerText()}`);
+  await waehleZeit(seite, "Datum");
   await seite.fill("#von", "2026-06-01");
   await seite.dispatchEvent("#von", "change");
   await seite.fill("#bis", "2026-06-30");
   await seite.dispatchEvent("#bis", "change");
   notiere(
-    `Juni 2026: ${(await seite.locator("#inhalt section:has(h2:text-is('Umfang')) .werte").innerText()).replace(/\s+/g, " ")}`,
+    `Juni 2026: ${(await umfang.locator(".werte").first().innerText()).replace(/\s+/g, " ")}`,
+    `Zeile danach: ${await umfang.locator(":scope > summary small").innerText()}`,
   );
-  await seite.locator("#zeit button", { hasText: "1 Jahr" }).click();
+  await waehleZeit(seite, "1 Jahr");
 
   notiere("## Tagesform");
   await nav(seite, "Heute");
@@ -1021,25 +1036,21 @@ async function weitere(seite) {
   notiere(`Älter: ${await tagesform.locator("p.neben", { hasText: "14 Tage" }).innerText()}`);
   await tagesform.locator(".zuheute").click();
   notiere(`Zurück: ${await kopf()}`);
-  await seite.locator("details.aufklapp summary", { hasText: "Was zusammenhängt" }).click();
-  for (const titel of ["Am Tag nach dem Training", "Schlaf und Ruhepuls"])
-    notiere(
-      `${titel}: ${await seite
-        .locator("#inhalt section", { hasText: titel })
-        .locator("p:not(.neben)")
-        .first()
-        .innerText()}`,
-    );
 
   notiere("## Schritte über alle Jahre");
   await nav(seite, "Heute");
-  notiere(`Aufgeklappt: ${await seite.locator("details.aufklapp[open]").count()}`);
-  await seite.locator("details.aufklapp summary", { hasText: "Schritte im Detail" }).click();
-  await seite.locator("#inhalt section:has(.schrittwerte)").waitFor();
-  const historie = seite.locator("#inhalt section:has(.schrittwerte)");
-  notiere(`Titel: ${await historie.locator("h2").innerText()}`);
+  // Nur „Schritte im Detail“ merkt sich der Browser, alles andere ist nach dem Öffnen der App zu
+  await seite.reload();
+  await seite.click("#demo");
+  notiere(`Nach dem Öffnen offen: ${await seite.locator("details.aufklapp[open]").count()}`);
+  const schrittDetails = await klappe(seite, "Schritte im Detail"),
+    schrittZeile = schrittDetails.locator(":scope > summary");
   notiere(
-    `Kacheln: ${(await historie.locator(".schrittwerte > div").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")).join(" | ")}`,
+    `Gemerkt: ${await seite.evaluate(() => localStorage.getItem("training.schritte"))}, Abschnitte ${(await schrittDetails.locator(".zwei h2").allInnerTexts()).join(" | ")}`,
+  );
+  const historie = seite.locator("#inhalt section:has(h2:text-matches('Deine Schritte seit'))");
+  notiere(
+    `Kacheln: ${(await historie.locator(".werte > div").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")).join(" | ")}`,
   );
   const streifen = seite.locator("#inhalt section:has(h2:text-is('Jedes Jahr ein Streifen')) svg");
   notiere(`Jahre: ${(await streifen.locator(".zk-jahr").allTextContents()).join(", ")}`);
@@ -1051,17 +1062,21 @@ async function weitere(seite) {
     `Bestwerte: ${(await seite.locator("#inhalt .schritttop > li > b").allInnerTexts()).join(", ")}`,
   );
 
-  const schrittDetails = seite.locator("details.aufklapp", { hasText: "Schritte im Detail" });
-  await schrittDetails.locator("summary").first().click();
+  // Beim Lesen klebt die Zeile oben: Ein Tipp schließt sie, und sie bleibt im Bild stehen
+  await seite.evaluate(() => scrollBy(0, 600));
+  await schrittZeile.click({ position: { x: 40, y: 20 } });
   await seite
-    .locator("details.aufklapp:not([open]):not(:has(> .zwei))", { hasText: "Schritte im Detail" })
+    .locator("details.aufklapp:not([open]) > summary", { hasText: "Schritte im Detail" })
     .waitFor();
+  await seite.waitForTimeout(100);
   notiere(
-    `Zugeklappt gemerkt: ${await seite.evaluate(() => localStorage.getItem("training.schritte"))}`,
+    `Zugeklappt gemerkt: ${await seite.evaluate(() => localStorage.getItem("training.schritte"))}, Zeile im Bild ${await schrittZeile.evaluate((zeile) => zeile.getBoundingClientRect().top >= -1 && zeile.getBoundingClientRect().bottom < innerHeight)}`,
   );
 
   notiere("## Blutwerte");
-  await seite.locator("details.aufklapp summary", { hasText: "Blutwerte" }).click();
+  notiere(
+    `Zeile: ${await (await klappe(seite, "Blutwerte")).locator(":scope > summary small").innerText()}`,
+  );
   const knopf = seite.locator(".infoknopf").first();
   await knopf.click();
   notiere(
@@ -1138,6 +1153,7 @@ async function weitere(seite) {
   notiere(`Tage: ${await tage()}`);
   await seite.locator(".wochenknopf[aria-label^='Vorige']").click();
 
+  await klappe(seite, "Eigene Einheit planen");
   await seite.fill("#plantag", "2026-12-19");
   await seite.selectOption("#planvorlage", "ou-3x9");
   await seite.click("#planform button");
@@ -1164,11 +1180,12 @@ async function weitere(seite) {
   notiere(`Nach Entfernen: ${await tage()}`);
 
   // Eigene FTP eintragen, Wattangaben folgen, danach wieder berechnen lassen
-  const ftp = seite.locator(".ftpwahl"),
-    zeigeFtp = async (wann) =>
-      notiere(`${wann}: ${(await ftp.locator("summary").innerText()).replace(/\s+/g, " ")}`);
+  const zeigeFtp = async (wann) =>
+      notiere(
+        `${wann}: ${await seite.locator("#inhalt details.aufklapp:has(> summary h2:text-is('FTP im Plan')) > summary small").innerText()}`,
+      ),
+    ftp = await klappe(seite, "FTP im Plan");
   await zeigeFtp("FTP berechnet");
-  await ftp.locator("summary").click();
   await seite.fill("#planftp", "20");
   await ftp.locator("button", { hasText: "Speichern" }).click();
   await zeigeFtp("Unmöglicher Wert bleibt draußen");
@@ -1178,20 +1195,83 @@ async function weitere(seite) {
   notiere(
     `Watt danach: ${(await seite.locator(".planwoche details").first().textContent()).match(/\d+(?: bis \d+|–\d+)? W\b/g)?.join(", ")}`,
   );
-  await ftp.locator("summary").click();
+  await klappe(seite, "FTP im Plan");
   await ftp.locator("button", { hasText: "Wieder berechnen" }).click();
   await zeigeFtp("Zurück");
 
-  await seite.locator(".blockverwalten summary").click();
-  await seite.locator(".blockverwalten button", { hasText: "Block beenden" }).click();
-  notiere(`Beenden fragt nach: ${await seite.locator(".blockverwalten .knopf.leise").innerText()}`);
-  await seite.locator(".blockverwalten .knopf.leise").click();
+  const verwalten = await klappe(seite, "Block verwalten");
+  await verwalten.locator("button", { hasText: "Block beenden" }).click();
+  notiere(`Beenden fragt nach: ${await verwalten.locator(".knopf.leise").innerText()}`);
+  await verwalten.locator(".knopf.leise").click();
   notiere(`Ohne Block: ${await seite.locator("#inhalt h2").first().innerText()}`);
   await seite.fill("#blockstart", "2026-12-28");
   await seite.click("#blockform button");
   notiere(`Neu gestartet: ${await seite.locator("#inhalt section p.neben").first().innerText()}`);
   notiere(`Woche: ${(await seite.locator(".wochennav").innerText()).replace(/\s*\n\s*/g, " · ")}`);
   notiere(`Tage: ${await tage()}`);
+}
+
+/* ---------- Der Hintergrund bleibt hinter offenen Blättern stehen ---------- */
+async function rolle(seite, y, weite) {
+  await seite.mouse.move(195, y);
+  await seite.mouse.wheel(0, weite);
+  await seite.waitForTimeout(250);
+  return seite.evaluate(() => Math.round(scrollY));
+}
+/** Öffnet ein Blatt und rollt darin bis zum Ende und weiter, dann über dem abgedunkelten Rand. */
+async function pruefeHintergrund(seite, name, id, knopf) {
+  await seite.evaluate(() => scrollTo(0, 200));
+  // Per Skript öffnen, damit die Seite nicht vorher an die Stelle des Knopfs rollt
+  await seite.evaluate((sel) => document.querySelector(sel).click(), knopf);
+  const blatt = seite.locator(`#${id}[open]`);
+  await blatt.waitFor();
+  await blatt.evaluate((dialog) => (dialog.scrollTop = dialog.scrollHeight));
+  const stand = [await rolle(seite, 700, 600), await rolle(seite, 10, 600)];
+  await seite.keyboard.press("Escape");
+  notiere(
+    `Hintergrund hinter ${name}: ${stand.every((y) => y === 200) ? "steht" : `gerollt auf ${stand}`}`,
+  );
+}
+async function blaetter(seite) {
+  notiere("## Hintergrund hinter den Blättern");
+  await nav(seite, "Training");
+  await seite.evaluate(() => scrollTo(0, 200));
+  notiere(`Ohne Blatt rollt die Seite: ${(await rolle(seite, 700, 300)) > 200}`);
+  await pruefeHintergrund(seite, "Tour", "tour", "#inhalt .feed button");
+  await pruefeHintergrund(seite, "Karte", "karte", "#inhalt .kband");
+  await nav(seite, "Jahre");
+  await pruefeHintergrund(seite, "Rückblick", "rueckblick", "#inhalt .rueckblickkarte");
+  await pruefeHintergrund(seite, "Berg", "berg", "#inhalt .bergkarte");
+
+  notiere("## Farben der Trainingsbereiche");
+  await nav(seite, "Leistung");
+  const band = (await klappe(seite, "Intensität")).locator(".zwei .band").first();
+  notiere(
+    `Farben: ${(await band.locator("i").evaluateAll((teile) => teile.map((teil) => getComputedStyle(teil).backgroundColor))).join(" | ")}`,
+    `Band füllt die Breite: ${await band.evaluate((b) => Math.abs(b.lastElementChild.getBoundingClientRect().right - b.getBoundingClientRect().right) < 1)}`,
+  );
+}
+
+/* ---------- Zweiter Tipp aus Ungeduld, mit echter Uhr ---------- */
+// Auf einem langsamen Handy wartet der zweite Tipp schon, während der Inhalt noch entsteht.
+// Er darf die Zeile nicht wieder schließen, ein späterer schon.
+async function ungeduld(browser, server, fehler) {
+  notiere("## Zweiter Tipp aus Ungeduld");
+  const { kontext, seite } = await neueSeite(browser, fehler, {}, null);
+  await seite.goto(server.url);
+  await seite.click("#demo");
+  await seite.evaluate(() => {
+    window.zweiterTipp = new MouseEvent("click", { bubbles: true, cancelable: true });
+  });
+  const zeile = await klappe(seite, "Schritte im Detail"),
+    offen = () => zeile.evaluate((details) => details.open);
+  await zeile
+    .locator(":scope > summary")
+    .evaluate((summary) => summary.dispatchEvent(window.zweiterTipp));
+  notiere(`Danach offen: ${await offen()}`);
+  await zeile.locator(":scope > summary").click();
+  notiere(`Nach einem späteren Tipp offen: ${await offen()}`);
+  await kontext.close();
 }
 
 /* ---------- Hinweis nach einem Update ---------- */
@@ -1209,8 +1289,18 @@ async function versionshinweis(browser, server, fehler) {
       `${fall}: Hinweis ${sichtbar}${sichtbar ? `, ${await seite.locator("#neuheit li").count()} Punkte` : ""}`,
     );
     if (sichtbar) {
+      notiere(`  Darunter: ${await seite.locator("#neuheit p").innerText()}`);
       await seite.click("#neuheit .knopf");
       notiere(`  „Alles klar“: Hinweis ${await seite.isVisible("#neuheit")}`);
+      const liste = seite.locator("details.version"),
+        versionen = liste.locator("h3");
+      await liste.locator("summary").click();
+      notiere(`  Was ist neu: ${await versionen.count()} Versionen`);
+      await liste.locator("button", { hasText: "Ältere Versionen" }).click();
+      const alle = await seite.evaluate(
+        async () => (await import("/js/version.js")).NEUIGKEITEN.length,
+      );
+      notiere(`  „Ältere Versionen“: alle ${(await versionen.count()) === alle}`);
     }
     await kontext.close();
   }
@@ -1233,8 +1323,12 @@ async function main() {
     wege = [
       () => anmeldung(browser, server, fehler),
       () => kartenhintergrund(browser, server, fehler),
-      demo(tooltips, tourDetail, weitere),
+      demo(tooltips),
+      demo(tourDetail),
+      demo(weitere),
       demo(kartenwege),
+      demo(blaetter),
+      () => ungeduld(browser, server, fehler),
       () => versionshinweis(browser, server, fehler),
     ];
   let zeilen;

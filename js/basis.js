@@ -46,8 +46,13 @@ export const zahl = (x, n = 0) => {
   const text = merke("z" + n, () =>
     Intl.NumberFormat("de-DE", { minimumFractionDigits: n, maximumFractionDigits: n }),
   ).format(x);
-  // Kleine negative Werte ergeben gerundet „-0“; das soll „0“ heißen
-  return /^-0(,0+)?$/.test(text) ? text.slice(1) : text;
+  // Kleine negative Werte ergeben gerundet „-0“; das soll „0“ heißen. Sonst ein echtes Minus.
+  return /^-0(,0+)?$/.test(text) ? text.slice(1) : text.replace("-", "−");
+};
+/** „+3“, „−3“ oder „0“, auch wenn erst das Runden null ergibt. */
+export const mitVorzeichen = (wert, stellen = 0) => {
+  const text = zahl(Math.abs(wert), stellen);
+  return text === zahl(0, stellen) ? text : `${wert > 0 ? "+" : "−"}${text}`;
 };
 export const dat = (t, o = {}) =>
     merke("d" + JSON.stringify(o), () =>
@@ -78,6 +83,8 @@ export const ART = {
   wandern: { n: "Wandern", f: "var(--berg)" },
   sonst: { n: "Sonstiges", f: "var(--lila)" },
 };
+// Zonen in den Farben von Zwift: Grau, Blau, Grün, Gelb, Orange, Rot
+export const ZONENFARBEN = ["#7f7f7f", "#338cff", "#59bf59", "#ffcc3f", "#ff6639", "#ff330c"];
 // Kleine Touren (siehe art.js) in der Mehrzahl
 export const KLEIN = { Spaziergang: "Spaziergänge", "Kurze Fahrt": "kurze Fahrten" };
 const IC = {

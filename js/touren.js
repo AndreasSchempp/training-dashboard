@@ -1,19 +1,24 @@
-import { $, ART, KLEIN, SORT, SPORT, el, icon, lang, summe, voll, zahl, zeit } from "./basis.js";
-import { fi, zu } from "./zustand.js";
-import { derSportartImZeitraum } from "./daten.js";
-import { abschnitt, bereichsBand, zeitInBereichen, chips, miniProfil } from "./diagramme.js";
+import { $, ART, KLEIN, SPORT, el, icon, lang, voll, zahl, zeit } from "./basis.js";
+import { zu } from "./zustand.js";
+import { bereichsBand, zeitInBereichen } from "./diagramme.js";
 import { auswertungZurTour } from "./plan.js";
 import { heuteMoeglich } from "./berge.js";
 import { alleBerge } from "./marken.js";
-import { orteAbschnitt, tourOrte } from "./orte.js";
+import { tourOrte } from "./orte.js";
 
 /* ---------- Detail einer Tour ---------- */
+const OFFENE_WERTE = 6; // zwei Reihen Kacheln
 // Kurze Erklärungen zu den Kennzahlen im Tour-Detail (Name muss am Anfang der Zeile stehen).
 const ERKLAERUNGEN = [
   [
     "Puls-Drift",
     "Wie stark der Puls im Verhältnis zur Leistung (oder zum Tempo) in der zweiten Hälfte steigt. Unter 5 % gilt eine lange, gleichmäßige Fahrt als gut ausdauernd. Höhere Werte zeigen Ermüdung, Hitze oder zu wenig Trinken. Nur bei gleichmäßigen Fahrten aussagekräftig.",
   ],
+  [
+    "Leistung (NP)",
+    "Normierte Leistung: Harte Abschnitte zählen stärker als im Durchschnitt. So lassen sich wechselhafte und gleichmäßige Fahrten vergleichen.",
+  ],
+  ["Trainingslast", "Dauer und Anstrengung in einer Zahl. Eine Stunde am Limit sind etwa 100."],
   [
     "Watt pro kg",
     "Normierte Leistung geteilt durch dein Gewicht. Entscheidend am Berg: höher ist besser.",
@@ -70,44 +75,49 @@ function aehnlicheFahrten(aktivitaet, inhalt) {
       `${gruppe.length - 1} weitere mit gleichem Namen, ähnlicher Strecke und ähnlichen Höhenmetern. Nach Tempo ist diese Platz ${rang} von ${gruppe.length}.`,
     ),
     el(
-      "div",
-      { class: "roll" },
+      "details",
+      {},
+      el("summary", {}, "Fahrten vergleichen"),
       el(
-        "table",
-        {},
+        "div",
+        { class: "roll" },
         el(
-          "thead",
+          "table",
           {},
           el(
-            "tr",
+            "thead",
             {},
-            ["Tag", "km", "Tempo", "Ø Puls", ...(mitLeistung ? ["NP"] : [])].map((titel) =>
-              el("th", { scope: "col" }, titel),
-            ),
-          ),
-        ),
-        el(
-          "tbody",
-          {},
-          neueste.map((fahrt) =>
             el(
               "tr",
-              { class: fahrt === aktivitaet ? "diese" : null },
-              el(
-                "td",
-                {},
-                fahrt === aktivitaet
-                  ? "Diese"
-                  : el(
-                      "button",
-                      { type: "button", class: "link", auf: () => zeigeTour(fahrt) },
-                      lang(fahrt.t),
-                    ),
+              {},
+              ["Tag", "km", "Tempo", "Ø Puls", ...(mitLeistung ? ["NP"] : [])].map((titel) =>
+                el("th", { scope: "col" }, titel),
               ),
-              el("td", {}, zahl(fahrt.km, 1)),
-              el("td", {}, fahrt.h ? zahl(tempo(fahrt), 1) + " km/h" : "–"),
-              el("td", {}, fahrt.hf ? zahl(fahrt.hf) : "–"),
-              ...(mitLeistung ? [el("td", {}, fahrt.np ? zahl(fahrt.np) + " W" : "–")] : []),
+            ),
+          ),
+          el(
+            "tbody",
+            {},
+            neueste.map((fahrt) =>
+              el(
+                "tr",
+                { class: fahrt === aktivitaet ? "diese" : null },
+                el(
+                  "td",
+                  {},
+                  fahrt === aktivitaet
+                    ? "Diese"
+                    : el(
+                        "button",
+                        { type: "button", class: "link", auf: () => zeigeTour(fahrt) },
+                        lang(fahrt.t),
+                      ),
+                ),
+                el("td", {}, zahl(fahrt.km, 1)),
+                el("td", {}, fahrt.h ? zahl(tempo(fahrt), 1) + " km/h" : "–"),
+                el("td", {}, fahrt.hf ? zahl(fahrt.hf) : "–"),
+                ...(mitLeistung ? [el("td", {}, fahrt.np ? zahl(fahrt.np) + " W" : "–")] : []),
+              ),
             ),
           ),
         ),
@@ -139,7 +149,10 @@ export function zeigeTour(aktivitaet) {
       ),
     ),
     inhalt = el("div", { class: "tleib" }),
-    ablesen = el("p", { class: "ablesen", role: "status" });
+    ablesen = el("p", { class: "ablesen", role: "status" }),
+    kurventeil = el("div", { css: "margin-top:26px" }),
+    // Steht zugeklappt unter „Alle Werte“
+    mehr = el("div");
   dialog.replaceChildren(kopf, inhalt);
   const orte = tourOrte(aktivitaet);
   if (orte) kopf.append(orte);
@@ -154,9 +167,12 @@ export function zeigeTour(aktivitaet) {
         { k: "ho", n: "Höhe", e: "m", f: "#fff" },
         ...(aktivitaet.pu ? [{ k: "pu", n: "Puls", e: "bpm", f: "var(--rosa)" }] : []),
         ...(aktivitaet.wa ? [{ k: "wa", n: "Leistung", e: "W", f: "var(--zwift)" }] : []),
-        ...(aktivitaet.kd ? [{ k: "kd", n: "Trittfrequenz", e: "rpm", f: "var(--tuerkis)" }] : []),
+        ...(aktivitaet.kd && ["rad", "indoor"].includes(aktivitaet.art)
+          ? [{ k: "kd", n: "Trittfrequenz", e: "rpm", f: "var(--tuerkis)" }]
+          : []),
       ],
       fadenlinien = [],
+      beschriftungen = [],
       anzahl = aktivitaet.ho.length,
       hinweis = "Fahre mit dem Finger über das Profil.";
     let aktiv = -1;
@@ -180,9 +196,14 @@ export function zeigeTour(aktivitaet) {
             )
             .filter(Boolean)
             .join(", ");
+        for (const { kurve, zeile } of beschriftungen) {
+          const wert = aktivitaet[kurve.k][index];
+          zeile.textContent = `${kurve.n} ${wert == null ? "–" : `${zahl(wert)} ${kurve.e}`}`;
+        }
       },
       versteckePunkt = () => {
         aktiv = -1;
+        for (const { zeile, text } of beschriftungen) zeile.textContent = text;
         fadenlinien.forEach((linie) => linie.setAttribute("visibility", "hidden"));
         orte?.karte?.zeigeBei?.(null);
         ablesen.textContent = hinweis;
@@ -315,20 +336,15 @@ export function zeigeTour(aktivitaet) {
     inhalt.append(ablesen);
     for (const kurve of kurven.slice(1)) {
       const vorhandene = aktivitaet[kurve.k].filter((wert) => wert != null),
-        block = el(
-          "div",
-          { css: "margin:10px -16px 0" },
-          el(
-            "p",
-            { class: "neben", css: "padding:0 16px" },
-            `${kurve.n}, ${zahl(Math.min(...vorhandene))} bis ${zahl(Math.max(...vorhandene))} ${kurve.e}`,
-          ),
-        );
-      inhalt.append(block);
+        text = `${kurve.n}, ${zahl(Math.min(...vorhandene))} bis ${zahl(Math.max(...vorhandene))} ${kurve.e}`,
+        zeile = el("p", { class: "neben", css: "padding:0 16px" }, text),
+        block = el("div", { css: "margin:14px -16px 0" }, zeile);
+      beschriftungen.push({ kurve, zeile, text });
+      (kurve.k === "kd" ? mehr : kurventeil).append(block);
       zeichneKurve(kurve, 72, block);
     }
   }
-  inhalt.append(...auswertungZurTour(aktivitaet));
+  // Die wichtigsten zuerst: nur sie stehen offen
   const kennzahlen = [
     ["Distanz", aktivitaet.km ? zahl(aktivitaet.km, 1) + " km" : null],
     ["Höhenmeter", aktivitaet.hm ? zahl(aktivitaet.hm) + " hm" : null],
@@ -337,12 +353,13 @@ export function zeigeTour(aktivitaet) {
       "Ø Tempo",
       aktivitaet.h && aktivitaet.km ? zahl(aktivitaet.km / aktivitaet.h, 1) + " km/h" : null,
     ],
-    ["Ø Trittfrequenz", aktivitaet.tf ? zahl(aktivitaet.tf) + " rpm" : null],
     ["Ø Puls", aktivitaet.hf ? zahl(aktivitaet.hf) + " bpm" : null],
-    ["Max. Puls", aktivitaet.hfmax ? zahl(aktivitaet.hfmax) + " bpm" : null],
-    ["Puls-Drift", aktivitaet.ent != null ? zahl(aktivitaet.ent, 1) + " %" : null],
-    ["Ø Leistung", aktivitaet.w ? zahl(aktivitaet.w) + " W" : null],
     ["Leistung (NP)", aktivitaet.np ? zahl(aktivitaet.np) + " W" : null],
+    ["Trainingslast", zahl(aktivitaet.last)],
+    ["Max. Puls", aktivitaet.hfmax ? zahl(aktivitaet.hfmax) + " bpm" : null],
+    ["Ø Leistung", aktivitaet.w ? zahl(aktivitaet.w) + " W" : null],
+    ["Ø Trittfrequenz", aktivitaet.tf ? zahl(aktivitaet.tf) + " rpm" : null],
+    ["Puls-Drift", aktivitaet.ent != null ? zahl(aktivitaet.ent, 1) + " %" : null],
     [
       "Watt pro kg (NP)",
       aktivitaet.np && aktivitaet.kg ? zahl(aktivitaet.np / aktivitaet.kg, 2) + " W/kg" : null,
@@ -350,7 +367,6 @@ export function zeigeTour(aktivitaet) {
     ["Intensität (IF)", aktivitaet.intens ? zahl(aktivitaet.intens) + " %" : null],
     ["Variabilität (VI)", aktivitaet.vi ? zahl(aktivitaet.vi, 2) : null],
     ["Arbeit", aktivitaet.kj ? zahl(aktivitaet.kj) + " kJ" : null],
-    ["Trainingslast", zahl(aktivitaet.last)],
     ["Gesamtzeit", aktivitaet.ges ? zeit(aktivitaet.ges) + " h" : null],
     ["Kalorien", aktivitaet.kal ? zahl(aktivitaet.kal) : null],
     [
@@ -360,29 +376,27 @@ export function zeigeTour(aktivitaet) {
       aktivitaet.temp != null ? zahl(aktivitaet.temp) + " °C" : null,
     ],
   ].filter((zeile) => zeile[1]);
-  inhalt.append(
+  const kacheln = (liste) =>
     el(
       "div",
       { class: "tw" },
-      kennzahlen.map(([name, wert]) => el("div", {}, el("b", {}, wert), el("span", {}, name))),
-    ),
-  );
-  const erklaerungen = ERKLAERUNGEN.filter(([name]) =>
-    kennzahlen.some((zeile) => zeile[0].startsWith(name)),
-  );
-  if (erklaerungen.length)
-    inhalt.append(
-      el(
-        "details",
-        {},
-        el("summary", {}, "Was bedeuten die Werte?"),
-        el(
-          "dl",
-          { class: "erklaerung" },
-          erklaerungen.flatMap(([name, text]) => [el("dt", {}, name), el("dd", {}, text)]),
-        ),
-      ),
+      liste.map(([name, wert]) => el("div", {}, el("b", {}, wert), el("span", {}, name))),
     );
+  inhalt.append(
+    kacheln(kennzahlen.slice(0, OFFENE_WERTE)),
+    ...auswertungZurTour(aktivitaet),
+    kurventeil,
+  );
+  const nachWatt = zeitInBereichen([aktivitaet], "watt"),
+    nachPuls = zeitInBereichen([aktivitaet]);
+  for (const [name, bereiche, ziel] of [
+    ["Watt", nachWatt, inhalt],
+    ["Puls", nachPuls, nachWatt ? mehr : inhalt],
+  ])
+    if (bereiche) {
+      ziel.append(el("h3", {}, `Intensität nach ${name}`));
+      bereichsBand(ziel, bereiche);
+    }
   const plaetze = [
     ["Strecke", (andere) => andere.km],
     ["Höhenmeter", (andere) => andere.hm],
@@ -399,16 +413,6 @@ export function zeigeTour(aktivitaet) {
       ),
     );
   aehnlicheFahrten(aktivitaet, inhalt);
-  const bereiche = zeitInBereichen([aktivitaet]);
-  if (bereiche) {
-    inhalt.append(el("h3", {}, "Intensität"));
-    bereichsBand(inhalt, bereiche);
-  }
-  const leistungsBereiche = zeitInBereichen([aktivitaet], "watt");
-  if (leistungsBereiche) {
-    inhalt.append(el("h3", {}, "Leistungsbereiche"));
-    bereichsBand(inhalt, leistungsBereiche);
-  }
   if (aktivitaet.an.length) {
     const mitBerg = aktivitaet.an.some((anstieg) => anstieg.berg);
     inhalt.append(
@@ -461,6 +465,28 @@ export function zeigeTour(aktivitaet) {
           inhalt.append(heuteMoeglich([{ a: aktivitaet, c }], c.berg.n) || "");
     }
   }
+  const erklaerungen = ERKLAERUNGEN.filter(([name]) =>
+      kennzahlen.some((zeile) => zeile[0].startsWith(name)),
+    ),
+    weitere = kennzahlen.slice(OFFENE_WERTE);
+  if (weitere.length) mehr.prepend(kacheln(weitere));
+  if (erklaerungen.length)
+    mehr.append(
+      el("h3", {}, "Was die Werte bedeuten"),
+      el(
+        "dl",
+        { class: "erklaerung" },
+        erklaerungen.flatMap(([name, text]) => [el("dt", {}, name), el("dd", {}, text)]),
+      ),
+    );
+  const alleWerte = el(
+    "details",
+    { class: "allewerte", open: zu.offen.tourwerte || null },
+    el("summary", {}, "Alle Werte"),
+    mehr,
+  );
+  alleWerte.addEventListener("toggle", () => (zu.offen.tourwerte = alleWerte.open));
+  inhalt.append(alleWerte);
 }
 $("tour").addEventListener("click", (ereignis) => {
   if (ereignis.target === $("tour")) $("tour").close();

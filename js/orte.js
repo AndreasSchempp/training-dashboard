@@ -1,4 +1,4 @@
-import { TAG, el, icon, land, tag, zahl } from "./basis.js";
+import { TAG, el, icon, land, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
 import { kmZwischen, orteVon, ortSchluessel, zaehle } from "./gebiete.js";
 import { querbalken } from "./diagramme.js";
@@ -207,12 +207,6 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
           .sort((a, b) => a.erst - b.erst)
       : [],
     fakten = [
-      ["Häufigster Start", zuhause.n, `${zahl(starts[0].anzahl)}×`],
-      ziele.length && [
-        "Häufigstes Ziel",
-        ziele[0].ort.n,
-        `${zahl(ziele[0].anzahl)}×, zuletzt ${tag(ziele[0].zuletzt)}`,
-      ],
       kmZwischen(zuhause.k, weitester.ort.k) >= 50 && [
         "Am weitesten weg",
         `${weitester.ort.n}, ${land(weitester.ort.l)}`,
@@ -251,12 +245,12 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
     ),
   );
 
-  // Listen zum Aufklappen; der Zustand bleibt beim Neuzeichnen erhalten
+  // Listen zum Aufklappen, zugeklappt steht der häufigste Eintrag dabei
   const aufklappListe = (schluessel, titel, zeilen) => {
     const details = el(
       "details",
       { class: "ortliste", open: zu.offen[schluessel] || null },
-      el("summary", {}, titel),
+      el("summary", {}, el("span", {}, titel, el("small", {}, `${zeilen[0].n}, ${zeilen[0].t}`))),
     );
     details.addEventListener("toggle", () => (zu.offen[schluessel] = details.open));
     querbalken(details, zeilen);
@@ -274,17 +268,21 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
         t: `${zahl(gebiet.akt.length)}×`,
       })),
     );
-  if (ziele.length > 1)
-    aufklappListe(
-      "ziele",
-      "Häufigste Ziele",
-      ziele.slice(0, 8).map((eintrag) => ({
-        n: eintrag.ort.n,
-        u: eintrag.ort.r,
-        v: eintrag.anzahl,
-        t: `${zahl(eintrag.anzahl)}×`,
-      })),
-    );
+  for (const [schluessel, titel, liste] of [
+    ["starts", "Häufigste Starts", starts],
+    ["ziele", "Häufigste Ziele", ziele],
+  ])
+    if (liste.length > 1)
+      aufklappListe(
+        schluessel,
+        titel,
+        liste.slice(0, 8).map((eintrag) => ({
+          n: eintrag.ort.n,
+          u: eintrag.ort.r,
+          v: eintrag.anzahl,
+          t: `${zahl(eintrag.anzahl)}×`,
+        })),
+      );
   // Jede Aktivität einmal je Land, in dem sie startet oder ihren weitesten Punkt hat
   const jeLand = zaehle(mitOrt, (aktivitaet) =>
     [...new Set(orteVon(aktivitaet).map((ort) => ort.l))].map((code) => ({ n: code, l: code })),

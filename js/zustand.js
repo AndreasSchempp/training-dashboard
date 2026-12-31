@@ -1,11 +1,14 @@
 import { F, SORT, SPORT, TABS, VERL, ZEIT, speicher } from "./basis.js";
 
+// So viele Touren zeigt der Feed zuerst: etwa die letzte Woche
+export const FEED_ZUERST = 6;
 // Veränderlicher Zustand, den mehrere Module lesen und schreiben.
 export const zu = {
   daten: null,
   demo: false,
   suche: "",
-  mehr: 10, // so viele Karten zeigt der Feed
+  mehr: FEED_ZUERST, // so viele Karten zeigt der Feed
+  zeitMehr: false, // „Seit Januar“ und „Datum“ zeigen
   alleBerge: false, // „Alle Berge“ ganz zeigen
   alleBergjahre: false, // Schönste Anstiege: alle Jahre
   alleJahre: false, // Jahreslisten ganz zeigen, nicht nur die neuesten
@@ -20,9 +23,7 @@ export const zu = {
   planWoche: null, // gewählte Woche im Block, sonst die aktuelle
   planOffen: null, // aufgeklappte Einheit
   planBeenden: false, // „Block beenden“ einmal angetippt
-  planVerwalten: false, // „Block verwalten“ aufgeklappt
-  planFtp: false, // „FTP im Plan“ aufgeklappt
-  // Aufgeklappte Abschnitte. Bei den Schritten merkt sich das Gerät, ob sie offen sind.
+  // Offene Klappzeilen (aufklapp). Bei den Schritten merkt sich das Gerät, ob sie offen sind.
   offen: { schritte: speicher.get("training.schritte") === "offen" },
   formDetails: false, // Details der Tagesform aufgeklappt?
   muskelkaterOffen: false, // Muskelkater trotz Eintrag aufgeklappt?

@@ -186,8 +186,17 @@ export function gewaehlterZeitraum() {
     vor: von - anzahl * TAG >= erster ? { a: von - anzahl * TAG, b: von - TAG } : null,
   };
 }
-// Gibt es Indoor-Fahrten? Nicht an der Quelle festmachen: Hochgeladene Zwift-Dateien
-// kommen von intervals.icu mit der Quelle „UPLOAD“, nicht „ZWIFT“.
+/** Der gewählte Zeitraum in Worten, für Klappzeilen. */
+export const zeitraumName = () =>
+  ({
+    "4w": "4 Wochen",
+    "3m": "3 Monate",
+    "6m": "6 Monate",
+    "12m": "1 Jahr",
+    jahr: "Seit Januar",
+    alles: "Insgesamt",
+    frei: "Gewählte Tage",
+  })[fi.zeit];
 // Mögliche Schwellen (FTP) für Leistungskurve und Plan. Gewählt wird im Tab Leistung (fi.schwelle).
 // Labor: IANS bzw. ANS des neuesten Laktattests; intervals.icu: FTP der letzten Fahrt;
 // Test: 95 % der besten 20 Minuten aus den letzten 365 Tagen (übliche Faustregel).
@@ -214,7 +223,6 @@ export function schwelle() {
   const optionen = schwellen();
   return optionen[fi.schwelle] || Object.values(optionen)[0] || null;
 }
-export const hatZwift = () => zu.daten.akt.some((aktivitaet) => aktivitaet.art === "indoor");
 export const imZeitraum = (liste, zeitraum) =>
     liste.filter((eintrag) => eintrag.t >= zeitraum.a && eintrag.t <= zeitraum.b),
   // Alles zum Ansehen (Feed). Zum Rechnen derSportart(): ohne kurze Fahrten, etwa zur Arbeit.

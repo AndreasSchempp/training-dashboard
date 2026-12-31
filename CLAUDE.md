@@ -12,22 +12,35 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   - `zustand.js`: `fi` (Filter, gespeichert) und `zu` (veränderlicher Zustand: `daten`, `demo`,
     `ziel` …). Module können importierte Variablen nicht neu zuweisen, daher immer `zu.x = …`.
   - `daten.js`: Laden (`hol`), Umformen (`schlank`, `art`), Zeiträume, Fitness, Beispieldaten
-  - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `jahresListe`, `aufklapp`, `zeiger` …)
-  - Tabs (seit 1.24.0, zusammengesetzt in `TAB_INHALT` in `main.js`), jeder beantwortet eine Frage:
-    - **Heute** „Wie geht es mir, was steht an?“: Tagesform (ganz oben, zugeklappt eine Zeile, alles Weitere zum Aufklappen),
-      Heute im Plan, Schritte (`schritteAbschnitt()`), darunter Körper
-      im Verlauf (`gesundheit.js`, `erholung.js`; Seltenes mit `aufklapp()`). Keine Fahrten.
+  - `diagramme.js`: Bausteine und Diagramme (`rahmen`, `balken`, `linie`, `jahresListe`, `zeiger` …) und die
+    Klappzeile `aufklapp(schluessel, titel, kurz, zeichneInhalt)`: Der Inhalt entsteht erst beim Öffnen, ohne die Seite
+    neu zu zeichnen. Offene Zeilen merkt `zu.offen`, bis die App neu startet (nur „Schritte im Detail“ dauerhaft)
+  - Tabs (seit 1.24.0, zusammengesetzt in `TAB_INHALT` in `main.js`), jeder beantwortet eine Frage. Offen steht nur, was
+    sie auf den ersten Blick beantwortet (ein bis zweieinhalb Bildschirme), alles Weitere in Klappzeilen darunter, deren
+    zweite Zeile den wichtigsten Wert schon nennt (so gewünscht). Neue Auswertungen kommen in eine Klappzeile, und
+    nichts steht doppelt:
+    - **Heute** „Wie geht es mir, was steht an?“: Tagesform (ganz oben, zugeklappt eine Zeile), Heute im Plan,
+      Wochenabschluss, Schritte (`schritteAbschnitt()`). Zeilen: Schritte im Detail, Ruhepuls und Schlaf, Blutwerte
+      (`gesundheit.js`; `erholung.js` ist die Tagesform-Karte). Keine Fahrten.
     - **Training** „Was bin ich gefahren?“: Band „Deine Karte“ (führt zur großen Karte), `feed.js` (alle
-      Touren, Suche, Sortierung, Monate), dann Heatmap mit Orten, `anstiege()`, `wannUndWo()`.
-    - **Plan** „Was kommt?“: `plan.js`.
-    - **Leistung** „Wie fit bin ich?“: `form.js`. Labor (gemessen) und Schätzung bleiben getrennt.
-    - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `bestmarken.js` (Regeln ohne DOM in `marken.js`,
-      getestet in `tests/marken.test.js`), `berge.js` („Schönste Anstiege“, Seite je Berg im Dialog `#berg`); das Jahresziel steht ganz unten.
+      Touren, Suche, Sortierung, Monate). Zeilen: An diesem Tag, Orte und Anstiege (Heatmap mit Orten,
+      `anstiege()`, `startzeiten()`).
+    - **Plan** „Was kommt?“: `plan.js`, Block und Woche. Zeilen: Eigene Einheit planen, FTP im Plan, Block verwalten,
+      So findest du die Einheit in Zwift.
+    - **Leistung** „Wie fit bin ich?“: `form.js`, sechs Kennzahlen und die Fitness-Kurve. Zeilen: Form im Verlauf, Prognose,
+      Entwicklung, Intensität (kleiner Balken schon in der Zeile), Leistungskurve mit Schwelle im Vergleich, VO2max, Labor.
+      Labor (gemessen) und Schätzung bleiben getrennt.
+    - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `berge.js` („Schönste Anstiege“, Seite je Berg im Dialog `#berg`);
+      das Jahresziel steht ganz unten. Zeilen: Bestmarken je Jahr (`bestmarken.js`, Regeln ohne DOM in `marken.js`,
+      getestet in `tests/marken.test.js`), Umfang, Rekorde und Kalender.
       Namen, Rang und Texte der Berge kommen nur aus den privaten Daten (`berge` in `training_daten.json`,
       Name in `anst[].b`), nie aus diesem Repo. Links nur zu `www.quaeldich.de` (`schlank()` prüft das).
+    - **Tour** (Dialog `#tour`, `touren.js`): sechs Werte unter dem Profil, Auswertung zum Plan, Kurven, Intensität,
+      Orte, ähnliche Fahrten, Anstiege; der Rest unter „Alle Werte“.
     Gespeicherte alte Tab-Namen bildet `zustand.js` ab. Jeder Tab merkt sich seine Sportart
     (`fi.sportJe`; `fi.sport` ist die gerade gültige). Die Zeitraum-Leiste gibt es nur einmal, sie
-    wandert mit `zeitWahl()` an die Stelle im Inhalt, ab der sie gilt.
+    wandert mit `zeitWahl()` an die Stelle im Inhalt, ab der sie gilt (oft in eine Klappzeile). „Seit Jan“ und „Datum“
+    stehen hinter „…“ (`#zeitmehr`).
   - Karte (seit 1.50.0), von unten nach oben:
     - `strecken.js`: ohne DOM (`tests/strecken.test.js`). Weltkoordinaten, `zaehleStrecken()` (wie oft wurde
       jeder Weg gefahren), `ausschnitt()`, `tourenBei()`
@@ -42,7 +55,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     - `orte.js`: Band „Deine Karte“, Heatmap mit Regionen und Fakten, Karte im Tour-Detail (ein Punkt
       folgt dem Profil: `box.karte.zeigeBei(km)`)
   - `beispielnetz.js`: erfundenes Straßennetz für die Strecken der Beispieldaten
-  - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
+  - `schritte.js`: Schritte-Karte (Ring, Woche, Serie) und `schrittStatistik()`;
     Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Heute, Schritte im Detail)
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
   - `rueckblick.js`: Jahresrückblick als eigener Dialog `#rueckblick`
@@ -95,6 +108,10 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - DOM nur über `el()` bauen. Kein `innerHTML` mit Daten (Ausnahme: die statischen Icons in `IC`).
 - Die App ist ausschließlich fürs Handy. Nichts nur per Maus erreichbar machen: keine Infos nur
   im `title`-Attribut oder bei Hover; alles muss per Tipp erreichbar sein (Tooltips, Blätter, Text).
+- Hinter offenen Blättern (`dialog`) scrollt die Seite nicht mit (`html:has(dialog[open])` in `app.css`).
+- Farben der Trainingsbereiche und Zonen wie in Zwift (so gewünscht): `ZONENFARBEN` in `basis.js` (Grau, Blau, Grün, Gelb,
+  Orange, Rot). Die fünf Bereiche der Daten nehmen alle außer Orange (`BEREICHSFARBEN`), weil Orange und Rot nebeneinander
+  bei Farbsehschwäche kaum zu unterscheiden sind.
 - Barrierefreiheit halten: Klickflächen ≥ 44 px, `aria-*` an Diagrammen, Tabelle als Alternative,
   `prefers-reduced-motion` beachten.
 
@@ -201,25 +218,27 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
-  (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick, große Karte; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
+  (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick, große Karte; je 390 px und 1080 px, dazu alle Tabs mit
+  offenen Klappzeilen in 390 px, feste Uhrzeit 15.12.2026).
   Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Heute, Plan und Tour-Detail (1128 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  Umschaltern mit allen Klappzeilen offen, dazu Heute, Plan und Tour-Detail (1101 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
   `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften; das Kartenbild selbst zählt nicht mit.
-- `node tests/ablaeufe.js` geht Klickwege durch, fünf nebeneinander (Anmeldung mit nachgebauter API, frischer Abruf, Kartenhintergrund, Karte, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
-  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Fundort, Versionshinweis)
+- `node tests/ablaeufe.js` geht Klickwege durch, nebeneinander (Anmeldung mit nachgebauter API, frischer Abruf, Kartenhintergrund, Karte, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
+  Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Fundort,
+  Hintergrund hinter den Blättern, Farben der Bereiche, zweiter Tipp aus Ungeduld, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
-  nachgebaute API, misst jeden Tab bei „Alles“ und die große Karte (Grenze 3 s, lokal um 0,1 s) und prüft, dass
+  nachgebaute API, misst jeden Tab bei „Alles“, jede Klappzeile und die große Karte (Grenze 3 s, lokal um 0,1 s) und prüft, dass
   der Zwischenspeicher ganz in IndexedDB landet (siehe `merkeDaten`).
   Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der
   Fingerabdruck und das Protokoll gleich bleiben.
-- Beide Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module
-  nicht über `file://` laden.
+- Die Skripte starten selbst einen lokalen Server (`tests/server.js`), weil ES-Module
+  nicht über `file://` laden. `tests/klappen.js` öffnet Klappzeilen und wählt den Zeitraum.
 - Die Referenz hängt von den System-Schriften der Maschine ab. Sie wurde in der
   Claude-Code-Cloud-Umgebung erzeugt; auf einem anderen Rechner erst mit `--neu` eine
   lokale Referenz anlegen, nicht committen.

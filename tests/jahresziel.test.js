@@ -28,3 +28,13 @@ test("Ziel erreicht", async () => {
   assert.equal(stand.fertig, true);
   assert.equal(stand.jeWoche, 0);
 });
+
+test("In der letzten Woche des Jahres gibt es keinen Wochenschnitt mehr", async () => {
+  const { zielStand } = await laden();
+  assert.equal(Math.round(zielStand(1000, 900, Date.UTC(2026, 11, 20)).jeWoche), 64);
+  for (const tag of [28, 31]) {
+    const stand = zielStand(1000, 900, Date.UTC(2026, 11, tag));
+    assert.equal(stand.jeWoche, null);
+    assert.equal(stand.fehlt, 100);
+  }
+});

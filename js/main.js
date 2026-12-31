@@ -1,5 +1,5 @@
 import { $, SPORT, T, TABS, ZEIT, el, heuteOrt, icon, iso, ms, speicher, tag } from "./basis.js";
-import { fi, zu } from "./zustand.js";
+import { FEED_ZUERST, fi, zu } from "./zustand.js";
 import { beispielBefinden, ladeBefinden, vergissBefinden } from "./befinden.js";
 import {
   beispieldaten,
@@ -15,12 +15,12 @@ import {
   vergissDaten,
   warteAufAbruf,
 } from "./daten.js";
-import { chips, setzeFilter, inhaltAlsZiel, schliesseTooltips } from "./diagramme.js";
-import { feed } from "./feed.js";
-import { jahre, wannUndWo } from "./jahre.js";
+import { aufklapp, setzeFilter, inhaltAlsZiel, schliesseTooltips } from "./diagramme.js";
+import { anDiesemTag, feed } from "./feed.js";
+import { jahre, startzeiten } from "./jahre.js";
 import { anstiege, form } from "./form.js";
 import { tagesformKarte } from "./erholung.js";
-import { gesund, schritteAbschnitt } from "./gesundheit.js";
+import { blutAbschnitt, ruhepulsUndSchlaf, schritteAbschnitt } from "./gesundheit.js";
 import { orteAbschnitt } from "./orte.js";
 import { vergissKacheln } from "./kacheln.js";
 import {
@@ -37,37 +37,90 @@ import { versionsListe, zeigeNeuigkeiten } from "./version.js";
 /* ---------- Ablauf ---------- */
 // Jeder Tab beantwortet eine Frage: Heute „Wie geht es mir, was steht an?“, Training „Was bin
 // ich gefahren?“, Plan „Was kommt?“, Leistung „Wie fit bin ich?“, Jahre „Wie viel, im Vergleich?“
+// Die Antwort steht offen da, alles Weitere in Klappzeilen (aufklapp).
 const TAB_INHALT = {
   heute: (z) => {
     heutePlanKarte(tagesformKarte());
     wochenabschluss();
     schritteAbschnitt();
-    zeitWahl("Körper im Verlauf");
-    gesund(z);
+    ruhepulsUndSchlaf(z);
+    blutAbschnitt();
   },
   training: (z) => {
     feed();
-    zeitWahl("Orte und Anstiege");
-    orteAbschnitt(derSportartImZeitraum(z), z);
-    anstiege(z);
-    wannUndWo(z);
+    anDiesemTag();
+    aufklapp(
+      "orte",
+      "Orte und Anstiege",
+      "Karte je Region, schwerste Anstiege, Startzeiten",
+      () => {
+        zeitWahl();
+        orteAbschnitt(derSportartImZeitraum(z), z);
+        anstiege(z);
+        startzeiten(z);
+      },
+    );
   },
   plan,
-  leistung: (z) => {
-    zeitWahl();
-    form(z);
-  },
+  leistung: form,
   jahre,
 };
 const MIT_SPORT = ["training", "leistung", "jahre"];
 // Die Zeitraum-Leiste steht genau dort im Inhalt, ab wo sie gilt. Es gibt sie nur einmal;
 // beim Zeichnen wandert sie an die Stelle des Aufrufs.
-const zeitBox = $("zeitwahl");
-export function zeitWahl(titel = "") {
-  $("zeittitel").textContent = titel;
-  $("zeittitel").hidden = !titel;
+const zeitBox = $("zeitwahl"),
+  SELTEN = ["jahr", "frei"]; // stehen in einer zweiten Zeile hinter „…“
+export function zeitWahl() {
   zeitBox.hidden = false;
   zu.ziel.append(zeitBox);
+}
+function zeichneZeit(zeitraum) {
+  const selten = SELTEN.includes(fi.zeit),
+    knopf = ([schluessel, name]) =>
+      el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": fi.zeit === schluessel,
+          auf: () => {
+            zu.zeitMehr = false;
+            setzeFilter("zeit", schluessel);
+          },
+        },
+        name,
+      ),
+    alle = Object.entries(ZEIT);
+  $("zeit").replaceChildren(
+    ...alle.filter(([schluessel]) => !SELTEN.includes(schluessel)).map(knopf),
+    el(
+      "button",
+      {
+        type: "button",
+        class: selten ? "gewaehlt" : null,
+        "aria-expanded": String(selten || zu.zeitMehr),
+        "aria-controls": "zeitmehr",
+        "aria-label": "Weitere Zeiträume",
+        auf: (ereignis) => {
+          // Ist einer davon gewählt, bleibt die Zeile offen
+          zu.zeitMehr = !zu.zeitMehr;
+          $("zeitmehr").hidden = !(selten || zu.zeitMehr);
+          ereignis.currentTarget.setAttribute("aria-expanded", String(!$("zeitmehr").hidden));
+        },
+      },
+      "…",
+    ),
+  );
+  $("zeitmehr").replaceChildren(
+    ...alle.filter(([schluessel]) => SELTEN.includes(schluessel)).map(knopf),
+  );
+  $("zeitmehr").hidden = !(selten || zu.zeitMehr);
+  $("datum").hidden = fi.zeit !== "frei";
+  for (const i of ["von", "bis"]) {
+    $(i).min = iso(zeitraum.mi);
+    $(i).max = zu.daten.bis;
+  }
+  $("von").value = iso(zeitraum.a);
+  $("bis").value = iso(zeitraum.b);
 }
 // Kopf rechts: „Aktualisieren“ mit Stand. Eigene Funktion, damit dafür nicht alles neu entsteht.
 function zeichneStand() {
@@ -114,6 +167,8 @@ export function zeichne() {
   $("demobanner").hidden = !zu.demo;
   zeichneStand();
   $("trennen").textContent = zu.demo ? "Beispiel schließen" : "Von diesem Handy abmelden";
+  // Abmelden und Version braucht es nur an einer Stelle
+  $("fuss").hidden = fi.tab !== "heute";
   $("sport").hidden = !MIT_SPORT.includes(fi.tab);
   $("sport").replaceChildren(
     ...Object.entries(SPORT).map(([k, s]) =>
@@ -126,7 +181,7 @@ export function zeichne() {
           "aria-pressed": k === fi.sport,
           css: `--f:${s.f}`,
           auf: () => {
-            zu.mehr = 10;
+            zu.mehr = FEED_ZUERST;
             fi.mass = "";
             setzeFilter("sportJe", { ...fi.sportJe, [fi.tab]: k });
           },
@@ -136,14 +191,7 @@ export function zeichne() {
       ),
     ),
   );
-  chips("zeit", ZEIT, $("zeit"));
-  $("datum").hidden = fi.zeit !== "frei";
-  for (const i of ["von", "bis"]) {
-    $(i).min = iso(z.mi);
-    $(i).max = zu.daten.bis;
-  }
-  $("von").value = iso(z.a);
-  $("bis").value = iso(z.b);
+  zeichneZeit(z);
   $("nav").hidden = false;
   $("nav").firstElementChild.replaceChildren(
     ...Object.entries(TABS).map(([k, n]) =>
@@ -153,7 +201,7 @@ export function zeichne() {
           type: "button",
           "aria-current": k === fi.tab ? "page" : null,
           auf: () => {
-            zu.mehr = 10;
+            zu.mehr = FEED_ZUERST;
             fi.mass = "";
             setzeFilter("tab", k);
             scrollTo(0, 0);

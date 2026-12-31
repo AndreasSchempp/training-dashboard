@@ -1,217 +1,153 @@
-import { TAG, WT, dat, el, mittel, ms, wtag, zahl, zeit } from "./basis.js";
+import { TAG, dat, el, mittel, ms, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { RICHTUNG, blutInfo, quotienten } from "./blutinfo.js";
-import { achse, ersterTag, faecher, imZeitraum } from "./daten.js";
-import { schritteKarte, schrittZiel, zielKalender } from "./schritte.js";
+import { achse, faecher, imZeitraum } from "./daten.js";
+import { schritteKarte, schrittZiel } from "./schritte.js";
 import { schrittHistorie } from "./schrittjahre.js";
-import { erhol } from "./erholung.js";
-import {
-  abschnitt,
-  aufklapp,
-  balken,
-  leer,
-  linie,
-  plot,
-  querbalken,
-  tabelle,
-} from "./diagramme.js";
+import { abschnitt, aufklapp, balken, linie, plot, tabelle } from "./diagramme.js";
+import { zeitWahl } from "./main.js";
 
-/* ---------- Gesundheit: Ruhepuls, Schlaf, Schritte und Blutwerte ---------- */
-const KENNWERTE = {
-  puls: ["Ruhepuls", (wert) => zahl(wert, wert % 1 ? 1 : 0), "bpm", "var(--rosa)"],
-  schlaf: ["Schlaf", (wert) => zeit(wert), "h", "var(--lila)"],
-  score: ["Schlafscore", (wert) => zahl(wert), "", "var(--lila)"],
-  schritte: ["Schritte", (wert) => zahl(wert), "", "var(--tuerkis)"],
-};
-const schnittHinweis = (zeitraum) =>
-  ({ tag: "", woche: " Wochenschnitt." })[faecher(zeitraum, "auto").g] ?? " Monatsschnitt.";
+/* ---------- Heute: Schritte, Ruhepuls und Schlaf, Blutwerte ---------- */
 
-// Balken je Tag, Woche oder Monat für einen Kennwert, dazu die Tabelle
-function balkenJe(zeitraum, titel, feld, untertitel, referenz) {
-  const [name, format, einheit, farbe] = KENNWERTE[feld],
-    einteilung = faecher(zeitraum, "auto"),
-    sektion = abschnitt(titel, untertitel),
-    mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : ""),
-    punkte = einteilung.r.map((fach) => {
-      const werte = imZeitraum(zu.daten.tage, fach)
-        .map((tag) => tag[feld])
-        .filter(Boolean);
-      return {
-        ...fach,
-        w: [mittel(werte)],
-        ex: einteilung.g === "tag" ? "" : `aus ${werte.length} Tagen`,
-      };
-    });
-  balken(plot(sektion), {
-    pk: punkte,
-    re: [{ n: name, f: farbe }],
-    f: mitEinheit,
-    label: titel,
-    ref: referenz,
-  });
-  tabelle(
-    sektion,
-    ["Zeitraum", name],
-    punkte
-      .slice()
-      .reverse()
-      .map((punkt) => [punkt.lang, punkt.w[0] == null ? "–" : mitEinheit(punkt.w[0])]),
-  );
-}
+// Die letzten Tage bis zum Stand und der Schnitt eines Feldes darin (null ohne Werte)
+const letzteTage = (anzahl) => {
+    const bis = ms(zu.daten.bis);
+    return imZeitraum(zu.daten.tage, { a: bis - (anzahl - 1) * TAG, b: bis });
+  },
+  schnitt = (tage, feld) => mittel(tage.map((tag) => tag[feld]).filter(Boolean));
 
-// Im Tab Heute nach Tagesform und Plan: Schritte-Karte und zum Aufklappen alle Details. Feste Zeiträume, weil die
-// Zeitraum-Leiste erst weiter unten steht.
+/** Schritte-Karte, darunter in einer Klappzeile die letzten 4 Wochen und alle Jahre. */
 export function schritteAbschnitt() {
   const karte = schritteKarte();
   if (!karte) return;
   zu.ziel.append(karte);
-  aufklapp("schritte", "Schritte im Detail", () => {
-    const b = ms(zu.daten.bis),
-      a = Math.max(ersterTag(), b - 27 * TAG),
-      zeitraum = { a, b, n: Math.round((b - a) / TAG) + 1 },
-      ziel = schrittZiel(),
-      mitSchritten = imZeitraum(zu.daten.tage, zeitraum).filter((tag) => tag.schritte),
-      erreicht = mitSchritten.filter((tag) => tag.schritte >= ziel).length;
-    balkenJe(
-      zeitraum,
+  const imSchnitt = schnitt(letzteTage(28), "schritte");
+  aufklapp(
+    "schritte",
+    "Schritte im Detail",
+    imSchnitt ? `Letzte 4 Wochen im Schnitt ${zahl(imSchnitt)} am Tag` : "Alle Jahre",
+    () => {
+      vierWochen();
+      schrittHistorie();
+    },
+  );
+}
+function vierWochen() {
+  const b = ms(zu.daten.bis),
+    ziel = schrittZiel(),
+    tage = letzteTage(28).filter((tag) => tag.schritte),
+    erreicht = tage.filter((tag) => tag.schritte >= ziel).length,
+    jeTag = new Map(tage.map((tag) => [tag.t, tag.schritte])),
+    punkte = faecher({ a: b - 27 * TAG, b }, "tag").r.map((fach) => ({
+      ...fach,
+      w: [jeTag.get(fach.a) ?? null],
+    })),
+    sektion = abschnitt(
       "Die letzten 4 Wochen",
-      "schritte",
-      `Schritte pro Tag. An ${erreicht} von ${mitSchritten.length} Tagen hast du ${zahl(ziel)} geschafft.`,
-      { v: ziel, n: `Ziel ${zahl(ziel)}` },
+      `An ${erreicht} von ${tage.length} Tagen hast du ${zahl(ziel)} geschafft.`,
     );
-    const kalender = zielKalender(zu.daten.tage, ziel);
-    if (kalender)
-      abschnitt(
-        "Schrittziel im Kalender",
-        "Jeder Tag ein Kästchen, höchstens das letzte Jahr.",
-      ).append(kalender);
-    schrittHistorie();
+  balken(plot(sektion), {
+    pk: punkte,
+    re: [{ n: "Schritte", f: "var(--tuerkis)" }],
+    f: (wert) => zahl(wert),
+    label: "Schritte am Tag",
+    ref: { v: ziel, n: `Ziel ${zahl(ziel)}` },
   });
+  tabelle(
+    sektion,
+    ["Tag", "Schritte"],
+    punkte
+      .slice()
+      .reverse()
+      .map((punkt) => [punkt.lang, punkt.w[0] == null ? "–" : zahl(punkt.w[0])]),
+  );
 }
 
-export function gesund(zeitraum) {
-  const tage = imZeitraum(zu.daten.tage, zeitraum),
-    { kurz: kurzDatum, lang: langDatum } = achse(zeitraum),
-    tageDavor = zeitraum.vor ? imZeitraum(zu.daten.tage, zeitraum.vor) : null,
-    mittelwert = (liste, feld) => {
-      const werte = liste.map((tag) => tag[feld]).filter(Boolean);
-      return werte.length > 2 ? mittel(werte) : null;
-    };
-  let sektion = abschnitt("Im Schnitt");
-  sektion.append(
-    el(
-      "div",
-      { class: "werte", css: "margin-top:8px" },
-      Object.entries(KENNWERTE).map(([feld, [name, format, , farbe]]) => {
-        const jetzt = mittelwert(tage, feld),
-          davor =
-            tageDavor && tageDavor.filter((tag) => tag[feld]).length >= tageDavor.length / 2
-              ? mittelwert(tageDavor, feld)
-              : null,
-          differenz = davor != null && jetzt != null ? jetzt - davor : null,
-          betrag = differenz == null ? "" : format(Math.abs(differenz));
-        return el(
-          "div",
-          { css: `border-color:${farbe}` },
-          el("span", {}, name),
-          el(
-            "b",
-            {},
-            jetzt == null
-              ? "–"
-              : format(feld === "schritte" || feld === "score" ? Math.round(jetzt) : jetzt),
-          ),
-          differenz == null
-            ? null
-            : el(
-                "span",
-                {},
-                betrag === format(0) ? "wie zuvor" : `${differenz > 0 ? "+" : "−"}${betrag}`,
-              ),
-        );
-      }),
-    ),
+/** Ruhepuls und Schlafscore im gewählten Zeitraum. Zugeklappt der Schnitt der letzten 7 Tage. */
+export function ruhepulsUndSchlaf(zeitraum) {
+  const woche = letzteTage(7),
+    puls = schnitt(woche, "puls"),
+    score = schnitt(woche, "score"),
+    // Ohne Score sagt die Dauer etwas
+    schlaf = score ? null : schnitt(woche, "schlaf"),
+    kurz = [
+      puls && `Ruhepuls ${zahl(puls)}`,
+      score && `Schlafscore ${zahl(score)}`,
+      schlaf && `Schlaf ${zeit(schlaf)} h`,
+    ].filter(Boolean);
+  if (!zu.daten.tage.some((tag) => tag.puls || tag.schlaf)) return;
+  aufklapp(
+    "koerper",
+    "Ruhepuls und Schlaf",
+    kurz.length ? `7 Tage im Schnitt: ${kurz.join(", ")}` : "",
+    () => {
+      zeitWahl();
+      verlauf(zeitraum, "Ruhepuls", "puls", (wert) => `${zahl(wert)} bpm`, "var(--rosa)");
+      if (zu.daten.tage.some((tag) => tag.score))
+        verlauf(zeitraum, "Schlafscore", "score", (wert) => zahl(wert), "var(--lila)");
+      else verlauf(zeitraum, "Schlaf", "schlaf", (wert) => `${zeit(wert)} h`, "var(--lila)");
+    },
   );
-  if (tageDavor)
-    sektion.append(
-      el("p", { class: "neben", css: "margin-top:8px" }, "Veränderung zum Zeitraum davor"),
+}
+// Bis zu einem halben Jahr ein Punkt je Tag (Schnitt über 7 Tage), darüber je Woche oder Monat:
+// Ein Jahr einzelner Tage zerfällt bei Lücken in lauter Striche.
+function verlauf(zeitraum, titel, feld, format, farbe) {
+  const { kurz, lang } = achse(zeitraum),
+    tage = imZeitraum(zu.daten.tage, zeitraum),
+    erfasst = tage.filter((tag) => tag[feld]).length,
+    gesamt = erfasst > 2 ? schnitt(tage, feld) : null,
+    jeTag = new Map(zu.daten.tage.map((tag) => [tag.t, tag])),
+    einteilung = zeitraum.n > 200 ? faecher(zeitraum, zeitraum.n > 1100 ? "monat" : "woche") : null,
+    wort = einteilung ? { woche: "Wochenschnitt", monat: "Monatsschnitt" }[einteilung.g] : "",
+    // Bei der Nacht steht die Dauer dabei
+    dazu = (tag) => (feld === "score" && tag?.schlaf ? `${zeit(tag.schlaf)} h geschlafen` : ""),
+    punkte = einteilung
+      ? einteilung.r.map((fach) => {
+          const imFach = imZeitraum(tage, fach).filter((tag) => tag[feld]),
+            schlaf = feld === "score" && schnitt(imFach, "schlaf");
+          return {
+            kurz: kurz(fach.a),
+            lang: fach.lang,
+            w: [schnitt(imFach, feld)],
+            ex: schlaf ? `${zeit(schlaf)} h geschlafen` : "",
+          };
+        })
+      : tage.map((tag) => ({
+          kurz: kurz(tag.t),
+          lang: lang(tag.t),
+          w: [
+            schnitt(
+              Array.from({ length: 7 }, (_, d) => jeTag.get(tag.t - d * TAG) || {}),
+              feld,
+            ),
+          ],
+          ex: [tag[feld] ? `An dem Tag ${format(tag[feld])}` : "An dem Tag kein Wert", dazu(tag)]
+            .filter(Boolean)
+            .join(", "),
+        })),
+    sektion = abschnitt(
+      titel,
+      `${wort || "Schnitt über 7 Tage"}${feld === "score" ? ", 0 bis 100 von Garmin" : ""}. ${zahl(erfasst)} von ${zahl(tage.length)} ${feld === "puls" ? "Tagen" : "Nächten"} erfasst.`,
     );
-  const aussen = zu.ziel,
-    zweispaltig = el("div", { class: "zwei" });
-  aussen.append(zweispaltig);
-  zu.ziel = zweispaltig;
-  // Über die Tage nachschlagen statt jedes Mal alle zu durchsuchen: bei Jahren an Daten spürbar
-  const jeTag = new Map(zu.daten.tage.map((tag) => [tag.t, tag])),
-    schnitt7 = (feld, datum) =>
-      mittel(
-        Array.from({ length: 7 }, (_, d) => jeTag.get(datum - d * TAG)?.[feld]).filter(Boolean),
-      );
-  const verlauf = (titel, feld, untertitel) => {
-    const [, format, einheit, farbe] = KENNWERTE[feld],
-      erfasst = tage.filter((tag) => tag[feld]).length,
-      sektion = abschnitt(titel, `${untertitel} ${erfasst} von ${tage.length} Tagen erfasst.`),
-      schnitt = mittelwert(tage, feld),
-      mitEinheit = (wert) => format(wert) + (einheit ? " " + einheit : "");
-    const punkte = tage.map((tag) => ({
-      kurz: kurzDatum(tag.t),
-      lang: langDatum(tag.t),
-      w: [schnitt7(feld, tag.t)],
-      tw: tag[feld],
-      ex: `An dem Tag: ${tag[feld] ? mitEinheit(tag[feld]) : "kein Wert"}`,
-    }));
-    linie(plot(sektion), {
-      pk: punkte,
-      re: [{ n: "7-Tage-Schnitt", f: farbe }],
-      f: mitEinheit,
-      label: titel,
-      null0: false,
-      ref: schnitt == null ? null : { v: schnitt, n: `Schnitt ${mitEinheit(schnitt)}` },
-    });
-    tabelle(
-      sektion,
-      ["Tag", "Tageswert", "7-Tage-Schnitt"],
-      punkte
-        .slice()
-        .reverse()
-        .map((punkt) => [
-          punkt.lang,
-          punkt.tw ? mitEinheit(punkt.tw) : "–",
-          punkt.w[0] == null ? "–" : mitEinheit(punkt.w[0]),
-        ]),
-    );
-  };
-  verlauf("Ruhepuls", "puls", "Schnitt über 7 Tage.");
-  balkenJe(
-    zeitraum,
-    "Schlafdauer",
-    "schlaf",
-    `Stunden pro Nacht.${schnittHinweis(zeitraum)} ${tage.filter((tag) => tag.schlaf).length} von ${tage.length} Nächten erfasst.`,
-  );
-  verlauf("Schlafscore", "score", "Bewertung von Garmin, 0 bis 100.");
-  zu.ziel = aussen;
-  aufklapp("zusammen", "Was zusammenhängt", () => {
-    erhol(zeitraum);
-    schlafNachWochentag(tage);
+  linie(plot(sektion), {
+    pk: punkte,
+    re: [{ n: wort || "7-Tage-Schnitt", f: farbe }],
+    f: format,
+    label: titel,
+    null0: false,
+    ref: gesamt == null ? null : { v: gesamt, n: `Schnitt ${format(gesamt)}` },
   });
-  if (zu.daten.profil.blut) aufklapp("blut", "Blutwerte", blutwerte);
+  tabelle(
+    sektion,
+    ["Zeitraum", wort || "7-Tage-Schnitt"],
+    punkte
+      .slice()
+      .reverse()
+      .map((punkt) => [punkt.lang, punkt.w[0] == null ? "–" : format(punkt.w[0])]),
+  );
 }
 
-function schlafNachWochentag(tage) {
-  const sektion = abschnitt("Schlaf nach Wochentag", "Nacht auf den jeweiligen Tag");
-  const jeWochentag = WT.map((name, index) => {
-    const werte = tage
-      .filter((tag) => tag.schlaf && wtag(tag.t) === index)
-      .map((tag) => tag.schlaf);
-    return {
-      n: name,
-      u: werte.length + "×",
-      v: mittel(werte),
-      t: werte.length ? zeit(mittel(werte)) + " h" : "–",
-      f: "var(--lila)",
-    };
-  });
-  jeWochentag.some((eintrag) => eintrag.v) ? querbalken(sektion, jeWochentag) : leer(sektion);
-}
+/* ---------- Blutwerte ---------- */
 const lage = (eintrag) =>
     eintrag[2] != null && eintrag[1] < eintrag[2]
       ? -1
@@ -295,14 +231,23 @@ function blutZeile(eintrag, id, beschriftung) {
   );
 }
 
-function blutwerte() {
+/** Klappzeile mit den letzten Laborwerten, zugeklappt Datum und Zahl der Auffälligen. */
+export function blutAbschnitt() {
   const blut = zu.daten.profil.blut;
   if (!blut) return;
   const mitReferenz = blut.werte.filter((eintrag) => eintrag[2] != null || eintrag[3] != null),
-    ausserhalb = mitReferenz.filter(lage),
-    verhaeltnisse = quotienten(blut.werte),
+    ausserhalb = mitReferenz.filter(lage);
+  aufklapp(
+    "blut",
+    "Blutwerte",
+    `${dat(ms(blut.datum), { month: "long", year: "numeric" })}, ${ausserhalb.length ? `${ausserhalb.length} von ${mitReferenz.length} außerhalb der Referenz` : "alle in der Referenz"}`,
+    () => blutwerte(blut, mitReferenz, ausserhalb),
+  );
+}
+function blutwerte(blut, mitReferenz, ausserhalb) {
+  const verhaeltnisse = quotienten(blut.werte),
     sektion = abschnitt(
-      "Laborwerte",
+      "",
       `Labor vom ${dat(ms(blut.datum), { day: "numeric", month: "long", year: "numeric" })}. ${mitReferenz.length - ausserhalb.length} von ${mitReferenz.length} Werten liegen im Referenzbereich des Labors${ausserhalb.length ? `, außerhalb: ${ausserhalb.map((eintrag) => eintrag[0]).join(", ")}` : ""}.`,
     );
   sektion.append(

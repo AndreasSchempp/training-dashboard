@@ -7,6 +7,7 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 const { starteServer } = require("./server");
+const { alleKlappen } = require("./klappen");
 
 const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz");
@@ -115,6 +116,22 @@ async function main() {
     const karte = `${breite}-8-karte.png`;
     await seite.locator("#karte").screenshot({ path: path.join(ziel, karte) });
     bilder.push(karte);
+    await seite.evaluate(() => document.getElementById("karte").close());
+
+    // Zum Schluss alle Tabs mit offenen Zeilen, in Handybreite
+    for (const [i, tab] of breite === BREITEN[0] ? TABS.entries() : []) {
+      await seite.locator("#nav button", { hasText: tab }).click();
+      await alleKlappen(seite);
+      await zeichneKarten(seite, "#inhalt");
+      await seite.evaluate(() => scrollTo(0, 0));
+      const name = `${breite}-${i + 1}-${tab.toLowerCase()}-offen.png`;
+      await seite.screenshot({
+        path: path.join(ziel, name),
+        fullPage: true,
+        style: "#nav{visibility:hidden} details.aufklapp > summary{position:static}",
+      });
+      bilder.push(name);
+    }
     await kontext.close();
   }
   await browser.close();

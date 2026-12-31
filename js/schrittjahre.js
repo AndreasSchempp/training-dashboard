@@ -1,18 +1,17 @@
-import { ART, TAG, WT, dat, el, monat, voll, zahl } from "./basis.js";
+import { ART, TAG, dat, el, voll, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
 import { schrittStatistik, schrittZiel } from "./schritte.js";
-import { abschnitt, balken, plot, querbalken, tabelle, zeiger } from "./diagramme.js";
+import { abschnitt, plot, querbalken, tabelle, zeiger } from "./diagramme.js";
 
-/* ---------- Schritte über alle Jahre: Gesundheit-Tab, unabhängig vom Zeitraum ---------- */
+/* ---------- Schritte über alle Jahre (Heute, Schritte im Detail), unabhängig vom Zeitraum ---------- */
 
 const SCHRITTLAENGE = 0.75, // Meter, grobe Annahme für die Strecke
-  ERDUMFANG = 40075, // km
   MONATSKUERZEL = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
   millionen = (wert) =>
-    wert >= 1e6 ? `${zahl(wert / 1e6, wert >= 1e7 ? 1 : 2)} Mio.` : zahl(wert),
+    wert >= 1e6 ? [zahl(wert / 1e6, 1), el("small", {}, " Mio.")] : zahl(wert),
   prozent = (anteil) => `${zahl(anteil * 100)} %`;
 
-// Stufe eines Tages für die Farbe, wie im Zielkalender, dazu „weit drüber“ ab 150 %
+// Stufe eines Tages für die Farbe
 export const schrittStufe = (schritte, ziel) =>
   !schritte
     ? "zk-leer"
@@ -43,36 +42,30 @@ export function schrittHistorie() {
   if (!stat || stat.n < 30) return;
   const proTag = aktivitaetenJeTag(),
     seit = new Date(stat.erster).getUTCFullYear(),
-    km = (stat.summe * SCHRITTLAENGE) / 1000,
-    erde = km / ERDUMFANG;
+    km = (stat.summe * SCHRITTLAENGE) / 1000;
 
-  // Kopf: die großen Zahlen
-  let sektion = abschnitt(`Deine Schritte seit ${seit}`, `${zahl(stat.n)} Tage mit Werten.`);
-  const kachel = (name, wert, unten) =>
-    el(
-      "div",
-      { css: "border-color:var(--tuerkis)" },
-      el("span", {}, name),
-      el("b", {}, wert),
-      unten ? el("span", {}, unten) : null,
-    );
+  let sektion = abschnitt(
+    `Deine Schritte seit ${seit}`,
+    `${zahl(stat.n)} Tage mit Werten, rund ${zahl(km)} km bei 75 cm je Schritt.`,
+  );
   sektion.append(
     el(
       "div",
-      { class: "werte schrittwerte", css: "margin-top:8px" },
-      kachel("Insgesamt", millionen(stat.summe), "Schritte"),
-      kachel("Strecke", `${zahl(km)} km`, "bei 75 cm je Schritt"),
-      kachel("Im Schnitt", zahl(stat.schnitt), "am Tag"),
-      kachel("Ziel geschafft", prozent(stat.quote), `an ${zahl(stat.geschafft)} Tagen`),
-      kachel("Längste Serie", `${zahl(stat.serie)} Tage`, `über ${zahl(ziel)}`),
-      kachel("Bester Tag", zahl(stat.besterTag.schritte), dat(stat.besterTag.t)),
-    ),
-    el(
-      "p",
-      { class: "neben", css: "margin-top:10px" },
-      erde >= 1
-        ? `Zu Fuß ${zahl(erde, 1)}-mal um die Erde.`
-        : `Das ist ${prozent(erde)} des Wegs einmal um die Erde.`,
+      { class: "werte", css: "margin-top:8px" },
+      [
+        ["Insgesamt", millionen(stat.summe), "Schritte"],
+        ["Im Schnitt", zahl(stat.schnitt), "am Tag"],
+        ["Geschafft", prozent(stat.quote), "der Tage"],
+        ["Serie", `${zahl(stat.serie)} Tage`, "die längste"],
+      ].map(([name, wert, unten]) =>
+        el(
+          "div",
+          { css: "border-color:var(--tuerkis)" },
+          el("span", {}, name),
+          el("b", {}, wert),
+          el("span", {}, unten),
+        ),
+      ),
     ),
   );
 
@@ -86,16 +79,13 @@ export function schrittHistorie() {
     el(
       "p",
       { class: "zk-legende neben" },
-      el("i", { class: "zk-top" }),
-      " ab 150 % ",
-      el("i", { class: "zk-voll" }),
-      " geschafft ",
-      el("i", { class: "zk-fast" }),
-      " ab 70 % ",
-      el("i", { class: "zk-wenig" }),
-      " darunter ",
-      el("i", { class: "zk-leer" }),
-      " kein Wert",
+      [
+        ["zk-top", "ab 150 %"],
+        ["zk-voll", "geschafft"],
+        ["zk-fast", "ab 70 %"],
+        ["zk-wenig", "darunter"],
+        ["zk-leer", "kein Wert"],
+      ].map(([klasse, text]) => el("span", {}, el("i", { class: klasse }), text)),
     ),
   );
 
@@ -125,47 +115,6 @@ export function schrittHistorie() {
       prozent(jahr.quote),
       `${zahl(jahr.bester.schritte)} am ${dat(jahr.bester.t)}`,
     ]),
-  );
-
-  // Über das Jahr: Kalendermonate über alle Jahre
-  sektion = abschnitt("Über das Jahr", "Schritte am Tag im Schnitt aller Jahre, je Monat.");
-  const monate = stat.monate.map((m, i) => {
-    const t = Date.UTC(2000, i, 1);
-    return {
-      kurz: monat(t),
-      lang: dat(t, { month: "long" }),
-      w: [m.schnitt],
-      ex: `aus ${zahl(m.n)} Tagen`,
-    };
-  });
-  balken(plot(sektion), {
-    pk: monate,
-    re: [{ n: "Schritte", f: "var(--tuerkis)" }],
-    f: (wert) => zahl(wert),
-    label: "Schritte am Tag je Kalendermonat",
-    ref: { v: ziel, n: `Ziel ${zahl(ziel)}` },
-    alleL: 1,
-  });
-  tabelle(
-    sektion,
-    ["Monat", "Ø am Tag", "Ziel geschafft"],
-    stat.monate.map((m, i) => [monate[i].lang, zahl(m.schnitt ?? 0), m.n ? prozent(m.quote) : "–"]),
-  );
-
-  // Nach Wochentag
-  sektion = abschnitt(
-    "Nach Wochentag",
-    "Schritte am Tag im Schnitt aller Jahre, daneben der Anteil der Zieltage.",
-  );
-  querbalken(
-    sektion,
-    stat.wochentage.map((w, i) => ({
-      n: WT[i],
-      u: w.n ? prozent(w.quote) : "",
-      v: w.schnitt,
-      t: w.n ? zahl(w.schnitt) : "–",
-      f: "var(--tuerkis)",
-    })),
   );
 
   // Bestwerte mit dem, was an dem Tag los war

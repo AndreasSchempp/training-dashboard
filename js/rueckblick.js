@@ -1,5 +1,19 @@
 import { zaehlt } from "./art.js";
-import { $, ART, SPORT, TAG, dat, el, icon, monat, summe, tag, zahl, zeit } from "./basis.js";
+import {
+  $,
+  ART,
+  SPORT,
+  TAG,
+  dat,
+  el,
+  icon,
+  mitVorzeichen,
+  monat,
+  summe,
+  tag,
+  zahl,
+  zeit,
+} from "./basis.js";
 import { zu } from "./zustand.js";
 import { fitness } from "./daten.js";
 import { querbalken } from "./diagramme.js";
@@ -52,8 +66,9 @@ export function rueckblickKarte() {
   const jahre = jahreMitDaten();
   if (!jahre.length) return null;
   const stand = new Date(Date.parse(zu.daten.bis)),
-    // Im Januar ist das alte Jahr das spannendere
-    jahr = stand.getUTCMonth() === 0 && jahre.includes(jahre[0] - 1) ? jahre[0] - 1 : jahre[0],
+    altes = stand.getUTCFullYear() - 1,
+    // Im Januar ist das alte Jahr das spannendere, auch vor der ersten Fahrt im neuen
+    jahr = stand.getUTCMonth() === 0 && jahre.includes(altes) ? altes : jahre[0],
     werte = jahresWerte(jahr, "alle");
   return el(
     "button",
@@ -73,19 +88,16 @@ export function rueckblickKarte() {
 }
 
 function zahlKachel(name, wert, einheit, vorher) {
-  const differenz = vorher == null ? null : wert - vorher;
+  // Ohne Vorjahr oder mit 0 im Vorjahr gibt es keinen Vergleich
+  const prozent = vorher ? Math.round(((wert - vorher) / vorher) * 100) : null;
   return el(
     "div",
     {},
     el("span", {}, name),
     el("b", {}, zahl(wert), einheit ? el("small", {}, " " + einheit) : null),
-    differenz == null || !vorher
+    prozent == null
       ? null
-      : el(
-          "span",
-          {},
-          `${differenz >= 0 ? "+" : "−"}${zahl(Math.abs((differenz / vorher) * 100))} % zum Vorjahr`,
-        ),
+      : el("span", {}, prozent ? `${mitVorzeichen(prozent)} % zum Vorjahr` : "wie im Vorjahr"),
   );
 }
 
@@ -351,24 +363,6 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
             `höchstens ${mehrzahl(serie, "Tag", "Tage")} in Folge. ` +
             `Bester Tag: ${tag(bester.t)} mit ${zahl(bester.schritte)}.`,
         ),
-      );
-    }
-
-    // Jahre im Vergleich
-    if (jahre.length > 1) {
-      h3("Jahre im Vergleich");
-      querbalken(
-        leib,
-        jahre.slice(0, 12).map((j) => {
-          const w = j === jahr ? werte : jahresWerte(j, gewaehlt);
-          return {
-            n: String(j),
-            u: `${zahl(w.n)}×`,
-            v: w.km,
-            t: `${zahl(w.km)} km`,
-            f: j === jahr ? "var(--acc)" : "var(--achse)",
-          };
-        }),
       );
     }
   }
