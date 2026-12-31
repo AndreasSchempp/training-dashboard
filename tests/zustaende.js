@@ -9,6 +9,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { starteServer } = require("./server");
+const { alleKlappen, waehleZeit } = require("./klappen");
 
 const NEU = process.argv.includes("--neu");
 const REFERENZ = path.join(__dirname, "referenz", "zustaende.txt");
@@ -51,10 +52,12 @@ async function main() {
       for (const tab of TABS) {
         await seite.locator("#nav button", { hasText: tab }).click();
         await seite.locator(`#sport button[data-s=${sport}]`).click();
-        await seite.locator("#zeit button", { hasText: zeit }).click();
+        // Alle Zeilen offen: So zählt auch, was sonst erst beim Aufklappen entsteht
+        await alleKlappen(seite);
+        await waehleZeit(seite, zeit);
         for (const knopf of await seite
           .locator(
-            "#inhalt .seg button, #inhalt .chips:not(#zeit) button, #inhalt .regionen button",
+            "#inhalt .seg:not(#zeit) button, #inhalt .chips:not(#zeitmehr) button, #inhalt .regionen button",
           )
           .all()) {
           await knopf.click();
@@ -66,26 +69,27 @@ async function main() {
   const uebrige = async (seite, merke) => {
     // Heute hängt nicht von der Sportart ab, hat aber Abschnitte zum Aufklappen
     await seite.locator("#nav button", { hasText: "Heute" }).click();
+    await merke("#inhalt");
+    await alleKlappen(seite);
     for (const zeit of ZEITRAEUME) {
-      await seite.locator("#zeit button", { hasText: zeit }).click();
-      await merke("#inhalt");
-    }
-    for (const titel of ["Was zusammenhängt", "Schritte im Detail", "Blutwerte"]) {
-      await seite.locator("details.aufklapp summary", { hasText: titel }).click();
-      // Erst nach dem Aufklappen wird gezeichnet: auf den Inhalt warten, nicht nur auf „open“
-      await seite
-        .locator("details.aufklapp[open]:has(> .zwei) summary", { hasText: titel })
-        .waitFor();
+      await waehleZeit(seite, zeit);
       await merke("#inhalt");
     }
     await seite.locator(".formdetails > summary").click();
     // Beim Aufklappen wandert „Von dir“ zu den übrigen Werten: darauf warten
     await seite.locator(".formdetails[open] .befindenknoepfe").first().waitFor();
     await merke("#inhalt");
+    for (const tab of ["Plan", "Training", "Leistung", "Jahre"]) {
+      await seite.locator("#nav button", { hasText: tab }).click();
+      await merke("#inhalt"); // zugeklappt, wie beim Öffnen der App
+    }
     await seite.locator("#nav button", { hasText: "Plan" }).click();
+    await alleKlappen(seite);
     await merke("#inhalt");
     await seite.locator("#nav button", { hasText: "Training" }).click();
     await seite.locator(".feed button").first().click();
+    await merke("#tour");
+    await seite.locator("#tour .allewerte > summary").click();
     await merke("#tour");
   };
   const aufgaben = [...SPORTARTEN.map(jeSport), uebrige],

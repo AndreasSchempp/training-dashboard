@@ -1,4 +1,4 @@
-import { TAG, dat, el, iso, ms, zahl, zeit } from "./basis.js";
+import { TAG, dat, el, iso, mitVorzeichen, ms, zahl, zeit } from "./basis.js";
 import { zu } from "./zustand.js";
 import { abschnitt } from "./diagramme.js";
 import { fitness } from "./daten.js";
@@ -10,8 +10,6 @@ import { abschlussWoche, erholungDerWoche, schwach, vorschlag } from "./wochenbi
 /* ---------- Wochenabschluss: Bilanz und Vorschlag für die nächste Woche (Regeln: wochenbilanz.js) ---------- */
 
 const tagLang = (tagIso) => dat(ms(tagIso), { weekday: "long", day: "numeric", month: "numeric" }),
-  mitVorzeichen = (wert, stellen = 0) =>
-    (Math.round(wert * 10 ** stellen) > 0 ? "+" : "") + zahl(wert, stellen).replace("-", "−"),
   inWoche = (einheiten, montagMs) =>
     einheiten.filter((e) => e.tag >= iso(montagMs) && e.tag <= iso(montagMs + 6 * TAG));
 
@@ -76,8 +74,8 @@ function zahlen(lage) {
 export function wochenBilanz(einheiten, montagIso) {
   return el(
     "details",
-    { class: "aufklapp wochenbilanz" },
-    el("summary", {}, el("h3", {}, "Bilanz der Woche")),
+    {},
+    el("summary", {}, "Bilanz der Woche"),
     zahlen(lageDer(einheiten, ms(montagIso))),
   );
 }

@@ -138,86 +138,10 @@ export function schritteKarte(titel = "Schritte") {
   );
 }
 
-// Raster wie ein Kalender: eine Spalte je Woche, eine Zeile je Wochentag. Höchstens ein Jahr.
-export function zielKalender(tage, ziel = schrittZiel()) {
-  const letzte = tage.filter((tag) => tag.t > (tage.at(-1)?.t ?? 0) - 371 * TAG);
-  if (!letzte.some((tag) => tag.schritte)) return null;
-  const erster = letzte[0].t - wtag(letzte[0].t) * TAG,
-    wochen = Math.floor((letzte.at(-1).t - erster) / TAG / 7) + 1,
-    feld = 12,
-    luecke = 3,
-    links = 22,
-    breite = links + wochen * (feld + luecke),
-    hoehe = 7 * (feld + luecke),
-    geschafft = letzte.filter((tag) => tag.schritte >= ziel).length,
-    mitWert = letzte.filter((tag) => tag.schritte).length;
-  const texte = letzte.map(
-      (tag) =>
-        `${dat(tag.t, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}: ${tag.schritte ? zahl(tag.schritte) + " Schritte" : "kein Wert"}`,
-    ),
-    info = el("p", { class: "neben zk-info", "aria-live": "polite" }, "Tippe auf einen Tag."),
-    svg = el(
-      "svg",
-      {
-        viewBox: `0 0 ${breite} ${hoehe}`,
-        role: "img",
-        "aria-label": `Ziel von ${zahl(ziel)} Schritten an ${geschafft} von ${mitWert} Tagen geschafft`,
-        css: `max-width:${breite * 1.6}px`,
-      },
-      [0, 2, 4, 6].map((zeile) =>
-        el("text", { x: 0, y: zeile * (feld + luecke) + feld - 2, class: "zk-wt" }, WT[zeile]),
-      ),
-      letzte.map((tag, i) => {
-        const spalte = Math.floor((tag.t - erster) / TAG / 7),
-          anteil = (tag.schritte || 0) / ziel;
-        return el("rect", {
-          x: links + spalte * (feld + luecke),
-          y: wtag(tag.t) * (feld + luecke),
-          width: feld,
-          height: feld,
-          rx: 3,
-          "data-i": i,
-          class: !tag.schritte
-            ? "zk-leer"
-            : anteil >= 1
-              ? "zk-voll"
-              : anteil >= 0.7
-                ? "zk-fast"
-                : "zk-wenig",
-        });
-      }),
-    );
-  // Fürs Handy: Ein Tipp auf einen Tag zeigt seinen Wert unter dem Kalender
-  svg.addEventListener("pointerdown", (ereignis) => {
-    const feldGetippt = ereignis.target.closest?.("rect[data-i]");
-    if (!feldGetippt) return;
-    svg.querySelector(".zk-gewaehlt")?.classList.remove("zk-gewaehlt");
-    feldGetippt.classList.add("zk-gewaehlt");
-    info.textContent = texte[feldGetippt.dataset.i];
-  });
-  return el(
-    "div",
-    { class: "zielkalender" },
-    svg,
-    info,
-    el(
-      "p",
-      { class: "zk-legende neben" },
-      el("i", { class: "zk-voll" }),
-      " geschafft ",
-      el("i", { class: "zk-fast" }),
-      " ab 70 % ",
-      el("i", { class: "zk-wenig" }),
-      " darunter",
-    ),
-  );
-}
-
 /* ---------- Schritte über alle Jahre (ohne DOM, getestet in tests/schritte.test.js) ---------- */
 
-// Kennzahlen über alle Tage mit Schritten: Summe, Schnitt, Zielquote, je Jahr, je Kalendermonat,
-// je Wochentag, Bestwerte. Ein Monat zählt für „bester Monat“ erst ab 20 Tagen mit Werten,
-// eine Woche für „beste Woche“ nur mit allen 7 Tagen.
+// Kennzahlen über alle Tage mit Schritten: Summe, Schnitt, Zielquote, je Jahr, Bestwerte. Ein Monat
+// zählt für „bester Monat“ erst ab 20 Tagen mit Werten, eine Woche nur mit allen 7 Tagen.
 export function schrittStatistik(tage, ziel = schrittZiel()) {
   const mit = tage.filter((tag) => tag.schritte);
   if (!mit.length) return null;
@@ -235,11 +159,8 @@ export function schrittStatistik(tage, ziel = schrittZiel()) {
     }),
     gesamt = neu(),
     jahre = new Map(),
-    monate = Array.from({ length: 12 }, neu),
-    wochentage = Array.from({ length: 7 }, neu),
     jeMonat = new Map(),
     jeWoche = new Map();
-  let besterTag = mit[0];
   for (const tag of mit) {
     const d = new Date(tag.t),
       jahr = d.getUTCFullYear(),
@@ -249,13 +170,10 @@ export function schrittStatistik(tage, ziel = schrittZiel()) {
     if (!jahre.has(jahr)) jahre.set(jahr, { jahr, ...neu(), bester: tag });
     const imJahr = zaehle(jahre.get(jahr), tag);
     if (tag.schritte > imJahr.bester.schritte) imJahr.bester = tag;
-    zaehle(monate[d.getUTCMonth()], tag);
-    zaehle(wochentage[wtag(tag.t)], tag);
     if (!jeMonat.has(monatsBeginn)) jeMonat.set(monatsBeginn, { t: monatsBeginn, ...neu() });
     zaehle(jeMonat.get(monatsBeginn), tag);
     if (!jeWoche.has(montag)) jeWoche.set(montag, { t: montag, ...neu() });
     zaehle(jeWoche.get(montag), tag);
-    if (tag.schritte > besterTag.schritte) besterTag = tag;
   }
   const groesster = (liste, wert) =>
     liste.reduce((m, x) => (m == null || wert(x) > wert(m) ? x : m), null);
@@ -264,15 +182,12 @@ export function schrittStatistik(tage, ziel = schrittZiel()) {
     ...fertig(gesamt),
     erster: mit[0].t,
     letzter: mit.at(-1).t,
-    besterTag,
     top: mit
       .slice()
       .sort((a, b) => b.schritte - a.schritte)
       .slice(0, 5),
     serie: laengsteSerie(new Map(mit.map((tag) => [tag.t, tag.schritte])), ziel),
     jahre: [...jahre.values()].map(fertig),
-    monate: monate.map(fertig),
-    wochentage: wochentage.map(fertig),
     besterMonat: groesster(
       [...jeMonat.values()].filter((m) => m.n >= 20).map(fertig),
       (m) => m.schnitt,

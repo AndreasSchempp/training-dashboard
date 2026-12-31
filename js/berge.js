@@ -23,7 +23,7 @@ import { planSchwelle } from "./plan.js";
 
 /* ---------- Schönste Anstiege: je Jahr und als Sammlung aller Berge ---------- */
 
-const JAHRE_KURZ = 3,
+const JAHRE_KURZ = 1,
   BERGE_KURZ = 10;
 const masse = (c) => `${zahl(c.hm)} hm · ${zahl(c.km, 1)} km · ${zahl(c.p, 1)} %`;
 const lage = (berg) => `${berg.r} · ${zahl(berg.h)} m`;
@@ -158,7 +158,7 @@ export function zeigeBerg({ berg, alle, tage }) {
       ),
       el(
         "p",
-        { class: "neben" },
+        { class: "neben", css: "margin-top:14px" },
         "„Heute möglich“ ist gerechnet: aus deiner Schwelle, deinem Gewicht und der mittleren Steigung, ohne Wind und Pausen. Auf ein paar Minuten genau.",
       ),
     ),

@@ -6,7 +6,6 @@ import {
   WT,
   dat,
   el,
-  icon,
   kurz,
   max,
   mit,
@@ -22,19 +21,19 @@ import { fi, zu } from "./zustand.js";
 import {
   derSportart,
   ersterTag,
-  hatZwift,
   faecher,
   imZeitraum,
   derSportartImZeitraum,
+  zeitraumName,
 } from "./daten.js";
 import {
   abschnitt,
+  aufklapp,
   balken,
   chips,
   jahresListe,
   legende,
   plot,
-  querbalken,
   setzeFilter,
   tabelle,
 } from "./diagramme.js";
@@ -45,7 +44,7 @@ import { zeitWahl } from "./main.js";
 import { rueckblickKarte, zeigeRueckblick } from "./rueckblick.js";
 import { jahreszielKarte } from "./jahresziel.js";
 
-/* ---------- Jahre: Vergleich, Bestmarken je Jahr, Umfang, Kalender, Jahresziel ---------- */
+/* ---------- Jahre: Vergleich und Anstiege offen, Bestmarken und Umfang zum Aufklappen ---------- */
 const jahrVon = (t) => new Date(t).getUTCFullYear();
 
 // Im Dezember und Januar steht der Jahresrückblick oben, sonst vor dem Jahresziel
@@ -57,10 +56,18 @@ export function jahre(zeitraum) {
     ziel = jahreszielKarte();
   if (rueckblick && rueckblickOben()) zu.ziel.append(rueckblick);
   jahresvergleich(mass);
-  bestmarkenJeJahr();
   schoensteAnstiege();
-  zeitWahl();
-  umfang(zeitraum, mass);
+  bestmarkenJeJahr();
+  const menge = summe(derSportartImZeitraum(zeitraum).map((a) => wert(a, mass)));
+  aufklapp(
+    "umfang",
+    "Umfang, Rekorde und Kalender",
+    `${zeitraumName()}: ${mit(menge, mass)}${mass === "n" ? ` ${SPORT[fi.sport].me}` : ""}`,
+    () => {
+      zeitWahl();
+      umfang(zeitraum, mass);
+    },
+  );
   if (rueckblick && !rueckblickOben()) zu.ziel.append(rueckblick);
   if (ziel) zu.ziel.append(ziel);
 }
@@ -268,46 +275,15 @@ function umfang(zeitraum, mass) {
   kalender(kalenderSektion, kalenderZeitraum, imZeitraum(aktivitaeten, kalenderZeitraum), mass);
 }
 
-// Wann und wo du startest (im Tab Training)
-export function wannUndWo(zeitraum) {
-  const sport = SPORT[fi.sport],
-    aktivitaeten = derSportartImZeitraum(zeitraum);
-  if (!aktivitaeten.length) return;
-  const aussen = zu.ziel,
-    zweispaltig = el("div", { class: "zwei" });
-  zu.ziel.append(zweispaltig);
-  zu.ziel = zweispaltig;
-  const wannSektion = abschnitt("Wann du unterwegs bist", "Startzeit und Wochentag");
-  wann(plot(wannSektion), aktivitaeten, sport.acc);
-  const ortSektion = abschnitt("Wo du startest", `${MASS[sport.gross].n} nach Startort`),
-    jeOrt = {};
-  aktivitaeten.forEach((aktivitaet) => {
-    const eintrag = (jeOrt[aktivitaet.ort] ??= { v: 0, n: 0 });
-    eintrag.v += aktivitaet[sport.gross];
-    eintrag.n++;
-  });
-  const orte = Object.entries(jeOrt).sort((a, b) => b[1].v - a[1].v),
-    haeufigste = orte.slice(0, 7),
-    rest = orte.slice(7);
-  querbalken(ortSektion, [
-    ...haeufigste.map(([name, eintrag]) => ({
-      n: name,
-      u: eintrag.n + "×",
-      v: eintrag.v,
-      t: mit(eintrag.v, sport.gross),
-    })),
-    ...(rest.length
-      ? [
-          {
-            n: rest.length === 1 ? "1 weiterer Ort" : `${rest.length} weitere Orte`,
-            v: summe(rest.map((eintrag) => eintrag[1].v)),
-            t: mit(summe(rest.map((eintrag) => eintrag[1].v)), sport.gross),
-            f: "var(--achse)",
-          },
-        ]
-      : []),
-  ]);
-  zu.ziel = aussen;
+/** Startzeiten nach Wochentag und Stunde (im Tab Training). */
+export function startzeiten(zeitraum) {
+  const aktivitaeten = derSportartImZeitraum(zeitraum);
+  if (aktivitaeten.length)
+    wann(
+      plot(abschnitt("Wann du unterwegs bist", "Startzeit und Wochentag")),
+      aktivitaeten,
+      SPORT[fi.sport].acc,
+    );
 }
 
 // Jahre als Balken mit Stand bis zum selben Tag, unabhängig vom gewählten Zeitraum.
@@ -320,7 +296,9 @@ function jahresvergleich(mass) {
   if (!alle.length) return;
   const massName = mass === "n" ? sport.me : MASS[mass].n,
     tagImJahr = (t) => Math.round((t - Date.UTC(jahrVon(t), 0, 1)) / TAG),
-    heuteImJahr = tagImJahr(stand),
+    [monatHeute, tagHeute] = [new Date(stand).getUTCMonth(), new Date(stand).getUTCDate()],
+    // Der Vergleich zum selben Tag sagt vor der ersten Fahrt und am 31. Dezember nichts
+    mitStand = jahre.includes(diesesJahr) && !(monatHeute === 11 && tagHeute === 31),
     jeJahr = new Map(jahre.map((jahr) => [jahr, new Float64Array(366)]));
   for (const aktivitaet of alle)
     jeJahr.get(jahrVon(aktivitaet.t))[tagImJahr(aktivitaet.t)] += wert(aktivitaet, mass) || 0;
@@ -330,10 +308,12 @@ function jahresvergleich(mass) {
     // Das erste Jahr der Daten beginnt meist mitten im Jahr: davor gibt es keine Werte, nicht 0
     erster = ersterTag(),
     abTag = (jahr) => (jahr === jahrVon(erster) ? tagImJahr(erster) : 0),
-    jetzt = bisTag(diesesJahr, heuteImJahr),
+    // Über das Datum, denn in Schaltjahren ist es ab März ein Tag mehr
+    bisHeute = (jahr) => bisTag(jahr, tagImJahr(Date.UTC(jahr, monatHeute, tagHeute))),
+    jetzt = bisHeute(diesesJahr),
     vorjahr =
       jahre.includes(diesesJahr - 1) && abTag(diesesJahr - 1) === 0
-        ? bisTag(diesesJahr - 1, heuteImJahr)
+        ? bisHeute(diesesJahr - 1)
         : null,
     sektion = abschnitt(
       "Jahre im Vergleich",
@@ -356,15 +336,18 @@ function jahresvergleich(mass) {
       ),
     ),
   );
-  if (vorjahr != null)
+  if (vorjahr != null && jahre.includes(diesesJahr))
     sektion.append(
       el(
         "p",
         { class: "neben", css: "margin-top:6px" },
-        `Bis ${tag(stand)}: ${mit(jetzt, mass)} in ${diesesJahr}, ${mit(vorjahr, mass)} im Vorjahr bis zum selben Tag`,
+        `Bis ${tag(stand)} ${mit(jetzt, mass)}, im Vorjahr ${mit(vorjahr, mass)}`,
         Math.round(jetzt - vorjahr) === 0
           ? "."
-          : ` (${jetzt > vorjahr ? "+" : "−"}${mit(Math.abs(jetzt - vorjahr), mass)}).`,
+          : ` (${jetzt > vorjahr ? "+" : "−"}${mit(Math.abs(jetzt - vorjahr), mass)}).`.replace(
+              /(\d) /,
+              "$1\u00a0",
+            ),
       ),
     );
   jahresListe(
@@ -373,12 +356,11 @@ function jahresvergleich(mass) {
       jahr,
       v: bisTag(jahr, 365),
       t: mit(bisTag(jahr, 365), mass),
-      u:
-        jahr === diesesJahr
-          ? `bis ${tag(stand)}`
-          : abTag(jahr)
-            ? `ab ${tag(erster)}`
-            : `bis ${tag(stand)}: ${mit(bisTag(jahr, heuteImJahr), mass)}`,
+      u: abTag(jahr)
+        ? `ab ${tag(erster)}`
+        : mitStand
+          ? `bis ${tag(stand)}${jahr === diesesJahr ? "" : `: ${mit(bisHeute(jahr), mass)}`}`
+          : "",
       auf: () => zeigeRueckblick(jahr, fi.sport),
     })),
     sport.acc,
@@ -391,7 +373,7 @@ function jahresvergleich(mass) {
         ? `${jahr} (ab ${dat(erster, { day: "numeric", month: "short" })})`
         : String(jahr),
       mit(bisTag(jahr, 365), mass),
-      mit(bisTag(jahr, heuteImJahr), mass),
+      mit(bisHeute(jahr), mass),
     ]),
   );
 }

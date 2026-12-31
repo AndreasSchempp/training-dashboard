@@ -183,7 +183,7 @@ function rohdaten() {
     }, selektor);
   const zeiten = [];
   // Die Sportart merkt sich jeder Tab selbst, daher in jedem Tab wählen
-  await miss({ liste: "#nav button", text: "Training" });
+  await miss({ liste: "#nav button", text: "Leistung" });
   await miss({ liste: "#zeit button", text: "Alles" });
   for (const sport of ["Alle", "Rennrad", "Rad+Zwift", "Zwift", "Wandern"]) {
     for (const tab of ["Heute", "Training", "Leistung", "Jahre"]) {
@@ -195,6 +195,44 @@ function rohdaten() {
     }
   }
   console.log(`Langsamster Tab: ${Math.max(...zeiten)} ms`);
+
+  // Jede Zeile einzeln aufklappen: Der Inhalt entsteht erst beim Tipp
+  const zeilen = [];
+  for (const tab of ["Heute", "Training", "Leistung", "Jahre"]) {
+    await miss({ liste: "#nav button", text: tab });
+    zeilen.push(
+      ...(await seite.evaluate(async (tab) => {
+        const liste = [];
+        for (const zeile of document.querySelectorAll("#inhalt details.aufklapp")) {
+          const anfang = performance.now();
+          zeile.querySelector("summary").click();
+          await new Promise((fertig) =>
+            zeile.addEventListener(
+              "toggle",
+              () => requestAnimationFrame(() => setTimeout(fertig)),
+              {
+                once: true,
+              },
+            ),
+          );
+          liste.push({
+            name: `${tab} / ${zeile.querySelector("h2").textContent}`,
+            ms: Math.round(performance.now() - anfang),
+            leer: !zeile.querySelector(".zwei > *"),
+          });
+        }
+        return liste;
+      }, tab)),
+    );
+  }
+  for (const { name, ms, leer } of zeilen) {
+    if (ms > GRENZE_MS) fehler.push(`${name}: ${ms} ms (Grenze ${GRENZE_MS} ms)`);
+    if (leer) fehler.push(`${name}: bleibt leer`);
+  }
+  const langsamste = zeilen.reduce((a, b) => (b.ms > a.ms ? b : a));
+  console.log(
+    `${zeilen.length} Zeilen aufgeklappt, am langsamsten ${langsamste.name}: ${langsamste.ms} ms`,
+  );
 
   // Die Karten zählen alle Strecken erst, wenn sie zu sehen sind: große Karte mit allen Touren
   await miss({ liste: "#nav button", text: "Training" });

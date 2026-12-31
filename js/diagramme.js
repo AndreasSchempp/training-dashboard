@@ -1,6 +1,5 @@
-import { $, F, ZONENFARBEN, el, mittel, speicher, summe, zahl, zeit } from "./basis.js";
+import { $, F, ZONENFARBEN, el, speicher, summe, zahl, zeit } from "./basis.js";
 import { fi, zu } from "./zustand.js";
-import { zeigeTour } from "./touren.js";
 import { zeichne } from "./main.js";
 
 /* ---------- Bausteine ---------- */
@@ -16,38 +15,68 @@ export const neuZeichnen = () => {
     speicher.set(F, JSON.stringify(fi));
     neuZeichnen();
   };
+/** Abschnitt mit Überschrift; ohne Titel, wenn er schon in der Klappzeile darüber steht. */
 export function abschnitt(titel, untertitel) {
   const sektion = el(
     "section",
     {},
-    el("h2", {}, titel),
+    titel ? el("h2", {}, titel) : null,
     untertitel ? el("p", { class: "neben" }, untertitel) : null,
   );
   zu.ziel.append(sektion);
   return sektion;
 }
-// Abschnitt zum Aufklappen. Zugeklappt messen Diagramme keine Breite, deshalb wird der
-// Inhalt erst beim Aufklappen gezeichnet.
-export function aufklapp(schluessel, titel, zeichneInhalt) {
-  const offen = Boolean(zu.offen[schluessel]),
+/*
+ * Klappzeile: zugeklappt nur Titel und eine Zeile mit dem Wichtigsten (kurz: Text oder Element).
+ * Der Inhalt entsteht erst beim Aufklappen (zugeklappt messen Diagramme keine Breite) und nur er:
+ * Die ganze Seite neu zu zeichnen dauerte auf dem Handy über eine Sekunde, und ein zweiter Tipp
+ * aus Ungeduld klappte alles wieder zu.
+ */
+export function aufklapp(schluessel, titel, kurz, zeichneInhalt) {
+  const innen = el("div", { class: "zwei" }),
+    zeile = el(
+      "summary",
+      {},
+      el(
+        "span",
+        {},
+        el("h2", {}, titel),
+        typeof kurz === "string" ? el("small", {}, kurz) : kurz || null,
+      ),
+    ),
     details = el(
       "details",
-      { class: "aufklapp", open: offen || null },
-      el("summary", {}, el("h2", {}, titel)),
-    ),
-    aussen = zu.ziel;
+      { class: "aufklapp", open: zu.offen[schluessel] || null },
+      zeile,
+      innen,
+    );
+  let fertigUm = 0;
+  const fuelle = () => {
+    if (innen.childNodes.length) return;
+    const aussen = zu.ziel;
+    zu.ziel = innen;
+    try {
+      zeichneInhalt();
+    } finally {
+      zu.ziel = aussen;
+      fertigUm = performance.now();
+    }
+  };
+  zeile.addEventListener("click", (ereignis) => {
+    // Getippt, während der Inhalt noch entstand: gemeint war das Aufklappen
+    if (details.open && ereignis.timeStamp < fertigUm) return ereignis.preventDefault();
+    // Die Zeile klebt beim Lesen oben. Nach dem Zuklappen soll sie dort stehen bleiben.
+    if (details.open && details.getBoundingClientRect().top < 0)
+      requestAnimationFrame(() => details.scrollIntoView({ block: "start" }));
+  });
   details.addEventListener("toggle", () => {
-    if (details.open === Boolean(zu.offen[schluessel])) return;
     zu.offen[schluessel] = details.open;
     if (schluessel === "schritte") speicher.set("training.schritte", details.open ? "offen" : "zu");
-    neuZeichnen();
+    if (details.open) fuelle();
   });
-  aussen.append(details);
-  if (!offen) return;
-  zu.ziel = el("div", { class: "zwei" });
-  details.append(zu.ziel);
-  zeichneInhalt();
-  zu.ziel = aussen;
+  zu.ziel.append(details);
+  if (details.open) fuelle();
+  return details;
 }
 /*
  * Eine Zeile je Jahr: Jahr, Balken mit Erklärung darunter, Wert. Der beste Wert ist

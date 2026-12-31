@@ -6,10 +6,21 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.53.0";
+export const VERSION = "1.54.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.54.0",
+    datum: "2026-12-31",
+    punkte: [
+      "Aufgeräumt: Jeder Reiter zeigt zuerst nur das Wichtigste. Alles Weitere steckt in Zeilen zum Aufklappen, der wichtigste Wert steht schon in der Zeile.",
+      "Aufklappen geht jetzt schnell, auch bei „Schritte im Detail“. Vorher entstand dabei die ganze Seite neu, und ein zweiter Tipp klappte alles wieder zu.",
+      "Die Trainingsbereiche haben die Farben aus Zwift: Grau, Blau, Grün, Gelb und Rot.",
+      "Hinter einer offenen Tour, einem Berg oder dem Rückblick scrollt die Seite nicht mehr mit.",
+      "Weggefallen ist, was wenig sagt: „Was zusammenhängt“, der Schlaf nach Wochentag und doppelte Kennzahlen.",
+    ],
+  },
   {
     version: "1.53.0",
     datum: "2026-12-31",
@@ -553,20 +564,34 @@ export const NEUIGKEITEN = [
 const datum = (eintrag) =>
   dat(ms(eintrag.datum), { day: "numeric", month: "long", year: "numeric" });
 
-/** Aufklappbare Liste aller Versionen für das Ende der Seite. */
+const ZUERST = 3; // so viele Versionen stehen gleich in der Liste
+const kapitel = (eintraege) =>
+  eintraege.flatMap((eintrag) => [
+    el("h3", {}, `Version ${eintrag.version}`, el("small", {}, ` · ${datum(eintrag)}`)),
+    el(
+      "ul",
+      {},
+      eintrag.punkte.map((punkt) => el("li", {}, punkt)),
+    ),
+  ]);
+
+/** Aufklappbare Liste der Versionen für das Ende der Seite, die älteren auf Tipp. */
 export function versionsListe() {
   return el(
     "details",
     { class: "version" },
     el("summary", {}, `Version ${VERSION} · Was ist neu?`),
-    NEUIGKEITEN.flatMap((eintrag) => [
-      el("h3", {}, `Version ${eintrag.version}`, el("small", {}, ` · ${datum(eintrag)}`)),
-      el(
-        "ul",
-        {},
-        eintrag.punkte.map((punkt) => el("li", {}, punkt)),
-      ),
-    ]),
+    kapitel(NEUIGKEITEN.slice(0, ZUERST)),
+    el(
+      "button",
+      {
+        type: "button",
+        class: "link",
+        auf: (ereignis) =>
+          ereignis.currentTarget.replaceWith(...kapitel(NEUIGKEITEN.slice(ZUERST))),
+      },
+      "Ältere Versionen",
+    ),
   );
 }
 
@@ -580,8 +605,10 @@ export function neuer(a, b) {
 
 /**
  * Zeigt nach einem Update einmal, was neu ist. Wer die Seite zum ersten Mal öffnet,
- * bekommt keinen Hinweis; die Version wird nur gemerkt.
+ * bekommt keinen Hinweis; die Version wird nur gemerkt. Nach vielen übersprungenen
+ * Versionen nur das Neueste, sonst schiebt der Kasten die ganze Seite nach unten.
  */
+const PUNKTE = 5;
 export function zeigeNeuigkeiten() {
   const kasten = $("neuheit"),
     gesehen = speicher.get(GESEHEN);
@@ -590,16 +617,22 @@ export function zeigeNeuigkeiten() {
     speicher.set(GESEHEN, VERSION);
     return;
   }
-  const neu = NEUIGKEITEN.filter((eintrag) => !gesehen || neuer(eintrag.version, gesehen));
+  const punkte = (
+    gesehen
+      ? NEUIGKEITEN.filter((eintrag) => neuer(eintrag.version, gesehen))
+      : NEUIGKEITEN.slice(0, 1)
+  ).flatMap((eintrag) => eintrag.punkte);
   kasten.replaceChildren(
-    el("b", {}, `Neu in Version ${VERSION}`),
-    el(
-      "ul",
-      {},
-      (gesehen ? neu : neu.slice(0, 1)).flatMap((eintrag) =>
-        eintrag.punkte.map((punkt) => el("li", {}, punkt)),
+    ...[
+      el("b", {}, `Neu in Version ${VERSION}`),
+      el(
+        "ul",
+        {},
+        punkte.slice(0, PUNKTE).map((punkt) => el("li", {}, punkt)),
       ),
-    ),
+      punkte.length > PUNKTE &&
+        el("p", {}, "Mehr steht unter Heute ganz unten bei „Was ist neu?“."),
+    ].filter(Boolean),
     el(
       "button",
       {
