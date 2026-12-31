@@ -3055,17 +3055,35 @@ svg .balkenwert {
   width: max-content;
   margin: 0 12px 14px auto;
 }
-.kjahr {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: grid;
-  place-items: center;
+/* Zeitraffer: Monat und Jahr stehen in einem festen Kopf über der Karte, nicht auf den Strecken */
+.kmonat {
+  display: none;
+  align-items: center;
+  width: 180px;
   font:
-    400 92px/1 Bib,
+    400 27px/1 Bib,
     sans-serif;
-  color: rgb(255 255 255 / 0.2);
-  pointer-events: none;
+  color: #fff;
+  white-space: nowrap;
+}
+.filmt .kmonat {
+  display: flex;
+}
+.filmt .kwahl select {
+  display: none;
+}
+.filmt .kkopf {
+  padding-bottom: 14px;
+  background: var(--nacht);
+}
+.filmt .kkopf::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--zwift);
+  transform: scaleX(var(--weit, 0));
+  transform-origin: left;
 }
 .kunten {
   position: absolute;

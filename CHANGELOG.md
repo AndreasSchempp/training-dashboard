@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.51.0] – 2026-12-31
+
+### Geändert
+- Zeitraffer der Karte läuft in Monatsschritten. Monat, Jahr und Fortschritt stehen in einem festen Kopf über der
+  Karte statt auf den Strecken.
+
 ## [1.50.0] – 2026-12-31
 
 ### Neu

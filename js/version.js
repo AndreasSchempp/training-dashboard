@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.50.0";
+export const VERSION = "1.51.0";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.51.0",
+    datum: "2026-12-31",
+    punkte: [
+      "Der Zeitraffer der Karte läuft jetzt Monat für Monat. Monat und Jahr stehen oben über der Karte statt mitten auf den Strecken.",
+    ],
+  },
   {
     version: "1.50.0",
     datum: "2026-12-31",
