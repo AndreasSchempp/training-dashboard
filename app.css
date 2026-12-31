@@ -47,6 +47,10 @@ summary:active {
 html {
   background: var(--nacht);
 }
+/* Hinter einem offenen Blatt scrollt die Seite nicht mit */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
 body {
   margin: 0;
   background: var(--nacht);
@@ -1596,6 +1600,7 @@ dialog {
   margin: auto auto 0;
   border-radius: 22px 22px 0 0;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 dialog[open] {
   animation: hoch 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
