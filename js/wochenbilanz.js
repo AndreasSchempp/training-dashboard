@@ -15,7 +15,7 @@ import { einheit, mitEtappe, istTest, woche, WOCHEN_IM_BLOCK } from "./block.js"
  *   erkältet oder krank in den letzten 3 Tagen: alles Harte wird locker
  *   ab 3 Zeichen: alles Harte eine Stufe leichter, die lange Fahrt auf 60 Minuten
  *   2 Zeichen: nur der Sweet Spot oder das VO2max eine Stufe leichter
- *   höchstens die Hälfte gefahren: nichts nachholen; war es zwei Wochen in Folge so, eine Einheit weniger
+ *   höchstens die Hälfte gefahren (und unter 75 % der geplanten Zeit): nichts nachholen; war es zwei Wochen in Folge so, eine Einheit weniger
  *   alles gefahren, kein Zeichen und mindestens einmal „schwerer“: Sweet Spot eine Stufe länger, nie
  *            im Tapering und nie über die Obergrenze von 5 Stunden
  *   sonst bleibt der Plan, wie er ist
@@ -90,12 +90,17 @@ export function zeichen({ erholung: e, form, empfehlungen }) {
   return liste;
 }
 
+/** Höchstens die Hälfte der Einheiten und auch sonst deutlich weniger gefahren als geplant? */
+export const schwach = ({ faellig, gefahren, anteil = 0 }) =>
+  faellig >= 2 && gefahren <= faellig / 2 && anteil < 0.75;
+
 const auf = (e, v) => ({ orig: e.orig, tag: e.tag, von: e.v, v, auf: v && mitEtappe(v, e.tag) });
 
 /**
  * Vorschlag für die nächste Woche:
  * { art: "krank" | "leichter" | "weniger" | "schwerer" | "bleibt", text, aenderungen }
  * lage: { erholung, form, empfehlungen (leichter/gleich/schwerer je Einheit), faellig, gefahren,
+ *         anteil: gefahrene durch geplante Zeit,
  *         vorigeSchwach: auch in der Woche davor höchstens die Hälfte gefahren }
  * naechste: Einheiten der nächsten Woche aus abhaken(), stunden: ihre geplante Zeit
  */
@@ -135,8 +140,8 @@ export function vorschlag(lage, naechste, stunden) {
       `${satz}. ${training.length ? "Die erste harte Einheit etwas leichter, der Rest bleibt." : "Nächste Woche ist ohnehin ruhig, der Plan passt."}`,
       training.slice(0, 1).map((e) => auf(e, leichter(e.roh))),
     );
-  if (lage.faellig >= 2 && lage.gefahren <= lage.faellig / 2) {
-    const locker = offen.filter((e) => !einheit(e.v).hart && !/^(lang|rad)/.test(e.roh));
+  if (schwach(lage)) {
+    const locker = offen.filter((e) => !einheit(e.v).hart && !/^(lang|rad|scharf)/.test(e.roh));
     return lage.vorigeSchwach && locker.length
       ? mach(
           "weniger",

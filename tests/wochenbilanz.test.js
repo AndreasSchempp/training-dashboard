@@ -64,6 +64,16 @@ test("Wochenabschluss: wenig gefahren", async () => {
   assert.deepStrictEqual(zweimal.kurz, ["sprint@3m → frei"]);
 });
 
+test("Wochenabschluss: anders, aber genug gefahren ist keine schwache Woche", async () => {
+  const { schwach } = await laden();
+  assert.ok(schwach({ faellig: 4, gefahren: 1, anteil: 0.4 }));
+  assert.ok(!schwach({ faellig: 4, gefahren: 1, anteil: 1.2 }));
+  assert.ok(!schwach({ faellig: 4, gefahren: 3, anteil: 0.6 }));
+  // „Beine wecken“ vor Rennen und Test wird nicht gestrichen
+  const v = await rat(7, { gefahren: 1, vorigeSchwach: true });
+  assert.ok(!v.kurz.some((x) => x.startsWith("scharf")), v.kurz.join());
+});
+
 test("Wochenabschluss: mehr nur, wenn alles passt, nie im Tapering und nie über 5 Stunden", async () => {
   const { abhaken, aendere, einheitenDesPlans, summe, woche } = await laden(),
     mehr = { empfehlungen: ["schwerer"] };

@@ -214,7 +214,7 @@ const fahrtText = (a) =>
  * Vor dem ersten Test vorsichtig mit 90 % (ein Rennen ist kein sauberer Test), danach 95 %.
  * Ein selbst eingetragener Wert (`ftp` in der Plandatei) geht immer vor.
  */
-const planSchwelle = () => zu.plan?.ftp?.w || berechneteSchwelle();
+export const planSchwelle = () => zu.plan?.ftp?.w || berechneteSchwelle();
 /** Dieselbe Schwelle, wie sie am Morgen eines früheren Tages galt. */
 const schwelleAm = (tagIso) =>
   zu.plan?.ftp?.seit <= tagIso ? zu.plan.ftp.w : berechneteSchwelle(ms(tagIso) - 1);

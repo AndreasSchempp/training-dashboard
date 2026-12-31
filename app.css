@@ -2806,6 +2806,26 @@ details.aufklapp > summary h2 {
 .wechsel :is(small, s) {
   color: var(--tinte2);
 }
+/* Bergprognose (berge.js) */
+.bergprognose {
+  margin: 8px 0 12px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--berg);
+  border-radius: 0 12px 12px 0;
+  background: var(--hoch);
+}
+.bergprognose small {
+  display: block;
+  color: var(--tinte2);
+  font-size: 13px;
+}
+.bergprognose b {
+  display: block;
+  font-size: 18px;
+}
+.bergprognose p {
+  margin: 4px 0 0;
+}
 /* So lief es: Auswertung einer gefahrenen Einheit */
 .auswertung {
   --f: var(--gut);

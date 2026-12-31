@@ -55,6 +55,11 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     `kz-3x10@k`, Änderungen, automatisches Abhaken; getestet in `tests/block.test.js`).
     `plan.js`: Plan-Tab, gespeichert in `eingaben/plan.json` (`training.plandatei`);
     `workouts.js`: Vorlagen, Belastung und Zwift-Datei (.zwo)
+  - `auswertung.js`: Regeln „So lief es“ (Intervalle in der feinen Reihe `fe` suchen und bewerten), ohne DOM
+    (`tests/auswertung.test.js`); Anzeige in `plan.js`
+  - `wochenbilanz.js`: Regeln des Wochenabschlusses (Zeichen von Müdigkeit, Vorschlag), ohne DOM
+    (`tests/wochenbilanz.test.js`); `wochenkarte.js`: Karte unter Heute und Bilanz im Plan
+  - `bergzeit.js`: Bergprognose aus Schwelle, Gewicht und Steigung, ohne DOM (`tests/bergzeit.test.js`)
   - `muskelkater.js`: Muskelkater am Morgen (Feld `m`, 0 bis 3, in derselben Datei wie das Befinden)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
@@ -148,6 +153,13 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   frei oder Locker 30. Gezeigt bei „Heute im Plan“, gespeichert als `v` der Änderung.
   Prognose (`prognose`): Fitness/Ermüdung wie `fitness()` mit der geschätzten Last offener
   Einheiten bis Blockende, nur Rennrad und Zwift; steht im Tab Leistung unter Form.
+- Auswertung (`auswertung.js`): Ziel ist die Schwelle am Tag der Fahrt. Intervall ab 96 % getroffen, ab 80 %
+  darunter, sonst fehlt es. Leichter bei mehr als einem fehlenden, Schnitt unter 93 % oder Einbruch über 6 %;
+  schwerer nur, wenn alles getroffen ist und Watt oder Puls Luft lassen; sonst gleich.
+- Wochenabschluss: Zeichen von Müdigkeit und Schwellen stehen in `wochenbilanz.js`. Erscheint sonntags nach der
+  letzten Einheit (spätestens 18 Uhr) sowie Montag und Dienstag; `bilanz` in `plan.json` merkt die erledigte Woche.
+  Selbst geänderte Einheiten fasst der Vorschlag nie an, mehr gibt es nie im Tapering und nie über 5 h.
+- Bergprognose: gerechnet mit der mittleren Steigung, ohne Wind und Pausen, daher nur auf ein paar Minuten genau.
 - Anstiege: `echterAnstieg()` (`art.js`) lässt beim Laden Lifte, Seilbahnen und Messfehler weg (über
   50 %, über 2000 hm/h, alles beim Skifahren).
 - Einordnung in `art.js`: Spaziergänge (Walk unter 200 hm, ab 3 km) sind `wandern`, Radfahrten von

@@ -5,7 +5,7 @@ import { fitness } from "./daten.js";
 import { speicherHinweis } from "./erholung.js";
 import { aenderePlan, auswertung } from "./plan.js";
 import { abhaken, aendere, einheit, einheitenDesPlans, montag, summe, titel } from "./block.js";
-import { abschlussWoche, erholungDerWoche, vorschlag } from "./wochenbilanz.js";
+import { abschlussWoche, erholungDerWoche, schwach, vorschlag } from "./wochenbilanz.js";
 
 /* ---------- Wochenabschluss: Bilanz und Vorschlag für die nächste Woche (Regeln: wochenbilanz.js) ---------- */
 
@@ -26,9 +26,12 @@ function lageDer(einheiten, montagMs) {
     verlauf = fitness(zu.daten.akt),
     vorher = verlauf.find((t) => t.t === montagMs - TAG),
     nachher = verlauf.filter((t) => t.t <= ende).at(-1);
+  const geplant = summe(faellig.map((e) => ({ ...e, aus: false }))),
+    stunden = fahrten.reduce((s, a) => s + a.h, 0);
   return {
-    geplant: summe(faellig.map((e) => ({ ...e, aus: false }))),
-    stunden: fahrten.reduce((s, a) => s + a.h, 0),
+    geplant,
+    stunden,
+    anteil: geplant.stunden ? stunden / geplant.stunden : 0,
     last: fahrten.reduce((s, a) => s + (a.last || 0), 0),
     faellig: faellig.length,
     gefahren: faellig.filter((e) => e.fahrt).length,
@@ -96,11 +99,7 @@ export function wochenabschluss() {
     lage = lageDer(einheiten, erste),
     davor = lageDer(einheiten, erste - 7 * TAG),
     naechste = inWoche(einheiten, erste + 7 * TAG),
-    rat = vorschlag(
-      { ...lage, vorigeSchwach: davor.faellig >= 2 && davor.gefahren <= davor.faellig / 2 },
-      naechste,
-      summe(naechste).stunden,
-    ),
+    rat = vorschlag({ ...lage, vorigeSchwach: schwach(davor) }, naechste, summe(naechste).stunden),
     speichere = (aenderungen) =>
       aenderePlan(
         (p) => ({

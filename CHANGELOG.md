@@ -5,6 +5,18 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.52.0] – 2026-12-31
+
+### Neu
+- Plan: Auswertung gefahrener Einheiten („So lief es“) in der Einheit und im Tour-Detail, mit Empfehlung fürs
+  nächste Mal. Braucht die feine Watt- und Pulsreihe aus dem Abruf (Fahrten der letzten 120 Tage).
+- Heute: Wochenabschluss mit Bilanz und Vorschlag für die nächste Woche, mit einem Tipp übernommen. Vergangene
+  Wochen zeigen ihre Bilanz im Plan.
+- Jahre: Bergprognose „Heute möglich“ je Seite eines Bergs, bei einmal gefahrenen Bergen im Tour-Detail.
+
+### Geändert
+- Internes Format: neues Feld `fe`, Cache-Schlüssel `training.daten11`.
+
 ## [1.51.0] – 2026-12-31
 
 ### Geändert
