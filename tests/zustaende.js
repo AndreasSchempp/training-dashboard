@@ -33,7 +33,14 @@ async function main() {
     const hash = crypto.createHash("sha1");
     let anzahl = 0;
     await klicks(seite, async (wo) => {
-      hash.update(await seite.locator(wo).innerHTML());
+      // Karten zeichnen sich erst, wenn sie zu sehen sind: Bild, Namen und Maßstab bleiben außen vor
+      hash.update(
+        await seite.locator(wo).evaluate((teil) => {
+          const ohne = teil.cloneNode(true);
+          for (const karte of ohne.querySelectorAll("canvas, .kschrift, .kfuss")) karte.remove();
+          return ohne.innerHTML;
+        }),
+      );
       anzahl++;
     });
     await kontext.close();
@@ -46,7 +53,9 @@ async function main() {
         await seite.locator(`#sport button[data-s=${sport}]`).click();
         await seite.locator("#zeit button", { hasText: zeit }).click();
         for (const knopf of await seite
-          .locator("#inhalt .seg button, #inhalt .chips:not(#zeit) button")
+          .locator(
+            "#inhalt .seg button, #inhalt .chips:not(#zeit) button, #inhalt .regionen button",
+          )
           .all()) {
           await knopf.click();
           await merke("#inhalt");

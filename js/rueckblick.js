@@ -5,7 +5,7 @@ import { fitness } from "./daten.js";
 import { querbalken } from "./diagramme.js";
 import { zeigeTour } from "./touren.js";
 import { gebiete, kmZwischen, orteVon, zaehle } from "./gebiete.js";
-import { ersterBesuch, streckenbild } from "./orte.js";
+import { ersterBesuch, heatmap } from "./orte.js";
 import { laengsteSerie, schrittZiel } from "./schritte.js";
 
 /* ---------- Jahresrückblick: ein Jahr, über alle oder je Sportart, als eigener Dialog ---------- */
@@ -282,7 +282,7 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
       const alle = zaehle(mitOrt, orteVon),
         neu = alle.filter((eintrag) => jahrVon(ersterBesuch(eintrag.ort)?.t) === jahr),
         laender = new Set(alle.map((eintrag) => eintrag.ort.l)),
-        heimat = gebiete(mitOrt)[0],
+        heimat = gebiete(mitOrt, zu.daten.regionen)[0],
         zuhause = heimat.mitte,
         weitester = alle.reduce((a, b) =>
           kmZwischen(zuhause.k, b.ort.k) > kmZwischen(zuhause.k, a.ort.k) ? b : a,
@@ -308,15 +308,8 @@ export function zeigeRueckblick(jahr, auswahl = gewaehlt) {
             .join(" "),
         ),
       );
-      const spuren = heimat.akt.filter((aktivitaet) => aktivitaet.spur).map((a) => a.spur);
-      const bild = streckenbild(
-        spuren,
-        zaehle(heimat.akt, orteVon)
-          .slice(0, 6)
-          .map((eintrag, index) => ({ ...eintrag.ort, gross: index === 0 })),
-        `${mehrzahl(spuren.length, "Strecke", "Strecken")} ${jahr} rund um ${heimat.name}`,
-      );
-      if (bild) leib.append(bild);
+      if (mitOrt.some((aktivitaet) => aktivitaet.spur?.length > 1))
+        leib.append(el("div", { class: "rb-karte" }, ...heatmap(mitOrt, "rueckblickGebiet")));
     }
 
     // Form

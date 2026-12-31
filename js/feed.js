@@ -18,7 +18,7 @@ import { zaehlt } from "./art.js";
 import { rekordSeit } from "./marken.js";
 import { derSportartMitKurzen } from "./daten.js";
 import { abschnitt, setzeFilter } from "./diagramme.js";
-import { neuerOrt } from "./orte.js";
+import { kartenBand, neuerOrt } from "./orte.js";
 import { zeigeTour } from "./touren.js";
 
 /* ---------- Training: alle Touren als Feed, mit Suche und Sortierung ---------- */
@@ -195,6 +195,8 @@ export function feed() {
     ergebnis = el("div"),
     sektion = el("section", { class: "feedteil" });
   suchfeld.value = zu.suche;
+  const band = kartenBand(alle.filter(zaehlt));
+  if (band) sektion.append(band);
   sektion.append(el("div", { class: "feedsuche" }, suchfeld, sortierung), ergebnis);
   zu.ziel.append(sektion);
 

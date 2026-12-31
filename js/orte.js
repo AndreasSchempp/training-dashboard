@@ -1,10 +1,24 @@
-import { TAG, el, land, tag, zahl } from "./basis.js";
+import { TAG, el, icon, land, tag, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
-import { beschriftungen, gebiete, kmZwischen, orteVon, ortSchluessel, zaehle } from "./gebiete.js";
-import { weltkarte } from "./weltkarte.js";
+import { kmZwischen, orteVon, ortSchluessel, zaehle } from "./gebiete.js";
 import { querbalken } from "./diagramme.js";
+import {
+  fuss,
+  kartenInhalt,
+  kleineKarte,
+  mehrzahl,
+  rolleZu,
+  schwerpunkt,
+  setzeFuss,
+  sobaldSichtbar,
+  umfang,
+  weltGrenzen,
+} from "./heatmap.js";
+import { neueKarte, pfadAus } from "./karte.js";
+import { zeigeKarte } from "./kartenseite.js";
+import { grenzen, zurWelt } from "./strecken.js";
 
-/* ---------- Orte aus der GPS-Spur: Auswertungen, Streckenbild ---------- */
+/* ---------- Orte aus der GPS-Spur: Heatmap je Region, Auswertungen, Karte einer Tour ---------- */
 
 // Erster Besuch eines Ortes über alle Aktivitäten (für Hinweise im Feed)
 let ersteBesuche = null,
@@ -20,216 +34,167 @@ export function ersterBesuch(ort) {
   return ersteBesuche.get(ortSchluessel(ort));
 }
 
+const WELT = "Welt";
+
+/** Band ganz oben im Tab Training: alle Strecken der gewählten Sportart, führt zur großen Karte. */
+export function kartenBand(aktivitaeten) {
+  const inhalt = kartenInhalt(aktivitaeten),
+    erste = inhalt.gebiete.find((g) => g.mitSpur);
+  if (!erste) return null;
+  return el(
+    "button",
+    { type: "button", class: "kband", auf: () => zeigeKarte(aktivitaeten, erste.name) },
+    kleineKarte(inhalt, erste.grenzen, { fuellen: true, mitte: schwerpunkt(erste), staerke: 0.8 }),
+    el(
+      "span",
+      {},
+      el("b", {}, "Deine Karte"),
+      el(
+        "small",
+        {},
+        `${mehrzahl(inhalt.gebiete.length, "Region", "Regionen")}, ${mehrzahl(inhalt.besucht.length, "Land", "Länder")}`,
+      ),
+    ),
+    icon("gross"),
+  );
+}
+
 /**
- * Zeichnet grobe Spuren als Linien, ohne Karte. Ausschnitt: alle Spurpunkte des Gebiets.
- * Orte mit Beschriftung: [{ n, k, gross }].
+ * Große Heatmap der gewählten Region mit den Regionen zum Wechseln darunter. merke: Feld in zu, in
+ * dem die Wahl das Neuzeichnen übersteht.
  */
-// Glatter Pfad durch die Punkte (Catmull-Rom als kubische Bézierkurven)
-// Bei vielen Spuren reichen gerade Stücke: kleiner Pfad, schneller gezeichnet
-function glatt(punkte, gerade = false) {
-  if (gerade || punkte.length < 3)
-    return punkte.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
-  let d = `M${punkte[0][0].toFixed(1)} ${punkte[0][1].toFixed(1)}`;
-  for (let i = 0; i < punkte.length - 1; i++) {
-    const p0 = punkte[i - 1] || punkte[i],
-      p1 = punkte[i],
-      p2 = punkte[i + 1],
-      p3 = punkte[i + 2] || p2,
-      c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
-      c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${c1.map((v) => v.toFixed(1)).join(" ")} ${c2.map((v) => v.toFixed(1)).join(" ")} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  return d;
-}
-// Runde Schrittweite für Raster und Maßstab, etwa 60 bis 140 Pixel
-const SCHRITTE_KM = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
-const schrittweite = (pixelJeKm) => SCHRITTE_KM.find((km) => km * pixelJeKm >= 60) ?? 5000;
-
-// Strecken als Bild ohne Kartenkacheln: Raster, Maßstab, Norden, Spuren mit Leuchten.
-// Mit einzeln = { km } (eine Tour) gibt es Anfang und Ende der Spur und svg.zeigeBei(km).
-export function streckenbild(spuren, orte, beschreibung, farbe = "var(--acc)", einzeln = null) {
-  if (!spuren.flat().length) return null;
-  // Ausschnitt: alle Spurpunkte und die beschrifteten Orte, damit kein Name abgeschnitten wird
-  const punkte = [...spuren.flat(), ...orte.map((ort) => ort.k)];
-  const bMin = punkte.reduce((m, p) => Math.min(m, p[0]), Infinity),
-    bMax = punkte.reduce((m, p) => Math.max(m, p[0]), -Infinity),
-    lMin = punkte.reduce((m, p) => Math.min(m, p[1]), Infinity),
-    lMax = punkte.reduce((m, p) => Math.max(m, p[1]), -Infinity),
-    streckung = Math.cos((((bMin + bMax) / 2) * Math.PI) / 180),
-    breiteGrad = Math.max(0.01, (lMax - lMin) * streckung),
-    hoeheGrad = Math.max(0.01, bMax - bMin),
-    breite = 340,
-    rand = 22,
-    massstab = Math.min((breite - 2 * rand) / breiteGrad, (einzeln ? 200 : 420) / hoeheGrad),
-    hoehe = Math.round(hoeheGrad * massstab + 2 * rand),
-    versatz = (breite - 2 * rand - breiteGrad * massstab) / 2,
-    x = (l) => rand + versatz + (l - lMin) * streckung * massstab,
-    y = (b) => rand + (bMax - b) * massstab,
-    pixelJeKm = massstab / 111.32,
-    km = schrittweite(pixelJeKm),
-    // Bei vielen Spuren blasser, damit oft gefahrene Wege heller hervortreten
-    deckkraft = Math.max(0.1, Math.min(0.85, 6 / spuren.length)),
-    svg = el("svg", {
-      class: einzeln ? "strecken einzeln" : "strecken",
-      viewBox: `0 0 ${breite} ${hoehe}`,
-      role: "img",
-      "aria-label": beschreibung,
-    }),
-    raster = el("g", { class: "raster" });
-  for (
-    let gx = breite / 2 - Math.ceil(breite / 2 / (km * pixelJeKm)) * km * pixelJeKm;
-    gx < breite;
-    gx += km * pixelJeKm
-  )
-    raster.append(el("line", { x1: gx.toFixed(1), x2: gx.toFixed(1), y1: 0, y2: hoehe }));
-  for (
-    let gy = hoehe / 2 - Math.ceil(hoehe / 2 / (km * pixelJeKm)) * km * pixelJeKm;
-    gy < hoehe;
-    gy += km * pixelJeKm
-  )
-    raster.append(el("line", { y1: gy.toFixed(1), y2: gy.toFixed(1), x1: 0, x2: breite }));
-  const pfade = spuren.map((spur) =>
-    glatt(
-      spur.map((p) => [x(p[1]), y(p[0])]),
-      spuren.length > 150,
-    ),
-  );
-  svg.append(
-    el("rect", { class: "grund", x: 0, y: 0, width: breite, height: hoehe, rx: 14 }),
-    raster,
-    // Weicher Schein unter den Linien, dann die Linien, dann ein heller Kern:
-    // Wo sich viele Spuren decken, wird es fast weiß.
-    // Ab vielen Spuren ohne Schein: Der Weichzeichner kostet auf Telefonen spürbar Zeit
-    spuren.length > 500
-      ? null
-      : el(
-          "g",
-          {
-            class: "schein",
-            fill: "none",
-            stroke: farbe,
-            "stroke-opacity": einzeln ? 0.35 : deckkraft * 0.5,
-            "stroke-width": einzeln ? 9 : 5,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-          },
-          pfade.map((d) => el("path", { d })),
-        ),
-    el(
-      "g",
-      {
-        fill: "none",
-        stroke: farbe,
-        "stroke-opacity": einzeln ? 1 : deckkraft,
-        "stroke-width": einzeln ? 2.6 : 1.6,
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-      },
-      pfade.map((d) => el("path", { d })),
-    ),
-    einzeln
-      ? null
-      : el(
-          "g",
-          {
-            fill: "none",
-            stroke: "#fff",
-            "stroke-opacity": Math.min(0.5, deckkraft * 0.35),
-            "stroke-width": 0.7,
-          },
-          pfade.map((d) => el("path", { d })),
-        ),
-  );
-  // Maßstab unten links, Norden oben rechts
-  const balken = km * pixelJeKm;
-  svg.append(
-    el(
-      "g",
-      { class: "massstab", transform: `translate(12 ${hoehe - 12})` },
-      el("path", { d: `M0 -5V0H${balken.toFixed(1)}V-5` }),
+export function heatmap(aktivitaeten, merke = "kartenGebiet") {
+  const inhalt = kartenInhalt(aktivitaeten),
+    { gebiete } = inhalt,
+    mitSpur = gebiete.filter((g) => g.mitSpur),
+    // Regionen ohne Strecke stehen nur in der Weltansicht
+    auswahl = mitSpur.length ? mitSpur : gebiete,
+    titel = el("h3", {}),
+    zeile = el("p", {}),
+    unten = fuss(),
+    tippHinweis = el("span", { class: "khinweis" }, "Tippe auf eine Region"),
+    kasten = el(
+      "div",
+      { class: "karte heatmap" },
+      el("div", { class: "ktitel" }, titel, zeile),
       el(
-        "text",
-        { x: balken / 2, y: -8, "text-anchor": "middle" },
-        `${zahl(km, km < 1 ? 1 : 0)} km`,
-      ),
-    ),
-    el(
-      "g",
-      { class: "norden", transform: `translate(${breite - 16} 18)` },
-      el("path", { d: "M0 -9L5 5L0 2L-5 5Z" }),
-      el("text", { x: 0, y: 16, "text-anchor": "middle" }, "N"),
-    ),
-  );
-  if (einzeln) {
-    const spur = spuren[0],
-      anfang = spur[0],
-      ende = spur.at(-1);
-    svg.append(
-      el("circle", { cx: x(anfang[1]), cy: y(anfang[0]), r: 4.5, class: "spurpunkt anfang" }),
-      el("circle", { cx: x(ende[1]), cy: y(ende[0]), r: 4.5, class: "spurpunkt ende" }),
-    );
-  }
-  const platz = beschriftungen(breite);
-  for (const ort of orte) {
-    const px = x(ort.k[1]),
-      py = y(ort.k[0]);
-    if (px < 0 || px > breite || py < 0 || py > hoehe) continue;
-    // Beschriftungen nicht übereinander setzen
-    const rechtsBuendig = px > breite - 90;
-    if (!platz(px, py, ort.n, rechtsBuendig) && !ort.gross) continue;
-    svg.append(
-      el("circle", { cx: px, cy: py, r: ort.gross ? 4.5 : 3, class: "ortpunkt" }),
-      el(
-        "text",
+        "button",
         {
-          x: rechtsBuendig ? px - 8 : px + 8,
-          y: py + 4,
-          "text-anchor": rechtsBuendig ? "end" : "start",
-          class: ort.gross ? "ortname gross" : "ortname",
+          type: "button",
+          class: "kgross",
+          "aria-label": "Karte groß ansehen",
+          auf: (ereignis) => {
+            ereignis.stopPropagation();
+            oeffne();
+          },
         },
-        ort.n,
+        icon("gross"),
+      ),
+      unten,
+    ),
+    leiste = el("div", { class: "regionen", role: "group", "aria-label": "Region" });
+  let karte = null,
+    gewaehlt = null; // null = Welt
+  const oeffne = () => zeigeKarte(aktivitaeten, gewaehlt?.name),
+    ziel = () => (gewaehlt ? gewaehlt.grenzen : weltGrenzen(gebiete)),
+    beschrifte = () => {
+      tippHinweis.hidden = !!gewaehlt;
+      titel.textContent = gewaehlt ? gewaehlt.name : WELT;
+      zeile.textContent = gewaehlt
+        ? umfang(gewaehlt.akt)
+        : `${mehrzahl(gebiete.length, "Region", "Regionen")} in ${mehrzahl(inhalt.besucht.length, "Land", "Ländern")}`;
+      for (const knopf of leiste.children)
+        knopf.setAttribute("aria-pressed", String(knopf.gebiet === gewaehlt));
+    },
+    waehle = (gebiet) => {
+      gewaehlt = gebiet;
+      zu[merke] = gebiet?.name ?? WELT;
+      beschrifte();
+      karte?.zeige(ziel(), { fliegen: true });
+      rolleZu(leiste, gebiet);
+    },
+    // In der Weltansicht wählt ein Tipp den nächsten Punkt, sonst öffnet er die große Karte
+    tippe = (ereignis) => {
+      if (gewaehlt || !karte) return oeffne();
+      const rahmen = kasten.getBoundingClientRect(),
+        naechste = gebiete
+          .map((gebiet) => {
+            const g = gebiet.grenzen,
+              [x, y] = karte.lage([(g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2]);
+            return {
+              gebiet,
+              weit: Math.hypot(
+                x - ereignis.clientX + rahmen.left,
+                y - ereignis.clientY + rahmen.top,
+              ),
+            };
+          })
+          .filter(({ gebiet }) => auswahl.includes(gebiet))
+          .sort((a, b) => a.weit - b.weit)[0];
+      if (naechste?.weit <= 32) waehle(naechste.gebiet);
+      else oeffne();
+    };
+  unten.append(tippHinweis);
+  kasten.addEventListener("click", tippe);
+  gewaehlt =
+    zu[merke] === WELT && gebiete.length > 1
+      ? null
+      : auswahl.find((g) => g.name === zu[merke]) || auswahl[0];
+  const kachel = (gebiet, bild, name, text) => {
+    const knopf = el(
+      "button",
+      { type: "button", class: "region", auf: () => waehle(gebiet) },
+      bild,
+      el("b", {}, name),
+      el("small", {}, text),
+    );
+    knopf.gebiet = gebiet;
+    return knopf;
+  };
+  if (gebiete.length > 1)
+    leiste.append(
+      kachel(
+        null,
+        kleineKarte(inhalt, weltGrenzen(gebiete), { welt: true }),
+        WELT,
+        mehrzahl(gebiete.length, "Region", "Regionen"),
+      ),
+      ...auswahl.map((gebiet) =>
+        kachel(
+          gebiet,
+          kleineKarte(inhalt, gebiet.grenzen),
+          gebiet.name,
+          mehrzahl(gebiet.akt.length, "Tour", "Touren"),
+        ),
       ),
     );
-  }
-  if (einzeln?.km) {
-    // Position aus dem Profil: Die Spur läuft vom ersten bis zum vorletzten Kilometer,
-    // die Strecke dazwischen wird gleichmäßig auf die Spur verteilt.
-    const spur = spuren[0],
-      laengen = [0];
-    for (let i = 1; i < spur.length; i++)
-      laengen.push(laengen[i - 1] + kmZwischen(spur[i - 1], spur[i]));
-    const gesamt = laengen.at(-1) || 1,
-      zeiger = el("circle", { r: 6, class: "spurzeiger", visibility: "hidden" });
-    svg.append(zeiger);
-    svg.zeigeBei = (kmBei) => {
-      if (kmBei == null) return zeiger.setAttribute("visibility", "hidden");
-      const anteil = Math.max(0, Math.min(1, (kmBei - 1) / Math.max(0.1, einzeln.km - 2))),
-        soll = anteil * gesamt;
-      let i = 1;
-      while (i < laengen.length - 1 && laengen[i] < soll) i++;
-      const stueck = laengen[i] - laengen[i - 1] || 1,
-        t = Math.max(0, Math.min(1, (soll - laengen[i - 1]) / stueck)),
-        b = spur[i - 1][0] + (spur[i][0] - spur[i - 1][0]) * t,
-        l = spur[i - 1][1] + (spur[i][1] - spur[i - 1][1]) * t;
-      zeiger.setAttribute("cx", x(l).toFixed(1));
-      zeiger.setAttribute("cy", y(b).toFixed(1));
-      zeiger.setAttribute("visibility", "visible");
-    };
-  }
-  return svg;
+  beschrifte();
+  sobaldSichtbar(kasten, () => {
+    karte = neueKarte(kasten, {
+      raender: { oben: 76, unten: 48, seite: 26 },
+      beiRuhe: (k) => setzeFuss(unten, k),
+    });
+    karte.setze({
+      gruppen: inhalt.ebene.gruppen,
+      besucht: inhalt.besucht,
+      namen: inhalt.namen.map((n) => ({ ...n, hoechstens: n.art === "gebiet" ? 80 : 9 })),
+    });
+    karte.zeige(ziel());
+  });
+  return [kasten, leiste.children.length ? leiste : null].filter(Boolean);
 }
 
-// Karte „Orte“ im Tab Training: Kennzahlen, Streckenbild je Gebiet, Fakten als Zeilen, Listen zum
+// Heatmap und Orte im Tab Training: Karte je Region, Kennzahlen, Fakten als Zeilen, Listen zum
 // Aufklappen. Ohne eigene Überschrift, sie steht direkt unter „Orte und Anstiege“.
 export function orteAbschnitt(aktivitaeten, zeitraum) {
   const mitOrt = aktivitaeten.filter((aktivitaet) => aktivitaet.start);
   if (!mitOrt.length) return;
-  const sektion = el("section", { class: "ortekarte", "aria-label": "Orte" }),
+  const alleGebiete = kartenInhalt(mitOrt).gebiete,
+    sektion = el("section", { class: "ortekarte", "aria-label": "Karte und Orte" }),
     starts = zaehle(mitOrt, (aktivitaet) => [aktivitaet.start]),
     ziele = zaehle(mitOrt, (aktivitaet) => (aktivitaet.ziel ? [aktivitaet.ziel] : [])),
     alle = zaehle(mitOrt, orteVon),
     laender = new Set(alle.map((eintrag) => eintrag.ort.l)),
-    regionen = new Set(alle.map((eintrag) => `${eintrag.ort.l}/${eintrag.ort.r}`)),
     zuhause = starts[0].ort,
     weitester = alle.reduce((bester, eintrag) =>
       kmZwischen(zuhause.k, eintrag.ort.k) > kmZwischen(zuhause.k, bester.ort.k) ? eintrag : bester,
@@ -241,7 +206,6 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
           .filter((eintrag) => !bekannt.has(ortSchluessel(eintrag.ort)))
           .sort((a, b) => a.erst - b.erst)
       : [],
-    mehrzahl = (anzahl, eins, viele) => `${zahl(anzahl)} ${anzahl === 1 ? eins : viele}`,
     fakten = [
       ["Häufigster Start", zuhause.n, `${zahl(starts[0].anzahl)}×`],
       ziele.length && [
@@ -262,84 +226,22 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
           .join(", "),
         neu.length > 3 ? `und ${zahl(neu.length - 3)} weitere` : "",
       ],
-    ].filter(Boolean);
+    ].filter(Boolean),
+    leib = el("div", { class: "orteleib" });
   zu.ziel.append(sektion);
-  sektion.append(
+  sektion.append(...heatmap(mitOrt), leib);
+  leib.append(
     el(
       "div",
       { class: "werte" },
       [
         [alle.length, "Ort", "Orte"],
-        [regionen.size, "Region", "Regionen"],
+        [alleGebiete.length, "Region", "Regionen"],
         [laender.size, "Land", "Länder"],
       ].map(([anzahl, eins, viele]) =>
         el("div", {}, el("b", {}, zahl(anzahl)), el("span", {}, anzahl === 1 ? eins : viele)),
       ),
     ),
-  );
-
-  // Streckenbild je Gebiet, umschaltbar
-  const alleGebiete = gebiete(mitOrt),
-    liste = alleGebiete.filter((gebiet) => gebiet.akt.some((a) => a.spur)),
-    bild = el("div", { class: "streckenrahmen" }),
-    leiste = el("div", { class: "chips", role: "group", "aria-label": "Gebiet" });
-  let gewaehlt = 0;
-  // Weltkarte darüber: Tippen auf einen Punkt zeigt das Gebiet im Streckenbild
-  const karte = weltkarte(alleGebiete, (gebiet) => {
-    karte.zeige(gebiet);
-    if (liste.includes(gebiet)) {
-      gewaehlt = liste.indexOf(gebiet);
-      zeichne();
-      const knopf = leiste.children[gewaehlt];
-      leiste.scrollLeft = knopf.offsetLeft - leiste.offsetLeft - 16;
-    }
-  });
-  sektion.append(karte);
-  const zeichne = () => {
-    const gebiet = liste[gewaehlt],
-      mitSpur = gebiet.akt.filter((a) => a.spur),
-      orteImGebiet = zaehle(gebiet.akt, orteVon)
-        .slice(0, 8)
-        .map((eintrag, index) => ({ ...eintrag.ort, gross: index === 0 })),
-      svg = streckenbild(
-        mitSpur.map((a) => a.spur),
-        orteImGebiet,
-        `Grobe Strecken von ${mitSpur.length} Aktivitäten rund um ${gebiet.name}`,
-      );
-    bild.replaceChildren(
-      svg || "",
-      el(
-        "p",
-        { class: "neben" },
-        `${mehrzahl(mitSpur.length, "Strecke", "Strecken")} rund um ${gebiet.name}, grob gezeichnet, ohne Anfang und Ende.`,
-      ),
-    );
-    leiste.replaceChildren(
-      ...liste.map((g, index) =>
-        el(
-          "button",
-          {
-            type: "button",
-            "aria-pressed": index === gewaehlt,
-            auf: () => {
-              gewaehlt = index;
-              zeichne();
-              karte.zeige(g);
-            },
-          },
-          `${g.name} (${zahl(g.akt.length)})`,
-        ),
-      ),
-    );
-  };
-  if (liste.length) {
-    sektion.append(el("h3", {}, "Strecken"));
-    if (liste.length > 1) sektion.append(leiste);
-    sektion.append(bild);
-    zeichne();
-  }
-
-  sektion.append(
     el(
       "dl",
       { class: "ortfakten" },
@@ -358,8 +260,20 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
     );
     details.addEventListener("toggle", () => (zu.offen[schluessel] = details.open));
     querbalken(details, zeilen);
-    sektion.append(details);
+    leib.append(details);
   };
+  // Dieselben Regionen als Liste, falls die Karte nicht hilft
+  if (alleGebiete.length > 1)
+    aufklappListe(
+      "regionen",
+      "Alle Regionen",
+      alleGebiete.map((gebiet) => ({
+        n: gebiet.name,
+        u: umfang(gebiet.akt).split(" · ").slice(1).join(" · "),
+        v: gebiet.akt.length,
+        t: `${zahl(gebiet.akt.length)}×`,
+      })),
+    );
   if (ziele.length > 1)
     aufklappListe(
       "ziele",
@@ -387,6 +301,69 @@ export function orteAbschnitt(aktivitaeten, zeitraum) {
     );
 }
 
+/**
+ * Karte einer einzelnen Tour. zeigeBei(km) am Kasten setzt den Punkt aus dem Profil: Die Spur läuft
+ * vom ersten bis zum vorletzten Kilometer, die Strecke dazwischen wird gleichmäßig darauf verteilt.
+ */
+function tourKarte({ spur, km }, orte, beschreibung) {
+  const zeiger = el("i", { class: "kzeiger", hidden: true }),
+    kasten = el(
+      "div",
+      { class: "karte tourkarte", role: "img", "aria-label": beschreibung },
+      zeiger,
+      el("div", { class: "kfuss", "aria-hidden": "true" }, el("span", { class: "kmassstab" })),
+    ),
+    laengen = [0],
+    pfad = pfadAus([{ spur }]),
+    schild = (punkt, mehr) => {
+      const [x, y] = zurWelt(punkt);
+      return { x, y, immer: true, ...mehr };
+    };
+  for (let i = 1; i < spur.length; i++)
+    laengen.push(laengen[i - 1] + kmZwischen(spur[i - 1], spur[i]));
+  let karte = null,
+    bei = null;
+  const setzeZeiger = () => {
+    zeiger.hidden = bei == null || !karte?.sicht;
+    if (zeiger.hidden) return;
+    const anteil = Math.max(0, Math.min(1, (bei - 1) / Math.max(0.1, km - 2))),
+      soll = anteil * (laengen.at(-1) || 1);
+    let i = 1;
+    while (i < laengen.length - 1 && laengen[i] < soll) i++;
+    const t = Math.max(
+        0,
+        Math.min(1, (soll - laengen[i - 1]) / (laengen[i] - laengen[i - 1] || 1)),
+      ),
+      [x, y] = karte.lage(
+        zurWelt([0, 1].map((k) => spur[i - 1][k] + (spur[i][k] - spur[i - 1][k]) * t)),
+      );
+    zeiger.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  };
+  kasten.zeigeBei = (kmBei) => {
+    bei = kmBei;
+    setzeZeiger();
+  };
+  sobaldSichtbar(kasten, () => {
+    karte = neueKarte(kasten, {
+      raender: { oben: 26, unten: 40, seite: 30 },
+      beiRuhe: (k) => {
+        setzeFuss(kasten, k);
+        setzeZeiger();
+      },
+    });
+    karte.setze({
+      einzeln: pfad,
+      namen: [
+        ...orte.map((ort) => schild(ort.k, { art: "ort", n: ort.n, gross: ort.gross })),
+        schild(spur[0], { art: "anfang", n: "" }),
+        schild(spur.at(-1), { art: "ende", n: "" }),
+      ],
+    });
+    karte.zeige(grenzen(spur.map(zurWelt)));
+  });
+  return kasten;
+}
+
 // Zeile und Bild im Tour-Detail
 export function tourOrte(aktivitaet) {
   if (!aktivitaet.start) return null;
@@ -396,28 +373,23 @@ export function tourOrte(aktivitaet) {
       [aktivitaet.start.r, land(aktivitaet.start.l)].filter(Boolean).join(", "),
     ].filter(Boolean),
     box = el("div", { class: "tourorte" }, el("p", {}, teile.join(" · ")));
-  if (aktivitaet.spur) {
-    const svg = streckenbild(
-      [aktivitaet.spur],
+  if (aktivitaet.spur?.length > 1) {
+    box.karte = tourKarte(
+      aktivitaet,
       orteVon(aktivitaet).map((ort, index) => ({ ...ort, gross: index === 0 })),
       `Grobe Strecke von ${aktivitaet.start.n}${aktivitaet.ziel ? ` über ${aktivitaet.ziel.n}` : ""}`,
-      "#fff",
-      { km: aktivitaet.km },
     );
-    if (svg) {
-      box.append(
-        svg,
-        el(
-          "p",
-          { class: "spurlegende" },
-          el("i", { class: "anfang" }),
-          " ab 1 km ",
-          el("i", { class: "ende" }),
-          " bis 1 km vor dem Ende. Dazwischen grob gezeichnet.",
-        ),
-      );
-      box.karte = svg;
-    }
+    box.append(
+      box.karte,
+      el(
+        "p",
+        { class: "spurlegende" },
+        el("i", { class: "anfang" }),
+        " ab 1 km ",
+        el("i", { class: "ende" }),
+        " bis 1 km vor dem Ende. Dazwischen grob gezeichnet.",
+      ),
+    );
   }
   return box;
 }

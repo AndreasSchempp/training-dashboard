@@ -17,8 +17,8 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     - **Heute** „Wie geht es mir, was steht an?“: Tagesform (ganz oben, zugeklappt eine Zeile, alles Weitere zum Aufklappen),
       Heute im Plan, Schritte (`schritteAbschnitt()`), darunter Körper
       im Verlauf (`gesundheit.js`, `erholung.js`; Seltenes mit `aufklapp()`). Keine Fahrten.
-    - **Training** „Was bin ich gefahren?“: `feed.js` (alle Touren, Suche, Sortierung, Monate), dann
-      Orte, `anstiege()`, `wannUndWo()`.
+    - **Training** „Was bin ich gefahren?“: Band „Deine Karte“ (führt zur großen Karte), `feed.js` (alle
+      Touren, Suche, Sortierung, Monate), dann Heatmap mit Orten, `anstiege()`, `wannUndWo()`.
     - **Plan** „Was kommt?“: `plan.js`.
     - **Leistung** „Wie fit bin ich?“: `form.js`. Labor (gemessen) und Schätzung bleiben getrennt.
     - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `bestmarken.js` (Regeln ohne DOM in `marken.js`,
@@ -28,11 +28,20 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     Gespeicherte alte Tab-Namen bildet `zustand.js` ab. Jeder Tab merkt sich seine Sportart
     (`fi.sportJe`; `fi.sport` ist die gerade gültige). Die Zeitraum-Leiste gibt es nur einmal, sie
     wandert mit `zeitWahl()` an die Stelle im Inhalt, ab der sie gilt.
-  - `orte.js`: Orte aus der GPS-Spur (Karte mit Kennzahlen, Fakten, Streckenbild mit Raster und Maßstab, Hinweise),
-    ohne Kartenkacheln. Im Tour-Detail folgt ein Punkt auf der Karte dem Profil (`svg.zeigeBei`).
-  - `gebiete.js`: Orte zählen und zu Gebieten zusammenfassen (ohne DOM, `tests/orte.test.js`)
-  - `weltkarte.js`: Weltkarte über den Streckenbildern (Punkt je Gebiet, Kontinente, Tippen wählt das
-    Gebiet). `welt.js`: Ländergrenzen als SVG-Pfade (Natural Earth, erzeugte Datei, nicht von Hand ändern)
+  - Karte (seit 1.50.0), von unten nach oben:
+    - `strecken.js`: ohne DOM (`tests/strecken.test.js`). Weltkoordinaten, `zaehleStrecken()` (wie oft wurde
+      jeder Weg gefahren), `ausschnitt()`, `tourenBei()`
+    - `gebiete.js`: Orte zählen, `gebiete()` (benannte Regionen, sonst zusammengefasst) und `beschriftungen()`,
+      ohne DOM (`tests/orte.test.js`)
+    - `kacheln.js`: Relief-Bilder aus `karten/` im privaten Repo laden und merken (Cache API `training.karten`)
+    - `karte.js`: Zeichnen auf Canvas (Relief, Strecken mit Schein, Namen) und Bedienung mit den Fingern
+      (`neueKarte()`). `welt.js`: Ländergrenzen (Natural Earth, erzeugte Datei, nicht von Hand ändern)
+    - `heatmap.js`: `kartenInhalt()` (Gebiete, Strecken, Namen; gemerkt, gezählt wird erst beim Zeichnen),
+      kleine Kartenbilder, Skala und Maßstab
+    - `kartenseite.js`: große Karte im Dialog `#karte` (Region, Jahr, Touren an einer Stelle, Zeitraffer)
+    - `orte.js`: Band „Deine Karte“, Heatmap mit Regionen und Fakten, Karte im Tour-Detail (ein Punkt
+      folgt dem Profil: `box.karte.zeigeBei(km)`)
+  - `beispielnetz.js`: erfundenes Straßennetz für die Strecken der Beispieldaten
   - `schritte.js`: Schritte-Karte (Ring, Woche, Serie), Zielkalender und `schrittStatistik()`;
     Ziel aus `profil.ziel_schritte`. `schrittjahre.js`: Schritte über alle Jahre (Heute, Schritte im Detail)
   - `jahresziel.js`: Jahresziel je Sportart, nur im Browser gespeichert (`training.jahresziel`)
@@ -149,9 +158,17 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
   Filter dafür (so gewünscht).
 - Keine Abzeichen: Sie wurden ausprobiert und auf Wunsch wieder entfernt (Version 1.18.0).
 - Orte: `start`/`ziel`/`spur` kommen fertig aus dem Abruf (Ortsliste offline, Spur gerundet und
-  ohne ersten und letzten Kilometer). Das Dashboard zeichnet ohne Kartenkacheln, damit
-  `connect-src` bleibt, wie es ist. Gebiete (`gebiete()`): zuerst Mitten derselben Region
-  unter 70 km, sonst unter 60 km, davon die nächste. Orte immer über `ortSchluessel()` (Name, Land, Region) vergleichen, nie nur über den Namen. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.
+  ohne ersten und letzten Kilometer). Gebiete (`gebiete()`): zuerst die benannten `regionen` aus den Daten
+  (`n`, `k`, `km`; bei mehreren die, in der der Start weiter innen liegt), der Rest zusammengefasst: Mitten
+  derselben Region unter 70 km, sonst unter 60 km, davon die nächste. Orte immer über `ortSchluessel()` (Name, Land, Region) vergleichen, nie nur über den Namen. Nichtssagende Namen („Morning Ride“) ersetzt `schlank()`.
+- Karte: keine fremden Kartendienste, `connect-src` bleibt, wie es ist. Die Relief-Bilder zeichnet der Abruf im
+  privaten Repo (`karten.py` dort) und die App holt sie über `api.github.com`; `karten/karten.json` nennt, welche es
+  gibt. In den Beispieldaten und ohne Verzeichnis bleibt der Grund schlicht dunkel. Namen der Regionen kommen
+  nur aus den privaten Daten. Bilder gehen mit `createImageBitmap()` auf den Canvas, denn `blob:` erlaubt die CSP nicht.
+- Heatmap: ein Farbton von dunkel nach hell, je Verdopplung eine Stufe (`stufe()`). Gezählt werden Touren auf
+  demselben Weg (250 m genau, weil die Spuren grob sind), hin und zurück einmal. Die hellste Farbe hat der häufigste
+  Weg im Bild, mindestens aber 8×. Ab 13 Touren dürfen die weitesten 5 % aus dem Ausschnitt laufen.
+  Höchstens 6 Linien übereinander (`DICHT`), sonst dauert das Zeichnen rund um den Wohnort zu lang.
 - Zwischenspeicher nur über `merkeDaten()`/`gemerkteDaten()`/`vergissDaten()`: zuerst IndexedDB
   (ganz, mit allen Kurven). Nur wenn das fehlt, localStorage: fasst etwa 5 MB, bei Bedarf
   behalten dort nur die neuesten Aktivitäten ihre Kurven.
@@ -168,19 +185,19 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 
 ## Referenz-Screenshots
 - `node tests/screenshots.js` vergleicht die Seite im Demo-Modus mit `tests/referenz/`
-  (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
+  (5 Tabs ganzseitig, Ausschnitt mit Navigation, Tour-Detail, Jahresrückblick, große Karte; je 390 px und 1080 px, feste Uhrzeit 15.12.2026).
   Abweichungen landen in `tests/aktuell/` (nicht eingecheckt).
 - `node tests/screenshots.js --neu` überschreibt die Referenz. Nur nach einer gewollten
   Änderung der Oberfläche, und im selben Commit begründen.
 - `node tests/zustaende.js` klickt durch alle Kombinationen aus Sportart, Zeitraum, Tab und
-  Umschaltern, dazu Heute, Plan und Tour-Detail (1147 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
-  `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften.
-- `node tests/ablaeufe.js` geht Klickwege durch (Anmeldung mit nachgebauter API, frischer Abruf, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
+  Umschaltern, dazu Heute, Plan und Tour-Detail (1128 Zustände, vier Teile nebeneinander, gut 30 s) und vergleicht einen Fingerabdruck des erzeugten HTML mit
+  `tests/referenz/zustaende.txt` (`--neu` schreibt ihn neu). Unabhängig von Schriften; das Kartenbild selbst zählt nicht mit.
+- `node tests/ablaeufe.js` geht Klickwege durch, fünf nebeneinander (Anmeldung mit nachgebauter API, frischer Abruf, Kartenhintergrund, Karte, Feed, Bestmarken je Jahr, Schritte, Jahresziel,
   Jahresrückblick, Schritte über alle Jahre, Tooltips mit Maus und Tastatur, Anstiege, Touren, Tagesform, Blutwerte, Plan speichern und Block mit Abhaken, Verschieben, Download, Versionshinweis)
   und vergleicht ein lesbares Protokoll mit `tests/referenz/ablaeufe.txt` (`--neu` schreibt es
   neu). Prüft hart, dass der Token nur an api.github.com geht und nie in einer Adresse steht.
 - `node tests/tempo.js` lädt 12 Jahre erfundene Aktivitäten (rund 2.000, 5,6 MB) über die
-  nachgebaute API, misst jeden Tab bei „Alles“ (Grenze 3 s, lokal um 0,1 s) und prüft, dass
+  nachgebaute API, misst jeden Tab bei „Alles“ und die große Karte (Grenze 3 s, lokal um 0,1 s) und prüft, dass
   der Zwischenspeicher ganz in IndexedDB landet (siehe `merkeDaten`).
   Kein `Math.max(...liste)` über alle Datenpunkte: bricht bei vielen Jahren ab.
 - Bei reinen Umbauten (Formatieren, Auslagern, Umbenennen) müssen alle Bilder, der
