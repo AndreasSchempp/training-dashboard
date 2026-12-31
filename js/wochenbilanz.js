@@ -21,13 +21,13 @@ import { einheit, mitEtappe, istTest, woche, WOCHEN_IM_BLOCK } from "./block.js"
  *   sonst bleibt der Plan, wie er ist
  * Rennen und Tests bleiben stehen, solange du nicht krank oder deutlich müde bist.
  */
-const SWEET = ["ss-2x10", "ss-2x15", "ss-3x10", "ss-3x12", "ss-3x15"],
+const SWEET = ["ss-2x10", "ss-3x10", "ss-3x12", "ss-3x15"],
   LEICHTER = {
-    "ss-2x10": "ga-50",
+    "ss-2x10": "ga-60",
     "ss-2x20": "ss-3x10",
-    berg: "ss-2x15",
+    berg: "ss-3x10",
     alpe: "ss-3x10",
-    laps: "vo-4x4",
+    laps: "vo-5x3",
     rennen: "ss-2x10",
     test: "lo-45",
     scharf: "lo-30",

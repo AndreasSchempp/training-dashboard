@@ -30,14 +30,14 @@ test("Wochenabschluss: ohne Zeichen von Müdigkeit bleibt der Plan", async () =>
 
 test("Wochenabschluss: müde heißt leichter, krank heißt locker", async () => {
   const etwas = await rat(4, { erholung: { ...frisch, pulsDiff: 2.4 }, form: -18 });
-  assert.deepStrictEqual(etwas.kurz, ["ss-3x10@3k → ss-2x15@3k"]);
+  assert.deepStrictEqual(etwas.kurz, ["ss-3x10@3k → ss-2x10@3k"]);
   assert.match(
     etwas.text,
     /^Dein Ruhepuls lag 2 Schläge höher als sonst und deine Form ist bei −18\./,
   );
   const sehr = await rat(4, { erholung: { ...frisch, pulsDiff: 4.2, score: 58 }, form: -18 });
   assert.deepStrictEqual(sehr.kurz, [
-    "ss-3x10@3k → ss-2x15@3k",
+    "ss-3x10@3k → ss-2x10@3k",
     "vo-5x3@1k → ss-2x10@1k",
     "lang@3l → ga-60",
   ]);

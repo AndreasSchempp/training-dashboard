@@ -32,24 +32,29 @@ export function aufgabe(schluessel, vorlage) {
   if (inhalt === "test") return { art: "test", soll: [{ s: 1200, p: 1, pause: 0 }] };
   if (/^(rennen|jagd)$/.test(inhalt)) return { art: "rennen", soll: [] };
   const soll = [];
-  let sprints = 0;
   for (const b of vorlage.bausteine) {
-    if (b.wdh && b.an <= 15) sprints += b.wdh;
-    else if (b.wdh && b.an < 60)
+    // Wechsel innerhalb der Grundlage sind keine Intervalle
+    if (b.wdh && b.anP < 0.85) continue;
+    if (b.wdh && b.an < 60)
       // Kurze Wechsel wie 30/15: der ganze Satz zählt, mit seinem Schnitt
       soll.push(satz(b));
-    else if (b.wdh && b.ausP >= 0.9) soll.push(satz(b));
+    else if (b.wdh && b.ausP >= 0.7) soll.push(satz(b));
     else if (b.wdh) for (let i = 0; i < b.wdh; i++) soll.push({ s: b.an, p: b.anP, pause: b.aus });
-    else if ((b.konstant || b.frei) && b.p >= 0.85)
+    // Unter 85 % oder nur kurz beim Aufwärmen zählt nicht
+    else if ((b.konstant || b.frei) && b.p >= 0.85 && (b.p > 1 || (b.konstant || b.frei) > 120))
       soll.push({ s: b.konstant || b.frei, p: b.p, pause: 180 });
   }
   if (soll.length) return { art: "intervalle", soll };
-  if (sprints) return { art: "sprints", soll: [], sprints };
   // Ziel ist die Leistung im längsten gleichmäßigen Teil
   const haupt = vorlage.bausteine
     .filter((b) => b.p)
     .reduce((m, b) => ((b.konstant || b.frei) > (m?.konstant || m?.frei || 0) ? b : m), null);
-  return { art: "ruhig", soll: [], ziel: haupt?.p || 0.7, draussen: vorlage.art === "rad" };
+  return {
+    art: "ruhig",
+    soll: [],
+    ziel: vorlage.ziel || haupt?.p || 0.7,
+    draussen: vorlage.art === "rad",
+  };
 }
 const satz = (b) => ({
   s: b.wdh * (b.an + b.aus),
@@ -120,10 +125,9 @@ const pulsGrenze = (p, puls) => (p < 1 ? puls.schwelle : puls.max && puls.max * 
  * aufgabe: siehe oben, reihe: feine Reihe, ftp: Schwelle am Tag, puls: { schwelle, max } oder {}
  * Ergebnis { art, urteil: "gut" | "mittel" | "schwach", kurz, text, naechstes, teile, … } oder null.
  */
-export function werteAus({ art, soll, sprints, ziel, draussen }, reihe, ftp, puls = {}) {
+export function werteAus({ art, soll, ziel, draussen }, reihe, ftp, puls = {}) {
   if (!reihe?.w?.length || !ftp) return null;
   if (art === "intervalle") return intervalle(soll, reihe, ftp, puls);
-  if (art === "sprints") return sprintsAus(sprints, reihe, ftp);
   if (art === "ruhig") return ruhig(reihe, ftp, ziel, draussen);
   return amLimit(art, reihe, ftp);
 }
@@ -238,29 +242,6 @@ function intervalle(soll, reihe, ftp, puls) {
       }[naechstes],
     },
     teile,
-  };
-}
-
-function sprintsAus(anzahl, reihe, ftp) {
-  // Spitzen ab 150 % der Schwelle, mindestens eine Minute auseinander
-  const abstand = Math.round(60 / reihe.s),
-    spitzen = [];
-  reihe.w.forEach((w, i) => {
-    if (w < ftp * 1.5) return;
-    if (spitzen.length && i - spitzen.at(-1).i < abstand) {
-      if (w > spitzen.at(-1).w) spitzen.at(-1).w = w;
-    } else spitzen.push({ i, w });
-  });
-  const n = Math.min(anzahl, spitzen.length),
-    beste = spitzen.reduce((m, x) => Math.max(m, x.w), 0);
-  return {
-    art: "sprints",
-    urteil: n >= anzahl - 1 ? "gut" : n >= anzahl / 2 ? "mittel" : "schwach",
-    kurz: `${n} von ${anzahl} Sprints`,
-    text: n
-      ? `Dein stärkster Sprint lag bei etwa ${watt(beste)} (Mittel über ${reihe.s} Sekunden).`
-      : "In dieser Fahrt sind keine Sprints zu erkennen.",
-    teile: [],
   };
 }
 

@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.53.0] – 2026-12-31
+
+### Geändert
+- Plan: nur noch Einheiten, die es in Zwift gibt (fertige Trainings aus der Bibliothek, Strecken, Rennen und
+  Gruppenfahrten), jeweils mit Sammlung, Name, Welt und Strecke. Einheiten aus älteren Plänen zeigen auf das
+  passende fertige Training.
+
+### Entfernt
+- Eigene Trainings als .zwo-Datei zum Laden.
+
 ## [1.52.0] – 2026-12-31
 
 ### Neu

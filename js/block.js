@@ -1,5 +1,6 @@
 import { TAG, iso, ms } from "./basis.js";
-import { VORLAGEN, belastung, dauer, harteZeit, sweetZeit } from "./workouts.js";
+import { ZWIFT, heutiger } from "./zwift.js";
+import { belastung, dauer, harteZeit, sweetZeit } from "./workouts.js";
 
 /*
  * Winterblock auf Zwift bis Ende März, ohne Oberfläche (getestet in tests/block.test.js).
@@ -52,7 +53,7 @@ const WOCHEN = [
   [
     "Auftakt",
     true,
-    [null, "scharf@k", null, "lo-30", null, "test@1k", "mit@m"],
+    [null, "scharf", null, "lo-30@k", null, "test@1k", "mit@m"],
     "Frisch zum Test",
     "Bis Freitag nur kurz fahren, damit du am Samstag ausgeruht bist. Der Test stellt alle Wattwerte der nächsten Wochen ein.",
   ],
@@ -80,14 +81,14 @@ const WOCHEN = [
   [
     "Tour",
     true,
-    [null, "scharf@1k", null, "lo-30", null, "rennen@k", "lang@l"],
+    [null, "scharf", null, "lo-30", null, "rennen@k", "lang@l"],
     "Frisch ins Rennen",
     "Drei Wochen Aufbau sind geschafft. Bis Freitag wenig fahren, dann mit frischen Beinen ins Rennen.",
   ],
   [
     "Tour",
     false,
-    [null, "kz-3x10@1k", null, "ga-50@6m", null, "alpe@4l", "ga-60"],
+    [null, "vo-5x3@1k", null, "ga-50@6m", null, "alpe@4l", "ga-60"],
     "Alpe und alle 18",
     "Nachholwoche der Tour, ohne Rennen. Dafür geht es im Sweet Spot die Alpe hoch. Danach hast du alle 18 Strecken.",
   ],
@@ -96,7 +97,7 @@ const WOCHEN = [
     false,
     [null, "ss-2x20@1k", null, "sprint@1m", null, "rennen", "lang@1l"],
     "Lange Blöcke",
-    "Zweimal 20 Minuten am Stück, so lang wie der Test. Am Samstag ein Rennen aus dem Training heraus.",
+    "40 Minuten Sweet Spot ohne Pause, doppelt so lang wie der Test. Am Samstag ein Rennen aus dem Training heraus.",
   ],
   [
     "Finale",
@@ -108,7 +109,7 @@ const WOCHEN = [
   [
     "Finale",
     true,
-    [null, "scharf@1k", null, "lo-30", null, "rennen", "rad-75"],
+    [null, "scharf", null, "lo-30", null, "rennen", "rad-75"],
     "Frisch ins Rennen",
     "Wenig Umfang bis Freitag, dann das wichtigste Rennen des Blocks. Gute Woche für neue Bestwerte.",
   ],
@@ -122,7 +123,7 @@ const WOCHEN = [
   [
     "Finale",
     true,
-    [null, "scharf@1k", null, "lo-30", null, "test@1k", "rad-60"],
+    [null, "scharf", null, "lo-30", null, "test@1k", "rad-60"],
     "Abrechnung",
     "Ausgeruht in den zweiten FTP-Test: Jetzt siehst du, was der Winter gebracht hat.",
   ],
@@ -143,46 +144,55 @@ export const TESTWOCHEN = WOCHEN.flatMap(([, , tage], i) =>
 
 // Tour de Zwift 2027 nach Zwift Insider (Stand Dezember 2026, von Zwift noch nicht bestätigt):
 // sechs Etappen von Montag bis Sonntag, danach eine Nachholwoche. Je Strecke: Name, Kilometer,
-// Höhenmeter und die ungefähre Dauer in Minuten, wenn du sie ruhig fährst.
+// Höhenmeter, die ungefähre Dauer in Minuten, wenn du sie ruhig fährst, und die Welt; true, wenn es die Strecke nur als Event gibt.
 const TOUR_START = "2027-01-04",
   TOUR_ENDE = "2027-02-21",
   ETAPPEN = [
     [
-      ["Tempus Fugit", 20, 31, 35],
-      ["Figure 8", 30, 254, 60],
-      ["Tropic Rush", 43, 333, 90],
+      ["Tempus Fugit", 20, 31, 35, "Watopia"],
+      ["Figure 8", 30, 254, 60, "Watopia"],
+      ["Tropic Rush", 43, 333, 90, "Watopia"],
     ],
     [
-      ["Spinfinity", 20, 155, 40],
-      ["Libby Hill After Party", 33, 161, 65],
-      ["The London Pretzel", 56, 576, 115],
+      ["Spinfinity", 20, 155, 40, "New York"],
+      ["Libby Hill After Party", 33, 161, 65, "Richmond"],
+      ["The London Pretzel", 56, 576, 115, "London"],
     ],
     [
-      ["Turf N Surf", 25, 196, 50],
-      ["Country to Coastal", 34, 280, 65],
-      ["Knights of the Roundabout", 55, 359, 105],
+      ["Turf N Surf", 25, 196, 50, "Makuri Islands"],
+      ["Country to Coastal", 34, 280, 65, "Makuri Islands"],
+      ["Knights of the Roundabout", 55, 359, 105, "France"],
     ],
     [
-      ["Crêpe Escape", 20, 123, 40],
-      ["Climber’s Gambit", 28, 670, 75],
-      ["Road to Sky", 18, 1044, 95],
+      ["Crêpe Escape", 20, 123, 40, "Paris"],
+      ["Climber’s Gambit", 28, 670, 75, "Watopia"],
+      ["Road to Sky", 18, 1044, 95, "Watopia"],
     ],
     [
-      ["R.G.V.", 25, 133, 50],
-      ["Greatest London Flat", 31, 222, 60],
-      ["Ring Leader", 58, 219, 105],
+      ["R.G.V.", 25, 133, 50, "France"],
+      ["Greatest London Flat", 31, 222, 60, "London"],
+      ["Ring Leader", 58, 219, 105, "Watopia", true],
     ],
     [
-      ["Rolling Highlands", 14, 105, 30],
-      ["The Muckle Yin", 24, 281, 50],
-      ["Three Little Sisters", 38, 437, 80],
+      ["Rolling Highlands", 14, 105, 30, "Scotland"],
+      ["The Muckle Yin", 24, 281, 50, "Scotland"],
+      ["Three Little Sisters", 38, 437, 80, "Watopia"],
     ],
   ],
   LAENGE = { k: 0, m: 1, l: 2 },
   ETAPPENTAGE = 7 * TAG;
 const strecke = (etappe, laenge) => {
-  const [n, km, hm, minuten] = ETAPPEN[etappe - 1][LAENGE[laenge]];
-  return { n, km, hm, minuten, etappe, ab: iso(ms(TOUR_START) + (etappe - 1) * ETAPPENTAGE) };
+  const [n, km, hm, minuten, welt, nurEvent] = ETAPPEN[etappe - 1][LAENGE[laenge]];
+  return {
+    n,
+    km,
+    hm,
+    minuten,
+    welt,
+    nurEvent,
+    etappe,
+    ab: iso(ms(TOUR_START) + (etappe - 1) * ETAPPENTAGE),
+  };
 };
 /** Setzt die Etappe ein, die an dem Tag läuft: „lang@l“ → „lang@3l“; außerhalb der Tour „lang“. */
 export function mitEtappe(schluessel, tagIso) {
@@ -224,21 +234,23 @@ export const TAUSCH = [
   "lo-45",
   "mit@k",
   "ga-60",
-  "ga-60-4",
+  "ga-50",
+  "ga-75",
+  "sprint",
   "rad-90",
   "rad-120",
   "lang@l",
-  "sprint@m",
   "jagd@m",
   "scharf",
   "ss-2x10",
-  "ss-2x15",
+  "ss-3x10",
+  "ss-3x12",
+  "ss-2x20",
+  "ss-3x15",
   "ou-3x9",
-  "sw-4x8",
-  "kz-3x10",
-  "vo-4x4",
+  "vo-5x3",
+  "vo-5x4",
   "laps",
-  "kurz",
   "rennen@k",
   "test",
 ];
@@ -249,8 +261,9 @@ const aus = (s = 600) => ({ rampe: s, von: 0.6, bis: 0.45 });
 
 /**
  * Einheit zu einem Schlüssel: Vorlage mit name, text, bausteine und art ("zwift" oder "rad").
- * Mit Strecke der Tour kommt strecke dazu: { n, km, hm, minuten, etappe, ab }.
- * termin: frei in Zwift gefahren (allein, Gruppe oder Rennen), kein Training zum Laden.
+ * Mit Strecke der Tour kommt strecke dazu: { n, km, hm, minuten, welt, nurEvent, etappe, ab }.
+ * Fertige Trainings (zwift.js) haben name und sammlung wie in Zwift. termin: Strecke, Rennen oder
+ * Gruppenfahrt. ort = [Welt, Strecke], wenn die Einheit immer auf derselben Strecke läuft. typ: Art der Einheit.
  * Rad-Einheiten haben einen Ersatz für Zwift. Unbekannte Schlüssel ergeben null.
  */
 export function einheit(schluessel) {
@@ -259,160 +272,40 @@ export function einheit(schluessel) {
   if (!/^[1-6][kml]$/.test(ort)) return null;
   const auf = strecke(+ort[0], ort[1]),
     v = inhaltZu(inhalt, auf);
-  return v && { ...v, strecke: auf };
+  return v && (v.ort ? v : { ...v, strecke: auf });
 }
 /** Name mit Strecke, zum Beispiel „Rennen · Turf N Surf“. */
 export const titel = (v) => (v.strecke ? `${v.name} · ${v.strecke.n}` : v.name);
 
-function inhaltZu(schluessel, auf) {
-  if (VORLAGEN[schluessel]) return { ...VORLAGEN[schluessel], art: "zwift" };
+function inhaltZu(roh, auf) {
+  const schluessel = heutiger(roh);
+  if (ZWIFT[schluessel]) return { ...ZWIFT[schluessel], art: "zwift" };
   if (FREI[schluessel]) return { art: "zwift", termin: true, ...FREI[schluessel](auf) };
   let t;
-  if (schluessel === "sprint") {
-    const minuten = Math.max(45, auf?.minuten || 60);
+  if ((t = /^ga-60-(\d+)$/.exec(schluessel))) {
+    const grund = ZWIFT["ga-60"];
     return {
+      ...grund,
       art: "zwift",
-      name: "Locker mit 6 Sprints",
-      text: "Macht dich spritzig fürs Rennen und kostet kaum Erholung. Sechsmal 10 Sekunden alles geben, dazwischen fast 5 Minuten ganz ruhig.",
+      danach: ["Watopia", "1 x 4 Min Lightning Lap"],
+      text: "Erst ruhige Grundlage, danach in einer zweiten Fahrt einmal 4 Minuten kräftig: hart, aber gleichmäßig. Sind die Beine müde, lass die zweite Fahrt weg.",
       bausteine: [
-        warm(min(10), 0.65),
-        { wdh: 6, an: 10, anP: 2, aus: 290, ausP: 0.62 },
-        // Bis zum Ende der Strecke ruhig weiter
-        { rampe: min(minuten - 40), von: 0.62, bis: 0.5 },
-      ],
-    };
-  }
-  if (schluessel === "scharf")
-    return {
-      art: "zwift",
-      name: "Beine wecken 4 × 2",
-      text: "Tapering: wenig fahren, aber kurz schnell werden. Viermal 2 Minuten zügig halten die Beine wach, ohne müde zu machen. Danach solltest du Lust auf mehr haben.",
-      bausteine: [warm(min(10)), { wdh: 4, an: 120, anP: 1.12, aus: 180, ausP: 0.55 }, aus()],
-    };
-  if ((t = /^kz-(\d+)x(\d+)$/.exec(schluessel))) {
-    const [saetze, n] = [+t[1], +t[2]],
-      satz = { wdh: n, an: 30, anP: 1.2, aus: 15, ausP: 0.5 };
-    return {
-      art: "zwift",
-      hart: true,
-      name: `30/15-Intervalle ${saetze} × ${n}`,
-      text: "Für den Motor: 30 Sekunden hart, 15 locker, immer wieder. So sammelst du viele Minuten nahe am Maximum. Alle Sätze gleich stark fahren, nicht gleich am Anfang alles geben.",
-      bausteine: [
-        warm(min(12), 0.8),
-        ...Array.from({ length: saetze }, (_, i) =>
-          i ? [{ konstant: min(3), p: 0.5 }, satz] : [satz],
-        ).flat(),
-        aus(),
-      ],
-    };
-  }
-  if ((t = /^ou-(\d+)x(\d+)$/.exec(schluessel))) {
-    const [saetze, m] = [+t[1], +t[2]],
-      block = { wdh: Math.round(m / 3), an: 120, anP: 0.95, aus: 60, ausP: 1.08 };
-    return {
-      art: "zwift",
-      hart: true,
-      name: `Über-Unter ${saetze} × ${m}`,
-      text: "Rennhärte: 2 Minuten knapp unter der Schwelle, 1 Minute darüber, ohne Pause im Wechsel. Du lernst, dich nach einer Attacke unter Druck zu erholen.",
-      bausteine: [
-        warm(min(10)),
-        ...Array.from({ length: saetze }, (_, i) =>
-          i ? [{ konstant: min(5), p: 0.5 }, block] : [block],
-        ).flat(),
-        aus(),
-      ],
-    };
-  }
-  if (schluessel === "test")
-    return {
-      art: "zwift",
-      hart: true,
-      name: "FTP-Test 20 min",
-      text: "Ausgeruht fahren. Nach dem Aufwärmen 20 Minuten so hart, wie du es gleichmäßig durchhältst. 95 % des Schnitts sind deine neue Schwelle. Alternativ der Ramp-Test in Zwift.",
-      bausteine: [
-        warm(min(10)),
-        { konstant: min(5), p: 1.05 },
-        { konstant: min(8), p: 0.5 },
-        { frei: min(20), p: 1.0 },
-        aus(),
-      ],
-    };
-  if ((t = /^(ss|sw|vo)-(\d+)x(\d+)$/.exec(schluessel))) {
-    const [, typ, n, m] = t.map((x, i) => (i > 1 ? +x : x)),
-      p =
-        typ === "ss"
-          ? m >= 20
-            ? 0.88
-            : 0.9
-          : typ === "sw"
-            ? m <= 8
-              ? 1.05
-              : m <= 10
-                ? 1.0
-                : 0.97
-            : m >= 4
-              ? 1.12
-              : 1.15,
-      pause = typ === "vo" ? min(m) : m <= 8 ? min(3) : min(5);
-    return {
-      art: "zwift",
-      hart: true,
-      name: `${{ ss: "Sweet Spot", sw: "Schwelle", vo: "VO2max" }[typ]} ${n} × ${m}`,
-      text: {
-        ss: "Knapp unter der Schwelle: fordernd, aber gut machbar. Gleichmäßig treten, Trittfrequenz um 90.",
-        sw: "Schiebt deine Schwelle nach oben. Ruhig anfangen, die letzten Minuten jedes Blocks sind die wichtigen.",
-        vo: "Für die maximale Sauerstoffaufnahme: kurz und sehr hart. Nur ausgeruht fahren, in den Pausen ganz locker rollen.",
-      }[typ],
-      bausteine: [
-        warm(typ === "vo" ? min(15) : min(10), typ === "vo" ? 0.8 : 0.75),
-        { wdh: n, an: min(m), anP: p, aus: pause, ausP: 0.55 },
-        // 2 × 10 ist die kurze Einheit: genau 45 Minuten
-        aus(n * m <= 20 && typ === "ss" ? min(5) : undefined),
-      ],
-    };
-  }
-  if ((t = /^ga-(\d+)$/.exec(schluessel)))
-    return {
-      art: "zwift",
-      name: `Grundlage ${+t[1]} min`,
-      text: "Lange ruhige Ausdauer. Du solltest dich dabei noch unterhalten können.",
-      bausteine: [
-        { rampe: min(10), von: 0.5, bis: 0.68 },
-        { konstant: min(+t[1] - 15), p: 0.7 },
-        { rampe: min(5), von: 0.65, bis: 0.45 },
-      ],
-    };
-  if ((t = /^ga-(\d+)-(\d+)$/.exec(schluessel)))
-    return {
-      art: "zwift",
-      name: `Grundlage ${+t[1]} min mit 1 × ${+t[2]}`,
-      text: `Ruhige Grundlage, am Ende einmal ${+t[2]} Minuten kräftig: hart, aber gleichmäßig, nicht alles geben. Sind die Beine müde, mach es kürzer oder lass es weg.`,
-      bausteine: [
-        { rampe: min(10), von: 0.5, bis: 0.68 },
-        { konstant: min(+t[1] - 16 - +t[2]), p: 0.7 },
-        { konstant: min(+t[2]), p: 1.1 },
+        ...grund.bausteine,
+        { konstant: min(6), p: 0.6 },
+        { konstant: min(4), p: 1.1 },
         { rampe: min(6), von: 0.6, bis: 0.45 },
       ],
     };
-  if ((t = /^lo-(\d+)$/.exec(schluessel)))
-    return {
-      art: "zwift",
-      name: `Locker ${+t[1]} min`,
-      text: "Erholung. Ganz entspannt treten, die Beine sollen danach frischer sein als vorher.",
-      bausteine: [
-        { rampe: min(5), von: 0.45, bis: 0.58 },
-        { konstant: min(+t[1] - 10), p: 0.58 },
-        { rampe: min(5), von: 0.58, bis: 0.45 },
-      ],
-    };
+  }
   if ((t = /^rad-(\d+)$/.exec(schluessel))) {
     const minuten = +t[1],
-      ersatz = `ga-${Math.min(90, minuten - 30)}`;
+      ersatz = minuten <= 60 ? "lo-45" : minuten <= 90 ? "ga-60" : "ga-75";
     return {
       art: "rad",
       ersatz,
+      typ: "Rennrad",
       name: `Rennrad ${zeitText(minuten)}`,
-      text: `Draußen ruhig und gleichmäßig, Anstiege nicht hochdrücken. Bei schlechtem Wetter stattdessen auf Zwift: ${einheit(ersatz).name}.`,
+      text: `Draußen ruhig und gleichmäßig, Anstiege nicht hochdrücken. Bei schlechtem Wetter stattdessen auf Zwift: „${ZWIFT[ersatz].name}“ aus der Sammlung ${ZWIFT[ersatz].sammlung}.`,
       // Nur für Dauer und Belastung: gleichmäßig bei 68 %
       bausteine: [{ konstant: min(minuten), p: 0.68 }],
     };
@@ -421,14 +314,27 @@ function inhaltZu(schluessel, auf) {
 }
 // Freie Fahrten in Zwift. hart = geschätzte harte Sekunden, die sich aus dem Profil nicht ergeben
 const FREI = {
+  scharf: () => ({
+    typ: "Beine wecken",
+    ort: ["Watopia", "3 x 3 Min Lightning Laps"],
+    name: "3 x 3 Min Lightning Laps",
+    text: "Tapering: wenig fahren, aber kurz schnell werden. In jeder der drei Runden kommt ein 3-Minuten-Segment: zügig fahren, nicht am Limit. Danach solltest du Lust auf mehr haben.",
+    bausteine: [
+      warm(min(9), 0.7),
+      { wdh: 3, an: min(3), anP: 1.1, aus: min(5), ausP: 0.55 },
+      aus(min(5)),
+    ],
+  }),
   rennen: () => ({
     hart: true,
+    typ: "Rennen",
     name: "Rennen",
     text: "Das härteste Training der Woche. Fahr dich 15 Minuten ein, mit zwei kurzen Antritten, der Start ist immer schnell. Such dir eins mit 30 bis 45 Minuten in deiner Kategorie. Passt keins, verschieb es oder fahr die Strecke allein auf Zeit.",
     bausteine: [warm(min(15), 0.8), { frei: min(38), p: 1.0, hart: min(25) }, aus()],
   }),
   jagd: (auf) => ({
     hart: true,
+    typ: "Hart",
     name: "Punktejagd",
     text: "Jeden Anstieg und jeden Sprintbogen voll fahren, dazwischen ganz locker rollen. Wie Intervalle, nur dass die Strecke sie vorgibt.",
     bausteine: [
@@ -439,8 +345,10 @@ const FREI = {
   }),
   laps: () => ({
     hart: true,
-    name: "Lightning Laps 6 × 4",
-    text: "Fahr in Zwift die Strecke „6 x 4 Min Lightning Laps“. In jeder der sechs Runden kommt ein 4-Minuten-Segment, Zwift zeigt dir dort die Zielwatt. Die ersten zwei bewusst nicht schneller fahren, dazwischen ganz locker rollen. Kannst du die Watt nicht mehr halten, hör nach vier oder fünf auf.",
+    typ: "VO2max",
+    ort: ["Watopia", "6 x 4 Min Lightning Laps"],
+    name: "6 x 4 Min Lightning Laps",
+    text: "In jeder der sechs Runden kommt ein 4-Minuten-Segment, Zwift zeigt dir dort die Zielwatt. Die ersten zwei bewusst nicht schneller fahren, dazwischen ganz locker rollen. Kannst du die Watt nicht mehr halten, hör nach vier oder fünf auf.",
     bausteine: [
       warm(min(8), 0.65),
       { wdh: 6, an: min(4), anP: 1.1, aus: 290, ausP: 0.55 },
@@ -449,6 +357,7 @@ const FREI = {
   }),
   berg: (auf) => ({
     hart: true,
+    typ: "Sweet Spot",
     name: "Sweet Spot am Berg",
     text: "Locker bis zum Schlussanstieg, dann rund 6 Kilometer bergauf im Sweet Spot: fordernd, aber gleichmäßig. Oben sollte noch etwas übrig sein, am Samstag ist Rennen.",
     bausteine: [
@@ -459,6 +368,7 @@ const FREI = {
   }),
   alpe: (auf) => ({
     hart: true,
+    typ: "Sweet Spot",
     name: "Alpe im Sweet Spot",
     text: "Der längste Sweet Spot des Winters. Such dir unten ein Tempo, das du bis oben halten kannst, und bleib dabei. Fühlst du dich gut, darfst du die letzten Kehren schneller fahren.",
     bausteine: [
@@ -470,16 +380,19 @@ const FREI = {
     ],
   }),
   lang: (auf) => ({
+    typ: "Grundlage",
     name: "Lang und ruhig",
     text: "Grundlage, die die harten Tage trägt. So ruhig, dass du in ganzen Sätzen reden könntest, auch bergauf. In der Gruppenfahrt lass die Schnellen ziehen. Iss und trink unterwegs.",
     bausteine: [warm(min(10), 0.65), { frei: min((auf?.minuten || 90) - 10), p: 0.66 }],
   }),
   mit: (auf) => ({
+    typ: "Locker",
     name: "Locker mitrollen",
     text: "Erholung in der Gruppe oder allein: ganz entspannt, nicht mitsprinten.",
     bausteine: [warm(min(5), 0.58), { frei: min((auf?.minuten || 45) - 5), p: 0.58 }],
   }),
   fehlt: () => ({
+    typ: "Grundlage",
     name: "Fehlende Strecke",
     text: "Hol eine Strecke der Tour nach, die dir noch fehlt, ruhig gefahren. Welche offen sind, steht oben beim Trainingsblock. Hast du alle, such dir eine aus.",
     bausteine: [warm(min(5), 0.62), { frei: min(45), p: 0.64 }],

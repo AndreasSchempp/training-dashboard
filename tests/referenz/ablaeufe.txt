@@ -34,18 +34,18 @@ Eingeklappt: Befinden heute 😐 Müde Schwere Beine ändern −1 | Muskelkater 
 Rückmeldung ohne Schreibrecht: 0
 Ohne Schreibrecht: Zum Speichern braucht der Token zusätzlich „Contents: Lesen und Schreiben“ für das Repo „training“. | gilt: Befinden heute 😐 Müde Schwere Beine ändern −1
 ## Plan speichern
-Ohne Block: 13 Wochen Zwift-Winter, eigene: Kurz und knackig 30/30
+Ohne Block: 13 Wochen Zwift-Winter, eigene: Over - Unders
 Block gestartet: Plan: Block ab 2026-12-14, Inhalt {"extra":[{"id":"alt1","tag":"2026-12-20","v":"kurz"}],"block":{"start":"2026-12-14"},"aenderungen":{}}
 Alter Plan im Browser: null
 Rückmeldung: ✓ Gespeichert
 ## Heute im Plan
 Tagesform: 3/10 Etwas angeschlagen
-Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Etwas angeschlagen: statt Rennen heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Locker 45 min fahren · ● · Rennen · Heute · 63 min · Belastung ca. 79 · ✓ Gespeichert
-Getauscht: Plan: Locker 45 min statt Rennen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"}}
-Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Grundlage 60 min · Heute · 60 min · Belastung ca. 45 · Getauscht: Locker 45 min statt Rennen. · ● · Locker 45 min · Heute · 45 min · Belastung ca. 24 · ✓ Gespeichert
-Prognose: Fitness jetzt 0 Fitness am 14.3. 28 Form beim Test −1
-Ausgelassen: Plan: Grundlage 75 min ausgelassen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"},"2026-12-14":{"aus":true}}
-Bleibt offen: Grundlage 75 min
+Karte: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Steady Zone 2 Block · Endurance · Heute · Grundlage · 60 min · Belastung ca. 38 · Etwas angeschlagen: statt Rennen heute lieber locker. Die harte Einheit kannst du im Plan auf einen späteren Tag schieben. · Half an Hour in Zone 2 fahren · ● · Rennen · Heute · 63 min · Belastung ca. 79 · ✓ Gespeichert
+Getauscht: Plan: Half an Hour in Zone 2 statt Rennen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"}}
+Danach: Heute im Plan · Woche 1 von 13 · Auftakt · ● · Steady Zone 2 Block · Endurance · Heute · Grundlage · 60 min · Belastung ca. 38 · Getauscht: Half an Hour in Zone 2 statt Rennen. · ● · Half an Hour in Zone 2 · Endurance · Heute · Locker · 45 min · Belastung ca. 28 · ✓ Gespeichert
+Prognose: Fitness jetzt 0 Fitness am 14.3. 27 Form beim Test 0
+Ausgelassen: Plan: Medium Endurance With Cadence Kicks ausgelassen, Änderungen {"2026-12-18":{"auf":"2026-12-15","v":"lo-45"},"2026-12-14":{"aus":true}}
+Bleibt offen: Medium Endurance With Cadence Kicks
 Abmelden fragt nach: true
 Angemeldet bleiben: App sichtbar true
 Abgemeldet: Anmeldung sichtbar true, gespeichert: nichts
@@ -68,9 +68,9 @@ Taste rechts: 14.12. bis 15.12. Form +1, im Training
 Taste links: 7.12. bis 13.12. Form −4, im Training
 Maus Mitte: 1.6. bis 7.6. Form −16, müde
 Prognose von Fitness und Form
-Taste rechts: Sonntag, 28. Februar Fitness: 34 Form: 3 Ermüdung: 30
-Taste links: Samstag, 27. Februar Fitness: 33 Form: 5 Ermüdung: 28
-Maus Mitte: Dienstag, 19. Januar Fitness: 36 Form: 1 Ermüdung: 36
+Taste rechts: Sonntag, 28. Februar Fitness: 33 Form: 4 Ermüdung: 29
+Taste links: Samstag, 27. Februar Fitness: 32 Form: 6 Ermüdung: 26
+Maus Mitte: Dienstag, 19. Januar Fitness: 36 Form: 1 Ermüdung: 35
 Ø Tempo im Durchschnitt
 Taste rechts: Dezember 2026 Rennrad: 27,0 km/h Zwift: 30,0 km/h aus 6 Fahrten
 Taste links: November 2026 Rennrad: 27,8 km/h Zwift: 31,1 km/h aus 11 Fahrten
@@ -227,30 +227,30 @@ Zusätzliche Fahrt angetippt: Probeberg
 Block: Woche 3 von 13 · Auftakt · bis 28. Februar
 Fortschritt: Bisher 2 von 10 fälligen Einheiten gefahren. FTP-Test in Woche 3 und 13: danach die FTP in Zwift anpassen. Tapering in Woche 3, 7, 11 und 13: weniger fahren, damit du am Samstag frisch bist. Jede Einheit kannst du verschieben oder tauschen.
 Woche: ‹ · Woche 3 · diese Woche · Auftakt · Tapering · 14.12. bis 20.12. · ›
-Summe: Geplant 3:33 h, davon etwa 43 min hart, Belastung ca. 178. Gefahren 3:09 h, Belastung 142.
-Tage: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Beine wecken 4 × 2 | Mi 16.12. Ruhetag | Do 17.12. ○ Locker 30 min | Fr 18.12. ○ Kurz und knackig 30/30 | Sa 19.12. ○ FTP-Test 20 min | So 20.12. ○ Locker mitrollen
-Ablauf: 10 min von 50 % auf 75 % / 5 min bei 105 % / 8 min bei 50 % / 20 min so hart, wie du es gleichmäßig durchhältst (freie Fahrt) / 10 min von 60 % auf 45 %
-Ausgelassen: Ausgelassen · 53 min · Belastung ca. 57
-Verschoben: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Beine wecken 4 × 2 | Mi 16.12. Ruhetag | Do 17.12. ○ Locker 30 min | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
-Getauscht: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Beine wecken 4 × 2 | Mi 16.12. Ruhetag | Do 17.12. ○ Locker 30 min | Fr 18.12. ○ Rennen ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
+Summe: Geplant 3:14 h, davon 6 min Sweet Spot und etwa 41 min hart, Belastung ca. 160. Gefahren 3:09 h, Belastung 142.
+Tage: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ Over - Unders | Sa 19.12. ○ FTP Test (shorter) | So 20.12. ○ Locker mitrollen
+Ablauf: 5 min von 45 % auf 70 % / 15 min bei 65 % / 20 min so hart, wie du es gleichmäßig durchhältst (freie Fahrt) / 5 min von 60 % auf 40 %
+Ausgelassen: Ausgelassen · FTP-Test · 45 min · Belastung ca. 49
+Verschoben: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ FTP Test (shorter) ○ Over - Unders | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
+Getauscht: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ Rennen ○ Over - Unders | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
 Rennen: Auslassen, Wie geplant
-Zurückgetauscht: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Beine wecken 4 × 2 | Mi 16.12. Ruhetag | Do 17.12. ○ Locker 30 min | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
-Ersatz: 2026-12-20 Grundlage 60 min.zwo
+Zurückgetauscht: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ FTP Test (shorter) ○ Over - Unders | Sa 19.12. Ruhetag | So 20.12. ○ Locker mitrollen
+Rennrad mit Ersatz: Draußen ruhig und gleichmäßig, Anstiege nicht hochdrücken. Bei schlechtem Wetter stattdessen auf Zwift: „Steady Zone 2 Block“ aus der Sammlung Endurance.
 Nächste: ‹ · Woche 4 · Tour · 21.12. bis 27.12. · ›
-Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot 3 × 10 | Mi 23.12. Ruhetag | Do 24.12. ○ Locker mit 6 Sprints | Fr 25.12. Ruhetag | Sa 26.12. ○ VO2max 5 × 3 | So 27.12. ○ Lang und ruhig
-Eigene am Samstag: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Beine wecken 4 × 2 | Mi 16.12. Ruhetag | Do 17.12. ○ Locker 30 min | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. ○ Kurz und knackig 30/30 | So 20.12. ○ Rennrad 1:30 h
-Download: 2026-12-19 Kurz und knackig 30-30.zwo, 16 Zeilen, SHA-1 9f5893039de0
-Nach Entfernen: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ Beine wecken 4 × 2 | Mi 16.12. Ruhetag | Do 17.12. ○ Locker 30 min | Fr 18.12. ○ FTP-Test 20 min ○ Kurz und knackig 30/30 | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:30 h
+Tage: Mo 21.12. Ruhetag | Di 22.12. ○ Sweet Spot Ramps - 30min | Mi 23.12. Ruhetag | Do 24.12. ○ Endurance With Cadence Kicks | Fr 25.12. Ruhetag | Sa 26.12. ○ The Ganna | So 27.12. ○ Lang und ruhig
+Eigene am Samstag: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ FTP Test (shorter) ○ Over - Unders | Sa 19.12. ○ Over - Unders | So 20.12. ○ Rennrad 1:30 h
+Fundort: In Zwift Training Trainings → Sammlungen → Threshold → Over - Unders Welt frei, flach passt gut: Watopia, Tempus Fugit Erst das Training wählen, dann fragt Zwift nach der Strecke. Der Ablauf hier ist gerundet, in Zwift zählt der genaue.
+Nach Entfernen: Mo 14.12. ✓ProbebergZusätzlich · Rennrad 2:07 h · Belastung 95 | Di 15.12. ✓ 3 x 3 Min Lightning Laps | Mi 16.12. Ruhetag | Do 17.12. ○ Mend | Fr 18.12. ○ FTP Test (shorter) ○ Over - Unders | Sa 19.12. Ruhetag | So 20.12. ○ Rennrad 1:30 h
 FTP berechnet: FTP im Plan: 191 W Aus deinen Fahrten berechnet
 Unmöglicher Wert bleibt draußen: FTP im Plan: 191 W Aus deinen Fahrten berechnet
 Eingetragen: FTP im Plan: 250 W Von dir eingetragen am 15.12.
-Watt danach: 258 W, 169 W, 250 W
+Watt danach: 253 W, 172 W, 250 W
 Zurück: FTP im Plan: 191 W Aus deinen Fahrten berechnet
 Beenden fragt nach: Wirklich beenden? Nochmal tippen
 Ohne Block: 13 Wochen Zwift-Winter
 Neu gestartet: Startet am Montag, 28. Dezember
 Woche: ‹ · Woche 1 · Auftakt · 28.12. bis 3.1. · ›
-Tage: Mo 28.12. ○ Grundlage 75 min | Di 29.12. ○ Grundlage 60 min | Mi 30.12. ○ Grundlage 60 min mit 1 × 4 | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Grundlage 75 min
+Tage: Mo 28.12. ○ Medium Endurance With Cadence Kicks | Di 29.12. ○ Steady Zone 2 Block | Mi 30.12. ○ Steady Zone 2 Block | Do 31.12. Ruhetag | Fr 1.1. ○ Rennen | Sa 2.1. Ruhetag | So 3.1. ○ Medium Endurance With Cadence Kicks
 ## Karte
 Band: Deine Karte · 2 Regionen, 3 Länder
 Region: Musterstadt · 377 Touren · 19.631 km · 264.666 hm
@@ -286,6 +286,6 @@ Leinwände freigegeben
 Escape schließt: true
 ## Versionshinweis
 Erster Besuch: Hinweis false
-Update von 1.0.0: Hinweis true, 129 Punkte
+Update von 1.0.0: Hinweis true, 131 Punkte
 „Alles klar“: Hinweis false
 Konsolenfehler: Failed to load resource: the server responded with a status of 403 (Forbidden)
