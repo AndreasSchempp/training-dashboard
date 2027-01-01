@@ -5,6 +5,12 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.54.1] – 2027-01-01
+
+### Behoben
+- Tagesform: Der Ruhepuls wird gegen den gerundeten Schnitt gewertet, so wie er angezeigt wird. Bisher stand bei
+  1,9 Schlägen Abstand „2 unter deinem Schnitt“, aber ohne den halben Punkt.
+
 ## [1.54.0] – 2026-12-31
 
 ### Geändert

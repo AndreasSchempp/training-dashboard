@@ -5,7 +5,7 @@ import { fitness } from "./daten.js";
 /*
  * Tagesform: fünf Stufen und eine Zahl von 1 bis 10, jedes Signal gegen deine eigenen Werte.
  * Jedes Signal gibt Punkte von +1 (besser als sonst) bis −2 (deutlich schlechter), krank −3:
- *   Ruhepuls   gegen den Schnitt der 28 Tage davor (mind. 7 Werte):
+ *   Ruhepuls   gegen den gerundeten Schnitt der 28 Tage davor (mind. 7 Werte):
  *              ab 3 bpm darunter +1, ab 2 darunter +0,5, ab 3 darüber −1, ab 5 darüber −2
  *   Schlaf     Schlafscore der letzten Nacht (Dauer steckt schon darin): ab 90 +1, ab 85 +0,5, ab 80 ±0,
  *              ab 60 −0,5, darunter −1, unter 40 −2
@@ -176,7 +176,8 @@ export function bewerte(t) {
   const puls = heute.puls,
     pulsSchnitt = schnittDavor(t, "puls");
   if (puls && pulsSchnitt) {
-    const abweichung = puls - pulsSchnitt;
+    // Gegen den gerundeten Schnitt, wie angezeigt: „2 unter“ gibt auch die Punkte für 2
+    const abweichung = Math.round(puls) - Math.round(pulsSchnitt);
     signale.push({
       n: "Ruhepuls",
       p:
@@ -191,7 +192,7 @@ export function bewerte(t) {
                 : 0,
       w: `${zahl(puls)} bpm`,
       z:
-        Math.abs(abweichung) < 1
+        abweichung === 0
           ? "wie dein Schnitt"
           : `${zahl(Math.abs(abweichung))} ${abweichung > 0 ? "über" : "unter"} deinem Schnitt von ${zahl(pulsSchnitt)}`,
     });

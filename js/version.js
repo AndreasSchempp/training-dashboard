@@ -6,10 +6,17 @@ import { $, dat, el, ms, speicher, T } from "./basis.js";
  * ergänzen und CHANGELOG.md gleich halten (tests/version.test.js prüft das).
  * Hauptversion: Datenformat inkompatibel · Nebenversion: neue Funktion · Patch: Fehlerbehebung.
  */
-export const VERSION = "1.54.0";
+export const VERSION = "1.54.1";
 const GESEHEN = "training.version";
 
 export const NEUIGKEITEN = [
+  {
+    version: "1.54.1",
+    datum: "2027-01-01",
+    punkte: [
+      "Tagesform: Der Ruhepuls zählt jetzt gerundet, so wie er angezeigt wird. „2 unter deinem Schnitt“ gibt damit immer den halben Punkt.",
+    ],
+  },
   {
     version: "1.54.0",
     datum: "2026-12-31",
