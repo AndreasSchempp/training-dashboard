@@ -24,12 +24,11 @@ test("Ruhepuls: ab 3 darunter +1, ab 2 darunter +0,5, ab 3 darüber −1, ab 5 d
   const { bewerte, zu } = await laden();
   for (const [puls, erwartet] of [
     [47, 1],
-    [47.5, 0.5],
     [48, 0.5],
-    [48.5, 0],
+    [49, 0],
     [52, 0],
     [53, -1],
-    [54.9, -1],
+    [54, -1],
     [55, -2],
   ]) {
     zu.daten = daten({ puls, schlaf: 7.5 });
@@ -64,6 +63,21 @@ test("Belastung: viel mehr Last als gewohnt gibt −2 und damit Erholung", async
   assert.strictEqual(stufen(ergebnis).Belastung, -2);
   assert.strictEqual(stufen(ergebnis).Ruhepuls, 0);
   assert.strictEqual(ergebnis.s, 4);
+});
+
+test("Ruhepuls zählt gerundet, wie angezeigt", async () => {
+  const { bewerte, zu } = await laden();
+  for (const [schnitt, puls, punkte, text] of [
+    [60.9, 59, 0.5, "2 unter deinem Schnitt von 61"],
+    [60.4, 58, 0.5, "2 unter deinem Schnitt von 60"],
+    [60.4, 63, -1, "3 über deinem Schnitt von 60"],
+    [60.4, 60, 0, "wie dein Schnitt"],
+  ]) {
+    zu.daten = daten({ puls, schlaf: 7.5 });
+    for (const tag of zu.daten.tage.slice(0, -1)) tag.puls = schnitt;
+    const signal = bewerte(HEUTE).signale.find((s) => s.n === "Ruhepuls");
+    assert.deepStrictEqual([signal.p, signal.z], [punkte, text]);
+  }
 });
 
 test("Ohne Werte keine Bewertung, ohne Vorlauf kein Ruhepuls-Signal", async () => {
