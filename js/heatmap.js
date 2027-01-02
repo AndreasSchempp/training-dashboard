@@ -1,10 +1,10 @@
 import { dat, el, summe, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
-import { gebiete, orteVon, ortSchluessel, zaehle } from "./gebiete.js";
+import { gebiete, kmZwischen, orteVon, ortSchluessel, zaehle } from "./gebiete.js";
 import { WEIT, glut, maleGrund, maleStrecken, streckenEbene } from "./karte.js";
 import { beiKacheln } from "./kacheln.js";
 import { ausschnitt, grenzen, zurWelt } from "./strecken.js";
-import { alleBerge } from "./marken.js";
+import { alleBerge, gebietVon } from "./marken.js";
 
 /* ---------- Heatmap: Gebiete, Namen und die Bausteine rund um die Karte ---------- */
 
@@ -123,6 +123,64 @@ function namen(alle) {
       gemischt.push(schild);
     }
   return [...punkte, ...gemischt];
+}
+
+const BERG_ENGSTE = 4e-4, // kleinster Ausschnitt um Berge, rund 10 km
+  BERG_AB = 6000, // ab dieser Breite der Welt in Punkten stehen die Berge einzeln da
+  KERN_KM = 500;
+/** Grenzen um Berge, auch um einen einzelnen. */
+function umBerge(berge) {
+  const g = grenzen(berge.map(({ berg }) => zurWelt(berg.k))),
+    x = Math.max(0, BERG_ENGSTE - (g.x1 - g.x0)) / 2,
+    y = Math.max(0, BERG_ENGSTE - (g.y1 - g.y0)) / 2;
+  return { x0: g.x0 - x, x1: g.x1 + x, y0: g.y0 - y, y1: g.y1 + y };
+}
+const mittlerer = (werte) => werte.sort((a, b) => a - b)[werte.length >> 1];
+/**
+ * Inhalt der Bergkarte aus den Touren: { gebiete: [{ name, berge, grenzen }], das mit den meisten
+ * Bergen zuerst, kern: Grenzen um die Gegend mit den meisten Bergen, ebene, namen }. Von weitem ein
+ * Punkt je Gebiet, näher heran jeder Berg, der schönste zuerst.
+ */
+export function bergInhalt(aktivitaeten) {
+  const alle = alleBerge(aktivitaeten).filter(({ berg }) => berg.k),
+    jeGebiet = new Map();
+  for (const eintrag of alle) {
+    const name = gebietVon(eintrag.berg);
+    if (!jeGebiet.has(name)) jeGebiet.set(name, []);
+    jeGebiet.get(name).push(eintrag);
+  }
+  const gebiete = [...jeGebiet]
+      .map(([name, berge]) => ({ name, berge, grenzen: umBerge(berge) }))
+      .sort((a, b) => b.berge.length - a.berge.length || a.name.localeCompare(b.name, "de")),
+    mitte = alle.length && [0, 1].map((i) => mittlerer(alle.map(({ berg }) => berg.k[i]))),
+    nah = alle.filter(({ berg }) => kmZwischen(berg.k, mitte) <= KERN_KM);
+  return {
+    gebiete,
+    kern: alle.length ? umBerge(nah.length ? nah : alle) : null,
+    get ebene() {
+      return kartenInhalt(aktivitaeten).ebene;
+    },
+    namen: [
+      ...gebiete.map((gebiet) => ({
+        art: "gebiet",
+        n: gebiet.name,
+        gebiet,
+        x: (gebiet.grenzen.x0 + gebiet.grenzen.x1) / 2,
+        y: (gebiet.grenzen.y0 + gebiet.grenzen.y1) / 2,
+        r: 4 + 3 * Math.log10(gebiet.berge.length),
+        bis: BERG_AB,
+        immer: true,
+      })),
+      ...alle.map((eintrag) => ({
+        art: "berg",
+        n: eintrag.berg.n,
+        eintrag,
+        ...punkt(eintrag.berg.k),
+        ab: BERG_AB,
+        immer: true,
+      })),
+    ],
+  };
 }
 
 /** Grenzen um alle Gebiete, für die Ansicht „Welt“. */

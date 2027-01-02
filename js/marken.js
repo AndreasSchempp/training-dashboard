@@ -142,12 +142,12 @@ export const BERGSORT = {
   oft: { n: "Am häufigsten", v: (e) => e.tage },
   zuletzt: { n: "Zuletzt gefahren", v: (e) => e.zuletzt },
 };
-const gebiet = (berg) => berg.g || berg.r;
+export const gebietVon = (berg) => berg.g || berg.r;
 
 /** Gebiete der Berge als [Name, Anzahl], größtes zuerst. */
 export function bergGebiete(berge) {
   const anzahl = new Map();
-  for (const { berg } of berge) anzahl.set(gebiet(berg), (anzahl.get(gebiet(berg)) || 0) + 1);
+  for (const { berg } of berge) anzahl.set(gebietVon(berg), (anzahl.get(gebietVon(berg)) || 0) + 1);
   return [...anzahl].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de"));
 }
 
@@ -155,7 +155,7 @@ export function bergGebiete(berge) {
 export function waehleBerge(berge, name, sortierung) {
   const { v } = BERGSORT[sortierung] || BERGSORT.schoen;
   return berge
-    .filter((e) => !name || gebiet(e.berg) === name)
+    .filter((e) => !name || gebietVon(e.berg) === name)
     .sort((x, y) => v(y) - v(x) || y.berg.s - x.berg.s);
 }
 

@@ -815,6 +815,25 @@ async function tourDetail(seite) {
   const bergtext = async (sel) =>
     (await berge.locator(sel).allInnerTexts()).join(" | ").replace(/\s+/g, " ");
   notiere(`Schönste Anstiege: ${await bergtext(".bergjahr")}`);
+  const bergkarte = berge.locator(".bergkarten"),
+    gross = seite.locator("#karte[open]"),
+    kartenzeile = async () =>
+      (await gross.locator(".ktitel").innerText()).replace(/\s*\n\s*/g, " | ");
+  notiere(`Bergkarte: ${await bergkarte.getAttribute("aria-label")}`);
+  await bergkarte.click();
+  await gross.locator("button.kname").first().waitFor();
+  notiere(`Große Bergkarte: ${await kartenzeile()}`);
+  notiere(`Regionen: ${(await gross.locator(".chips button").allInnerTexts()).join(" | ")}`);
+  notiere(`Zeitraffer: ${await gross.locator(".kfilm").count()}`);
+  await gross.locator(".chips button").nth(1).click();
+  const schild = gross.locator("button.kname.berg").first();
+  await schild.waitFor();
+  notiere(`Region gewählt: ${await kartenzeile()}`);
+  await schild.click();
+  await seite.locator("#berg[open], #tour[open]").first().waitFor();
+  notiere(`Berg darauf angetippt: ${await schild.getAttribute("aria-label")}`);
+  await seite.keyboard.press("Escape");
+  await seite.keyboard.press("Escape");
   await berge.locator(".chips button", { hasText: "Alle Berge" }).click();
   notiere(`Alle Berge: ${await bergtext(".liste li")}`);
   await berge.locator(".liste button").first().click();

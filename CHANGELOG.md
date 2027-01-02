@@ -5,6 +5,16 @@ Datenformat, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 Die Liste in der App steht in `js/version.js` und muss hierzu passen
 (`node --test` prüft Nummern und Reihenfolge).
 
+## [1.55.0] – 2027-01-02
+
+### Neu
+- Bergkarte über „Schönste Anstiege“: jeder gefahrene Berg mit Namen, die Strecken treten zurück. Ist in der
+  Liste eine Region gewählt, zeigt die Karte diese. Ein Tipp öffnet sie groß, mit Regionen und Jahren zum
+  Wechseln; ein Tipp auf einen Berg zeigt die Auffahrten.
+
+### Entfernt
+- „Heute möglich“ bei den Bergen und in der Tour (gerechnete Zeit aus Schwelle und Gewicht).
+
 ## [1.54.1] – 2027-01-01
 
 ### Behoben

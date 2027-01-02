@@ -30,7 +30,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     - **Leistung** „Wie fit bin ich?“: `form.js`, sechs Kennzahlen und die Fitness-Kurve. Zeilen: Form im Verlauf, Prognose,
       Entwicklung, Intensität (kleiner Balken schon in der Zeile), Leistungskurve mit Schwelle im Vergleich, VO2max, Labor.
       Labor (gemessen) und Schätzung bleiben getrennt.
-    - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `berge.js` („Schönste Anstiege“, Seite je Berg im Dialog `#berg`);
+    - **Jahre** „Wie viel, im Vergleich?“: `jahre.js`, `berge.js` („Schönste Anstiege“ mit Bergkarte, Seite je Berg im Dialog `#berg`);
       das Jahresziel steht ganz unten. Zeilen: Bestmarken je Jahr (`bestmarken.js`, Regeln ohne DOM in `marken.js`,
       getestet in `tests/marken.test.js`), Umfang, Rekorde und Kalender.
       Namen, Rang und Texte der Berge kommen nur aus den privaten Daten (`berge` in `training_daten.json`,
@@ -51,7 +51,7 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
       (`neueKarte()`). `welt.js`: Ländergrenzen (Natural Earth, erzeugte Datei, nicht von Hand ändern)
     - `heatmap.js`: `kartenInhalt()` (Gebiete, Strecken, Namen; gemerkt, gezählt wird erst beim Zeichnen),
       kleine Kartenbilder, Skala und Maßstab
-    - `kartenseite.js`: große Karte im Dialog `#karte` (Region, Jahr, Touren an einer Stelle, Zeitraffer)
+    - `kartenseite.js`: große Karte im Dialog `#karte` (Region, Jahr, Touren an einer Stelle, Zeitraffer; mit `berge` als Bergkarte aus `bergInhalt()`)
     - `orte.js`: Band „Deine Karte“, Heatmap mit Regionen und Fakten, Karte im Tour-Detail (ein Punkt
       folgt dem Profil: `box.karte.zeigeBei(km)`)
   - `beispielnetz.js`: erfundenes Straßennetz für die Strecken der Beispieldaten
@@ -73,7 +73,6 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
     (`tests/auswertung.test.js`); Anzeige in `plan.js`
   - `wochenbilanz.js`: Regeln des Wochenabschlusses (Zeichen von Müdigkeit, Vorschlag), ohne DOM
     (`tests/wochenbilanz.test.js`); `wochenkarte.js`: Karte unter Heute und Bilanz im Plan
-  - `bergzeit.js`: Bergprognose aus Schwelle, Gewicht und Steigung, ohne DOM (`tests/bergzeit.test.js`)
   - `muskelkater.js`: Muskelkater am Morgen (Feld `m`, 0 bis 3, in derselben Datei wie das Befinden)
   - `blutinfo.js`: Erklärungen zu Laborwerten, `version.js`: Versionsnummer und Neuigkeiten
   - `main.js`: `zeichne()`, Login/Laden, Ereignisse, Start
@@ -180,7 +179,6 @@ und werden zur Laufzeit per GitHub-Token über die API geladen.
 - Wochenabschluss: Zeichen von Müdigkeit und Schwellen stehen in `wochenbilanz.js`. Erscheint sonntags nach der
   letzten Einheit (spätestens 18 Uhr) sowie Montag und Dienstag; `bilanz` in `plan.json` merkt die erledigte Woche.
   Selbst geänderte Einheiten fasst der Vorschlag nie an, mehr gibt es nie im Tapering und nie über 5 h.
-- Bergprognose: gerechnet mit der mittleren Steigung, ohne Wind und Pausen, daher nur auf ein paar Minuten genau.
 - Anstiege: `echterAnstieg()` (`art.js`) lässt beim Laden Lifte, Seilbahnen und Messfehler weg (über
   50 %, über 2000 hm/h, alles beim Skifahren).
 - Einordnung in `art.js`: Spaziergänge (Walk unter 200 hm, ab 3 km) sind `wandern`, Radfahrten von
