@@ -18,8 +18,9 @@ import {
   waehleBerge,
 } from "./marken.js";
 import { zeigeTour } from "./touren.js";
-import { bergprognose } from "./bergzeit.js";
-import { planSchwelle } from "./plan.js";
+import { bergInhalt, mehrzahl, sobaldSichtbar } from "./heatmap.js";
+import { neueKarte } from "./karte.js";
+import { zeigeKarte } from "./kartenseite.js";
 
 /* ---------- Schönste Anstiege: je Jahr und als Sammlung aller Berge ---------- */
 
@@ -56,39 +57,6 @@ function bergBild({ a, c }) {
 const mitJahr = (t) => dat(t, { day: "numeric", month: "long", year: "numeric" });
 
 /** Seite eines Bergs mit allen Auffahrten. Bei nur einer Auffahrt gleich die Tour. */
-const minuten = (min) => (min >= 90 ? `${zeit(min / 60)} h` : `${zahl(min)} min`);
-
-/** „Heute möglich“: Zeit mit der heutigen Schwelle gegen die Bestzeit (Regeln: bergzeit.js). */
-export function heuteMoeglich(auffahrten, name) {
-  const mitZeit = auffahrten.filter((e) => e.c.min > 0),
-    beste = mitZeit.length ? mitZeit.reduce((x, y) => (y.c.min < x.c.min ? y : x)) : null,
-    { c } = beste || auffahrten[0],
-    ftp = planSchwelle(),
-    kg = zu.daten.akt.findLast((a) => a.kg && (a.art === "rad" || a.art === "indoor"))?.kg,
-    // Mitte des Anstiegs
-    p = bergprognose(c, ftp, kg, beste?.c.min, c.berg && Math.max(0, c.berg.h - c.hm / 2));
-  if (!p) return null;
-  const knapp = p.diff != null && Math.abs(p.diff) < Math.max(1, p.min * 0.03);
-  return el(
-    "div",
-    { class: "bergprognose" },
-    el("small", {}, name ? `${name}: heute möglich` : "Heute möglich"),
-    el("b", {}, `rund ${minuten(p.min)}`),
-    el(
-      "p",
-      {},
-      `Mit etwa ${zahl(p.watt)} W am Anschlag. ` +
-        (!beste
-          ? ""
-          : knapp
-            ? `Das ist etwa deine Bestzeit (${minuten(beste.c.min)}, ${dat(beste.a.t, { year: "numeric" })}).`
-            : p.diff > 0
-              ? `${minuten(p.diff)} schneller als deine Bestzeit (${minuten(beste.c.min)}, ${dat(beste.a.t, { year: "numeric" })}).`
-              : `Deine Bestzeit (${minuten(beste.c.min)}, ${dat(beste.a.t, { year: "numeric" })}) braucht rund ${zahl(p.schwelle)} W Schwelle, jetzt sind es ${zahl(ftp)} W.`),
-    ),
-  );
-}
-
 export function zeigeBerg({ berg, alle, tage }) {
   if (alle.length === 1) return zeigeTour(alle[0].a);
   const dialog = $("berg"),
@@ -123,7 +91,6 @@ export function zeigeBerg({ berg, alle, tage }) {
             {},
             `${seite.von ? `Von ${seite.von}` : "Auffahrt"}, rund ${zahl(seite.alle[0].c.km)} km`,
           ),
-          heuteMoeglich(seite.alle),
           el(
             "ul",
             { class: "liste" },
@@ -155,11 +122,6 @@ export function zeigeBerg({ berg, alle, tage }) {
             ),
           ),
         ].filter(Boolean),
-      ),
-      el(
-        "p",
-        { class: "neben", css: "margin-top:14px" },
-        "„Heute möglich“ ist gerechnet: aus deiner Schwelle, deinem Gewicht und der mittleren Steigung, ohne Wind und Pausen. Auf ein paar Minuten genau.",
       ),
     ),
   );
@@ -272,6 +234,41 @@ const mehrKnopf = (schluessel, text) =>
     zu[schluessel] ? "Weniger zeigen" : text,
   );
 
+/**
+ * Karte mit deinen Bergen, führt zur großen Karte. Zeigt die Region name, ohne sie das Gebiet mit den
+ * meisten Bergen.
+ */
+function bergKarte(akt, alle, name) {
+  const inhalt = bergInhalt(akt),
+    gebiet = inhalt.gebiete.find((g) => g.name === name);
+  if (!inhalt.gebiete.length) return null;
+  const text = gebiet
+      ? mehrzahl(gebiet.berge.length, "Berg", "Berge")
+      : `${mehrzahl(alle.length, "Berg", "Berge")} in ${mehrzahl(inhalt.gebiete.length, "Region", "Regionen")}`,
+    kasten = el("span", { class: "karte", "aria-hidden": "true" });
+  sobaldSichtbar(kasten, () => {
+    const karte = neueKarte(kasten, { raender: { oben: 26, unten: 62, seite: 30 } });
+    karte.setze({
+      gruppen: inhalt.ebene.gruppen,
+      namen: inhalt.namen.map((n) => ({ ...n, hoechstens: 80 })),
+      hervor: [],
+    });
+    karte.zeige(gebiet?.grenzen || inhalt.kern);
+  });
+  return el(
+    "button",
+    {
+      type: "button",
+      class: "kband bergkarten",
+      "aria-label": `Bergkarte groß ansehen: ${gebiet ? `${name}, ` : ""}${text}`,
+      auf: () => zeigeKarte(akt, gebiet?.name, { berge: true }),
+    },
+    kasten,
+    el("span", {}, el("b", {}, gebiet ? name : "Bergkarte"), el("small", {}, text)),
+    icon("gross"),
+  );
+}
+
 export function schoensteAnstiege() {
   // Nur draußen gefahrene Anstiege haben einen Berg
   if (!SPORT[fi.sport].a.includes("rad")) return;
@@ -282,15 +279,16 @@ export function schoensteAnstiege() {
     "Schönste Anstiege",
     `Du bist schon ${alle.length === 1 ? "einen Berg" : `${alle.length} verschiedene Berge`} hochgefahren. Tippe auf einen für deine Auffahrten.`,
   );
+  const gebiete = bergGebiete(alle),
+    // Ein gemerktes Gebiet kann bei einer anderen Sportart fehlen
+    name = fi.berge === "alle" && gebiete.some(([g]) => g === fi.berggebiet) ? fi.berggebiet : "";
   sektion.append(
+    bergKarte(akt, alle, name) || "",
     el("div", { css: "margin-top:12px" }, chips("berge", { jahr: "Je Jahr", alle: "Alle Berge" })),
   );
   const oeffne = (berg) => zeigeBerg(alle.find((e) => e.berg.n === berg.n));
   if (fi.berge === "alle") {
-    const gebiete = bergGebiete(alle);
-    // Ein gemerktes Gebiet kann bei einer anderen Sportart fehlen
-    const name = gebiete.some(([g]) => g === fi.berggebiet) ? fi.berggebiet : "",
-      liste = waehleBerge(alle, name, fi.bergsort);
+    const liste = waehleBerge(alle, name, fi.bergsort);
     sektion.append(
       el(
         "div",

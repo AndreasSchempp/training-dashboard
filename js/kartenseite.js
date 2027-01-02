@@ -1,7 +1,8 @@
-import { $, ART, dat, el, icon, sportIcon, zahl } from "./basis.js";
+import { $, ART, dat, el, icon, sportIcon, summe, zahl } from "./basis.js";
 import { zu } from "./zustand.js";
 import { zeigeBerg } from "./berge.js";
 import {
+  bergInhalt,
   datum,
   fuss,
   kartenInhalt,
@@ -20,14 +21,22 @@ import { zeigeTour } from "./touren.js";
 
 const KURZ = 3, // so viele Touren zeigt das Blatt zuerst
   VIELE = 8; // ab so vielen Touren an einer Stelle zählt wieder die Häufigkeit
+const hoechster = (berge) => {
+  const { n, h } = berge.reduce((x, y) => (y.berg.h > x.berg.h ? y : x)).berg;
+  return `${mehrzahl(berge.length, "Berg", "Berge")} · am höchsten: ${n}, ${zahl(h)} m`;
+};
 const jahrVon = (t) => new Date(t).getUTCFullYear(),
   // Fortlaufende Nummer des Monats
   monatVon = (t) => jahrVon(t) * 12 + new Date(t).getUTCMonth();
 
-/** Öffnet die Karte im Vollbild. gebiet: Name der Region, die sie zuerst zeigt, sonst die Welt. */
-export function zeigeKarte(aktivitaeten, gebiet) {
+/**
+ * Öffnet die Karte im Vollbild. gebiet: Name der Region, die sie zuerst zeigt, sonst die Welt. Mit
+ * berge steht jeder Berg darauf, die Strecken treten zurück.
+ */
+export function zeigeKarte(aktivitaeten, gebiet, { berge = false } = {}) {
   const dialog = $("karte"),
-    mitOrt = aktivitaeten.filter((a) => a.start),
+    mitOrt = aktivitaeten.filter((a) => (berge ? a.an?.some((c) => c.berg?.k) : a.start)),
+    inhaltAus = berge ? bergInhalt : kartenInhalt,
     titel = el("h2", { id: "kname" }),
     zeile = el("p", { "aria-live": "polite" }),
     unten = fuss(),
@@ -64,7 +73,7 @@ export function zeigeKarte(aktivitaeten, gebiet) {
           { class: "kwahl kfest" },
           jahre.length > 1 ? wahl : null,
           zaehler,
-          jahre.length > 1 ? film : null,
+          jahre.length > 1 && !berge ? film : null,
         ),
       ),
       el(
@@ -104,7 +113,7 @@ export function zeigeKarte(aktivitaeten, gebiet) {
         ),
       ),
     );
-  let inhalt = kartenInhalt(mitOrt),
+  let inhalt = inhaltAus(mitOrt),
     laeuft = 0,
     stelle = null; // angetippte Stelle { x, y, touren, hervor: siehe karte.setze() }
 
@@ -118,7 +127,7 @@ export function zeigeKarte(aktivitaeten, gebiet) {
           : n.art === "berg"
             ? {
                 ...n,
-                hoechstens: 18,
+                hoechstens: berge ? 200 : 18,
                 vorlesen: `${n.n}, alle Auffahrten`,
                 auf: () => zeigeBerg(benannt(n.eintrag.berg)),
               }
@@ -128,9 +137,9 @@ export function zeigeKarte(aktivitaeten, gebiet) {
     fuelle = () =>
       karte.setze({
         gruppen: inhalt.ebene.gruppen,
-        besucht: inhalt.besucht,
+        besucht: inhalt.besucht || null,
         namen: schilder(),
-        hervor: stelle?.hervor || null,
+        hervor: stelle?.hervor || (berge ? [] : null),
       });
 
   /* Titel und Knöpfe passend zum Ausschnitt */
@@ -145,17 +154,22 @@ export function zeigeKarte(aktivitaeten, gebiet) {
         return Math.abs(px * s) < b / 2 && Math.abs(py * s) < h / 2;
       }),
       mitten = da
-        .filter(({ grenzen: g }) => Math.max(g.x1 - g.x0, g.y1 - g.y0, 2e-5) * s > b * 0.16)
+        .filter(
+          ({ grenzen: g }) =>
+            Math.max(g.x1 - g.x0, g.y1 - g.y0, 2e-5) * s > b * (berge ? 0.55 : 0.16),
+        )
         .sort((p, q) => weit(p.grenzen, k.sicht) - weit(q.grenzen, k.sicht))[0],
       welt = !mitten && da.length === inhalt.gebiete.length;
     if (mitten) {
       titel.textContent = mitten.name;
-      zeile.textContent = umfang(mitten.akt);
+      zeile.textContent = berge ? hoechster(mitten.berge) : umfang(mitten.akt);
     } else {
-      titel.textContent = welt ? "Welt" : "Deine Karte";
-      zeile.textContent = welt
-        ? `${mehrzahl(inhalt.gebiete.length, "Region", "Regionen")} in ${mehrzahl(inhalt.besucht.length, "Land", "Ländern")}`
-        : `${mehrzahl(da.length, "Region", "Regionen")} im Bild`;
+      titel.textContent = berge ? "Bergkarte" : welt ? "Welt" : "Deine Karte";
+      zeile.textContent = berge
+        ? `${mehrzahl(summe(da.map((g) => g.berge.length)), "Berg", "Berge")} in ${mehrzahl(da.length, "Region", "Regionen")}`
+        : welt
+          ? `${mehrzahl(inhalt.gebiete.length, "Region", "Regionen")} in ${mehrzahl(inhalt.besucht.length, "Land", "Ländern")}`
+          : `${mehrzahl(da.length, "Region", "Regionen")} im Bild`;
     }
     for (const knopf of leiste.children)
       knopf.setAttribute("aria-pressed", String(knopf.gebiet ? knopf.gebiet === mitten : welt));
@@ -334,7 +348,7 @@ export function zeigeKarte(aktivitaeten, gebiet) {
     halte();
     stelle = null;
     blatt.hidden = true;
-    inhalt = kartenInhalt(wahl.value ? mitOrt.filter((a) => jahrVon(a.t) === +wahl.value) : mitOrt);
+    inhalt = inhaltAus(wahl.value ? mitOrt.filter((a) => jahrVon(a.t) === +wahl.value) : mitOrt);
     setzeLeiste();
     fuelle();
   });
@@ -354,10 +368,12 @@ export function zeigeKarte(aktivitaeten, gebiet) {
     beiRuhe: beschrifte,
     beiGriff: halte,
   });
+  // Die Farbskala zählt Fahrten, auf der Bergkarte geht es um die Berge
+  if (berge) unten.querySelector(".klegende").remove();
   setzeLeiste();
   fuelle();
   const zuerst = inhalt.gebiete.find((g) => g.name === gebiet);
-  karte.zeige(zuerst ? zuerst.grenzen : weltGrenzen(inhalt.gebiete));
+  karte.zeige(zuerst ? zuerst.grenzen : inhalt.kern || weltGrenzen(inhalt.gebiete));
   dialog.onclose = () => {
     cancelAnimationFrame(laeuft);
     // Leinwände freigeben, sie sind groß

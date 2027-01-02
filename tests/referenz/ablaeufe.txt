@@ -139,8 +139,14 @@ Beste 5 Minuten: 2026 13. März, Testtal 252 W | 2025 3. März, Testtal 252 W | 
 Stärkste Woche: 2026 14.9. bis 20.9. 359 km Bestes Jahr | 2025 3.2. bis 9.2. 262 km | 2024 11.3. bis 17.3. 268 km | 2023 29.5. bis 4.6. 313 km | 2022 19.12. bis 25.12. 163 km
 Längste Serie: 2026 ohne Pause bis 26.7. 30 Wochen Bestes Jahr | 2025 ohne Pause bis 1.6. 9 Wochen | 2024 ohne Pause bis 8.12. 11 Wochen | 2023 ohne Pause bis 9.7. 14 Wochen | 2022 ohne Pause bis 1.1. 3 Wochen
 Schönste Anstiege: 2026 11. März Musterjoch Hoher Musterwald · 2.240 m quäldich: Mustermonument 709 hm · 17,6 km · 4,0 % · 1:02 h Zwanzig Kehren mit weitem Blick über das Testtal. Testpass Testalpen · 1.890 m 17,2 km mit 4,4 % 754 hm 23. Juli Probekogel Beispielland · 1.310 m 10,6 km mit 5,0 % 533 hm 7. Juni
+Bergkarte: Bergkarte groß ansehen: 4 Berge in 2 Regionen
+Große Bergkarte: Musteralpen | 2 Berge · am höchsten: Musterjoch, 2.240 m
+Regionen: Welt | Beispielland | Musteralpen
+Zeitraffer: 0
+Region gewählt: Beispielland | 2 Berge · am höchsten: Probekogel, 1.310 m
+Berg darauf angetippt: Probekogel, alle Auffahrten
 Alle Berge: Musterjoch Hoher Musterwald · 2.240 m Zuletzt 2026 709 hm 29-mal | Testpass Testalpen · 1.890 m Zuletzt 2026 754 hm 27-mal | Probekogel Beispielland · 1.310 m Zuletzt 2026 694 hm 28-mal | Beispielsattel Beispielland · 980 m Zuletzt 2026 608 hm 25-mal
-Berg öffnet: Musterjoch Hoher Musterwald · 2.240 m · quäldich: Mustermonument Zwanzig Kehren mit weitem Blick über das Testtal. 29 Auffahrten an 29 Tagen. Tippe auf eine für die Tour. Zeiten mit Pausen, „Schnellste“ gilt je Seite. Von Nordosten, rund 18 km Heute möglich rund 48 min Mit etwa 193 W am Anschlag. 5 min schneller als deine Bestzeit (53 min, 2023). 22. Mai 2026 18,1 km mit 2,8 % 1:00 h 515 hm 14. September 2023 16,2 km mit 3,0 % Schnellste 0:53 h 490 hm Von Nordosten, rund 12 km Heute möglich rund 28 min Mit etwa 198 W am Anschlag. 13 min schneller als deine Bestzeit (41 min, 2026). 31. Mai 2026 11,6 km mit 2,0 % Schnellste 0:41 h 227 hm 1. Februar 2023 13,0 km mit 1,7 % 0:46 h 215 hm Von Nord
+Berg öffnet: Musterjoch Hoher Musterwald · 2.240 m · quäldich: Mustermonument Zwanzig Kehren mit weitem Blick über das Testtal. 29 Auffahrten an 29 Tagen. Tippe auf eine für die Tour. Zeiten mit Pausen, „Schnellste“ gilt je Seite. Von Nordosten, rund 18 km 22. Mai 2026 18,1 km mit 2,8 % 1:00 h 515 hm 14. September 2023 16,2 km mit 3,0 % Schnellste 0:53 h 490 hm Von Nordosten, rund 12 km 31. Mai 2026 11,6 km mit 2,0 % Schnellste 0:41 h 227 hm 1. Februar 2023 13,0 km mit 1,7 % 0:46 h 215 hm Von Nordwesten, rund 18 km 11. März 2026 17,6 km mit 4,0 % 1:02 h 709 hm Von Südwesten, rund 15 km 7. November 2023 14,5 km mit 4,5 % 0:46 h 657 hm Von Süden, rund 22 km 12. März 2024 21,8 km mit 3,0 % 1:17 h 653 hm Von
 Auffahrt öffnet: Musterstadt, 18 Kennzahlen, 8 Tabellenzeilen
 Bergseite noch offen: true
 Beispielland, am häufigsten: Probekogel Beispielland · 1.310 m Zuletzt 2026 694 hm 28-mal | Beispielsattel Beispielland · 980 m Zuletzt 2026 608 hm 25-mal

@@ -97,7 +97,7 @@ function kennzahlen(alleTage, mitRad) {
     vorEinemJahr = heute && am(heute.t - 365 * TAG),
     veraenderung = vorVierWochen == null ? null : Math.round(heute.f) - Math.round(vorVierWochen),
     form = heute && heute.f - heute.e,
-    // Dieselbe Schwelle wie im Plan und bei „Heute möglich“
+    // Dieselbe Schwelle wie im Plan
     ftp = mitRad ? planSchwelle() : null,
     kg = zu.daten.akt.findLast((a) => a.kg)?.kg,
     vo2 = letzteVo2();

@@ -2,8 +2,6 @@ import { $, ART, KLEIN, SPORT, el, icon, lang, voll, zahl, zeit } from "./basis.
 import { zu } from "./zustand.js";
 import { bereichsBand, zeitInBereichen } from "./diagramme.js";
 import { auswertungZurTour } from "./plan.js";
-import { heuteMoeglich } from "./berge.js";
-import { alleBerge } from "./marken.js";
 import { tourOrte } from "./orte.js";
 
 /* ---------- Detail einer Tour ---------- */
@@ -457,13 +455,6 @@ export function zeigeTour(aktivitaet) {
         ),
       ),
     );
-    // Berge, die du erst einmal gefahren bist, haben keine eigene Seite: hier steht ihre Prognose
-    if (aktivitaet.art === "rad") {
-      const jeBerg = alleBerge(zu.daten.akt);
-      for (const c of aktivitaet.an)
-        if (c.berg && jeBerg.find((b) => b.berg.n === c.berg.n)?.alle.length === 1)
-          inhalt.append(heuteMoeglich([{ a: aktivitaet, c }], c.berg.n) || "");
-    }
   }
   const erklaerungen = ERKLAERUNGEN.filter(([name]) =>
       kennzahlen.some((zeile) => zeile[0].startsWith(name)),

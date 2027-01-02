@@ -1228,6 +1228,19 @@ button.kname.links::after {
     rgb(11 23 37 / 0) 70%
   );
 }
+/* Bergkarte über „Schönste Anstiege“: höher, mit Namen */
+.bergkarten {
+  height: 300px;
+  margin: 14px 0 0;
+}
+.bergkarten::before {
+  background: linear-gradient(0deg, rgb(11 23 37 / 0.9), rgb(11 23 37 / 0) 34%);
+}
+.bergkarten > .karte {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+}
 .kband span {
   flex: 1;
 }
@@ -2840,26 +2853,6 @@ details.aufklapp > .zwei > section > h2 {
 }
 .wechsel :is(small, s) {
   color: var(--tinte2);
-}
-/* Bergprognose (berge.js) */
-.bergprognose {
-  margin: 8px 0 12px;
-  padding: 12px 14px;
-  border-left: 4px solid var(--berg);
-  border-radius: 0 12px 12px 0;
-  background: var(--hoch);
-}
-.bergprognose small {
-  display: block;
-  color: var(--tinte2);
-  font-size: 13px;
-}
-.bergprognose b {
-  display: block;
-  font-size: 18px;
-}
-.bergprognose p {
-  margin: 4px 0 0;
 }
 /* Fundort einer Einheit in Zwift */
 .inzwift {
